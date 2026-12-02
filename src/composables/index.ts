@@ -1,4 +1,5 @@
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
+export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
 export { useChat, type UseChat, type UseChatProps } from './useChat';
 export { useChatToggle, type ChatToggleAttributes, type UseChatToggle } from './useChatToggle';
 export {

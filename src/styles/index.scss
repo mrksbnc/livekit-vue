@@ -9,4 +9,5 @@
   @include meta.load-css('base');
   @include meta.load-css('components/button');
   @include meta.load-css('components/room');
+  @include meta.load-css('components/participant');
 }

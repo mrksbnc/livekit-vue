@@ -1,6 +1,6 @@
 <template>
   <svg
-    class="lk-participant-placeholder"
+    class="lk-participant-placeholder-icon"
     aria-hidden="true"
     focusable="false"
     width="320"
