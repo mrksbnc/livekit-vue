@@ -34,3 +34,6 @@ components-js/
 demo/
 storybook-static
 *storybook.log
+
+# Python
+__pycache__/
