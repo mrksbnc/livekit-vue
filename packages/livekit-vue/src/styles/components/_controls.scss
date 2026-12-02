@@ -145,6 +145,23 @@
 	padding-inline: 0;
 }
 
+// Each group, the blur levels and the images, has a small heading of its own.
+:where(.lk-background-effect-group) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+:where(.lk-background-effect-group + .lk-background-effect-group) {
+	margin-block-start: 0.5rem;
+}
+
+:where(.lk-background-effect-group-heading) {
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--vlk-fg-muted);
+}
+
 :where(.lk-background-effect-select[data-lk-pending='true']) {
 	cursor: progress;
 }

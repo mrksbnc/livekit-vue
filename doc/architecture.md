@@ -100,12 +100,18 @@ this entry.
 pnpm add @livekit/track-processors
 ```
 
-| Export                   | Use                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes                |
-| `BackgroundEffectSelect` | A picker for no effect, blur, your images and an uploaded image, bound with `v-model` |
+| Export                   | Use                                                                    |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes |
+| `BackgroundEffectSelect` | A picker for the blur and the background images, bound with `v-model`  |
 
-An effect is `{ mode: 'none' }`, `{ mode: 'blur', radius }` or `{ mode: 'image', imageUrl }`.
+`BackgroundEffectSelect` shows two groups. **Blur** offers no effect, a slight blur
+(`lightBlurRadius`, 12 px by default) and a strong blur (`blurRadius`, 48 px). **Backgrounds**
+offers your images and an upload for the user's own image. The `group-heading` slot renames a
+group.
+
+An effect is `{ mode: 'none' }`, `{ mode: 'blur', radius }` or `{ mode: 'image', imageUrl }`. A
+blur without a radius is the strong blur.
 `useBackgroundEffect` switches between blur and images on the same processor, so the video does
 not flicker. It reports `isSupported`, `isPending` and the last `error`.
 
