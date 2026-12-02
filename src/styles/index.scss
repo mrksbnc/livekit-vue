@@ -1,0 +1,5 @@
+// Entry of the library stylesheet, published as `styles.css`.
+//
+// Every rule lives in the `lk` cascade layer. Declare it before your own layers, or import
+// this file before your own styles, and any rule you write wins without `!important`.
+@layer lk;

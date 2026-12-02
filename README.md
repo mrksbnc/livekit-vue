@@ -2,18 +2,18 @@
 
 ## Installation
 
-Then you can install the package with:
+Install the package together with its peer dependencies, Vue and the LiveKit client SDK:
 
 ```bash
-npm install @mrksbnc/livekit-vue
+npm install @mrksbnc/livekit-vue vue livekit-client
 ```
 
 ## Usage
 
-To enable livekit-vue in your project you need to import the compiled `css` file from the package in your `main.js`, and `main.ts` files.
+Import the stylesheet once, in your `main.ts` or `main.js` file:
 
 ```js
-import '@mrksbnc/livekit-vue/dist/index.css';
+import '@mrksbnc/livekit-vue/styles.css';
 ```
 
 After this, you can use the components like any other after importing them.
