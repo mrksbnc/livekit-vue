@@ -12,6 +12,18 @@ export {
 	type UseAgent,
 	type UseAgentInternal,
 } from './useAgent';
+export {
+	AGENT_MOODS,
+	currentExpression,
+	DEFAULT_MOOD_TTL_TURNS,
+	EXPRESSION_ATTRIBUTE,
+	parseExpression,
+	useAgentExpression,
+	type AgentExpression,
+	type AgentMood,
+	type UseAgentExpression,
+	type UseAgentExpressionProps,
+} from './useAgentExpression';
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
 export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
 export { useChat, type UseChat, type UseChatProps } from './useChat';
@@ -298,3 +310,8 @@ export {
 	type UseVisualStableUpdate,
 	type UseVisualStableUpdateProps,
 } from './useVisualStableUpdate';
+export {
+	useVoiceAssistant,
+	type UseVoiceAssistant,
+	type UseVoiceAssistantProps,
+} from './useVoiceAssistant';

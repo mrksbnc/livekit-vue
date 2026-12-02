@@ -57,6 +57,31 @@
 	border-block-start: 1px solid var(--lk-border-color);
 }
 
+:where(.lk-agent-control-bar) {
+	display: flex;
+	gap: var(--lk-gap);
+	align-items: center;
+	justify-content: center;
+	block-size: var(--lk-control-bar-height, 69px);
+	padding: var(--lk-padding);
+}
+
+:where(.lk-agent-control-bar .lk-button-group) {
+	block-size: 100%;
+}
+
+:where(.lk-agent-control-bar .lk-audio-bar-visualizer) {
+	--lk-bar-gap: 2px;
+	--lk-bar-width: 4px;
+
+	inline-size: auto;
+	block-size: 1.5rem;
+}
+
+:where(.lk-agent-control-bar .lk-button[data-lk-enabled='true'] .lk-audio-bar) {
+	--lk-bar-bg: var(--lk-fg);
+}
+
 :where(.lk-chat) {
 	display: grid;
 	grid-template-rows: var(--lk-chat-header-height, 69px) 1fr var(--lk-control-bar-height, 69px);
