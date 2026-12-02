@@ -73,8 +73,8 @@ export const THEME_SNIPPET = `<LiveKitRoom
 </LiveKitRoom>`;
 
 export const TOKENS_SNIPPET = `.room {
-	--lk-accent-bg: #0b57d0;
-	--lk-radius: 0.25rem;
+	--vlk-accent-bg: #0b57d0;
+	--vlk-radius: 0.25rem;
 }`;
 
 export const BACKGROUND_PACKAGES = '@livekit/track-processors';
@@ -105,15 +105,15 @@ export const BACKGROUND_SNIPPET = `<template>
 
 export const CSS_VARIABLES_SNIPPET = `/* Every room, in both themes */
 .lk-room-container {
-	--lk-accent-bg: #0b57d0;
-	--lk-accent-hover-bg: #2f6fdc;
-	--lk-tile-radius: 0.5rem;
-	--lk-control-bar-radius: 2rem;
+	--vlk-accent-bg: #0b57d0;
+	--vlk-accent-hover-bg: #2f6fdc;
+	--vlk-tile-radius: 0.5rem;
+	--vlk-control-bar-radius: 2rem;
 }
 
 /* Only rooms in the light theme */
 [data-lk-theme='light'] .lk-room-container {
-	--lk-bg: #fafaf9;
+	--vlk-bg: #fafaf9;
 }`;
 
 export const AVATAR_SNIPPET = `<script setup lang="ts">

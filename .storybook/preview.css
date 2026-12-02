@@ -1,8 +1,8 @@
 html,
 body {
-	background: var(--lk-bg);
-	color: var(--lk-fg);
-	font-family: var(--lk-font-family, system-ui, sans-serif);
+	background: var(--vlk-bg);
+	color: var(--vlk-fg);
+	font-family: var(--vlk-font-family, system-ui, sans-serif);
 }
 
 .sb-stage {
@@ -26,8 +26,8 @@ body {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 1rem;
-	border-radius: var(--lk-radius);
-	background: var(--lk-bg-2);
+	border-radius: var(--vlk-radius);
+	background: var(--vlk-bg-2);
 }
 
 .sb-icon-cell svg {

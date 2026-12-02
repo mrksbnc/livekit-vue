@@ -91,7 +91,7 @@ describe('CarouselLayout', () => {
 		const aside = wrapper.get('aside.lk-carousel');
 
 		expect(aside.attributes('data-lk-orientation')).toBe('horizontal');
-		expect(aside.attributes('style')).toContain('--lk-max-visible-tiles');
+		expect(aside.attributes('style')).toContain('--vlk-max-visible-tiles');
 		expect(aside.findAll('.tile')).toHaveLength(2);
 	});
 });

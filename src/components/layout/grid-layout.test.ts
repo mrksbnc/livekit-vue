@@ -101,8 +101,8 @@ describe('GridLayout grids', () => {
 
 			expect(visible(wrapper)).toEqual(names(0, count));
 			expect(grid.attributes('data-lk-pagination')).toBe('false');
-			expect(grid.attributes('style')).toContain(`--lk-col-count: ${columns}`);
-			expect(grid.attributes('style')).toContain(`--lk-row-count: ${rows}`);
+			expect(grid.attributes('style')).toContain(`--vlk-col-count: ${columns}`);
+			expect(grid.attributes('style')).toContain(`--vlk-row-count: ${rows}`);
 			expect(wrapper.find('.lk-pagination-control').exists()).toBe(false);
 		},
 	);
@@ -110,7 +110,7 @@ describe('GridLayout grids', () => {
 	it('fits 20 participants in a 5 x 5 grid on one page', async () => {
 		const { wrapper } = await mountGrid(tracks(20));
 
-		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--lk-col-count: 5');
+		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 5');
 		expect(visible(wrapper)).toEqual(names(0, 20));
 		expect(wrapper.find('.lk-pagination-control').exists()).toBe(false);
 	});
@@ -121,8 +121,8 @@ describe('GridLayout grids', () => {
 		const { wrapper } = await mountGrid(tracks(2));
 		const style = wrapper.get('.lk-grid-layout').attributes('style');
 
-		expect(style).toContain('--lk-col-count: 1');
-		expect(style).toContain('--lk-row-count: 2');
+		expect(style).toContain('--vlk-col-count: 1');
+		expect(style).toContain('--vlk-row-count: 2');
 		expect(visible(wrapper)).toEqual(names(0, 2));
 	});
 });
@@ -170,7 +170,7 @@ describe('GridLayout pages', () => {
 		size.height = 720;
 		const { wrapper } = await mountGrid(tracks(20));
 
-		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--lk-col-count: 4');
+		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 4');
 		expect(visible(wrapper)).toEqual(names(0, 16));
 		await page(wrapper, 'Next page');
 		expect(visible(wrapper)).toEqual(names(16, 20));

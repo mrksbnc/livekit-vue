@@ -2,28 +2,28 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--lk-gap);
-	min-block-size: var(--lk-control-height);
-	padding-inline: var(--lk-control-padding-x);
+	gap: var(--vlk-gap);
+	min-block-size: var(--vlk-control-height);
+	padding-inline: var(--vlk-control-padding-x);
 	font: inherit;
-	font-size: var(--lk-font-size);
+	font-size: var(--vlk-font-size);
 	font-weight: 500;
 	line-height: 1;
-	color: var(--lk-control-fg);
+	color: var(--vlk-control-fg);
 	white-space: nowrap;
 	cursor: pointer;
-	background-color: var(--lk-control-bg);
+	background-color: var(--vlk-control-bg);
 	border: 0;
-	border-radius: var(--lk-radius);
-	transition: background-color var(--lk-transition);
+	border-radius: var(--vlk-radius);
+	transition: background-color var(--vlk-transition);
 }
 
 :where(.lk-button:not(:disabled):hover) {
-	background-color: var(--lk-control-hover-bg);
+	background-color: var(--vlk-control-hover-bg);
 }
 
 :where(.lk-button:focus-visible) {
-	outline: 2px solid var(--lk-focus-ring);
+	outline: 2px solid var(--vlk-focus-ring);
 	outline-offset: 2px;
 }
 
@@ -33,11 +33,11 @@
 }
 
 :where(.lk-button[aria-pressed='true'], .lk-button[data-lk-enabled='true']) {
-	background-color: var(--lk-control-active-bg);
+	background-color: var(--vlk-control-active-bg);
 }
 
 :where(.lk-button[aria-pressed='true']:not(:disabled):hover) {
-	background-color: var(--lk-control-active-hover-bg);
+	background-color: var(--vlk-control-active-hover-bg);
 }
 
 :where(.lk-button--icon) {
@@ -46,21 +46,21 @@
 }
 
 :where(.lk-button--accent) {
-	color: var(--lk-accent-fg);
-	background-color: var(--lk-accent-bg);
+	color: var(--vlk-accent-fg);
+	background-color: var(--vlk-accent-bg);
 }
 
 :where(.lk-button--accent:not(:disabled):hover) {
-	background-color: var(--lk-accent-hover-bg);
+	background-color: var(--vlk-accent-hover-bg);
 }
 
 :where(.lk-button--danger) {
-	color: var(--lk-danger-fg);
-	background-color: var(--lk-danger-bg);
+	color: var(--vlk-danger-fg);
+	background-color: var(--vlk-danger-bg);
 }
 
 :where(.lk-button--danger:not(:disabled):hover) {
-	background-color: var(--lk-danger-hover-bg);
+	background-color: var(--vlk-danger-hover-bg);
 }
 
 :where(.lk-button-group) {

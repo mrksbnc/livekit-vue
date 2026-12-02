@@ -1,9 +1,9 @@
 :where(.lk-root) {
-	font-family: var(--lk-font-family);
-	font-size: var(--lk-font-size);
-	line-height: var(--lk-line-height);
-	color: var(--lk-fg);
-	background-color: var(--lk-bg);
+	font-family: var(--vlk-font-family);
+	font-size: var(--vlk-font-size);
+	line-height: var(--vlk-line-height);
+	color: var(--vlk-fg);
+	background-color: var(--vlk-bg);
 }
 
 :where([class^='lk-'], [class*=' lk-']) {
@@ -15,8 +15,8 @@
 }
 
 :where(.lk-icon) {
-	inline-size: var(--lk-icon-size);
-	block-size: var(--lk-icon-size);
+	inline-size: var(--vlk-icon-size);
+	block-size: var(--vlk-icon-size);
 	flex-shrink: 0;
 }
 

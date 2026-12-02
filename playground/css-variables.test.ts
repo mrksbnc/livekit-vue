@@ -15,7 +15,7 @@ function sources(): string[] {
 		.map((path) => readFileSync(join(SRC, path), 'utf8'));
 }
 
-const NAME = /--lk-[a-z0-9-]+/gu;
+const NAME = /--vlk-[a-z0-9-]+/gu;
 
 function sourceNames(): string[] {
 	const names = new Set(sources().flatMap((source) => source.match(NAME) ?? []));
@@ -28,7 +28,7 @@ function documentedNames(): string[] {
 }
 
 describe('CSS variables page', () => {
-	it('documents every --lk- variable of the library once', () => {
+	it('documents every --vlk- variable of the library once', () => {
 		const documented = documentedNames();
 
 		expect(documented.toSorted()).toEqual(sourceNames());

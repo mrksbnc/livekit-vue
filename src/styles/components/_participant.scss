@@ -1,5 +1,5 @@
 :where(.lk-participant-tile) {
-	--lk-speaking-indicator-width: 2.5px;
+	--vlk-speaking-indicator-width: 2.5px;
 
 	position: relative;
 	display: flex;
@@ -7,10 +7,10 @@
 	gap: 0.375rem;
 	overflow: hidden;
 	container-type: inline-size;
-	font-size: var(--lk-font-size-sm);
-	color: var(--lk-fg);
-	background-color: var(--lk-bg-2);
-	border-radius: var(--lk-tile-radius, 1rem);
+	font-size: var(--vlk-font-size-sm);
+	color: var(--vlk-fg);
+	background-color: var(--vlk-bg-2);
+	border-radius: var(--vlk-tile-radius, 1rem);
 }
 
 :where(.lk-participant-audio-tile) {
@@ -22,15 +22,15 @@
 	inset: 0;
 	pointer-events: none;
 	content: '';
-	border: 0 solid var(--lk-speaking-color);
-	border-radius: var(--lk-tile-radius, 1rem);
+	border: 0 solid var(--vlk-speaking-color);
+	border-radius: var(--vlk-tile-radius, 1rem);
 	transition-delay: 0.5s;
 	transition-duration: 0.4s;
 	transition-property: border-width, opacity;
 }
 
 :where(.lk-participant-tile[data-lk-speaking='true']:not([data-lk-source='screen_share']))::after {
-	border-width: var(--lk-speaking-indicator-width);
+	border-width: var(--vlk-speaking-indicator-width);
 	transition-delay: 0s;
 	transition-duration: 0.2s;
 }
@@ -41,7 +41,7 @@
 	object-fit: cover;
 	object-position: center;
 	background-color: #000;
-	border-radius: var(--lk-tile-radius, 1rem);
+	border-radius: var(--vlk-tile-radius, 1rem);
 }
 
 :where(.lk-participant-tile[data-lk-source='screen_share'] video) {
@@ -62,11 +62,11 @@
 	align-items: center;
 	justify-content: center;
 	pointer-events: none;
-	background-color: var(--lk-bg-2);
-	border-radius: var(--lk-tile-radius, 1rem);
+	background-color: var(--vlk-bg-2);
+	border-radius: var(--vlk-tile-radius, 1rem);
 	opacity: 0;
 	container-type: size;
-	transition: opacity var(--lk-transition);
+	transition: opacity var(--vlk-transition);
 }
 
 :where(.lk-participant-placeholder-icon) {
@@ -86,12 +86,12 @@
 :where(.lk-participant-avatar) {
 	display: grid;
 	place-items: center;
-	inline-size: var(--lk-avatar-size, clamp(2.5rem, 40cqmin, 8rem));
+	inline-size: var(--vlk-avatar-size, clamp(2.5rem, 40cqmin, 8rem));
 	aspect-ratio: 1;
 	overflow: hidden;
 	color: #fff;
 	user-select: none;
-	background-color: var(--lk-avatar-bg, hsl(var(--lk-avatar-hue, 210) 45% 40%));
+	background-color: var(--vlk-avatar-bg, hsl(var(--vlk-avatar-hue, 210) 45% 40%));
 	border-radius: 50%;
 	container-type: inline-size;
 }
@@ -151,13 +151,13 @@
 	border-radius: 2rem;
 	backdrop-filter: blur(12px);
 	opacity: 0;
-	transition: opacity var(--lk-transition);
+	transition: opacity var(--vlk-transition);
 	transition-delay: 0.2s;
 }
 
 :where(.lk-participant-tile .lk-connection-quality) {
 	opacity: 0;
-	transition: opacity var(--lk-transition);
+	transition: opacity var(--vlk-transition);
 	transition-delay: 0.2s;
 }
 
@@ -180,15 +180,15 @@
 }
 
 :where(.lk-connection-quality[data-lk-quality='excellent']) {
-	color: var(--lk-connection-excellent);
+	color: var(--vlk-connection-excellent);
 }
 
 :where(.lk-connection-quality[data-lk-quality='good']) {
-	color: var(--lk-connection-good);
+	color: var(--vlk-connection-good);
 }
 
 :where(.lk-connection-quality[data-lk-quality='poor']) {
-	color: var(--lk-connection-poor);
+	color: var(--vlk-connection-poor);
 }
 
 :where(.lk-track-muted-indicator) {
@@ -197,7 +197,7 @@
 }
 
 :where(.lk-track-muted-indicator[data-lk-muted='true']) {
-	color: var(--lk-danger-bg);
+	color: var(--vlk-danger-bg);
 }
 
 :where(.lk-participant-encrypted, .lk-participant-screen-share) {
@@ -209,22 +209,22 @@
 	block-size: 100%;
 	min-block-size: 10rem;
 	aspect-ratio: 16 / 9;
-	background: var(--lk-control-bg);
-	border-radius: var(--lk-radius);
+	background: var(--vlk-control-bg);
+	border-radius: var(--vlk-radius);
 }
 
 :where(.lk-audio-visualizer > rect) {
-	fill: var(--lk-control-bg);
+	fill: var(--vlk-control-bg);
 }
 
 :where(.lk-audio-visualizer g > rect) {
-	fill: var(--lk-accent-bg);
+	fill: var(--vlk-accent-bg);
 	transition: transform 100ms cubic-bezier(0.19, 0.02, 0.09, 1);
 }
 
 :where(.lk-audio-bar-visualizer) {
 	display: flex;
-	gap: var(--lk-bar-gap, 1.5rem);
+	gap: var(--vlk-bar-gap, 1.5rem);
 	align-items: center;
 	justify-content: center;
 	inline-size: 100%;
@@ -232,22 +232,22 @@
 }
 
 :where(.lk-audio-bar) {
-	inline-size: var(--lk-bar-width, 0.75rem);
+	inline-size: var(--vlk-bar-width, 0.75rem);
 	block-size: 100%;
-	background-color: var(--lk-bar-bg, rgb(136 136 136 / 20%));
-	border-radius: var(--lk-bar-radius, 2rem);
+	background-color: var(--vlk-bar-bg, rgb(136 136 136 / 20%));
+	border-radius: var(--vlk-bar-radius, 2rem);
 	transition: background-color 0.25s ease-out;
 }
 
 :where(.lk-audio-bar-visualizer[data-lk-va-state='speaking'] > .lk-audio-bar),
 :where(.lk-audio-bar[data-lk-highlighted='true']) {
-	background-color: var(--lk-bar-highlight-bg, var(--lk-fg));
+	background-color: var(--vlk-bar-highlight-bg, var(--vlk-fg));
 	transition: none;
 }
 
 :where(.lk-participant-audio-tile .lk-audio-bar-visualizer) {
-	--lk-bar-gap: 0.5rem;
-	--lk-bar-width: 0.5rem;
+	--vlk-bar-gap: 0.5rem;
+	--vlk-bar-width: 0.5rem;
 
 	position: absolute;
 	inset: 0;

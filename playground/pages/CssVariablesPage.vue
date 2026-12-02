@@ -5,7 +5,7 @@
 				<p class="site-eyebrow">Reference</p>
 				<h1 class="site-display site-display-sm">CSS variables</h1>
 				<p class="site-lead">
-					Every <code>--lk-</code> custom property that the stylesheet defines or reads, with its
+					Every <code>--vlk-</code> custom property that the stylesheet defines or reads, with its
 					default and the parts of the components it styles.
 				</p>
 			</header>

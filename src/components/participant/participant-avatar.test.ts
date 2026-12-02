@@ -67,7 +67,7 @@ describe('ParticipantAvatar', () => {
 
 		expect(avatar.attributes('data-lk-avatar')).toBe('initials');
 		expect(avatar.text()).toBe('AL');
-		expect(avatar.attributes('style')).toMatch(/--lk-avatar-hue: \d+/u);
+		expect(avatar.attributes('style')).toMatch(/--vlk-avatar-hue: \d+/u);
 		expect(wrapper.find('img').exists()).toBe(false);
 	});
 

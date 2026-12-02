@@ -46,8 +46,8 @@ export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
 		const element = toValue(props.gridElement);
 
 		if (element !== null && element !== undefined) {
-			element.style.setProperty('--lk-col-count', layout.value.columns.toString());
-			element.style.setProperty('--lk-row-count', layout.value.rows.toString());
+			element.style.setProperty('--vlk-col-count', layout.value.columns.toString());
+			element.style.setProperty('--vlk-row-count', layout.value.rows.toString());
 		}
 	});
 

@@ -102,7 +102,7 @@
 		display: flex;
 		justify-content: space-between;
 		padding: 0.75rem 1rem;
-		color: var(--lk-fg-muted);
+		color: var(--vlk-fg-muted);
 	}
 
 	.custom-stage-grid {
@@ -116,8 +116,8 @@
 		height: 100%;
 		font-size: 2.5rem;
 		font-weight: 600;
-		color: var(--lk-fg-muted);
-		background: var(--lk-bg-3);
+		color: var(--vlk-fg-muted);
+		background: var(--vlk-bg-3);
 	}
 
 	.custom-tile-footer {
@@ -127,8 +127,8 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 0.25rem 0.5rem;
-		border-radius: var(--lk-radius);
-		background: var(--lk-overlay-bg);
+		border-radius: var(--vlk-radius);
+		background: var(--vlk-overlay-bg);
 	}
 
 	.custom-stage-controls {

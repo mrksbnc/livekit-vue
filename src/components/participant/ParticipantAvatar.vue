@@ -2,7 +2,7 @@
 	<span
 		v-bind="styleAttrs"
 		:data-lk-avatar="kind"
-		:style="{ '--lk-avatar-hue': hue }"
+		:style="{ '--vlk-avatar-hue': hue }"
 	>
 		<img
 			v-if="kind === AVATAR_KIND.image"
