@@ -187,8 +187,8 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 35 kB  |
-| CommonJS   | 33 kB  |
+| ESM        | 37 kB  |
+| CommonJS   | 35 kB  |
 | UMD        | 56 kB  |
 | Krisp      | 1 kB   |
 | Background | 3 kB   |
