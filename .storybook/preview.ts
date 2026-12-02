@@ -22,7 +22,7 @@ const preview: Preview = {
 			toolbar: {
 				title: 'Participants',
 				icon: 'users',
-				items: ['1', '2', '4', '9', '16'],
+				items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '16', '20'],
 				dynamicTitle: true,
 			},
 		},
