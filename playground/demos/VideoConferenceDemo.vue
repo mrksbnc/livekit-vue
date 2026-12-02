@@ -17,6 +17,12 @@
 					:images="BACKGROUND_IMAGES"
 				/>
 			</template>
+			<template #settings>
+				<div class="lk-device-menu-heading">Incoming video</div>
+				<VideoQualitySelect />
+				<div class="lk-device-menu-heading">Camera resolution</div>
+				<VideoQualitySelect kind="send" />
+			</template>
 		</VideoConference>
 	</LiveKitRoom>
 </template>
@@ -25,7 +31,7 @@
 	import { ref } from 'vue';
 
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@/background';
-	import { LiveKitRoom, VideoConference } from '@/index';
+	import { LiveKitRoom, VideoConference, VideoQualitySelect } from '@/index';
 
 	import { BACKGROUND_IMAGES } from '../backgrounds';
 	import { useDemoRoomEvents } from '../room-events';

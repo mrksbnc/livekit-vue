@@ -20,3 +20,5 @@ export { default as StartMediaButton } from './StartMediaButton.vue';
 export type { StartMediaButtonProps } from './StartMediaButton.vue';
 export { default as TrackToggle } from './TrackToggle.vue';
 export type { TrackToggleProps } from './TrackToggle.vue';
+export { default as VideoQualitySelect } from './VideoQualitySelect.vue';
+export type { VideoQualityOption, VideoQualitySelectProps } from './VideoQualitySelect.vue';

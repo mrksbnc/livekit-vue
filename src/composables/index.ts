@@ -324,3 +324,14 @@ export {
 	type UseVoiceAssistant,
 	type UseVoiceAssistantProps,
 } from './useVoiceAssistant';
+export {
+	RECEIVE_QUALITY,
+	SEND_RESOLUTION,
+	useVideoQuality,
+	VIDEO_QUALITY_KIND,
+	type ReceiveQuality,
+	type SendResolution,
+	type VideoQualityKind,
+	type UseVideoQuality,
+	type UseVideoQualityProps,
+} from './useVideoQuality';

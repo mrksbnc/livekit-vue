@@ -115,6 +115,31 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 </template>
 ```
 
+## Set the video quality
+
+`useVideoQuality` sets two qualities for a room. All callers in one room share them.
+
+| Setting         | Values                  | Effect                                                                  |
+| --------------- | ----------------------- | ----------------------------------------------------------------------- |
+| Receive quality | `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
+| Send resolution | `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+
+`VideoQualitySelect` lists one of the two settings, `kind="receive"` or `kind="send"`, as a menu
+with the active item checked. The send list is disabled while the camera is off. Pass both to the
+`settings` slot of `VideoConference`: the control bar then shows a settings button that opens them,
+and Escape closes them.
+
+```vue
+<VideoConference>
+    <template #settings>
+        <div class="lk-device-menu-heading">Incoming video</div>
+        <VideoQualitySelect />
+        <div class="lk-device-menu-heading">Camera resolution</div>
+        <VideoQualitySelect kind="send" />
+    </template>
+</VideoConference>
+```
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                     |

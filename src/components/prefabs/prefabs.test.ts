@@ -401,6 +401,21 @@ describe('VideoConference', () => {
 		expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
 	});
 
+	it('opens the settings from the control bar and closes them on Escape', async () => {
+		const { wrapper } = mountInRoom(() =>
+			h(VideoConference, null, { settings: () => h('p', 'Settings') }),
+		);
+		const modalStyle = (): string | undefined =>
+			wrapper.get('.lk-settings-menu-modal').attributes('style');
+		expect(modalStyle()).toContain('display: none');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modalStyle()).toContain('display: block');
+
+		await wrapper.get('.lk-settings-menu-modal').trigger('keydown', { key: 'Escape' });
+		expect(modalStyle()).toContain('display: none');
+	});
+
 	it('forwards the camera menu and controls slots to the control bar', () => {
 		const room = new Room();
 		Object.assign(room.localParticipant, {

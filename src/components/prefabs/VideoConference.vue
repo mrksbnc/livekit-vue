@@ -42,6 +42,16 @@
 					</template>
 					<slot name="controls" />
 				</ControlBar>
+				<div
+					v-if="slots.settings !== undefined"
+					class="lk-settings-menu-modal"
+					role="dialog"
+					aria-label="Settings"
+					:style="{ display: widgetState.showSettings ? 'block' : 'none' }"
+					@keydown.esc="closeSettings"
+				>
+					<slot name="settings" />
+				</div>
 			</div>
 			<Chat
 				:data-lk-open="widgetState.showChat"
@@ -49,13 +59,6 @@
 				:message-encoder="chatMessageEncoder"
 				:message-decoder="chatMessageDecoder"
 			/>
-			<div
-				v-if="slots.settings !== undefined"
-				class="lk-settings-menu-modal"
-				:style="{ display: widgetState.showSettings ? 'block' : 'none' }"
-			>
-				<slot name="settings" />
-			</div>
 		</LayoutContextProvider>
 		<RoomAudioRenderer />
 		<ConnectionStateToast />
@@ -143,6 +146,10 @@
 			.filter(isTrackReference)
 			.filter((track) => track.publication.source === Track.Source.ScreenShare);
 	});
+
+	function closeSettings(): void {
+		layoutContext.widget.dispatch({ msg: 'toggle_settings' });
+	}
 
 	function followScreenShare(): void {
 		const shares = screenShareTracks.value;
