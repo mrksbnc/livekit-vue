@@ -34,6 +34,7 @@
 			<CodeBlock
 				class="home-install"
 				:code="INSTALL_SNIPPET"
+				:lang="CODE_LANGUAGE.SHELL"
 			/>
 		</section>
 
@@ -74,6 +75,7 @@
 
 <script setup lang="ts">
 	import CodeBlock from '../components/CodeBlock.vue';
+	import { CODE_LANGUAGE } from '../highlight';
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import { INSTALL_SNIPPET } from '../snippets';

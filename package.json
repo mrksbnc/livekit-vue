@@ -93,6 +93,7 @@
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "sass-embedded": "^1.108.2",
+    "shiki": "^4.6.0",
     "size-limit": "^14.3.0",
     "storybook": "^11.0.1",
     "typescript": "6.0.3",

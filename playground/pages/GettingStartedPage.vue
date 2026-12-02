@@ -33,6 +33,7 @@
 				</p>
 				<CodeBlock
 					label="Terminal"
+					:lang="CODE_LANGUAGE.SHELL"
 					:code="INSTALL_SNIPPET"
 				/>
 			</section>
@@ -45,6 +46,7 @@
 				</p>
 				<CodeBlock
 					label="src/main.ts"
+					:lang="CODE_LANGUAGE.TS"
 					:code="STYLES_SNIPPET"
 				/>
 			</section>
@@ -58,6 +60,7 @@
 				</p>
 				<CodeBlock
 					label="src/App.vue"
+					:lang="CODE_LANGUAGE.VUE"
 					:code="JOIN_SNIPPET"
 				/>
 				<p>
@@ -74,11 +77,13 @@
 				</p>
 				<CodeBlock
 					label="src/Stage.vue"
+					:lang="CODE_LANGUAGE.VUE"
 					:code="STAGE_SNIPPET"
 				/>
 				<p>Then render that component in the room:</p>
 				<CodeBlock
 					label="src/App.vue"
+					:lang="CODE_LANGUAGE.VUE"
 					:code="STAGE_ROOM_SNIPPET"
 				/>
 				<p>
@@ -96,11 +101,13 @@
 				</p>
 				<CodeBlock
 					label="src/App.vue"
+					:lang="CODE_LANGUAGE.VUE"
 					:code="THEME_SNIPPET"
 				/>
 				<p>To change colors and spacing, override the CSS custom properties:</p>
 				<CodeBlock
 					label="src/style.css"
+					:lang="CODE_LANGUAGE.CSS"
 					:code="TOKENS_SNIPPET"
 				/>
 				<p>
@@ -162,6 +169,7 @@
 	import { onMounted, watch } from 'vue';
 
 	import CodeBlock from '../components/CodeBlock.vue';
+	import { CODE_LANGUAGE } from '../highlight';
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import {
