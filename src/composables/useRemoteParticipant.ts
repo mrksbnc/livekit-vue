@@ -1,67 +1,62 @@
-import { useEnsureRoomContext } from '@/context/room.context';
 import {
-  connectedParticipantObserver,
-  participantByIdentifierObserver,
-  type ParticipantIdentifier,
+	connectedParticipantObserver,
+	log,
+	participantByIdentifierObserver,
+	type ParticipantIdentifier,
 } from '@livekit/components-core';
 import type { ParticipantEvent, RemoteParticipant } from 'livekit-client';
 import { computed, shallowRef, watchEffect, type Ref } from 'vue';
 
-export type UseRemoteParticipantOptions = {
-  updateOnlyOn?: ParticipantEvent[];
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseRemoteParticipantProps = {
-  identityOrIdentifier: string | ParticipantIdentifier;
-  options: UseRemoteParticipantOptions;
-};
+export interface UseRemoteParticipantOptions {
+	readonly updateOnlyOn?: ParticipantEvent[];
+}
 
-export type UseRemoteParticipant = {
-  participant: Ref<RemoteParticipant | undefined>;
-};
+export interface UseRemoteParticipantProps {
+	readonly identityOrIdentifier: string | ParticipantIdentifier;
+	readonly options: UseRemoteParticipantOptions;
+}
+
+export interface UseRemoteParticipant {
+	readonly participant: Ref<RemoteParticipant | undefined>;
+}
 
 export function useRemoteParticipant(props: UseRemoteParticipantProps): UseRemoteParticipant {
-  const room = useEnsureRoomContext();
-  const participant = shallowRef<RemoteParticipant | undefined>(undefined);
+	const room = useEnsureRoomContext();
+	const participant = shallowRef<RemoteParticipant | undefined>(undefined);
 
-  const observable = computed<
-    | ReturnType<typeof connectedParticipantObserver>
-    | ReturnType<typeof participantByIdentifierObserver>
-    | null
-  >(() => {
-    if (!room.value) {
-      return null;
-    }
+	const observable = computed<ReturnType<typeof connectedParticipantObserver>>(() => {
+		const additionalEvents = props.options.updateOnlyOn ?? [];
 
-    const additionalEvents = props.options.updateOnlyOn || [];
+		return typeof props.identityOrIdentifier === 'string'
+			? connectedParticipantObserver(room.value, props.identityOrIdentifier, {
+					additionalEvents,
+				})
+			: participantByIdentifierObserver(room.value, props.identityOrIdentifier, {
+					additionalEvents,
+				});
+	});
 
-    return typeof props.identityOrIdentifier === 'string'
-      ? connectedParticipantObserver(room.value, props.identityOrIdentifier, {
-          additionalEvents,
-        })
-      : participantByIdentifierObserver(room.value, props.identityOrIdentifier, {
-          additionalEvents,
-        });
-  });
+	watchEffect((onCleanup) => {
+		const subscription = observable.value.subscribe({
+			next: (remoteParticipant) => {
+				participant.value = remoteParticipant;
+			},
+			error: (error: unknown) => {
+				log.error('Error in remote participant observer:', error);
+				participant.value = undefined;
+			},
+		});
 
-  watchEffect((onCleanup) => {
-    const currentObservable = observable.value;
-    if (!currentObservable) {
-      return;
-    }
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    const subscription = currentObservable.subscribe({
-      next: (p) => {
-        participant.value = p;
-      },
-      error: (err) => {
-        console.error('Error in remote participant observer:', err);
-        participant.value = undefined;
-      },
-    });
+	const result: UseRemoteParticipant = {
+		participant,
+	};
 
-    onCleanup(() => subscription.unsubscribe());
-  });
-
-  return { participant };
+	return result;
 }

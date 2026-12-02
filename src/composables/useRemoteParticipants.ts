@@ -1,45 +1,45 @@
-import { useEnsureRoomContext } from '@/context/room.context';
-import { connectedParticipantsObserver } from '@livekit/components-core';
-import type { Participant, Room, RoomEvent } from 'livekit-client';
+import { connectedParticipantsObserver, log } from '@livekit/components-core';
+import type { RemoteParticipant, Room, RoomEvent } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-export type UseRemoteParticipantsProps = {
-  updateOnlyOn?: RoomEvent[];
-  room?: Room;
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseRemoteParticipants = {
-  participants: ShallowRef<Participant[]>;
-};
+export interface UseRemoteParticipantsProps {
+	readonly updateOnlyOn?: RoomEvent[];
+	readonly room?: Room;
+}
+
+export interface UseRemoteParticipants {
+	readonly participants: ShallowRef<RemoteParticipant[]>;
+}
 
 export function useRemoteParticipants(
-  props: UseRemoteParticipantsProps = {},
+	props: UseRemoteParticipantsProps = {},
 ): UseRemoteParticipants {
-  const room = useEnsureRoomContext(props.room);
-  const participants = shallowRef<Participant[]>([]);
+	const room = useEnsureRoomContext(props.room);
+	const participants = shallowRef<RemoteParticipant[]>([]);
 
-  watchEffect((onCleanup) => {
-    if (!room.value) {
-      participants.value = [];
-      return;
-    }
+	watchEffect((onCleanup) => {
+		const subscription = connectedParticipantsObserver(room.value, {
+			additionalRoomEvents: props.updateOnlyOn,
+		}).subscribe({
+			next: (participantList) => {
+				participants.value = participantList;
+			},
+			error: (error: unknown) => {
+				log.error('Error in remote participants observer:', error);
+				participants.value = [];
+			},
+		});
 
-    const observable = connectedParticipantsObserver(room.value, {
-      additionalRoomEvents: props.updateOnlyOn,
-    });
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    const subscription = observable.subscribe({
-      next: (participantList) => {
-        participants.value = participantList;
-      },
-      error: (err) => {
-        console.error('Error in remote participants observer:', err);
-        participants.value = [];
-      },
-    });
+	const result: UseRemoteParticipants = {
+		participants,
+	};
 
-    onCleanup(() => subscription.unsubscribe());
-  });
-
-  return { participants };
+	return result;
 }

@@ -1,73 +1,77 @@
 import { createMediaDeviceObserver } from '@livekit/components-core';
+import { useEventListener } from '@vueuse/core';
 import { ref, shallowRef, watchEffect, type Ref } from 'vue';
 
-export type UseMediaDevicesProps = {
-  kind: MediaDeviceKind;
-  onError?: (e: Error) => void;
-  requestPermissions?: boolean;
-};
+export interface UseMediaDevicesProps {
+	readonly kind: MediaDeviceKind;
+	readonly onError?: (e: Error) => void;
+	readonly requestPermissions?: boolean;
+}
 
-export type UseMediaDevices = {
-  devices: Ref<MediaDeviceInfo[]>;
-  canSelectAudioOutput: Ref<boolean>;
-  requestPermission: (kind: 'audio' | 'video' | 'both') => Promise<boolean>;
-};
+export interface UseMediaDevices {
+	readonly devices: Ref<MediaDeviceInfo[]>;
+	readonly canSelectAudioOutput: Ref<boolean>;
+	readonly requestPermission: (kind: 'audio' | 'video' | 'both') => Promise<boolean>;
+}
+
+function stopStream(stream: MediaStream): void {
+	for (const track of stream.getTracks()) {
+		track.stop();
+	}
+}
 
 export function useMediaDevices(props: UseMediaDevicesProps): UseMediaDevices {
-  const { kind, onError, requestPermissions = false } = props;
+	const { kind, onError, requestPermissions = false } = props;
 
-  const devices = shallowRef<MediaDeviceInfo[]>([]);
+	const devices = shallowRef<MediaDeviceInfo[]>([]);
 
-  const canSelectAudioOutput = ref<boolean>('setSinkId' in HTMLAudioElement.prototype);
+	const canSelectAudioOutput = ref<boolean>('setSinkId' in HTMLAudioElement.prototype);
 
-  const handleError = (e: unknown): void => {
-    onError?.(e instanceof Error ? e : new Error(String(e)));
-  };
+	function handleError(error: unknown): void {
+		onError?.(error instanceof Error ? error : new Error(String(error)));
+	}
 
-  const requestPermission = async (kind: 'audio' | 'video' | 'both'): Promise<boolean> => {
-    try {
-      const constraints: MediaStreamConstraints = {
-        audio: kind === 'audio' || kind === 'both',
-        video: kind === 'video' || kind === 'both',
-      };
+	function refreshDevices(): void {
+		navigator.mediaDevices.enumerateDevices().catch(handleError);
+	}
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      stream.getTracks().forEach((track) => track.stop());
+	async function requestPermission(permissionKind: 'audio' | 'video' | 'both'): Promise<boolean> {
+		try {
+			const constraints: MediaStreamConstraints = {
+				audio: permissionKind === 'audio' || permissionKind === 'both',
+				video: permissionKind === 'video' || permissionKind === 'both',
+			};
 
-      return true;
-    } catch (e) {
-      handleError(e);
-      return false;
-    }
-  };
+			const stream = await navigator.mediaDevices.getUserMedia(constraints);
+			stopStream(stream);
 
-  watchEffect((onCleanup) => {
-    const observer = createMediaDeviceObserver(kind, onError, requestPermissions);
-    if (!observer) {
-      return;
-    }
+			return true;
+		} catch (error) {
+			handleError(error);
 
-    const subscription = observer.subscribe({
-      next: (deviceList: MediaDeviceInfo[]) => {
-        devices.value = deviceList;
-      },
-    });
+			return false;
+		}
+	}
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+	watchEffect((onCleanup) => {
+		const subscription = createMediaDeviceObserver(kind, onError, requestPermissions).subscribe({
+			next: (deviceList: MediaDeviceInfo[]) => {
+				devices.value = deviceList;
+			},
+		});
 
-  watchEffect((onCleanup) => {
-    const refreshDevices = () => {
-      navigator.mediaDevices.enumerateDevices().catch(handleError);
-    };
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
-    onCleanup(() => navigator.mediaDevices.removeEventListener('devicechange', refreshDevices));
-  });
+	useEventListener(navigator.mediaDevices, 'devicechange', refreshDevices);
 
-  return {
-    devices,
-    canSelectAudioOutput,
-    requestPermission,
-  };
+	const result: UseMediaDevices = {
+		devices,
+		canSelectAudioOutput,
+		requestPermission,
+	};
+
+	return result;
 }

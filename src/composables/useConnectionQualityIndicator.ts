@@ -1,47 +1,46 @@
-import { useEnsureParticipant } from '@/context/participant.context';
-import { setupConnectionQualityIndicator } from '@livekit/components-core';
+import { log, setupConnectionQualityIndicator } from '@livekit/components-core';
 import { ConnectionQuality, type Participant } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-export type ConnectionQualityIndicatorProps = {
-  participant?: Participant;
-};
+import { useEnsureParticipant } from '@/context/participant.context';
 
-export type UseConnectionQualityIndicator = {
-  quality: Ref<ConnectionQuality>;
-};
+export interface ConnectionQualityIndicatorProps {
+	readonly participant?: Participant;
+}
+
+export interface UseConnectionQualityIndicator {
+	readonly quality: Ref<ConnectionQuality>;
+}
 
 export function useConnectionQualityIndicator(
-  props: ConnectionQualityIndicatorProps = {},
+	props: ConnectionQualityIndicatorProps = {},
 ): UseConnectionQualityIndicator {
-  const participant = useEnsureParticipant(props.participant);
-  const quality = ref<ConnectionQuality>(ConnectionQuality.Unknown);
+	const participant = useEnsureParticipant(props.participant);
 
-  const setup = computed<ReturnType<typeof setupConnectionQualityIndicator>>(() =>
-    setupConnectionQualityIndicator(participant.value),
-  );
+	const quality = ref<ConnectionQuality>(ConnectionQuality.Unknown);
 
-  watchEffect((onCleanup): void => {
-    const currentParticipant = participant.value;
-    if (!currentParticipant) {
-      return;
-    }
+	const setup = computed<ReturnType<typeof setupConnectionQualityIndicator>>(() => {
+		return setupConnectionQualityIndicator(participant.value);
+	});
 
-    const subscription = setup.value.connectionQualityObserver.subscribe({
-      next: (q: ConnectionQuality): void => {
-        quality.value = q;
-      },
-      error: (err: Error): void => {
-        console.error('Connection quality observer error:', err);
-      },
-    });
+	watchEffect((onCleanup): void => {
+		const subscription = setup.value.connectionQualityObserver.subscribe({
+			next: (q: ConnectionQuality): void => {
+				quality.value = q;
+			},
+			error: (err: unknown): void => {
+				log.error('Connection quality observer error:', err);
+			},
+		});
 
-    onCleanup((): void => {
-      subscription.unsubscribe();
-    });
-  });
+		onCleanup((): void => {
+			subscription.unsubscribe();
+		});
+	});
 
-  return {
-    quality,
-  };
+	const connectionQualityIndicator: UseConnectionQualityIndicator = {
+		quality,
+	};
+
+	return connectionQualityIndicator;
 }

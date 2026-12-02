@@ -4,15 +4,23 @@
   "description": "Vue 3 components and composables for building LiveKit video and audio apps.",
   "license": "MIT",
   "author": "Bence Markus",
-  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mrksbnc/livekit-vue.git"
   },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
   "sideEffects": [
     "**/*.css",
     "**/*.scss"
   ],
+  "main": "./dist/livekit-vue.cjs",
+  "module": "./dist/livekit-vue.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/livekit-vue.umd.js",
+  "jsdelivr": "./dist/livekit-vue.umd.js",
   "exports": {
     ".": {
       "import": {
@@ -27,14 +35,6 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
-  "main": "./dist/livekit-vue.cjs",
-  "module": "./dist/livekit-vue.js",
-  "types": "./dist/index.d.ts",
-  "unpkg": "./dist/livekit-vue.umd.js",
-  "jsdelivr": "./dist/livekit-vue.umd.js",
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "dev": "vite --config vite.playground.config.ts",
     "build": "run-s type-check build:clean",
@@ -42,17 +42,14 @@
     "preview": "vite preview --config vite.playground.config.ts",
     "test:unit": "vitest --coverage",
     "type-check": "vue-tsc --build --force",
-    "lint:oxlint": "oxlint . --fix -D correctness --ignore-path .gitignore",
-    "lint:eslint": "eslint . --fix",
-    "lint": "run-s lint:*",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
     "preinstall": "npx only-allow pnpm",
-    "format": "prettier --write src/ playground/",
-    "format:check": "prettier --check src/ playground/",
-    "prepublishOnly": "pnpm run build"
-  },
-  "peerDependencies": {
-    "livekit-client": "^2.26.0",
-    "vue": "^3.5.0"
+    "prepublishOnly": "pnpm run build",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "test": "vitest run",
+    "check": "run-s fmt:check lint type-check test build:clean",
+    "lint:fix": "oxlint --type-aware --fix"
   },
   "dependencies": {
     "@livekit/components-core": "^0.12.17",
@@ -67,21 +64,14 @@
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vitest/coverage-v8": "5.1.2",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "@vue/eslint-config-prettier": "^10.2.0",
-    "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.16.0",
-    "eslint-plugin-oxlint": "^1.96.0",
-    "eslint-plugin-vue": "~10.13.0",
-    "jiti": "^2.7.0",
     "jsdom": "^31.0.1",
     "livekit-client": "^2.26.0",
     "npm-run-all2": "^9.1.0",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "prettier": "3.10.1",
-    "prettier-plugin-organize-imports": "^4.3.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "sass-embedded": "^1.108.2",
     "typescript": "6.0.3",
     "vite": "^8.4.0",
@@ -91,8 +81,12 @@
     "vue": "^3.5.46",
     "vue-tsc": "^3.3.14"
   },
-  "packageManager": "pnpm@12.25.1",
+  "peerDependencies": {
+    "livekit-client": "^2.26.0",
+    "vue": "^3.5.0"
+  },
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "packageManager": "pnpm@12.25.1"
 }

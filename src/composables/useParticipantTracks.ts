@@ -1,56 +1,68 @@
-import { useMaybeParticipantContext } from '@/context/participant.context';
-import { useMaybeRoomContext } from '@/context/room.context';
-import { participantTracksObservable, type TrackReference } from '@livekit/components-core';
+import { log, participantTracksObservable, type TrackReference } from '@livekit/components-core';
 import type { Participant, Track } from 'livekit-client';
 import { computed, shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-export type UseParticipantTracksProps = {
-  sources: Track.Source[];
-  participantIdentity?: string;
-  participant?: Participant;
-};
+import { useMaybeParticipantContext } from '@/context/participant.context';
+import { useMaybeRoomContext } from '@/context/room.context';
 
-export type UseParticipantTracks = {
-  trackReferences: ShallowRef<TrackReference[]>;
-};
+export interface UseParticipantTracksProps {
+	readonly sources: Track.Source[];
+	readonly participantIdentity?: string;
+	readonly participant?: Participant;
+}
+
+export interface UseParticipantTracks {
+	readonly trackReferences: ShallowRef<TrackReference[]>;
+}
 
 export function useParticipantTracks(props: UseParticipantTracksProps): UseParticipantTracks {
-  const room = useMaybeRoomContext();
-  const participantContext = useMaybeParticipantContext();
-  const trackReferences = shallowRef<TrackReference[]>([]);
+	const room = useMaybeRoomContext();
+	const participantContext = useMaybeParticipantContext();
+	const trackReferences = shallowRef<TrackReference[]>([]);
 
-  const participant = computed<Participant | undefined>(() => {
-    if (props.participant) {
-      return props.participant;
-    }
-    if (props.participantIdentity && room?.value) {
-      return room.value.getParticipantByIdentity(props.participantIdentity);
-    }
-    return participantContext?.value;
-  });
+	const participant = computed<Participant | undefined>(() => {
+		if (props.participant !== undefined) {
+			return props.participant;
+		}
 
-  watchEffect((onCleanup) => {
-    if (!participant.value) {
-      trackReferences.value = [];
-      return;
-    }
+		if (
+			props.participantIdentity !== undefined &&
+			props.participantIdentity !== '' &&
+			room !== undefined
+		) {
+			return room.value.getParticipantByIdentity(props.participantIdentity);
+		}
 
-    const observable = participantTracksObservable(participant.value, {
-      sources: props.sources,
-    });
+		return participantContext?.value;
+	});
 
-    const subscription = observable.subscribe({
-      next: (tracks) => {
-        trackReferences.value = tracks;
-      },
-      error: (err) => {
-        console.error('Error in participant tracks observable:', err);
-        trackReferences.value = [];
-      },
-    });
+	watchEffect((onCleanup) => {
+		if (participant.value === undefined) {
+			trackReferences.value = [];
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+			return;
+		}
 
-  return { trackReferences };
+		const subscription = participantTracksObservable(participant.value, {
+			sources: props.sources,
+		}).subscribe({
+			next: (tracks) => {
+				trackReferences.value = tracks;
+			},
+			error: (error: unknown) => {
+				log.error('Error in participant tracks observable:', error);
+				trackReferences.value = [];
+			},
+		});
+
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
+
+	const result: UseParticipantTracks = {
+		trackReferences,
+	};
+
+	return result;
 }

@@ -20,10 +20,16 @@ After this, you can use the components like any other after importing them.
 
 ```html
 <template>
-  <lk-room :token="token" :server-url="serverUrl" />
+    <lk-room
+        :token="token"
+        :server-url="serverUrl"
+    />
 </template>
 
-<script setup lang="ts">
-  import { LkRoom } from '@mrksbnc/livekit-vue';
+<script
+    setup
+    lang="ts"
+>
+    import { LkRoom } from '@mrksbnc/livekit-vue';
 </script>
 ```

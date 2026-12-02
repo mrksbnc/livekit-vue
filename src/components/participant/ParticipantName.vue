@@ -1,23 +1,36 @@
-<script setup lang="ts">
-import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-import { useParticipantInfo } from '@/composables/useParticipantInfo';
-import type { Participant } from 'livekit-client';
-import { computed } from 'vue';
-
-export type ParticipantNameProps = LkStyleProps & {
-  /** The participant to name. Defaults to the participant from the context. */
-  participant?: Participant;
-};
-
-const props = defineProps<ParticipantNameProps>();
-
-defineSlots<{ default?: () => unknown }>();
-
-const { info } = useParticipantInfo({ participant: props.participant });
-const name = computed<string>(() => info.value?.name || info.value?.identity || '');
-const styleAttrs = useStyleAttrs(props, () => ['lk-participant-name']);
-</script>
-
 <template>
-  <span v-bind="styleAttrs" :data-lk-participant-name="info?.name">{{ name }}<slot /></span>
+	<span
+		v-bind="styleAttrs"
+		:data-lk-participant-name="info?.name"
+		>{{ name }}<slot
+	/></span>
 </template>
+
+<script setup lang="ts">
+	import type { Participant } from 'livekit-client';
+	import { computed } from 'vue';
+
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useParticipantInfo } from '@/composables/useParticipantInfo';
+
+	export interface ParticipantNameProps extends LkStyleProps {
+		participant?: Participant;
+	}
+
+	const props = defineProps<ParticipantNameProps>();
+
+	defineSlots<{ default?: () => unknown }>();
+
+	const { info } = useParticipantInfo({ participant: props.participant });
+	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-name']);
+
+	const name = computed<string>(() => {
+		const participantName = info.value?.name;
+
+		if (participantName !== undefined && participantName !== '') {
+			return participantName;
+		}
+
+		return info.value?.identity ?? '';
+	});
+</script>

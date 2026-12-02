@@ -1,57 +1,72 @@
-import { useMaybeParticipantContext } from '@/context';
-import { participantInfoObserver } from '@livekit/components-core';
+import { log, participantInfoObserver } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { ref, shallowRef, watchEffect, type Ref } from 'vue';
 
-export type UseParticipantInfoProps = {
-  participant?: Participant;
-};
+import { useMaybeParticipantContext } from '@/context';
 
-export type ParticipantInfo = {
-  name: string | undefined;
-  identity: string;
-  metadata: string | undefined;
-};
+export interface UseParticipantInfoProps {
+	readonly participant?: Participant;
+}
 
-export type UseParticipantInfo = {
-  info: Ref<ParticipantInfo | undefined>;
-};
+export interface ParticipantInfo {
+	readonly name: string | undefined;
+	readonly identity: string;
+	readonly metadata: string | undefined;
+}
+
+export interface UseParticipantInfo {
+	readonly info: Ref<ParticipantInfo | undefined>;
+}
+
+function getParticipantInfo(participant: Participant | undefined): ParticipantInfo | undefined {
+	if (participant === undefined) {
+		return undefined;
+	}
+
+	const info: ParticipantInfo = {
+		name: participant.name,
+		identity: participant.identity,
+		metadata: participant.metadata,
+	};
+
+	return info;
+}
 
 export function useParticipantInfo(props: UseParticipantInfoProps = {}): UseParticipantInfo {
-  const contextParticipant = useMaybeParticipantContext();
-  const participant = props.participant ? shallowRef(props.participant) : contextParticipant;
+	const contextParticipant = useMaybeParticipantContext();
+	const participant =
+		props.participant === undefined ? contextParticipant : shallowRef(props.participant);
 
-  const info = ref<ParticipantInfo | undefined>(
-    participant?.value
-      ? {
-          name: participant.value.name,
-          identity: participant.value.identity,
-          metadata: participant.value.metadata,
-        }
-      : undefined,
-  );
+	const info = ref<ParticipantInfo | undefined>(getParticipantInfo(participant?.value));
 
-  watchEffect((onCleanup) => {
-    if (!participant?.value) {
-      return;
-    }
+	watchEffect((onCleanup) => {
+		if (participant === undefined) {
+			return;
+		}
 
-    const observer = participantInfoObserver(participant.value);
-    if (!observer) {
-      return;
-    }
+		const observer = participantInfoObserver(participant.value);
 
-    const subscription = observer.subscribe({
-      next: (newInfo) => {
-        info.value = newInfo;
-      },
-      error: (err) => {
-        console.error('Error in participant info observer:', err);
-      },
-    });
+		if (observer === undefined) {
+			return;
+		}
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+		const subscription = observer.subscribe({
+			next: (newInfo) => {
+				info.value = newInfo;
+			},
+			error: (error: unknown) => {
+				log.error('Error in participant info observer:', error);
+			},
+		});
 
-  return { info };
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
+
+	const result: UseParticipantInfo = {
+		info,
+	};
+
+	return result;
 }

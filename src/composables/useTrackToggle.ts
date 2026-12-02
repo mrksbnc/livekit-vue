@@ -1,168 +1,163 @@
-import { useMaybeRoomContext } from '@/context/room.context';
 import {
-  setupManualToggle,
-  setupMediaToggle,
-  type CaptureOptionsBySource,
-  type ToggleSource,
+	log,
+	setupManualToggle,
+	setupMediaToggle,
+	type CaptureOptionsBySource,
+	type ToggleSource,
 } from '@livekit/components-core';
 import type {
-  AudioCaptureOptions,
-  LocalTrackPublication,
-  ScreenShareCaptureOptions,
-  TrackPublishOptions,
-  VideoCaptureOptions,
+	AudioCaptureOptions,
+	LocalTrackPublication,
+	ScreenShareCaptureOptions,
+	TrackPublishOptions,
+	VideoCaptureOptions,
 } from 'livekit-client';
 import { computed, ref, watchEffect, type ComputedRef, type Ref } from 'vue';
 
-export type UseTrackToggleProps = {
-  source: ToggleSource;
-  initialState?: boolean;
-  captureOptions?: CaptureOptionsBySource<ToggleSource>;
-  publishOptions?: TrackPublishOptions;
-  onChange?: (enabled: boolean, isUserInitiated: boolean) => void;
-  onDeviceError?: (error: Error | unknown) => void;
-  customOnClickHandler?: (evt: MouseEvent) => void;
-};
+import { useMaybeRoomContext } from '@/context/room.context';
 
-export type ToggleButtonAttributes = {
-  'aria-pressed': boolean;
-  'data-lk-source': ToggleSource;
-  'data-lk-enabled': boolean;
-};
+export interface UseTrackToggleProps {
+	readonly source: ToggleSource;
+	readonly initialState?: boolean;
+	readonly captureOptions?: CaptureOptionsBySource<ToggleSource>;
+	readonly publishOptions?: TrackPublishOptions;
+	readonly onChange?: (enabled: boolean, isUserInitiated: boolean) => void;
+	readonly onDeviceError?: (error: unknown) => void;
+	readonly customOnClickHandler?: (evt: MouseEvent) => void;
+}
+
+export interface ToggleButtonAttributes {
+	readonly 'aria-pressed': boolean;
+	readonly 'data-lk-source': ToggleSource;
+	readonly 'data-lk-enabled': boolean;
+}
 
 export type ToggleFunction = (
-  forceState?: boolean,
-  captureOptions?: VideoCaptureOptions | AudioCaptureOptions | ScreenShareCaptureOptions,
+	forceState?: boolean,
+	captureOptions?: VideoCaptureOptions | AudioCaptureOptions | ScreenShareCaptureOptions,
 ) => Promise<boolean | undefined | void>;
 
-export type UseTrackToggle = {
-  toggle?: ToggleFunction;
-  enabled: Ref<boolean>;
-  pending: Ref<boolean>;
-  track: ComputedRef<LocalTrackPublication | undefined>;
-  attributes: ComputedRef<ToggleButtonAttributes>;
-  disabled: ComputedRef<boolean>;
-  onClick: (evt: MouseEvent) => void;
-};
+export interface UseTrackToggle {
+	readonly toggle?: ToggleFunction;
+	readonly enabled: Ref<boolean>;
+	readonly pending: Ref<boolean>;
+	readonly track: ComputedRef<LocalTrackPublication | undefined>;
+	readonly attributes: ComputedRef<ToggleButtonAttributes>;
+	readonly disabled: ComputedRef<boolean>;
+	readonly onClick: (evt: MouseEvent) => void;
+}
+
+type MediaToggle = ReturnType<typeof setupMediaToggle | typeof setupManualToggle>;
 
 export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
-  const room = useMaybeRoomContext();
+	const room = useMaybeRoomContext();
 
-  const enabled = ref<boolean>(props.initialState ?? false);
-  const pending = ref<boolean>(false);
-  const userInteraction = ref<boolean>(false);
+	const enabled = ref<boolean>(props.initialState ?? false);
+	const pending = ref<boolean>(false);
+	const userInteraction = ref<boolean>(false);
 
-  const track = computed<LocalTrackPublication | undefined>(() =>
-    room?.value?.localParticipant?.getTrackPublication(props.source),
-  );
+	const track = computed<LocalTrackPublication | undefined>(() => {
+		return room?.value.localParticipant.getTrackPublication(props.source);
+	});
 
-  const mediaToggle = computed<ReturnType<typeof setupMediaToggle | typeof setupManualToggle>>(
-    () => {
-      if (!room?.value) {
-        return setupManualToggle();
-      }
+	const mediaToggle = computed<MediaToggle>(() => {
+		if (room === undefined) {
+			return setupManualToggle();
+		}
 
-      try {
-        return setupMediaToggle(
-          props.source,
-          room.value,
-          props.captureOptions,
-          props.publishOptions,
-          props.onDeviceError,
-        );
-      } catch (error) {
-        console.error('Failed to set up media toggle:', error);
-        return setupManualToggle();
-      }
-    },
-  );
+		try {
+			return setupMediaToggle(
+				props.source,
+				room.value,
+				props.captureOptions,
+				props.publishOptions,
+				props.onDeviceError,
+			);
+		} catch (error) {
+			log.error('Failed to set up media toggle:', error);
 
-  const attributes = computed<ToggleButtonAttributes>(() => ({
-    'aria-pressed': enabled.value,
-    'data-lk-source': props.source,
-    'data-lk-enabled': enabled.value,
-  }));
+			return setupManualToggle();
+		}
+	});
 
-  const disabled = computed<boolean>(() => pending.value);
+	const attributes = computed<ToggleButtonAttributes>(() => {
+		return {
+			'aria-pressed': enabled.value,
+			'data-lk-source': props.source,
+			'data-lk-enabled': enabled.value,
+		};
+	});
 
-  function onClick(evt: MouseEvent): void {
-    userInteraction.value = true;
+	const disabled = computed<boolean>(() => {
+		return pending.value;
+	});
 
-    if (mediaToggle.value.toggle) {
-      mediaToggle.value.toggle().catch((error) => {
-        console.error('Failed to toggle track:', error);
-        userInteraction.value = false;
-      });
-    }
+	function onClick(evt: MouseEvent): void {
+		userInteraction.value = true;
 
-    if (props.customOnClickHandler) {
-      props.customOnClickHandler(evt);
-    }
-  }
+		mediaToggle.value.toggle().catch((error: unknown) => {
+			log.error('Failed to toggle track:', error);
+			userInteraction.value = false;
+		});
 
-  watchEffect((onCleanup) => {
-    const toggleObserver = mediaToggle.value.enabledObserver;
-    if (!toggleObserver) {
-      return;
-    }
+		props.customOnClickHandler?.(evt);
+	}
 
-    const subscription = toggleObserver.subscribe({
-      next: (value) => {
-        enabled.value = value;
+	watchEffect((onCleanup) => {
+		const subscription = mediaToggle.value.enabledObserver.subscribe({
+			next: (value) => {
+				enabled.value = value;
 
-        if (props.onChange) {
-          props.onChange(value, userInteraction.value);
-          userInteraction.value = false;
-        }
-      },
-      error: (err) => {
-        console.error('Error in enabled state observer:', err);
-      },
-    });
+				if (props.onChange !== undefined) {
+					props.onChange(value, userInteraction.value);
+					userInteraction.value = false;
+				}
+			},
+			error: (error: unknown) => {
+				log.error('Error in enabled state observer:', error);
+			},
+		});
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-  watchEffect((onCleanup) => {
-    const pendingObserver = mediaToggle.value.pendingObserver;
-    if (!pendingObserver) {
-      return;
-    }
+	watchEffect((onCleanup) => {
+		const subscription = mediaToggle.value.pendingObserver.subscribe({
+			next: (value) => {
+				pending.value = value;
+			},
+			error: (error: unknown) => {
+				log.error('Error in pending state observer:', error);
+			},
+		});
 
-    const subscription = pendingObserver.subscribe({
-      next: (value) => {
-        pending.value = value;
-      },
-      error: (err) => {
-        console.error('Error in pending state observer:', err);
-      },
-    });
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+	watchEffect(() => {
+		if (props.initialState === undefined) {
+			return;
+		}
 
-  watchEffect(() => {
-    if (props.initialState === undefined || !mediaToggle.value.toggle) {
-      return;
-    }
+		mediaToggle.value.toggle(props.initialState).catch((error: unknown) => {
+			log.error('Failed to set initial state:', error);
+			userInteraction.value = false;
+		});
+	});
 
-    try {
-      mediaToggle.value.toggle(props.initialState).catch((error) => {
-        console.error('Failed to set initial state:', error);
-        userInteraction.value = false;
-      });
-    } catch (error) {
-      console.error('Error setting initial state:', error);
-    }
-  });
+	const result: UseTrackToggle = {
+		toggle: mediaToggle.value.toggle,
+		enabled,
+		pending,
+		track,
+		attributes,
+		onClick,
+		disabled,
+	};
 
-  return {
-    toggle: mediaToggle.value.toggle,
-    enabled,
-    pending,
-    track,
-    attributes,
-    onClick,
-    disabled,
-  };
+	return result;
 }

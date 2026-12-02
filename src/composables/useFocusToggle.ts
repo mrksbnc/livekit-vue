@@ -1,51 +1,57 @@
-import { useMaybeLayoutContext } from '@/context/layout.context';
-import { useEnsureTrackRef } from '@/context/track_reference.context';
 import { isTrackReferencePinned, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { computed, type ComputedRef } from 'vue';
 
-export type FocusToggleAttributes = {
-  'data-lk-toggle-focused'?: boolean;
-};
+import { useMaybeLayoutContext } from '@/context/layout.context';
+import { useEnsureTrackRef } from '@/context/track-reference.context';
 
-export type FocusToggleProps = {
-  trackRef?: TrackReferenceOrPlaceholder;
-};
+export interface FocusToggleAttributes {
+	readonly 'data-lk-toggle-focused'?: boolean;
+}
 
-export type UseFocusToggle = {
-  inFocus: ComputedRef<boolean>;
-  attributes: ComputedRef<FocusToggleAttributes>;
-  onClick: () => void;
-};
+export interface FocusToggleProps {
+	readonly trackRef?: TrackReferenceOrPlaceholder;
+}
+
+export interface UseFocusToggle {
+	readonly inFocus: ComputedRef<boolean>;
+	readonly attributes: ComputedRef<FocusToggleAttributes>;
+	readonly onClick: () => void;
+}
 
 export function useFocusToggle(props: FocusToggleProps): UseFocusToggle {
-  const trackReference = useEnsureTrackRef(props.trackRef);
-  const layoutContext = useMaybeLayoutContext();
+	const trackReference = useEnsureTrackRef(props.trackRef);
+	const layoutContext = useMaybeLayoutContext();
 
-  const inFocus = computed<boolean>(() => {
-    const pinState = layoutContext?.value?.pin.state.value;
-    return isTrackReferencePinned(trackReference.value, pinState);
-  });
+	const inFocus = computed<boolean>(() => {
+		const pinState = layoutContext?.value.pin.state.value;
 
-  const attributes = computed<FocusToggleAttributes>(() => ({
-    'data-lk-toggle-focused': inFocus.value,
-  }));
+		return isTrackReferencePinned(trackReference.value, pinState);
+	});
 
-  function onClick(): void {
-    if (inFocus.value) {
-      layoutContext?.value?.pin.dispatch({
-        msg: 'clear_pin',
-      });
-    } else {
-      layoutContext?.value?.pin.dispatch({
-        msg: 'set_pin',
-        trackReference: trackReference.value,
-      });
-    }
-  }
+	const attributes = computed<FocusToggleAttributes>(() => {
+		return {
+			'data-lk-toggle-focused': inFocus.value,
+		};
+	});
 
-  return {
-    inFocus,
-    attributes,
-    onClick,
-  };
+	function onClick(): void {
+		if (inFocus.value) {
+			layoutContext?.value.pin.dispatch({
+				msg: 'clear_pin',
+			});
+		} else {
+			layoutContext?.value.pin.dispatch({
+				msg: 'set_pin',
+				trackReference: trackReference.value,
+			});
+		}
+	}
+
+	const focusToggle: UseFocusToggle = {
+		inFocus,
+		attributes,
+		onClick,
+	};
+
+	return focusToggle;
 }

@@ -1,114 +1,132 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import {
-  computed,
-  ref,
-  toValue,
-  watchEffect,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  type Ref,
+	computed,
+	ref,
+	toValue,
+	watchEffect,
+	type ComputedRef,
+	type MaybeRefOrGetter,
+	type Ref,
 } from 'vue';
+
 import { useVisualStableUpdate, type UseVisualStableUpdateProps } from './useVisualStableUpdate';
 
-export type UsePaginationOptions = {
-  customSortFunction?: UseVisualStableUpdateProps['customSortFunction'];
-  /**
-   * Initial page to show (defaults to 1)
-   */
-  initialPage?: number;
-};
-
-export enum PaginationDirection {
-  Next = 'next',
-  Previous = 'previous',
+export interface UsePaginationOptions {
+	readonly customSortFunction?: UseVisualStableUpdateProps['customSortFunction'];
+	readonly initialPage?: number;
 }
 
-export type UsePagination = {
-  totalPageCount: Ref<number>;
-  firstItemIndex: Ref<number>;
-  lastItemIndex: Ref<number>;
-  tracks: ComputedRef<TrackReferenceOrPlaceholder[]>;
-  currentPage: Ref<number>;
-  nextPage: () => void;
-  prevPage: () => void;
-  setPage: (num: number) => void;
-  hasNextPage: ComputedRef<boolean>;
-  hasPrevPage: ComputedRef<boolean>;
-  totalItems: ComputedRef<number>;
-};
+export type PaginationDirection = (typeof PAGINATION_DIRECTION)[keyof typeof PAGINATION_DIRECTION];
+
+export interface UsePagination {
+	readonly totalPageCount: Ref<number>;
+	readonly firstItemIndex: Ref<number>;
+	readonly lastItemIndex: Ref<number>;
+	readonly tracks: ComputedRef<TrackReferenceOrPlaceholder[]>;
+	readonly currentPage: Ref<number>;
+	readonly nextPage: () => void;
+	readonly prevPage: () => void;
+	readonly setPage: (num: number) => void;
+	readonly hasNextPage: ComputedRef<boolean>;
+	readonly hasPrevPage: ComputedRef<boolean>;
+	readonly totalItems: ComputedRef<number>;
+}
+
+export const PAGINATION_DIRECTION = {
+	NEXT: 'next',
+	PREVIOUS: 'previous',
+} as const;
 
 export function usePagination(
-  itemPerPage: MaybeRefOrGetter<number>,
-  trackReferences: MaybeRefOrGetter<TrackReferenceOrPlaceholder[]>,
-  options: UsePaginationOptions = {},
+	itemPerPage: MaybeRefOrGetter<number>,
+	trackReferences: MaybeRefOrGetter<TrackReferenceOrPlaceholder[]>,
+	options: UsePaginationOptions = {},
 ): UsePagination {
-  const perPage = computed<number>(() => Math.max(1, toValue(itemPerPage)));
+	const perPage = computed<number>(() => {
+		return Math.max(1, toValue(itemPerPage));
+	});
 
-  const currentPage = ref<number>(options.initialPage ? Math.max(1, options.initialPage) : 1);
+	const currentPage = ref<number>(Math.max(1, options.initialPage ?? 1));
 
-  const getTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() =>
-    toValue(trackReferences),
-  );
+	const getTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() => {
+		return toValue(trackReferences);
+	});
 
-  const totalItems = computed<number>(() => getTrackReferences.value.length);
-  const totalPageCount = computed<number>(() =>
-    Math.max(Math.ceil(totalItems.value / perPage.value), 1),
-  );
-  const lastItemIndex = computed<number>(() =>
-    Math.min(currentPage.value * perPage.value, totalItems.value),
-  );
-  const firstItemIndex = computed<number>(() => Math.max(0, lastItemIndex.value - perPage.value));
-  const hasNextPage = computed<boolean>(() => currentPage.value < totalPageCount.value);
-  const hasPrevPage = computed<boolean>(() => currentPage.value > 1);
+	const totalItems = computed<number>(() => {
+		return getTrackReferences.value.length;
+	});
 
-  const tracksOnPage = computed<TrackReferenceOrPlaceholder[]>(() => {
-    return updatedTrackReferences.value.slice(firstItemIndex.value, lastItemIndex.value);
-  });
+	const totalPageCount = computed<number>(() => {
+		return Math.max(Math.ceil(totalItems.value / perPage.value), 1);
+	});
 
-  watchEffect(() => {
-    const maxPage = totalPageCount.value;
-    if (currentPage.value > maxPage) {
-      currentPage.value = maxPage;
-    } else if (currentPage.value < 1) {
-      currentPage.value = 1;
-    }
-  });
+	const lastItemIndex = computed<number>(() => {
+		return Math.min(currentPage.value * perPage.value, totalItems.value);
+	});
 
-  const nextPage = (): void => {
-    if (hasNextPage.value) {
-      currentPage.value += 1;
-    }
-  };
+	const firstItemIndex = computed<number>(() => {
+		return Math.max(0, lastItemIndex.value - perPage.value);
+	});
 
-  const prevPage = (): void => {
-    if (hasPrevPage.value) {
-      currentPage.value -= 1;
-    }
-  };
+	const hasNextPage = computed<boolean>(() => {
+		return currentPage.value < totalPageCount.value;
+	});
 
-  const setPage = (num: number): void => {
-    currentPage.value = Math.min(Math.max(1, num), totalPageCount.value);
-  };
+	const hasPrevPage = computed<boolean>(() => {
+		return currentPage.value > 1;
+	});
 
-  const { updatedTrackReferences } = useVisualStableUpdate({
-    trackReferences: getTrackReferences,
-    get maxItemsOnPage() {
-      return perPage.value;
-    },
-    customSortFunction: options.customSortFunction,
-  });
+	const { updatedTrackReferences } = useVisualStableUpdate({
+		trackReferences: getTrackReferences,
+		get maxItemsOnPage() {
+			return perPage.value;
+		},
+		customSortFunction: options.customSortFunction,
+	});
 
-  return {
-    totalPageCount,
-    nextPage,
-    prevPage,
-    setPage,
-    firstItemIndex,
-    lastItemIndex,
-    tracks: tracksOnPage,
-    currentPage,
-    hasNextPage,
-    hasPrevPage,
-    totalItems,
-  };
+	const tracksOnPage = computed<TrackReferenceOrPlaceholder[]>(() => {
+		return updatedTrackReferences.value.slice(firstItemIndex.value, lastItemIndex.value);
+	});
+
+	watchEffect(() => {
+		const maxPage = totalPageCount.value;
+
+		if (currentPage.value > maxPage) {
+			currentPage.value = maxPage;
+		} else if (currentPage.value < 1) {
+			currentPage.value = 1;
+		}
+	});
+
+	function nextPage(): void {
+		if (hasNextPage.value) {
+			currentPage.value += 1;
+		}
+	}
+
+	function prevPage(): void {
+		if (hasPrevPage.value) {
+			currentPage.value -= 1;
+		}
+	}
+
+	function setPage(num: number): void {
+		currentPage.value = Math.min(Math.max(1, num), totalPageCount.value);
+	}
+
+	const result: UsePagination = {
+		totalPageCount,
+		nextPage,
+		prevPage,
+		setPage,
+		firstItemIndex,
+		lastItemIndex,
+		tracks: tracksOnPage,
+		currentPage,
+		hasNextPage,
+		hasPrevPage,
+		totalItems,
+	};
+
+	return result;
 }

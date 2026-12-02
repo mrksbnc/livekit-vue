@@ -1,52 +1,52 @@
-import { useEnsureRoomContext } from '@/context/room.context';
-import { setupStartVideo } from '@livekit/components-core';
+import { log, setupStartVideo } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-export type UseStartVideoProps = {
-  room?: Room;
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseStartVideo = {
-  canPlayVideo: Ref<boolean>;
-  onClick: () => Promise<void>;
-};
+export interface UseStartVideoProps {
+	readonly room?: Room;
+}
+
+export interface UseStartVideo {
+	readonly canPlayVideo: Ref<boolean>;
+	readonly onClick: () => Promise<void>;
+}
 
 export function useStartVideo(props: UseStartVideoProps = {}): UseStartVideo {
-  const roomEnsured = useEnsureRoomContext(props.room);
+	const roomEnsured = useEnsureRoomContext(props.room);
 
-  const canPlayVideo = ref<boolean>(roomEnsured.value?.canPlaybackVideo ?? false);
+	const canPlayVideo = ref<boolean>(roomEnsured.value.canPlaybackVideo);
 
-  const setupStartVideoResult = computed<ReturnType<typeof setupStartVideo>>(() =>
-    setupStartVideo(),
-  );
+	const setupStartVideoResult = computed<ReturnType<typeof setupStartVideo>>(() => {
+		return setupStartVideo();
+	});
 
-  watchEffect((onCleanup) => {
-    if (!roomEnsured.value) {
-      return;
-    }
+	watchEffect((onCleanup) => {
+		const subscription = setupStartVideoResult.value
+			.roomVideoPlaybackAllowedObservable(roomEnsured.value)
+			.subscribe({
+				next: (evt) => {
+					canPlayVideo.value = evt.canPlayVideo;
+				},
+				error: (error: unknown) => {
+					log.error('Error in room video playback allowed observer:', error);
+				},
+			});
 
-    const observable = setupStartVideoResult.value.roomVideoPlaybackAllowedObservable(
-      roomEnsured.value,
-    );
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    const subscription = observable.subscribe({
-      next: (evt) => {
-        canPlayVideo.value = evt.canPlayVideo;
-      },
-      error: (err) => {
-        console.error('Error in room video playback allowed observer:', err);
-      },
-    });
+	async function onClick(): Promise<void> {
+		await setupStartVideoResult.value.handleStartVideoPlayback(roomEnsured.value);
+	}
 
-    onCleanup(() => subscription.unsubscribe());
-  });
+	const result: UseStartVideo = {
+		canPlayVideo,
+		onClick,
+	};
 
-  async function onClick(): Promise<void> {
-    if (roomEnsured.value) {
-      await setupStartVideoResult.value.handleStartVideoPlayback(roomEnsured.value);
-    }
-  }
-
-  return { canPlayVideo, onClick };
+	return result;
 }

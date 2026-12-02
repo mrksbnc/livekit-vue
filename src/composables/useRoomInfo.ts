@@ -1,47 +1,48 @@
-import { useEnsureRoomContext } from '@/context/room.context';
-import { roomInfoObserver } from '@livekit/components-core';
+import { log, roomInfoObserver } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { ref, watchEffect, type Ref } from 'vue';
 
-export type UseRoomInfoProps = {
-  room?: Room;
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type RoomInfo = {
-  name: string;
-  metadata: string | undefined;
-};
+export interface UseRoomInfoProps {
+	readonly room?: Room;
+}
 
-export type UseRoomInfo = {
-  info: Ref<RoomInfo>;
-};
+export interface RoomInfo {
+	readonly name: string;
+	readonly metadata: string | undefined;
+}
+
+export interface UseRoomInfo {
+	readonly info: Ref<RoomInfo>;
+}
 
 export function useRoomInfo(props: UseRoomInfoProps = {}): UseRoomInfo {
-  const room = useEnsureRoomContext(props.room);
+	const room = useEnsureRoomContext(props.room);
 
-  const info = ref<RoomInfo>({
-    name: room.value?.name ?? '',
-    metadata: room.value?.metadata,
-  });
+	const info = ref<RoomInfo>({
+		name: room.value.name,
+		metadata: room.value.metadata,
+	});
 
-  watchEffect((onCleanup) => {
-    if (!room.value) {
-      return;
-    }
+	watchEffect((onCleanup) => {
+		const subscription = roomInfoObserver(room.value).subscribe({
+			next: (roomInfo) => {
+				info.value = roomInfo;
+			},
+			error: (error: unknown) => {
+				log.error('Error in room info observer:', error);
+			},
+		});
 
-    const observable = roomInfoObserver(room.value);
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    const subscription = observable.subscribe({
-      next: (roomInfo) => {
-        info.value = roomInfo;
-      },
-      error: (err) => {
-        console.error('Error in room info observer:', err);
-      },
-    });
+	const result: UseRoomInfo = {
+		info,
+	};
 
-    onCleanup(() => subscription.unsubscribe());
-  });
-
-  return { info };
+	return result;
 }

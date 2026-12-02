@@ -1,60 +1,54 @@
-import { useEnsureRoomContext } from '@/context/room.context';
-import { roomAudioPlaybackAllowedObservable } from '@livekit/components-core';
+import { log, roomAudioPlaybackAllowedObservable } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-export type UseAudioPlayback = {
-  canPlayAudio: Ref<boolean>;
-  startAudio: () => Promise<void>;
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseAudioPlaybackProps = {
-  room?: Room;
-};
+export interface UseAudioPlayback {
+	readonly canPlayAudio: Ref<boolean>;
+	readonly startAudio: () => Promise<void>;
+}
+
+export interface UseAudioPlaybackProps {
+	readonly room?: Room;
+}
 
 export function useAudioPlayback(props: UseAudioPlaybackProps): UseAudioPlayback {
-  const roomEnsured = useEnsureRoomContext(props.room);
+	const roomEnsured = useEnsureRoomContext(props.room);
 
-  const canPlayAudio = ref<boolean>(roomEnsured.value?.canPlaybackAudio ?? false);
+	const canPlayAudio = ref<boolean>(roomEnsured.value.canPlaybackAudio);
 
-  const observable = computed<ReturnType<typeof roomAudioPlaybackAllowedObservable> | null>(() =>
-    roomEnsured.value ? roomAudioPlaybackAllowedObservable(roomEnsured.value) : null,
-  );
+	const observable = computed<ReturnType<typeof roomAudioPlaybackAllowedObservable>>(() => {
+		return roomAudioPlaybackAllowedObservable(roomEnsured.value);
+	});
 
-  const startAudio = async (): Promise<void> => {
-    if (!roomEnsured.value) {
-      return;
-    }
+	async function startAudio(): Promise<void> {
+		try {
+			await roomEnsured.value.startAudio();
+		} catch (error) {
+			log.error('Failed to start audio playback:', error);
+		}
+	}
 
-    try {
-      await roomEnsured.value.startAudio();
-    } catch (error) {
-      console.error('Failed to start audio playback:', error);
-    }
-  };
+	watchEffect((onCleanup) => {
+		const subscription = observable.value.subscribe({
+			next: (evt) => {
+				canPlayAudio.value = evt.canPlayAudio;
+			},
+			error: (err: unknown) => {
+				log.error('Audio playback observable error:', err);
+			},
+		});
 
-  watchEffect((onCleanup) => {
-    const currentObservable = observable.value;
-    if (!currentObservable) {
-      return;
-    }
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
+	});
 
-    const subscription = currentObservable.subscribe({
-      next: (evt) => {
-        canPlayAudio.value = evt.canPlayAudio;
-      },
-      error: (err) => {
-        console.error('Audio playback observable error:', err);
-      },
-    });
+	const audioPlayback: UseAudioPlayback = {
+		canPlayAudio,
+		startAudio,
+	};
 
-    onCleanup(() => {
-      subscription.unsubscribe();
-    });
-  });
-
-  return {
-    canPlayAudio,
-    startAudio,
-  };
+	return audioPlayback;
 }

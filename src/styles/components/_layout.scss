@@ -1,80 +1,76 @@
-// Layouts: the grid, the focus layout and the carousel.
-//
-// `--lk-grid-gap` sets the space between tiles in every layout. It defaults to `--lk-gap`.
-
 :where(.lk-grid-layout) {
-  --lk-col-count: 1;
-  --lk-row-count: 1;
+	--lk-col-count: 1;
+	--lk-row-count: 1;
 
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--lk-col-count), minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: var(--lk-grid-gap, var(--lk-gap));
-  inline-size: 100%;
-  block-size: 100%;
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  padding: var(--lk-grid-gap, var(--lk-gap));
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(var(--lk-col-count), minmax(0, 1fr));
+	grid-auto-rows: minmax(0, 1fr);
+	gap: var(--lk-grid-gap, var(--lk-gap));
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	padding: var(--lk-grid-gap, var(--lk-gap));
 }
 
 :where(.lk-grid-layout[data-lk-pagination='true']) {
-  padding-block-end: calc(var(--lk-grid-gap, var(--lk-gap)) * 2);
+	padding-block-end: calc(var(--lk-grid-gap, var(--lk-gap)) * 2);
 }
 
 :where(.lk-focus-layout) {
-  display: grid;
-  grid-template-columns: 1fr 5fr;
-  gap: var(--lk-grid-gap, var(--lk-gap));
-  inline-size: 100%;
-  max-block-size: 100%;
-  padding: var(--lk-grid-gap, var(--lk-gap));
+	display: grid;
+	grid-template-columns: 1fr 5fr;
+	gap: var(--lk-grid-gap, var(--lk-gap));
+	inline-size: 100%;
+	max-block-size: 100%;
+	padding: var(--lk-grid-gap, var(--lk-gap));
 }
 
 @media (width <= 600px) {
-  :where(.lk-focus-layout) {
-    grid-template-rows: 5fr 1fr;
-    grid-template-columns: 1fr;
-  }
+	:where(.lk-focus-layout) {
+		grid-template-rows: 5fr 1fr;
+		grid-template-columns: 1fr;
+	}
 
-  :where(.lk-focus-layout > .lk-carousel) {
-    order: 1;
-  }
+	:where(.lk-focus-layout > .lk-carousel) {
+		order: 1;
+	}
 }
 
 :where(.lk-carousel) {
-  display: flex;
-  gap: var(--lk-grid-gap, var(--lk-gap));
-  max-block-size: 100%;
+	display: flex;
+	gap: var(--lk-grid-gap, var(--lk-gap));
+	max-block-size: 100%;
 }
 
 :where(.lk-carousel > *) {
-  flex-shrink: 0;
-  aspect-ratio: 16 / 10;
-  scroll-snap-align: start;
+	flex-shrink: 0;
+	aspect-ratio: 16 / 10;
+	scroll-snap-align: start;
 }
 
 :where(.lk-carousel[data-lk-orientation='vertical']) {
-  flex-direction: column;
-  overflow: hidden auto;
-  scroll-snap-type: y mandatory;
+	flex-direction: column;
+	overflow: hidden auto;
+	scroll-snap-type: y mandatory;
 }
 
 :where(.lk-carousel[data-lk-orientation='vertical'] > *) {
-  block-size: calc(
-    (100% - var(--lk-grid-gap, var(--lk-gap)) * (var(--lk-max-visible-tiles) - 1)) /
-      var(--lk-max-visible-tiles)
-  );
+	block-size: calc(
+		(100% - var(--lk-grid-gap, var(--lk-gap)) * (var(--lk-max-visible-tiles) - 1)) /
+			var(--lk-max-visible-tiles)
+	);
 }
 
 :where(.lk-carousel[data-lk-orientation='horizontal']) {
-  overflow: auto hidden;
-  scroll-snap-type: x mandatory;
+	overflow: auto hidden;
+	scroll-snap-type: x mandatory;
 }
 
 :where(.lk-carousel[data-lk-orientation='horizontal'] > *) {
-  inline-size: calc(
-    (100% - var(--lk-grid-gap, var(--lk-gap)) * (var(--lk-max-visible-tiles) - 1)) /
-      var(--lk-max-visible-tiles)
-  );
+	inline-size: calc(
+		(100% - var(--lk-grid-gap, var(--lk-gap)) * (var(--lk-max-visible-tiles) - 1)) /
+			var(--lk-max-visible-tiles)
+	);
 }

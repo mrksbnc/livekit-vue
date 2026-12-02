@@ -1,38 +1,39 @@
 import { createInjectionState } from '@vueuse/core';
 import type { Room } from 'livekit-client';
 import { shallowRef, type ShallowRef } from 'vue';
+
 import { NoContextDataProvidedError } from './error';
 
 export type RoomContext = ShallowRef<Room>;
 
 const [useProvideRoomContext, useRoomContextRaw] = createInjectionState(
-  (initialValue: Room): RoomContext => {
-    return shallowRef(initialValue);
-  },
+	(initialValue: Room): RoomContext => {
+		return shallowRef(initialValue);
+	},
 );
 
 export { useProvideRoomContext, useRoomContextRaw };
 
 export function useMaybeRoomContext(): RoomContext | undefined {
-  return useRoomContextRaw();
+	return useRoomContextRaw();
 }
 
 export function useRoomContext(): RoomContext {
-  const context = useMaybeRoomContext();
+	const context = useMaybeRoomContext();
 
-  if (!context) {
-    throw new NoContextDataProvidedError(
-      'Please call `useProvideRoomContext` on the appropriate parent component',
-    );
-  }
+	if (context === undefined) {
+		throw new NoContextDataProvidedError(
+			'Please call `useProvideRoomContext` on the appropriate parent component',
+		);
+	}
 
-  return context;
+	return context;
 }
 
 export function useEnsureRoomContext(room?: Room): RoomContext {
-  if (room) {
-    return shallowRef(room);
-  }
+	if (room !== undefined) {
+		return shallowRef(room);
+	}
 
-  return useRoomContext();
+	return useRoomContext();
 }

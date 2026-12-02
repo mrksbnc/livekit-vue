@@ -4,9 +4,9 @@ export { default as AudioVisualizer } from './AudioVisualizer.vue';
 export type { AudioVisualizerProps } from './AudioVisualizer.vue';
 export { default as BarVisualizer } from './BarVisualizer.vue';
 export type {
-  BarVisualizerBarAttrs,
-  BarVisualizerOptions,
-  BarVisualizerProps,
+	BarVisualizerBarAttrs,
+	BarVisualizerOptions,
+	BarVisualizerProps,
 } from './BarVisualizer.vue';
 export { default as ConnectionQualityIndicator } from './ConnectionQualityIndicator.vue';
 export type { ConnectionQualityIndicatorComponentProps } from './ConnectionQualityIndicator.vue';

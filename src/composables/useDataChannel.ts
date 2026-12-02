@@ -1,67 +1,74 @@
-import { useEnsureRoomContext } from '@/context/room.context';
 import { setupDataMessageHandler, type ReceivedDataMessage } from '@livekit/components-core';
 import type { DataPublishOptions } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref, type ShallowRef } from 'vue';
 
-export type UseDataChannelProps<T extends string | undefined = undefined> = {
-  topic?: T;
-  onMessage?: (msg: ReceivedDataMessage<T>) => void;
-};
+import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseDataChannel<T extends string | undefined = undefined> = {
-  isSending: Ref<boolean>;
-  send: (payload: Uint8Array, options?: DataPublishOptions) => Promise<void>;
-  message: ShallowRef<ReceivedDataMessage<T> | undefined>;
-};
+export interface UseDataChannelProps<T extends string | undefined = undefined> {
+	readonly topic?: T;
+	readonly onMessage?: (msg: ReceivedDataMessage<T>) => void;
+}
+
+export interface UseDataChannel<T extends string | undefined = undefined> {
+	readonly isSending: Ref<boolean>;
+	readonly send: (payload: Uint8Array, options?: DataPublishOptions) => Promise<void>;
+	readonly message: ShallowRef<ReceivedDataMessage<T> | undefined>;
+}
 
 export function useDataChannel<T extends string>(props: UseDataChannelProps<T>): UseDataChannel<T>;
 export function useDataChannel(onMessage?: (msg: ReceivedDataMessage) => void): UseDataChannel;
 export function useDataChannel<T extends string>(
-  topicOrCallbackOrProps?: T | ((msg: ReceivedDataMessage) => void) | UseDataChannelProps<T>,
-  callback?: (msg: ReceivedDataMessage<T>) => void,
+	topicOrCallbackOrProps?: T | ((msg: ReceivedDataMessage) => void) | UseDataChannelProps<T>,
+	callback?: (msg: ReceivedDataMessage<T>) => void,
 ): UseDataChannel<T> {
-  let onMessage: ((msg: ReceivedDataMessage<T>) => void) | undefined;
-  let topic: T | undefined;
+	let onMessage: ((msg: ReceivedDataMessage<T>) => void) | undefined;
+	let topic: T | undefined;
 
-  if (typeof topicOrCallbackOrProps === 'function') {
-    onMessage = topicOrCallbackOrProps as (msg: ReceivedDataMessage<T>) => void;
-  } else if (typeof topicOrCallbackOrProps === 'object' && topicOrCallbackOrProps !== null) {
-    const props = topicOrCallbackOrProps as UseDataChannelProps<T>;
-    topic = props.topic;
-    onMessage = props.onMessage;
-  } else {
-    topic = topicOrCallbackOrProps as T | undefined;
-    onMessage = callback;
-  }
+	if (typeof topicOrCallbackOrProps === 'function') {
+		onMessage = topicOrCallbackOrProps;
+	} else if (typeof topicOrCallbackOrProps === 'object') {
+		topic = topicOrCallbackOrProps.topic;
+		onMessage = topicOrCallbackOrProps.onMessage;
+	} else {
+		topic = topicOrCallbackOrProps;
+		onMessage = callback;
+	}
 
-  const room = useEnsureRoomContext();
-  const isSending = ref<boolean>(false);
-  const message = shallowRef<ReceivedDataMessage<T> | undefined>(undefined);
+	const room = useEnsureRoomContext();
 
-  const dataHandler = computed<ReturnType<typeof setupDataMessageHandler>>(() =>
-    setupDataMessageHandler(room.value, topic, onMessage),
-  );
+	const isSending = ref<boolean>(false);
+	const message = shallowRef<ReceivedDataMessage<T> | undefined>(undefined);
 
-  const send = (payload: Uint8Array, options?: DataPublishOptions): Promise<void> => {
-    return dataHandler.value.send(payload, options);
-  };
+	const dataHandler = computed<ReturnType<typeof setupDataMessageHandler<T>>>(() => {
+		return setupDataMessageHandler(room.value, topic, onMessage);
+	});
 
-  watchEffect((onCleanup) => {
-    const handler = dataHandler.value;
+	async function send(payload: Uint8Array, options?: DataPublishOptions): Promise<void> {
+		await dataHandler.value.send(payload, options);
+	}
 
-    const msgSub = handler.messageObservable.subscribe((receivedMsg) => {
-      message.value = receivedMsg as unknown as ReceivedDataMessage<T>;
-    });
+	watchEffect((onCleanup) => {
+		const handler = dataHandler.value;
 
-    const sendSub = handler.isSendingObservable.subscribe((status) => {
-      isSending.value = status;
-    });
+		const msgSub = handler.messageObservable.subscribe((receivedMsg) => {
+			message.value = receivedMsg;
+		});
 
-    onCleanup(() => {
-      msgSub.unsubscribe();
-      sendSub.unsubscribe();
-    });
-  });
+		const sendSub = handler.isSendingObservable.subscribe((status) => {
+			isSending.value = status;
+		});
 
-  return { message, send, isSending };
+		onCleanup(() => {
+			msgSub.unsubscribe();
+			sendSub.unsubscribe();
+		});
+	});
+
+	const dataChannel: UseDataChannel<T> = {
+		message,
+		send,
+		isSending,
+	};
+
+	return dataChannel;
 }

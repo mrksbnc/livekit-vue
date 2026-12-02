@@ -1,9 +1,11 @@
-export function roomOptionsStringifyReplacer(key: string, val: unknown): unknown {
-  if (key === 'processor' && val && typeof val === 'object' && 'name' in val) {
-    return val.name;
-  }
-  if (key === 'e2ee' && val) {
-    return 'e2ee-enabled';
-  }
-  return val;
+export function roomOptionsStringifyReplacer(key: string, value: unknown): unknown {
+	if (key === 'processor' && typeof value === 'object' && value !== null && 'name' in value) {
+		return value.name;
+	}
+
+	if (key === 'e2ee' && value !== undefined && value !== null && value !== false) {
+		return 'e2ee-enabled';
+	}
+
+	return value;
 }

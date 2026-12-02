@@ -1,24 +1,27 @@
-<script setup lang="ts">
-import { useProvideRoomContext } from '@/context/room.context';
-import type { Room } from 'livekit-client';
-import { watch } from 'vue';
-
-const props = defineProps<{
-  /** The room to provide to the components inside. */
-  room: Room;
-}>();
-
-defineSlots<{ default?: () => unknown }>();
-
-const context = useProvideRoomContext(props.room);
-watch(
-  () => props.room,
-  (room) => {
-    context.value = room;
-  },
-);
-</script>
-
 <template>
-  <slot />
+	<slot />
 </template>
+
+<script setup lang="ts">
+	import type { Room } from 'livekit-client';
+	import { watch } from 'vue';
+
+	import { useProvideRoomContext } from '@/context/room.context';
+
+	interface RoomContextProviderProps {
+		room: Room;
+	}
+
+	const props = defineProps<RoomContextProviderProps>();
+
+	defineSlots<{ default?: () => unknown }>();
+
+	const context = useProvideRoomContext(props.room);
+
+	watch(
+		() => props.room,
+		(room) => {
+			context.value = room;
+		},
+	);
+</script>

@@ -1,122 +1,150 @@
 import {
-  createLocalTracks,
-  Track,
-  type AudioCaptureOptions,
-  type LocalAudioTrack,
-  type LocalTrack,
-  type LocalVideoTrack,
-  type VideoCaptureOptions,
+	createLocalTracks,
+	Track,
+	type AudioCaptureOptions,
+	type LocalAudioTrack,
+	type LocalTrack,
+	type LocalVideoTrack,
+	type VideoCaptureOptions,
 } from 'livekit-client';
 import {
-  computed,
-  getCurrentScope,
-  onScopeDispose,
-  ref,
-  shallowRef,
-  watch,
-  type ComputedRef,
-  type Ref,
-  type ShallowRef,
+	computed,
+	getCurrentScope,
+	onScopeDispose,
+	ref,
+	shallowRef,
+	watch,
+	type ComputedRef,
+	type Ref,
+	type ShallowRef,
 } from 'vue';
 
-export type UsePreviewTracksProps = {
-  /** Whether to create a microphone track, or the options to create it with. */
-  audio?: boolean | AudioCaptureOptions;
-  /** Whether to create a camera track, or the options to create it with. */
-  video?: boolean | VideoCaptureOptions;
-  onError?: (error: Error) => void;
-};
+export interface UsePreviewTracksProps {
+	readonly audio?: boolean | AudioCaptureOptions;
+	readonly video?: boolean | VideoCaptureOptions;
+	readonly onError?: (error: Error) => void;
+}
 
-export type UsePreviewTracks = {
-  tracks: ShallowRef<LocalTrack<Track.Kind>[]>;
-  audioTrack: ComputedRef<LocalAudioTrack | undefined>;
-  videoTrack: ComputedRef<LocalVideoTrack | undefined>;
-  isLoading: Ref<boolean>;
-  error: Ref<Error | null>;
-};
+export interface UsePreviewTracks {
+	readonly tracks: ShallowRef<LocalTrack[]>;
+	readonly audioTrack: ComputedRef<LocalAudioTrack | undefined>;
+	readonly videoTrack: ComputedRef<LocalVideoTrack | undefined>;
+	readonly isLoading: Ref<boolean>;
+	readonly error: Ref<Error | null>;
+}
 
-/**
- * Creates local tracks to preview before joining a room, such as in a pre-join screen.
- *
- * The props are read inside a watcher, so passing reactive props recreates the tracks when the
- * selected device or an enabled flag changes. The previous tracks are stopped first, and every
- * track is stopped when the effect scope of the caller is disposed.
- */
+function isLocalAudioTrack(track: LocalTrack): track is LocalAudioTrack {
+	return track.kind === Track.Kind.Audio;
+}
+
+function isLocalVideoTrack(track: LocalTrack): track is LocalVideoTrack {
+	return track.kind === Track.Kind.Video;
+}
+
+function getProcessorName(value: unknown): unknown {
+	if (typeof value !== 'object' || value === null || !('name' in value)) {
+		return undefined;
+	}
+
+	return value.name;
+}
+
+function replaceProcessor(key: string, value: unknown): unknown {
+	return key === 'processor' ? getProcessorName(value) : value;
+}
+
+function stopAll(tracks: LocalTrack[]): void {
+	for (const track of tracks) {
+		track.stop();
+	}
+}
+
 export function usePreviewTracks(props: UsePreviewTracksProps = {}): UsePreviewTracks {
-  const isLoading = ref<boolean>(false);
-  const error = ref<Error | null>(null);
-  const tracks = shallowRef<LocalTrack<Track.Kind>[]>([]);
+	const isLoading = ref<boolean>(false);
+	const error = ref<Error | null>(null);
+	const tracks = shallowRef<LocalTrack[]>([]);
 
-  const audioTrack = computed<LocalAudioTrack | undefined>(
-    () => tracks.value.find((t) => t.kind === Track.Kind.Audio) as LocalAudioTrack | undefined,
-  );
-  const videoTrack = computed<LocalVideoTrack | undefined>(
-    () => tracks.value.find((t) => t.kind === Track.Kind.Video) as LocalVideoTrack | undefined,
-  );
+	const audioTrack = computed<LocalAudioTrack | undefined>(() => {
+		return tracks.value.find(isLocalAudioTrack);
+	});
 
-  function stopTracks(): void {
-    for (const track of tracks.value) {
-      track.stop();
-    }
-    tracks.value = [];
-  }
+	const videoTrack = computed<LocalVideoTrack | undefined>(() => {
+		return tracks.value.find(isLocalVideoTrack);
+	});
 
-  watch(
-    // A processor holds live state, so it is keyed by name.
-    () =>
-      JSON.stringify({ audio: props.audio ?? true, video: props.video ?? true }, (key, value) =>
-        key === 'processor' ? (value as { name?: string } | undefined)?.name : value,
-      ),
-    (_options, _previous, onCleanup) => {
-      let canceled = false;
-      onCleanup(() => {
-        canceled = true;
-      });
+	function stopTracks(): void {
+		stopAll(tracks.value);
+		tracks.value = [];
+	}
 
-      stopTracks();
+	watch(
+		() => {
+			return JSON.stringify(
+				{ audio: props.audio ?? true, video: props.video ?? true },
+				replaceProcessor,
+			);
+		},
+		(_options, _previous, onCleanup) => {
+			let canceled = false;
 
-      const audio = props.audio ?? true;
-      const video = props.video ?? true;
-      if (!audio && !video) {
-        isLoading.value = false;
-        return;
-      }
+			onCleanup(() => {
+				canceled = true;
+			});
 
-      isLoading.value = true;
-      error.value = null;
+			stopTracks();
 
-      createLocalTracks({ audio, video })
-        .then((created) => {
-          if (canceled) {
-            created.forEach((t) => t.stop());
-            return;
-          }
-          tracks.value = created;
-        })
-        .catch((err: unknown) => {
-          if (canceled) return;
-          const e = err instanceof Error ? err : new Error('Unknown error creating local tracks');
-          error.value = e;
-          props.onError?.(e);
-        })
-        .finally(() => {
-          if (!canceled) {
-            isLoading.value = false;
-          }
-        });
-    },
-    { immediate: true },
-  );
+			const audio = props.audio ?? true;
+			const video = props.video ?? true;
 
-  if (getCurrentScope()) {
-    onScopeDispose(stopTracks);
-  }
+			if (audio === false && video === false) {
+				isLoading.value = false;
 
-  return {
-    tracks,
-    audioTrack,
-    videoTrack,
-    isLoading,
-    error,
-  };
+				return;
+			}
+
+			isLoading.value = true;
+			error.value = null;
+
+			createLocalTracks({ audio, video })
+				.then((created) => {
+					if (canceled) {
+						stopAll(created);
+
+						return;
+					}
+
+					tracks.value = created;
+				})
+				.catch((err: unknown) => {
+					if (canceled) {
+						return;
+					}
+
+					const createError =
+						err instanceof Error ? err : new Error('Unknown error creating local tracks');
+					error.value = createError;
+					props.onError?.(createError);
+				})
+				.finally(() => {
+					if (!canceled) {
+						isLoading.value = false;
+					}
+				});
+		},
+		{ immediate: true },
+	);
+
+	if (getCurrentScope() !== undefined) {
+		onScopeDispose(stopTracks);
+	}
+
+	const result: UsePreviewTracks = {
+		tracks,
+		audioTrack,
+		videoTrack,
+		isLoading,
+		error,
+	};
+
+	return result;
 }

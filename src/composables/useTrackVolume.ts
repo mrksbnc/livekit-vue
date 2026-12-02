@@ -1,353 +1,354 @@
 import {
-  isTrackReference,
-  type TrackReference,
-  type TrackReferenceOrPlaceholder,
+	isTrackReference,
+	log,
+	type TrackReference,
+	type TrackReferenceOrPlaceholder,
 } from '@livekit/components-core';
 import {
-  createAudioAnalyser,
-  Track,
-  type AudioAnalyserOptions,
-  type LocalAudioTrack,
-  type RemoteAudioTrack,
+	createAudioAnalyser,
+	Track,
+	type AudioAnalyserOptions,
+	type LocalAudioTrack,
+	type RemoteAudioTrack,
 } from 'livekit-client';
-import { computed, ref, watchEffect, type MaybeRef, type Ref } from 'vue';
+import { computed, ref, toValue, watchEffect, type MaybeRef, type Ref } from 'vue';
 
-export type MultiBandTrackVolumeOptions = {
-  bands?: number;
-  /**
-   * cut off of frequency bins on the lower end
-   * Note: this is not a frequency measure, but in relation to analyserOptions.fftSize,
-   */
-  loPass?: number;
-  /**
-   * cut off of frequency bins on the higher end
-   * Note: this is not a frequency measure, but in relation to analyserOptions.fftSize,
-   */
-  hiPass?: number;
-  updateInterval?: number;
-  analyserOptions?: AnalyserOptions;
-};
+export interface MultiBandTrackVolumeOptions {
+	readonly bands?: number;
+	readonly loPass?: number;
+	readonly hiPass?: number;
+	readonly updateInterval?: number;
+	readonly analyserOptions?: AnalyserOptions;
+}
 
-export type AudioWaveformOptions = {
-  barCount?: number;
-  volMultiplier?: number;
-  updateInterval?: number;
-};
+export interface AudioWaveformOptions {
+	readonly barCount?: number;
+	readonly volMultiplier?: number;
+	readonly updateInterval?: number;
+}
 
-export type UseTrackVolume = {
-  volume: Ref<number>;
-};
+export interface UseTrackVolume {
+	readonly volume: Ref<number>;
+}
 
-export type UseMultibandTrackVolume = {
-  frequencyBands: Ref<number[]>;
-};
+export interface UseMultibandTrackVolume {
+	readonly frequencyBands: Ref<number[]>;
+}
 
-export type UseAudioWaveform = {
-  bars: Ref<number[]>;
-};
+export interface UseAudioWaveform {
+	readonly bars: Ref<number[]>;
+}
 
-export type UseTrackVolumeProps = {
-  trackOrTrackReference?: MaybeRef<LocalAudioTrack | RemoteAudioTrack | TrackReference | undefined>;
-  options?: AudioAnalyserOptions;
-};
+export interface UseTrackVolumeProps {
+	readonly trackOrTrackReference?: MaybeRef<
+		LocalAudioTrack | RemoteAudioTrack | TrackReference | undefined
+	>;
+	readonly options?: AudioAnalyserOptions;
+}
 
-export type UseMultibandTrackVolumeProps = {
-  trackOrTrackReference?: MaybeRef<
-    LocalAudioTrack | RemoteAudioTrack | TrackReferenceOrPlaceholder | undefined
-  >;
-  options?: MultiBandTrackVolumeOptions;
-};
+export interface UseMultibandTrackVolumeProps {
+	readonly trackOrTrackReference?: MaybeRef<
+		LocalAudioTrack | RemoteAudioTrack | TrackReferenceOrPlaceholder | undefined
+	>;
+	readonly options?: MultiBandTrackVolumeOptions;
+}
 
-export type UseAudioWaveformProps = {
-  trackOrTrackReference?: MaybeRef<
-    LocalAudioTrack | RemoteAudioTrack | TrackReferenceOrPlaceholder | undefined
-  >;
-  options?: AudioWaveformOptions;
-};
+export interface UseAudioWaveformProps {
+	readonly trackOrTrackReference?: MaybeRef<
+		LocalAudioTrack | RemoteAudioTrack | TrackReferenceOrPlaceholder | undefined
+	>;
+	readonly options?: AudioWaveformOptions;
+}
 
-const multibandDefaults = {
-  bands: 5,
-  loPass: 100,
-  hiPass: 600,
-  updateInterval: 32,
-  analyserOptions: { fftSize: 2048 },
+type AudioTrack = LocalAudioTrack | RemoteAudioTrack;
+
+type AudioTrackInput = AudioTrack | TrackReferenceOrPlaceholder | undefined;
+
+const MULTIBAND_DEFAULTS = {
+	bands: 5,
+	loPass: 100,
+	hiPass: 600,
+	updateInterval: 32,
+	analyserOptions: { fftSize: 2048 },
 } as const satisfies MultiBandTrackVolumeOptions;
 
-const waveformDefaults = {
-  barCount: 120,
-  volMultiplier: 5,
-  updateInterval: 20,
+const WAVEFORM_DEFAULTS = {
+	barCount: 120,
+	volMultiplier: 5,
+	updateInterval: 20,
 } as const satisfies AudioWaveformOptions;
 
+const MIN_DB = -100;
+
+const MAX_DB = -10;
+
+const VOLUME_UPDATE_INTERVAL_MS = 1000 / 30;
+
+function isAudioTrack(track: Track | undefined): track is AudioTrack {
+	return track?.kind === Track.Kind.Audio;
+}
+
+function getAudioTrack(input: AudioTrackInput): AudioTrack | undefined {
+	if (input === undefined) {
+		return undefined;
+	}
+
+	const track = input instanceof Track ? input : input.publication?.track;
+
+	return isAudioTrack(track) ? track : undefined;
+}
+
+function normalizeDb(value: number): number {
+	return Math.sqrt(1 - (Math.max(MIN_DB, Math.min(MAX_DB, value)) * -1) / 100);
+}
+
 function normalizeFrequencies(frequencies: Float32Array): Float32Array<ArrayBuffer> {
-  const normalizeDb = (value: number) => {
-    const minDb = -100;
-    const maxDb = -10;
-    let db = 1 - (Math.max(minDb, Math.min(maxDb, value)) * -1) / 100;
-    db = Math.sqrt(db);
-
-    return db;
-  };
-
-  return frequencies.map((value) => {
-    if (value === -Infinity) {
-      return 0;
-    }
-    return normalizeDb(value);
-  });
+	return frequencies.map((value) => (value === -Infinity ? 0 : normalizeDb(value)));
 }
 
-function getFFTSizeValue(x: number): number {
-  if (x < 32) return 32;
-  else return pow2ceil(x);
+function getPow2Ceil(value: number): number {
+	let remaining = value;
+	let power = 2;
+
+	while ((remaining >>= 1) > 0) {
+		power <<= 1;
+	}
+
+	return power;
 }
 
-function pow2ceil(v: number): number {
-  let p = 2;
-  while ((v >>= 1)) {
-    p <<= 1;
-  }
-  return p;
+function getFFTSizeValue(value: number): number {
+	if (value < 32) {
+		return 32;
+	}
+
+	return getPow2Ceil(value);
+}
+
+function getSum(values: Float32Array): number {
+	let sum = 0;
+
+	for (const value of values) {
+		sum += value;
+	}
+
+	return sum;
 }
 
 function filterData(audioData: Float32Array, numSamples: number): Float32Array {
-  const blockSize = Math.floor(audioData.length / numSamples); // the number of samples in each subdivision
-  const filteredData = new Float32Array(numSamples);
-  for (let i = 0; i < numSamples; i++) {
-    const blockStart = blockSize * i; // the location of the first sample in the block
-    let sum = 0;
-    for (let j = 0; j < blockSize; j++) {
-      sum = sum + Math.abs(audioData[blockStart + j]); // find the sum of all the samples in the block
-    }
-    filteredData[i] = sum / blockSize; // divide the sum by the block size to get the average
-  }
-  return filteredData;
+	const blockSize = Math.floor(audioData.length / numSamples);
+	const filteredData = new Float32Array(numSamples);
+
+	for (let i = 0; i < numSamples; i++) {
+		const blockStart = blockSize * i;
+		let sum = 0;
+
+		for (let j = 0; j < blockSize; j++) {
+			sum += Math.abs(audioData[blockStart + j] ?? 0);
+		}
+
+		filteredData[i] = sum / blockSize;
+	}
+
+	return filteredData;
+}
+
+function getFrequencyBands(
+	dataArray: Float32Array,
+	opts: Required<MultiBandTrackVolumeOptions>,
+): number[] {
+	const normalizedFrequencies = normalizeFrequencies(dataArray.slice(opts.loPass, opts.hiPass));
+	const chunkSize = Math.ceil(normalizedFrequencies.length / opts.bands);
+	const chunks: number[] = [];
+
+	for (let i = 0; i < opts.bands; i++) {
+		chunks.push(
+			getSum(normalizedFrequencies.slice(i * chunkSize, (i + 1) * chunkSize)) / chunkSize,
+		);
+	}
+
+	return chunks;
+}
+
+function closeAnalyser(cleanup: () => Promise<void>): void {
+	cleanup().catch((error: unknown) => {
+		log.error('Error closing the audio analyser:', error);
+	});
 }
 
 export function useTrackVolume(props: UseTrackVolumeProps): UseTrackVolume {
-  const volume = ref<number>(0);
+	const volume = ref<number>(0);
 
-  const track = computed<LocalAudioTrack | RemoteAudioTrack | undefined>(() => {
-    if (!props.trackOrTrackReference) {
-      return undefined;
-    }
+	const track = computed<AudioTrack | undefined>(() => {
+		const input = toValue(props.trackOrTrackReference);
 
-    const input =
-      'value' in props.trackOrTrackReference
-        ? props.trackOrTrackReference.value
-        : props.trackOrTrackReference;
+		if (input === undefined) {
+			return undefined;
+		}
 
-    if (!input) {
-      return undefined;
-    }
+		return isTrackReference(input) ? getAudioTrack(input) : input;
+	});
 
-    return isTrackReference(input)
-      ? (input.publication?.track as LocalAudioTrack | RemoteAudioTrack | undefined)
-      : input;
-  });
+	watchEffect((onCleanup) => {
+		const currentTrack = track.value;
 
-  watchEffect((onCleanup) => {
-    const currentTrack = track.value;
-    if (!currentTrack || !currentTrack.mediaStream) {
-      return;
-    }
+		if (currentTrack?.mediaStream === undefined) {
+			return;
+		}
 
-    try {
-      const { cleanup, analyser } = createAudioAnalyser(currentTrack, props.options);
+		try {
+			const { cleanup, analyser } = createAudioAnalyser(currentTrack, props.options);
+			const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
+			const interval = setInterval(() => {
+				analyser.getByteFrequencyData(dataArray);
+				let sum = 0;
 
-      const updateVolume = () => {
-        try {
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) {
-            const a = dataArray[i];
-            sum += a * a;
-          }
-          volume.value = Math.sqrt(sum / dataArray.length) / 255;
-        } catch (error) {
-          console.error('Error updating volume:', error);
-        }
-      };
+				for (const amplitude of dataArray) {
+					sum += amplitude * amplitude;
+				}
 
-      const interval = setInterval(updateVolume, 1000 / 30);
+				volume.value = Math.sqrt(sum / dataArray.length) / 255;
+			}, VOLUME_UPDATE_INTERVAL_MS);
 
-      onCleanup(() => {
-        cleanup();
-        clearInterval(interval);
-      });
-    } catch (error) {
-      console.error('Error setting up audio analyzer:', error);
-    }
-  });
+			onCleanup(() => {
+				closeAnalyser(cleanup);
+				clearInterval(interval);
+			});
+		} catch (error) {
+			log.error('Error setting up audio analyzer:', error);
+		}
+	});
 
-  return { volume };
+	const result: UseTrackVolume = {
+		volume,
+	};
+
+	return result;
 }
 
 export function useMultibandTrackVolume(
-  props: UseMultibandTrackVolumeProps,
+	props: UseMultibandTrackVolumeProps,
 ): UseMultibandTrackVolume {
-  const opts = { ...multibandDefaults, ...props.options };
-  const frequencyBands = ref<number[]>(Array.from({ length: opts.bands }, () => 0));
+	const opts = { ...MULTIBAND_DEFAULTS, ...props.options };
+	const frequencyBands = ref<number[]>(Array.from({ length: opts.bands }, () => 0));
 
-  const track = computed<LocalAudioTrack | RemoteAudioTrack | undefined>(() => {
-    if (!props.trackOrTrackReference) return undefined;
+	const track = computed<AudioTrack | undefined>(() => {
+		return getAudioTrack(toValue(props.trackOrTrackReference));
+	});
 
-    const input =
-      'value' in props.trackOrTrackReference
-        ? props.trackOrTrackReference.value
-        : props.trackOrTrackReference;
-    return input instanceof Track
-      ? input
-      : (input?.publication?.track as LocalAudioTrack | RemoteAudioTrack | undefined);
-  });
+	watchEffect((onCleanup) => {
+		const currentTrack = track.value;
 
-  watchEffect((onCleanup) => {
-    const currentTrack = track.value;
-    if (!currentTrack || !currentTrack.mediaStream) {
-      return;
-    }
+		if (currentTrack?.mediaStream === undefined) {
+			return;
+		}
 
-    try {
-      const { analyser, cleanup } = createAudioAnalyser(currentTrack, opts.analyserOptions);
+		try {
+			const { analyser, cleanup } = createAudioAnalyser(currentTrack, opts.analyserOptions);
+			const dataArray = new Float32Array(analyser.frequencyBinCount);
 
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Float32Array(bufferLength);
+			const interval = setInterval(() => {
+				analyser.getFloatFrequencyData(dataArray);
+				frequencyBands.value = getFrequencyBands(dataArray, opts);
+			}, opts.updateInterval);
 
-      const updateVolume = () => {
-        try {
-          analyser.getFloatFrequencyData(dataArray);
+			onCleanup(() => {
+				closeAnalyser(cleanup);
+				clearInterval(interval);
+			});
+		} catch (error) {
+			log.error('Error setting up multiband audio analyzer:', error);
+		}
+	});
 
-          let frequencies: Float32Array = new Float32Array(dataArray.length);
+	const result: UseMultibandTrackVolume = {
+		frequencyBands,
+	};
 
-          for (let i = 0; i < dataArray.length; i++) {
-            frequencies[i] = dataArray[i];
-          }
-
-          frequencies = frequencies.slice(opts.loPass, opts.hiPass);
-
-          const chunks: Array<number> = [];
-          const normalizedFrequencies = normalizeFrequencies(frequencies);
-          const chunkSize = Math.ceil(normalizedFrequencies.length / opts.bands);
-
-          for (let i = 0; i < opts.bands; i++) {
-            const summedVolumes = normalizedFrequencies
-              .slice(i * chunkSize, (i + 1) * chunkSize)
-              .reduce((acc, val) => (acc += val), 0);
-
-            chunks.push(summedVolumes / chunkSize);
-          }
-
-          frequencyBands.value = chunks;
-        } catch (error) {
-          console.error('Error updating frequency bands:', error);
-        }
-      };
-
-      const interval = setInterval(updateVolume, opts.updateInterval);
-
-      onCleanup(() => {
-        cleanup();
-        clearInterval(interval);
-      });
-    } catch (error) {
-      console.error('Error setting up multiband audio analyzer:', error);
-    }
-  });
-
-  return { frequencyBands };
+	return result;
 }
 
 export function useAudioWaveform(props: UseAudioWaveformProps): UseAudioWaveform {
-  const opts = { ...waveformDefaults, ...props.options };
+	const opts = { ...WAVEFORM_DEFAULTS, ...props.options };
 
-  const aggregateWave = ref<Float32Array>(new Float32Array());
-  const timeRef = ref<number>(performance.now());
-  const updates = ref<number>(0);
-  const bars = ref<number[]>([]);
+	const aggregateWave = ref<Float32Array>(new Float32Array());
+	const timeRef = ref<number>(performance.now());
+	const updates = ref<number>(0);
+	const bars = ref<number[]>([]);
 
-  const track = computed<LocalAudioTrack | RemoteAudioTrack | undefined>(() => {
-    if (!props.trackOrTrackReference) return undefined;
+	const track = computed<AudioTrack | undefined>(() => {
+		return getAudioTrack(toValue(props.trackOrTrackReference));
+	});
 
-    const input =
-      'value' in props.trackOrTrackReference
-        ? props.trackOrTrackReference.value
-        : props.trackOrTrackReference;
-    return input instanceof Track
-      ? input
-      : (input?.publication?.track as LocalAudioTrack | RemoteAudioTrack | undefined);
-  });
+	function onUpdate(wave: Float32Array): void {
+		bars.value = Array.from(
+			filterData(wave, opts.barCount).map((value) => Math.sqrt(value) * opts.volMultiplier),
+		);
+	}
 
-  function onUpdate(wave: Float32Array) {
-    try {
-      bars.value = Array.from(
-        filterData(wave, opts.barCount).map((v) => Math.sqrt(v) * opts.volMultiplier),
-      );
-    } catch (error) {
-      console.error('Error updating waveform bars:', error);
-    }
-  }
+	function flushWave(length: number): void {
+		const newData = new Float32Array(length);
 
-  watchEffect((onCleanup) => {
-    const currentTrack = track.value;
-    if (!currentTrack || !currentTrack.mediaStream) {
-      return;
-    }
+		for (let i = 0; i < length; i++) {
+			newData[i] = (aggregateWave.value[i] ?? 0) / updates.value;
+			aggregateWave.value[i] = 0;
+		}
 
-    try {
-      const { analyser, cleanup } = createAudioAnalyser(currentTrack, {
-        fftSize: getFFTSizeValue(opts.barCount),
-      });
+		onUpdate(newData);
+		timeRef.value = performance.now();
+		updates.value = 0;
+	}
 
-      const bufferLength = getFFTSizeValue(opts.barCount);
-      const dataArray = new Float32Array(bufferLength);
-      let animationFrame: number;
+	function aggregate(dataArray: Float32Array): void {
+		if (aggregateWave.value.length !== dataArray.length) {
+			aggregateWave.value = new Float32Array(dataArray.length);
+		}
 
-      const update = () => {
-        try {
-          animationFrame = requestAnimationFrame(update);
-          analyser.getFloatTimeDomainData(dataArray);
+		for (let i = 0; i < dataArray.length; i++) {
+			aggregateWave.value[i] = (aggregateWave.value[i] ?? 0) + (dataArray[i] ?? 0);
+		}
 
-          if (!aggregateWave.value || aggregateWave.value.length !== dataArray.length) {
-            aggregateWave.value = new Float32Array(dataArray.length);
-          }
+		updates.value += 1;
 
-          // Aggregate waveform data
-          for (let i = 0; i < dataArray.length; i++) {
-            aggregateWave.value[i] += dataArray[i];
-          }
+		if (performance.now() - timeRef.value >= opts.updateInterval) {
+			flushWave(dataArray.length);
+		}
+	}
 
-          updates.value += 1;
+	watchEffect((onCleanup) => {
+		const currentTrack = track.value;
 
-          // Process data at specified intervals
-          if (performance.now() - timeRef.value >= opts.updateInterval) {
-            const newData = new Float32Array(dataArray.length);
-            for (let i = 0; i < dataArray.length; i++) {
-              newData[i] = aggregateWave.value[i] / updates.value;
-              aggregateWave.value[i] = 0; // Reset for next aggregation
-            }
+		if (currentTrack?.mediaStream === undefined) {
+			return;
+		}
 
-            onUpdate(newData);
-            timeRef.value = performance.now();
-            updates.value = 0;
-          }
-        } catch (error) {
-          console.error('Error in waveform update:', error);
-        }
-      };
+		try {
+			const fftSize = getFFTSizeValue(opts.barCount);
+			const { analyser, cleanup } = createAudioAnalyser(currentTrack, { fftSize });
+			const dataArray = new Float32Array(fftSize);
+			let animationFrame = 0;
 
-      animationFrame = requestAnimationFrame(update);
+			function update(): void {
+				animationFrame = requestAnimationFrame(update);
+				analyser.getFloatTimeDomainData(dataArray);
+				aggregate(dataArray);
+			}
 
-      onCleanup(() => {
-        cleanup();
-        cancelAnimationFrame(animationFrame);
-      });
-    } catch (error) {
-      console.error('Error setting up audio waveform analyzer:', error);
-    }
-  });
+			animationFrame = requestAnimationFrame(update);
 
-  return { bars };
+			onCleanup(() => {
+				closeAnalyser(cleanup);
+				cancelAnimationFrame(animationFrame);
+			});
+		} catch (error) {
+			log.error('Error setting up audio waveform analyzer:', error);
+		}
+	});
+
+	const result: UseAudioWaveform = {
+		bars,
+	};
+
+	return result;
 }
