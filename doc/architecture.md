@@ -71,31 +71,71 @@ menu, and the camera and microphone slots also receive the local `track`.
 
 ```vue
 <VideoConference>
-    <template #camera-menu="{ track, close }">
-        <button class="lk-button" @click="applyEffect(track); close()">Blur my background</button>
+    <template #camera-menu="{ close }">
+        <button class="lk-button" @click="openCameraSettings(); close()">Camera settings</button>
     </template>
 </VideoConference>
 ```
 
+## Blur or replace the background
+
+The `@mrksbnc/livekit-vue/background` entry applies background effects to the local camera with
+LiveKit's `@livekit/track-processors`. The package is an optional peer: install it only if you use
+this entry.
+
+```bash
+pnpm add @livekit/track-processors
+```
+
+| Export                   | Use                                                                    |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes |
+| `BackgroundEffectSelect` | A picker for no effect, blur and your images, bound with `v-model`     |
+
+An effect is `{ mode: 'none' }`, `{ mode: 'blur', radius }` or `{ mode: 'image', imageUrl }`.
+`useBackgroundEffect` switches between blur and images on the same processor, so the video does
+not flicker. It reports `isSupported`, `isPending` and the last `error`.
+
+```vue
+<script setup lang="ts">
+    import { BackgroundEffectSelect, type BackgroundImage } from '@mrksbnc/livekit-vue/background';
+
+    const images: BackgroundImage[] = [{ url: '/backgrounds/office.jpg', label: 'Office' }];
+</script>
+
+<template>
+    <VideoConference>
+        <template #camera-menu="{ track }">
+            <BackgroundEffectSelect
+                :track="track"
+                :images="images"
+            />
+        </template>
+    </VideoConference>
+</template>
+```
+
 ## Dependencies
 
-| Package                       | Kind                    | Use                                                |
-| ----------------------------- | ----------------------- | -------------------------------------------------- |
-| `vue`                         | Peer, `^3.5.46`         | The component model                                |
-| `livekit-client`              | Peer, `^2.26.0`         | `Room`, tracks, and the connection to the server   |
-| `@livekit/krisp-noise-filter` | Optional peer, `^0.4.6` | Noise filtering, used only by the `krisp` entry    |
-| `@livekit/components-core`    | Dependency              | The observables and helpers of the components      |
-| `@vueuse/core`                | Dependency              | Browser APIs as composables                        |
-| `rxjs`                        | Dependency              | Subscriptions to the `components-core` observables |
+| Package                       | Kind                    | Use                                                     |
+| ----------------------------- | ----------------------- | ------------------------------------------------------- |
+| `vue`                         | Peer, `^3.5.46`         | The component model                                     |
+| `livekit-client`              | Peer, `^2.26.0`         | `Room`, tracks, and the connection to the server        |
+| `@livekit/krisp-noise-filter` | Optional peer, `^0.4.6` | Noise filtering, used only by the `krisp` entry         |
+| `@livekit/track-processors`   | Optional peer, `^0.8.3` | Background effects, used only by the `background` entry |
+| `@livekit/components-core`    | Dependency              | The observables and helpers of the components           |
+| `@vueuse/core`                | Dependency              | Browser APIs as composables                             |
+| `rxjs`                        | Dependency              | Subscriptions to the `components-core` observables      |
 
 ## Builds
 
-`pnpm build` writes `dist/`. The package exports three entries:
+`pnpm build` writes `dist/`. The package exports four entries:
 
 | Entry                             | Files                                                              |
 | --------------------------------- | ------------------------------------------------------------------ |
 | `@mrksbnc/livekit-vue`            | `livekit-vue.js` (ESM), `livekit-vue.cjs` (CommonJS), `index.d.ts` |
 | `@mrksbnc/livekit-vue/krisp`      | `krisp.js` (ESM), `krisp.cjs` (CommonJS)                           |
+| `@mrksbnc/livekit-vue/background` | `background.js` (ESM), `background.cjs` (CommonJS)                 |
 | `@mrksbnc/livekit-vue/styles.css` | `styles.css`                                                       |
 
 `livekit-vue.umd.js` is a UMD build for a `<script>` tag. It exposes the global `LivekitVue`, and
@@ -103,10 +143,11 @@ expects `Vue` and `LivekitClient` as globals.
 
 `pnpm size` checks each build against `.size-limit.json`:
 
-| Build    | Limit |
-| -------- | ----- |
-| ESM      | 35 kB |
-| CommonJS | 33 kB |
-| UMD      | 56 kB |
-| Krisp    | 1 kB  |
-| Styles   | 4 kB  |
+| Build      | Limit |
+| ---------- | ----- |
+| ESM        | 35 kB |
+| CommonJS   | 33 kB |
+| UMD        | 56 kB |
+| Krisp      | 1 kB  |
+| Background | 3 kB  |
+| Styles     | 4 kB  |

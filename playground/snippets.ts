@@ -76,3 +76,29 @@ export const TOKENS_SNIPPET = `.room {
 	--lk-accent-bg: #0b57d0;
 	--lk-radius: 0.25rem;
 }`;
+
+export const BACKGROUND_INSTALL_SNIPPET = 'pnpm add @livekit/track-processors';
+
+export const BACKGROUND_SNIPPET = `<template>
+	<VideoConference>
+		<template #camera-menu="{ track }">
+			<BackgroundEffectSelect
+				v-model:effect="effect"
+				:track="track"
+				:images="images"
+			/>
+		</template>
+	</VideoConference>
+</template>
+
+<script setup lang="ts">
+	import {
+		BackgroundEffectSelect,
+		type BackgroundEffect,
+		type BackgroundImage,
+	} from '@mrksbnc/livekit-vue/background';
+	import { ref } from 'vue';
+
+	const effect = ref<BackgroundEffect>({ mode: 'none' });
+	const images: BackgroundImage[] = [{ url: '/backgrounds/office.jpg', label: 'Office' }];
+</script>`;

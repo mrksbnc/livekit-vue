@@ -6,7 +6,7 @@ export const DEFAULT_DEMO: Demo = {
 	id: DEMO_ID.videoConference,
 	title: 'Video conference',
 	description:
-		'The VideoConference prefab, with the grid and focus layouts, the chat, the settings, and the control bar.',
+		'The VideoConference prefab, with the grid and focus layouts, the chat, the control bar, and background effects in the camera menu.',
 	component: defineAsyncComponent(() => import('./demos/VideoConferenceDemo.vue')),
 };
 

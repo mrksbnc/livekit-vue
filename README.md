@@ -47,7 +47,9 @@ prefabs and composables to build video, audio and voice agent apps on
     ```
 
 To filter noise with Krisp, install `@livekit/krisp-noise-filter` and import `useKrispNoiseFilter`
-from `@mrksbnc/livekit-vue/krisp`.
+from `@mrksbnc/livekit-vue/krisp`. To blur or replace the camera background, install
+`@livekit/track-processors` and import `BackgroundEffectSelect` or `useBackgroundEffect` from
+`@mrksbnc/livekit-vue/background`.
 
 ## Run the playground and Storybook
 
@@ -79,6 +81,7 @@ for each prefab.
 | `src/composables` | Composables, such as `useTracks`, `useSession` and `useAgent`             |
 | `src/context`     | Contexts, each with a `useProvideXContext` and a `useXContext` function   |
 | `src/krisp`       | The `@mrksbnc/livekit-vue/krisp` entry                                    |
+| `src/background`  | The `@mrksbnc/livekit-vue/background` entry                               |
 | `src/styles`      | The SCSS sources of `styles.css`, and the `--lk-*` theme tokens           |
 | `playground`      | The documentation site and demos                                          |
 | `stories`         | Storybook stories                                                         |

@@ -116,6 +116,29 @@
 				</p>
 			</section>
 
+			<section :id="SECTION.background">
+				<h2><span class="guide-step">6</span>Blur or replace the background</h2>
+				<p>
+					Background effects use LiveKit's track processors, an optional package. Install it only if
+					you need the effects:
+				</p>
+				<CodeBlock
+					label="Terminal"
+					:lang="CODE_LANGUAGE.SHELL"
+					:code="BACKGROUND_INSTALL_SNIPPET"
+				/>
+				<p>
+					Put <code>BackgroundEffectSelect</code> in the camera menu. It offers no effect, blur, and
+					the images you pass, and keeps the effect when the camera changes. To build your own
+					controls, use <code>useBackgroundEffect</code> from the same entry.
+				</p>
+				<CodeBlock
+					label="src/App.vue"
+					:lang="CODE_LANGUAGE.VUE"
+					:code="BACKGROUND_SNIPPET"
+				/>
+			</section>
+
 			<section :id="SECTION.next">
 				<h2>What's next</h2>
 				<ul class="guide-next">
@@ -173,6 +196,8 @@
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import {
+		BACKGROUND_INSTALL_SNIPPET,
+		BACKGROUND_SNIPPET,
 		INSTALL_SNIPPET,
 		JOIN_SNIPPET,
 		STAGE_ROOM_SNIPPET,
@@ -198,6 +223,7 @@
 		join: 'join-a-room',
 		layout: 'custom-layout',
 		theme: 'theme-and-size',
+		background: 'background-effects',
 		next: 'whats-next',
 	} as const;
 
@@ -208,6 +234,7 @@
 		{ id: SECTION.join, title: 'Join a room' },
 		{ id: SECTION.layout, title: 'Build a custom layout' },
 		{ id: SECTION.theme, title: 'Change the theme and size' },
+		{ id: SECTION.background, title: 'Blur or replace the background' },
 		{ id: SECTION.next, title: "What's next" },
 	];
 

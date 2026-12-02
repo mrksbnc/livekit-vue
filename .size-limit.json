@@ -20,6 +20,11 @@
     "limit": "1 kB"
   },
   {
+    "name": "Background (ESM)",
+    "path": "dist/background.js",
+    "limit": "3 kB"
+  },
+  {
     "name": "Styles",
     "path": "dist/styles.css",
     "limit": "4 kB"
