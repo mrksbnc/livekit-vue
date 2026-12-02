@@ -25,8 +25,9 @@
 ## Commits and pull requests
 
 Commit messages and pull request titles follow
-[Conventional Commits](https://www.conventionalcommits.org): `<type>(<scope>): <summary>`. The
-scope is optional.
+[Conventional Commits](https://www.conventionalcommits.org): `<type>(<scope>): <summary>`, with a
+scope, a lowercase summary and no period at the end. The `PR title` workflow checks the title of
+each pull request.
 
 | Type       | Use for                               |
 | ---------- | ------------------------------------- |
@@ -46,13 +47,20 @@ The type sets the next version:
 - `breaking` raises the major version. Do not write `!` after the scope.
 - Every other type raises the patch version.
 
-No workflow releases the package yet. A maintainer releases it by hand from `main`:
+A commit that matches none of the types releases nothing.
 
-1. Find the highest type since the last tag with `git log <last-tag>..main --format=%s`, and set
-   `version` in `packages/livekit-vue/package.json` from it.
-2. Merge that change, then tag the merge commit as `v<version>` and push the tag.
-3. Run `pnpm --filter @mrksbnc/livekit-vue publish`. It type-checks and builds the library, and
-   adds the license to the package.
+The `Release` workflow releases the library after the `Test` workflow passes on a push to `main`.
+It runs [semantic-release](https://semantic-release.gitbook.io) with `.releaserc.json`, which:
+
+1. Reads the commits since the last `v<version>` tag, and picks the version from their types.
+2. Adds the release notes to `packages/livekit-vue/CHANGELOG.md`.
+3. Publishes `@mrksbnc/livekit-vue` to npm with provenance. It authenticates with npm trusted
+   publishing, or with the `NPM_TOKEN` secret when npm has no trusted publisher for the workflow.
+4. Commits the changelog and the version as `chore(release): <version> [skip ci]`, tags that
+   commit, and creates the GitHub release.
+
+When `main` moved on while the tests ran, the run of the newer push releases both. Never delete or
+move the last tag: semantic-release reads the last version from it.
 
 Sign your commits.
 
