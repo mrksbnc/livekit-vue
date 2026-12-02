@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - example
 allowBuilds:
   # Ships prebuilt binaries; its install script only compiles a fallback.
   '@parcel/watcher': false
@@ -18,3 +19,4 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3@11.0.1'
   - storybook@11.0.1
   - '@livekit/track-processors@0.9.0'
+  - '@mrksbnc/livekit-vue@1.0.0'
