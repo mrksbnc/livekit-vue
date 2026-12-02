@@ -1,9 +1,13 @@
 import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/vue3-vite';
+import { SyntaxHighlighter } from 'storybook/internal/components';
 
 import '@/styles/index.scss';
 
 import './preview.css';
+import { vue } from './vue-syntax';
+
+SyntaxHighlighter.registerLanguage('vue', vue);
 
 const preview: Preview = {
 	tags: ['autodocs'],
