@@ -6,6 +6,7 @@ import vueDevTools from 'vite-plugin-vue-devtools';
 
 export default defineConfig({
 	root: fileURLToPath(new URL('./playground', import.meta.url)),
+	base: './',
 	envDir: fileURLToPath(new URL('./', import.meta.url)),
 	plugins: [vue(), vueDevTools()],
 	resolve: {

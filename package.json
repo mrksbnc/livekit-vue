@@ -51,6 +51,7 @@
     "build:clean": "vite build && vite build --mode umd",
     "size": "size-limit",
     "preview": "vite preview --config vite.playground.config.ts",
+    "build:site": "vite build --config vite.playground.config.ts && storybook build --quiet -o playground/dist/storybook",
     "test:unit": "vitest --coverage",
     "type-check": "vue-tsc --build --force",
     "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",

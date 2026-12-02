@@ -11,13 +11,6 @@ export const DEMO_ID = {
 
 export type DemoId = (typeof DEMO_ID)[keyof typeof DEMO_ID];
 
-export const THEME = {
-	dark: 'dark',
-	light: 'light',
-} as const;
-
-export type Theme = (typeof THEME)[keyof typeof THEME];
-
 export interface Demo {
 	readonly id: DemoId;
 	readonly title: string;
