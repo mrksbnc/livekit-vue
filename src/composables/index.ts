@@ -28,6 +28,7 @@ export {
   type UseDisconnectButton,
   type UseDisconnectButtonProps,
 } from './useDisconnectButton';
+export { useEvents, type EmitterTarget, type UseEvents } from './useEvents';
 export {
   FacingMode,
   useFacingMode,
@@ -144,6 +145,10 @@ export {
 } from './useRemoteParticipants';
 export { useRoomInfo, type RoomInfo, type UseRoomInfo, type UseRoomInfoProps } from './useRoomInfo';
 export {
+  useSequentialRoomConnectDisconnect,
+  type UseSequentialRoomConnectDisconnect,
+} from './useSequentialRoomConnectDisconnect';
+export {
   useSettingsToggle,
   type SettingsToggleAttributes,
   type UseSettingsToggle,
@@ -223,6 +228,11 @@ export {
   type UseTrackVolume,
   type UseTrackVolumeProps,
 } from './useTrackVolume';
+export {
+  useTranscriptions,
+  type UseTranscriptions,
+  type UseTranscriptionsProps,
+} from './useTranscriptions';
 export {
   useVisualStableUpdate,
   type UseVisualStableUpdate,
