@@ -62,7 +62,7 @@
 	min-inline-size: 3rem;
 	min-block-size: 3rem;
 	background-color: var(--lk-bg-3);
-	border-radius: 2rem;
+	border-radius: var(--lk-control-bar-radius, 0.875rem);
 	transition:
 		background-color var(--lk-transition),
 		box-shadow var(--lk-transition);
@@ -96,14 +96,14 @@
 
 :where(.lk-control-bar .lk-button-group) {
 	background-color: var(--lk-bg-2);
-	border-radius: 2rem;
+	border-radius: var(--lk-control-bar-radius, 0.875rem);
 }
 
 :where(.lk-control-bar .lk-button-group-menu > .lk-button) {
 	min-inline-size: 2.25rem;
 	padding-inline: 0.75rem 0.875rem;
 	background-color: transparent;
-	border-radius: 0 2rem 2rem 0;
+	border-radius: 0 var(--lk-control-bar-radius, 0.875rem) var(--lk-control-bar-radius, 0.875rem) 0;
 }
 
 :where(.lk-control-bar .lk-button-group-menu > .lk-button:hover) {
@@ -131,7 +131,6 @@
 }
 
 :where(.lk-control-bar .lk-disconnect-button) {
-	min-inline-size: 4.5rem;
 	color: var(--lk-danger-fg);
 	background-color: var(--lk-danger-bg);
 }
