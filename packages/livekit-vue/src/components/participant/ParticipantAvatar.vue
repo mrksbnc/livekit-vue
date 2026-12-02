@@ -19,7 +19,7 @@
 			aria-hidden="true"
 			>{{ initials }}</span
 		>
-		<ParticipantPlaceholder v-else />
+		<ParticipantPlaceholder v-else-if="kind === AVATAR_KIND.icon" />
 	</span>
 </template>
 
@@ -43,11 +43,12 @@
 		image: 'image',
 		initials: 'initials',
 		icon: 'icon',
+		pending: 'pending',
 	} as const;
 
 	type AvatarKind = (typeof AVATAR_KIND)[keyof typeof AVATAR_KIND];
 
-	const { src, initials, hue } = useParticipantAvatar(props);
+	const { src, initials, hue, isPending } = useParticipantAvatar(props);
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-avatar']);
 	const failedSrc = ref<string | undefined>(undefined);
 
@@ -56,6 +57,12 @@
 			return AVATAR_KIND.image;
 		}
 
-		return initials.value === '' ? AVATAR_KIND.icon : AVATAR_KIND.initials;
+		if (initials.value !== '') {
+			return AVATAR_KIND.initials;
+		}
+
+		// The local participant has no name or identity until the room connects. The icon would show
+		// for a moment, and the initials would replace it.
+		return isPending.value ? AVATAR_KIND.pending : AVATAR_KIND.icon;
 	});
 </script>
