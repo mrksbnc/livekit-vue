@@ -350,9 +350,8 @@ const LAYOUT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-control-bar-radius',
-			value: '0.75rem',
-			description:
-				'Corner radius of the control bar buttons. The dock adds its padding to it. Set 2rem for round buttons.',
+			value: 'var(--vlk-radius)',
+			description: 'Corner radius of the control bar buttons. The dock adds its padding to it.',
 		},
 		{
 			name: '--vlk-grid-gap',

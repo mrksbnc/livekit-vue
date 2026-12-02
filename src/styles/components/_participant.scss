@@ -132,7 +132,7 @@
 	padding: 0.375rem 0.625rem;
 	color: #fff;
 	background-color: rgb(0 0 0 / 0.4);
-	border-radius: 2rem;
+	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px) saturate(1.4);
 }
 
@@ -148,7 +148,7 @@
 	inset-inline-end: 0.5rem;
 	color: #fff;
 	background-color: rgb(0 0 0 / 0.4);
-	border-radius: 2rem;
+	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px);
 	opacity: 0;
 	transition: opacity var(--vlk-transition);

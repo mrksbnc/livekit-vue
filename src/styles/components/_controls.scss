@@ -17,7 +17,7 @@
 	color: var(--vlk-accent-fg);
 	content: attr(data-lk-unread-msgs);
 	background-color: var(--vlk-accent-bg);
-	border-radius: 999px;
+	border-radius: calc(var(--vlk-radius) / 2);
 	transform: translate(25%, -25%);
 }
 
