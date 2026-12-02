@@ -51,6 +51,12 @@ for each prefab.
 A banner above the connection form tells where the token comes from. The deployed playground has
 no server to sign one, so there you paste a server URL and a token that you created elsewhere.
 
+### Deploy the site on Vercel
+
+Set the **Root Directory** of the Vercel project to `apps/playground`. Vercel then reads
+`apps/playground/vercel.json`, which runs `pnpm build:site` from the repository root and serves
+`apps/playground/dist`, with Storybook at `/storybook/`. The site needs no environment variables.
+
 ## Project structure
 
 | Path                   | Contents                                         |
