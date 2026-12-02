@@ -76,11 +76,11 @@
 	transform: translateY(0.25rem) rotate(135deg);
 }
 
-/* A microphone or camera that is off. */
+/* A microphone, camera or speaker that is off. */
 :is(.lk-control-bar, .lk-prejoin)
-	.lk-track-toggle:is(
-		[data-lk-source='microphone'],
-		[data-lk-source='camera']
+	:is(
+		.lk-track-toggle:is([data-lk-source='microphone'], [data-lk-source='camera']),
+		.lk-audio-output-toggle
 	)[data-lk-enabled='false'] {
 	color: var(--call-control-off-fg);
 	background-color: var(--call-control-off-bg);
@@ -88,15 +88,15 @@
 }
 
 :is(.lk-control-bar, .lk-prejoin)
-	.lk-track-toggle:is(
-		[data-lk-source='microphone'],
-		[data-lk-source='camera']
+	:is(
+		.lk-track-toggle:is([data-lk-source='microphone'], [data-lk-source='camera']),
+		.lk-audio-output-toggle
 	)[data-lk-enabled='false']:not(:disabled):hover {
 	background-color: color-mix(in srgb, var(--vlk-danger-bg) 32%, transparent);
 }
 
 :is(.lk-control-bar, .lk-prejoin)
-	.lk-button-group:has(> .lk-track-toggle[data-lk-enabled='false'])
+	.lk-button-group:has(> :is(.lk-track-toggle, .lk-audio-output-toggle)[data-lk-enabled='false'])
 	.lk-button-group-menu
 	> .lk-button {
 	color: var(--vlk-fg);
