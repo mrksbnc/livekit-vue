@@ -5,12 +5,21 @@ import {
   type GridLayoutInfo,
 } from '@livekit/components-core';
 import { useElementSize } from '@vueuse/core';
-import { computed, watchEffect, type ComputedRef, type Ref } from 'vue';
+import {
+  computed,
+  toValue,
+  watchEffect,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue';
 
 export type UseGridLayoutProps = {
-  trackCount: number;
+  /** The number of tiles to fit. */
+  trackCount: MaybeRefOrGetter<number>;
   layouts?: GridLayoutDefinition[];
-  gridElement: Ref<HTMLDivElement>;
+  /** The grid element. It receives the `--lk-col-count` and `--lk-row-count` variables. */
+  gridElement: MaybeRefOrGetter<HTMLElement | null | undefined>;
 };
 
 export type UseGridLayout = {
@@ -27,13 +36,19 @@ export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
   });
 
   const layout = computed<GridLayoutInfo>(() => {
-    return selectGridLayout(gridLayouts.value, props.trackCount, width.value, height.value);
+    return selectGridLayout(
+      gridLayouts.value,
+      toValue(props.trackCount),
+      width.value,
+      height.value,
+    );
   });
 
   watchEffect(() => {
-    if (props.gridElement.value) {
-      props.gridElement.value.style.setProperty('--lk-col-count', layout.value.columns.toString());
-      props.gridElement.value.style.setProperty('--lk-row-count', layout.value.rows.toString());
+    const element = toValue(props.gridElement);
+    if (element) {
+      element.style.setProperty('--lk-col-count', layout.value.columns.toString());
+      element.style.setProperty('--lk-row-count', layout.value.rows.toString());
     }
   });
 

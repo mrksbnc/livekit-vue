@@ -1,4 +1,11 @@
-import { onUnmounted, ref, watchEffect, type Ref } from 'vue';
+import {
+  getCurrentScope,
+  onScopeDispose,
+  ref,
+  toValue,
+  watchEffect,
+  type MaybeRefOrGetter,
+} from 'vue';
 
 export type UseSwipeOptions = {
   minSwipeDistance?: number;
@@ -7,7 +14,7 @@ export type UseSwipeOptions = {
 };
 
 export type UseSwipeProps = {
-  element: Ref<HTMLElement | null>;
+  element: MaybeRefOrGetter<HTMLElement | null | undefined>;
   options: UseSwipeOptions;
 };
 
@@ -56,7 +63,7 @@ export function useSwipe(props: UseSwipeProps): UseSwipe {
   watchEffect(() => {
     cleanupEventListeners();
 
-    currentElement.value = props.element.value;
+    currentElement.value = toValue(props.element) ?? null;
     if (currentElement.value) {
       currentElement.value.addEventListener('touchstart', onTouchStart, { passive: true });
       currentElement.value.addEventListener('touchmove', onTouchMove, { passive: true });
@@ -64,7 +71,9 @@ export function useSwipe(props: UseSwipeProps): UseSwipe {
     }
   });
 
-  onUnmounted(cleanupEventListeners);
+  if (getCurrentScope()) {
+    onScopeDispose(cleanupEventListeners);
+  }
 
   return { onTouchStart, onTouchMove, onTouchEnd };
 }

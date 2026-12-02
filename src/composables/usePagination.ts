@@ -1,5 +1,13 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { computed, ref, watchEffect, type ComputedRef, type MaybeRef, type Ref } from 'vue';
+import {
+  computed,
+  ref,
+  toValue,
+  watchEffect,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue';
 import { useVisualStableUpdate, type UseVisualStableUpdateProps } from './useVisualStableUpdate';
 
 export type UsePaginationOptions = {
@@ -30,31 +38,26 @@ export type UsePagination = {
 };
 
 export function usePagination(
-  itemPerPage: number,
-  trackReferences: TrackReferenceOrPlaceholder[] | MaybeRef<TrackReferenceOrPlaceholder[]>,
+  itemPerPage: MaybeRefOrGetter<number>,
+  trackReferences: MaybeRefOrGetter<TrackReferenceOrPlaceholder[]>,
   options: UsePaginationOptions = {},
 ): UsePagination {
-  // Ensure itemPerPage is at least 1
-  itemPerPage = Math.max(1, itemPerPage);
+  const perPage = computed<number>(() => Math.max(1, toValue(itemPerPage)));
 
   const currentPage = ref<number>(options.initialPage ? Math.max(1, options.initialPage) : 1);
 
-  const getTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() => {
-    if ('value' in trackReferences) {
-      return trackReferences.value;
-    } else {
-      return trackReferences;
-    }
-  });
+  const getTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() =>
+    toValue(trackReferences),
+  );
 
   const totalItems = computed<number>(() => getTrackReferences.value.length);
   const totalPageCount = computed<number>(() =>
-    Math.max(Math.ceil(totalItems.value / itemPerPage), 1),
+    Math.max(Math.ceil(totalItems.value / perPage.value), 1),
   );
   const lastItemIndex = computed<number>(() =>
-    Math.min(currentPage.value * itemPerPage, totalItems.value),
+    Math.min(currentPage.value * perPage.value, totalItems.value),
   );
-  const firstItemIndex = computed<number>(() => Math.max(0, lastItemIndex.value - itemPerPage));
+  const firstItemIndex = computed<number>(() => Math.max(0, lastItemIndex.value - perPage.value));
   const hasNextPage = computed<boolean>(() => currentPage.value < totalPageCount.value);
   const hasPrevPage = computed<boolean>(() => currentPage.value > 1);
 
@@ -89,7 +92,9 @@ export function usePagination(
 
   const { updatedTrackReferences } = useVisualStableUpdate({
     trackReferences: getTrackReferences,
-    maxItemsOnPage: itemPerPage,
+    get maxItemsOnPage() {
+      return perPage.value;
+    },
     customSortFunction: options.customSortFunction,
   });
 
