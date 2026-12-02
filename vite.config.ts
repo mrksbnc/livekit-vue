@@ -5,6 +5,7 @@ import { defineConfig, type UserConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
+const krispEntry = fileURLToPath(new URL('./src/krisp/index.ts', import.meta.url));
 
 const peers = ['vue', 'livekit-client'];
 
@@ -61,9 +62,9 @@ export default defineConfig(({ command, mode }): UserConfig => {
 			target: 'es2022',
 			sourcemap: true,
 			lib: {
-				entry,
+				entry: { 'livekit-vue': entry, krisp: krispEntry },
 				formats: ['es', 'cjs'],
-				fileName: (format) => (format === 'es' ? 'livekit-vue.js' : 'livekit-vue.cjs'),
+				fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
 				cssFileName: 'styles',
 			},
 			rolldownOptions: {
@@ -72,6 +73,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 					'rxjs',
 					'@livekit/components-core',
 					'@livekit/protocol',
+					'@livekit/krisp-noise-filter',
 					'@vueuse/core',
 				].map(packagePattern),
 				output: { exports: 'named' },

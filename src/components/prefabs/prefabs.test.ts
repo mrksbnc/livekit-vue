@@ -12,6 +12,7 @@ import {
 	PreJoin,
 	RoomContextProvider,
 	VideoConference,
+	VoiceAssistantControlBar,
 } from '@/components';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
@@ -136,6 +137,44 @@ describe('ControlBar', () => {
 		const leave = wrapper.get('.lk-disconnect-button');
 		expect(leave.text()).toBe('Leave');
 		expect(leave.find('svg').exists()).toBe(false);
+	});
+});
+
+describe('VoiceAssistantControlBar', () => {
+	it('shows only the disconnect button without publish permissions', () => {
+		const { wrapper } = inRoom(VoiceAssistantControlBar);
+		expect(wrapper.find('.lk-agent-control-bar').exists()).toBe(true);
+		expect(wrapper.get('.lk-disconnect-button').text()).toBe('Disconnect');
+		expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+	});
+
+	it('shows the microphone with a bar visualizer and a device menu', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(VoiceAssistantControlBar, {}, room);
+
+		const toggle = wrapper.get('.lk-track-toggle');
+		expect(toggle.attributes('data-lk-source')).toBe('microphone');
+		expect(toggle.findAll('.lk-audio-bar')).toHaveLength(7);
+		expect(toggle.find('svg').exists()).toBe(false);
+		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+	});
+
+	it('hides the controls the props turn off', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(
+			VoiceAssistantControlBar,
+			{ controls: { microphone: false, leave: false } },
+			room,
+		);
+
+		expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+		expect(wrapper.find('.lk-disconnect-button').exists()).toBe(false);
 	});
 });
 

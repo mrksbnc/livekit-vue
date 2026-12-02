@@ -15,13 +15,13 @@ import {
 
 import type { EventMap, TypedEmitter } from '@/internal/emitter';
 
-export interface InternalEmitterHolder<Events extends EventMap> {
+export interface InternalEmitterHolder<Events extends EventMap<Events>> {
 	readonly internal: {
 		readonly emitter: TypedEmitter<Events>;
 	};
 }
 
-export type EmitterTarget<Events extends EventMap> =
+export type EmitterTarget<Events extends EventMap<Events>> =
 	| TypedEmitter<Events>
 	| InternalEmitterHolder<Events>;
 
@@ -50,7 +50,7 @@ export function useEvents<E extends keyof ParticipantEventCallbacks>(
 	event: E,
 	handler: ParticipantEventCallbacks[E],
 ): UseEvents;
-export function useEvents<Events extends EventMap, E extends keyof Events>(
+export function useEvents<Events extends EventMap<Events>, E extends keyof Events>(
 	target: MaybeRefOrGetter<EmitterTarget<Events> | null | undefined>,
 	event: E,
 	handler: Events[E],

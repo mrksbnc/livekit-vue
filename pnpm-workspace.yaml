@@ -1,3 +1,7 @@
 allowBuilds:
   # Ships prebuilt binaries; its install script only compiles a fallback.
   '@parcel/watcher': false
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-vue@6.1.1'
+  - livekit-client@2.26.2
+  - vite@8.4.1

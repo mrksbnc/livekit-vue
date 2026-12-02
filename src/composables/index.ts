@@ -1,3 +1,29 @@
+export {
+	AGENT_EVENT,
+	agentStateFlags,
+	createAgentTimeoutStore,
+	DEFAULT_AGENT_CONNECT_TIMEOUT_MILLISECONDS,
+	useAgent,
+	type AgentCallbacks,
+	type AgentEvent,
+	type AgentSessionStub,
+	type AgentStateFlags,
+	type AgentTimeoutStore,
+	type UseAgent,
+	type UseAgentInternal,
+} from './useAgent';
+export {
+	AGENT_MOODS,
+	currentExpression,
+	DEFAULT_MOOD_TTL_TURNS,
+	EXPRESSION_ATTRIBUTE,
+	parseExpression,
+	useAgentExpression,
+	type AgentExpression,
+	type AgentMood,
+	type UseAgentExpression,
+	type UseAgentExpressionProps,
+} from './useAgentExpression';
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
 export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
 export { useChat, type UseChat, type UseChatProps } from './useChat';
@@ -153,9 +179,47 @@ export {
 } from './useRemoteParticipants';
 export { useRoomInfo, type RoomInfo, type UseRoomInfo, type UseRoomInfoProps } from './useRoomInfo';
 export {
+	useRpc,
+	type RpcCallParams,
+	type RpcHandler,
+	type UseRpc,
+	type UseRpcProps,
+} from './useRpc';
+export {
 	useSequentialRoomConnectDisconnect,
 	type UseSequentialRoomConnectDisconnect,
 } from './useSequentialRoomConnectDisconnect';
+export {
+	isUseSession,
+	SESSION_EVENT,
+	useSession,
+	type SessionCallbacks,
+	type SessionConnectOptions,
+	type SessionEvent,
+	type SessionInternal,
+	type SessionTrackOptions,
+	type SessionTracks,
+	type UseSession,
+	type UseSessionCommonOptions,
+	type UseSessionConfigurableOptions,
+	type UseSessionCreatedRoomOptions,
+	type UseSessionEncryptionOptions,
+	type UseSessionFixedOptions,
+	type UseSessionGivenRoomOptions,
+	type UseSessionKeyEncryptionOptions,
+	type UseSessionLocalTracks,
+	type UseSessionManagerEncryptionOptions,
+	type UseSessionOptions,
+	type UseSessionRoomOptions,
+} from './useSession';
+export {
+	MESSAGES_EVENT,
+	useSessionMessages,
+	type MessagesCallbacks,
+	type MessagesEvent,
+	type UseSessionMessages,
+	type UseSessionMessagesInternal,
+} from './useSessionMessages';
 export {
 	useSettingsToggle,
 	type SettingsToggleAttributes,
@@ -246,3 +310,8 @@ export {
 	type UseVisualStableUpdate,
 	type UseVisualStableUpdateProps,
 } from './useVisualStableUpdate';
+export {
+	useVoiceAssistant,
+	type UseVoiceAssistant,
+	type UseVoiceAssistantProps,
+} from './useVoiceAssistant';

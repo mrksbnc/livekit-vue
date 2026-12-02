@@ -4,7 +4,7 @@ import {
 	type ChatOptions,
 	type ReceivedChatMessage,
 } from '@livekit/components-core';
-import { ConnectionState } from 'livekit-client';
+import { ConnectionState, type Room, type SendTextOptions } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
@@ -14,15 +14,16 @@ import { useConnectionStatus } from './useConnectionStatus';
 export interface UseChat {
 	readonly chatMessages: Ref<ReceivedChatMessage[]>;
 	readonly isSending: Ref<boolean>;
-	readonly send: (message: string) => Promise<unknown>;
+	readonly send: (message: string, options?: SendTextOptions) => Promise<ReceivedChatMessage>;
 }
 
 export interface UseChatProps {
 	readonly options?: ChatOptions;
+	readonly room?: Room;
 }
 
 export function useChat(props: UseChatProps = {}): UseChat {
-	const room = useEnsureRoomContext();
+	const room = useEnsureRoomContext(props.room);
 	const { connectionState } = useConnectionStatus({ room: room.value });
 
 	const isSendingRef = ref<boolean>(false);
@@ -65,10 +66,14 @@ export function useChat(props: UseChatProps = {}): UseChat {
 		});
 	});
 
+	function send(message: string, options?: SendTextOptions): Promise<ReceivedChatMessage> {
+		return chatSetup.value.send(message, options);
+	}
+
 	const chat: UseChat = {
 		isSending: isSendingRef,
 		chatMessages: chatMessagesRef,
-		send: chatSetup.value.send,
+		send,
 	};
 
 	return chat;
