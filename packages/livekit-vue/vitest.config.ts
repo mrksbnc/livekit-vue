@@ -21,6 +21,12 @@ export default defineConfig((env) =>
 					reportOnFailure: true,
 					include: ['src/**/*.{ts,vue}'],
 					exclude: ['src/**/*.test.ts', 'src/**/*.stories.ts', 'src/**/index.ts'],
+					thresholds: {
+						lines: 88,
+						statements: 88,
+						functions: 83,
+						branches: 76,
+					},
 				},
 			},
 			resolve: {

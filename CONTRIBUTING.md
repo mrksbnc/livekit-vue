@@ -60,7 +60,10 @@ Sign your commits.
 
 - Put a unit test next to the file that it tests, as `X.test.ts`. Shared setup and mocks of the
   library stay in `packages/livekit-vue/test/`.
-- Tests run in Vitest with jsdom.
+- Tests run in Vitest with jsdom. `runInScope` in `packages/livekit-vue/test/scope.ts` runs a
+  composable in an effect scope, and the setup stops every such scope after each test.
+- `pnpm test:coverage` fails when the coverage of the library drops below the thresholds in
+  `packages/livekit-vue/vitest.config.ts`. CI runs it on each pull request.
 - Run the checks before you push:
 
     ```bash
