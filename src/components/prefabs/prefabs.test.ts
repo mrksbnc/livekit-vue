@@ -101,6 +101,16 @@ describe('Chat', () => {
 		expect(input.element.value).toBe('');
 	});
 
+	it('labels the icon send button and enables it once the draft has text', async () => {
+		const { wrapper } = inRoom(Chat);
+		const send = wrapper.get('.lk-chat-form-button');
+		expect(send.attributes('aria-label')).toBe('Send');
+		expect(send.attributes('disabled')).toBeDefined();
+
+		await wrapper.get('.lk-chat-form-input').setValue('hi');
+		expect(send.attributes('disabled')).toBeUndefined();
+	});
+
 	it('counts unread messages while the chat is hidden', async () => {
 		const { layout } = inRoom(Chat);
 		const ada = new Participant('PA_ada', 'ada');
@@ -161,6 +171,30 @@ describe('ControlBar', () => {
 
 		await menus[1]!.get('.camera-extra').trigger('click');
 		expect(menus[1]!.attributes('data-lk-open')).toBe('false');
+	});
+
+	it('renders icon-only buttons with accessible labels by default', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(ControlBar, { controls: { chat: true } }, room);
+
+		expect(wrapper.get('.lk-control-bar').attributes('data-lk-variation')).toBe('minimal');
+		const labels = wrapper
+			.findAll('.lk-track-toggle, .lk-chat-toggle, .lk-disconnect-button')
+			.map((button) => {
+				expect(button.text()).toBe('');
+				return button.attributes('aria-label');
+			});
+		expect(labels).toEqual(['Microphone', 'Camera', 'Chat', 'Leave']);
+	});
+
+	it('drops the extra labels when the buttons show text', () => {
+		const { wrapper } = inRoom(ControlBar, { variation: 'verbose' });
+		const leave = wrapper.get('.lk-disconnect-button');
+		expect(leave.text()).toBe('Leave');
+		expect(leave.attributes('aria-label')).toBeUndefined();
 	});
 
 	it('follows the variation', () => {

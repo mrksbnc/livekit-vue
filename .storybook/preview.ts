@@ -1,9 +1,13 @@
 import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/vue3-vite';
+import { SyntaxHighlighter } from 'storybook/internal/components';
 
 import '@/styles/index.scss';
 
 import './preview.css';
+import { vue } from './vue-syntax';
+
+SyntaxHighlighter.registerLanguage('vue', vue);
 
 const preview: Preview = {
 	tags: ['autodocs'],
@@ -18,7 +22,7 @@ const preview: Preview = {
 			toolbar: {
 				title: 'Participants',
 				icon: 'users',
-				items: ['1', '2', '4', '9', '16'],
+				items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '16', '20'],
 				dynamicTitle: true,
 			},
 		},

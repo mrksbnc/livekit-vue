@@ -144,6 +144,50 @@
 			.filter((track) => track.publication.source === Track.Source.ScreenShare);
 	});
 
+	function followScreenShare(): void {
+		const shares = screenShareTracks.value;
+		const firstShare = shares[0];
+		const { pin } = layoutContext;
+
+		if (
+			firstShare !== undefined &&
+			shares.some((track) => track.publication.isSubscribed) &&
+			lastAutoFocusedScreenShare.value === null
+		) {
+			pin.dispatch({ msg: 'set_pin', trackReference: firstShare });
+			lastAutoFocusedScreenShare.value = firstShare;
+		} else if (
+			lastAutoFocusedScreenShare.value !== null &&
+			!shares.some(
+				(track) =>
+					track.publication.trackSid === lastAutoFocusedScreenShare.value?.publication.trackSid,
+			)
+		) {
+			pin.dispatch({ msg: 'clear_pin' });
+			lastAutoFocusedScreenShare.value = null;
+		}
+	}
+
+	function followFocusTrack(): void {
+		const focus = focusTrack.value;
+
+		if (focus === undefined) {
+			return;
+		}
+
+		const { pin } = layoutContext;
+		const updated = tracks.value.find(
+			(track) =>
+				track.participant.identity === focus.participant.identity && track.source === focus.source,
+		);
+
+		if (updated === undefined) {
+			pin.dispatch({ msg: 'clear_pin' });
+		} else if (!isTrackReference(focus) && updated !== focus && isTrackReference(updated)) {
+			pin.dispatch({ msg: 'set_pin', trackReference: updated });
+		}
+	}
+
 	watch(
 		() =>
 			[
@@ -154,41 +198,8 @@
 				tracks.value,
 			] as const,
 		() => {
-			const shares = screenShareTracks.value;
-			const firstShare = shares[0];
-			const { pin } = layoutContext;
-
-			if (
-				firstShare !== undefined &&
-				shares.some((track) => track.publication.isSubscribed) &&
-				lastAutoFocusedScreenShare.value === null
-			) {
-				pin.dispatch({ msg: 'set_pin', trackReference: firstShare });
-				lastAutoFocusedScreenShare.value = firstShare;
-			} else if (
-				lastAutoFocusedScreenShare.value !== null &&
-				!shares.some(
-					(track) =>
-						track.publication.trackSid === lastAutoFocusedScreenShare.value?.publication.trackSid,
-				)
-			) {
-				pin.dispatch({ msg: 'clear_pin' });
-				lastAutoFocusedScreenShare.value = null;
-			}
-
-			const focus = focusTrack.value;
-
-			if (focus !== undefined && !isTrackReference(focus)) {
-				const updated = tracks.value.find(
-					(track) =>
-						track.participant.identity === focus.participant.identity &&
-						track.source === focus.source,
-				);
-
-				if (updated !== focus && isTrackReference(updated)) {
-					pin.dispatch({ msg: 'set_pin', trackReference: updated });
-				}
-			}
+			followScreenShare();
+			followFocusTrack();
 		},
 		{ immediate: true },
 	);

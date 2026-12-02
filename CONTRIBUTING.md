@@ -60,7 +60,8 @@ Sign your commits.
     `pnpm check` runs the format check, the linter, the type check, the tests and the build.
 
 CI runs the same checks, the tests on Node.js 22 and 24, the bundle size check and the Storybook
-build. It comments the coverage and the bundle size on the pull request.
+build. It comments the coverage and the bundle size on the pull request, and attaches the HTML
+coverage report to the run as the `coverage-report` artifact. The run summary links to it.
 
 ## Code style
 

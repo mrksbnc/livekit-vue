@@ -6,7 +6,8 @@
     "src/**/*.vue",
     "stories/**/*",
     ".storybook/main.ts",
-    ".storybook/preview.ts"
+    ".storybook/preview.ts",
+    ".storybook/vue-syntax.ts"
   ],
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.storybook.tsbuildinfo",

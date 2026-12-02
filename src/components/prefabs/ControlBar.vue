@@ -10,6 +10,8 @@
 			<TrackToggle
 				:source="Track.Source.Microphone"
 				:show-icon="showIcon"
+				:aria-label="iconLabel('Microphone')"
+				:title="iconLabel('Microphone')"
 				@change="onMicrophoneChange"
 				@device-error="emits('deviceError', { source: Track.Source.Microphone, error: $event })"
 			>
@@ -41,6 +43,8 @@
 			<TrackToggle
 				:source="Track.Source.Camera"
 				:show-icon="showIcon"
+				:aria-label="iconLabel('Camera')"
+				:title="iconLabel('Camera')"
 				@change="onCameraChange"
 				@device-error="emits('deviceError', { source: Track.Source.Camera, error: $event })"
 			>
@@ -70,22 +74,34 @@
 			:source="Track.Source.ScreenShare"
 			:capture-options="{ audio: true, selfBrowserSurface: 'include' }"
 			:show-icon="showIcon"
+			:aria-label="iconLabel(screenShareLabel)"
+			:title="iconLabel(screenShareLabel)"
 			@change="(enabled: boolean) => (isScreenShareEnabled = enabled)"
 			@device-error="emits('deviceError', { source: Track.Source.ScreenShare, error: $event })"
 		>
-			<template v-if="showText">
-				{{ isScreenShareEnabled ? 'Stop screen share' : 'Share screen' }}
-			</template>
+			<template v-if="showText">{{ screenShareLabel }}</template>
 		</TrackToggle>
-		<ChatToggle v-if="visibleControls.chat">
+		<ChatToggle
+			v-if="visibleControls.chat"
+			:aria-label="iconLabel('Chat')"
+			:title="iconLabel('Chat')"
+		>
 			<ChatIcon v-if="showIcon" />
 			<template v-if="showText">Chat</template>
 		</ChatToggle>
-		<SettingsMenuToggle v-if="visibleControls.settings">
+		<SettingsMenuToggle
+			v-if="visibleControls.settings"
+			:aria-label="iconLabel('Settings')"
+			:title="iconLabel('Settings')"
+		>
 			<GearIcon v-if="showIcon" />
 			<template v-if="showText">Settings</template>
 		</SettingsMenuToggle>
-		<DisconnectButton v-if="visibleControls.leave">
+		<DisconnectButton
+			v-if="visibleControls.leave"
+			:aria-label="iconLabel('Leave')"
+			:title="iconLabel('Leave')"
+		>
 			<LeaveIcon v-if="showIcon" />
 			<template v-if="showText">Leave</template>
 		</DisconnectButton>
@@ -96,7 +112,6 @@
 
 <script setup lang="ts">
 	import { supportsScreenSharing } from '@livekit/components-core';
-	import { useMediaQuery } from '@vueuse/core';
 	import { LocalAudioTrack, LocalVideoTrack, Track } from 'livekit-client';
 	import { computed, ref } from 'vue';
 
@@ -112,7 +127,6 @@
 	import { useLocalParticipant } from '@/composables/useLocalParticipant';
 	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
-	import { useMaybeLayoutContext } from '@/context/layout.context';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 
@@ -144,7 +158,7 @@
 	}
 
 	const props = withDefaults(defineProps<ControlBarProps>(), {
-		variation: undefined,
+		variation: 'minimal',
 		controls: undefined,
 		saveUserChoices: true,
 	});
@@ -159,7 +173,6 @@
 
 	const browserSupportsScreenSharing = supportsScreenSharing();
 
-	const layout = useMaybeLayoutContext();
 	const { permissions } = useLocalParticipantPermissions({ options: {} });
 	const { microphoneTrack, cameraTrack } = useLocalParticipant();
 	const {
@@ -184,23 +197,21 @@
 		return track instanceof LocalVideoTrack ? track : undefined;
 	});
 
-	const isChatOpen = computed<boolean>(() => {
-		return layout?.value.widget.state.value.showChat === true;
-	});
-
-	const isTooLittleSpace = useMediaQuery(() => `(max-width: ${isChatOpen.value ? 1000 : 760}px)`);
-
-	const variation = computed<ControlBarVariation>(() => {
-		return props.variation ?? (isTooLittleSpace.value ? 'minimal' : 'verbose');
-	});
-
 	const showIcon = computed<boolean>(() => {
-		return variation.value !== 'textOnly';
+		return props.variation !== 'textOnly';
 	});
 
 	const showText = computed<boolean>(() => {
-		return variation.value !== 'minimal';
+		return props.variation !== 'minimal';
 	});
+
+	const screenShareLabel = computed<string>(() => {
+		return isScreenShareEnabled.value ? 'Stop screen share' : 'Share screen';
+	});
+
+	function iconLabel(label: string): string | undefined {
+		return showText.value ? undefined : label;
+	}
 
 	const visibleControls = computed<ControlBarControls>(() => {
 		const visible: ControlBarControls = { leave: true, ...props.controls };

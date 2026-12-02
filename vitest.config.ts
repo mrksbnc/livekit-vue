@@ -17,7 +17,7 @@ export default defineConfig((env) =>
 				setupFiles: ['./test/setup.ts'],
 				coverage: {
 					provider: 'v8',
-					reporter: ['text', 'json-summary', 'json'],
+					reporter: ['text', 'json-summary', 'json', 'html'],
 					reportOnFailure: true,
 					include: ['src/**/*.{ts,vue}'],
 					exclude: ['src/**/*.test.ts', 'src/**/*.stories.ts', 'src/**/index.ts'],

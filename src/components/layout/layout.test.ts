@@ -132,6 +132,17 @@ describe('LayoutContextProvider', () => {
 });
 
 describe('usePagination', () => {
+	it('shows only the remaining tracks on the last page', () => {
+		const scope = effectScope();
+		const pagination = scope.run(() => usePagination(9, tracks(10)))!;
+
+		pagination.nextPage();
+		expect(pagination.firstItemIndex.value).toBe(9);
+		expect(pagination.lastItemIndex.value).toBe(10);
+		expect(pagination.tracks.value.map((track) => track.participant.identity)).toEqual(['user-9']);
+		scope.stop();
+	});
+
 	it('follows a reactive page size', async () => {
 		const scope = effectScope();
 		const perPage = ref(2);
