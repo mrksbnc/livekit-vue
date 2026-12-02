@@ -46,7 +46,7 @@
 }
 
 :where(.lk-chat-entry .lk-participant-name) {
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--vlk-fg);
 }
 
@@ -56,7 +56,7 @@
 	line-height: 1.4;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	background-color: var(--vlk-bg-4);
+	background-color: var(--vlk-bg-3);
 	border-radius: calc(var(--vlk-radius) * 1.5) calc(var(--vlk-radius) * 1.5)
 		calc(var(--vlk-radius) * 1.5) calc(var(--vlk-radius) / 2);
 }

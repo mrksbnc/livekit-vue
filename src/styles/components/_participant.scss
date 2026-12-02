@@ -10,7 +10,7 @@
 	font-size: var(--vlk-font-size-sm);
 	color: var(--vlk-fg);
 	background-color: var(--vlk-bg-2);
-	border-radius: var(--vlk-tile-radius, 1rem);
+	border-radius: var(--vlk-tile-radius, 0.625rem);
 	box-shadow: 0 0 0 1px var(--vlk-border-color);
 }
 
@@ -24,7 +24,7 @@
 	pointer-events: none;
 	content: '';
 	border: 0 solid var(--vlk-speaking-color);
-	border-radius: var(--vlk-tile-radius, 1rem);
+	border-radius: var(--vlk-tile-radius, 0.625rem);
 	transition-delay: 0.5s;
 	transition-duration: 0.4s;
 	transition-property: border-width, opacity;
@@ -42,7 +42,7 @@
 	object-fit: cover;
 	object-position: center;
 	background-color: #000;
-	border-radius: var(--vlk-tile-radius, 1rem);
+	border-radius: var(--vlk-tile-radius, 0.625rem);
 }
 
 :where(.lk-participant-tile[data-lk-source='screen_share'] video) {
@@ -64,7 +64,7 @@
 	justify-content: center;
 	pointer-events: none;
 	background-color: var(--vlk-bg-2);
-	border-radius: var(--vlk-tile-radius, 1rem);
+	border-radius: var(--vlk-tile-radius, 0.625rem);
 	opacity: 0;
 	container-type: size;
 	transition: opacity var(--vlk-transition);
@@ -88,12 +88,16 @@
 :where(.lk-participant-avatar) {
 	display: grid;
 	place-items: center;
-	inline-size: var(--vlk-avatar-size, clamp(2.5rem, 40cqmin, 8rem));
+	inline-size: var(--vlk-avatar-size, min(5rem, 45cqmin));
 	aspect-ratio: 1;
 	overflow: hidden;
-	color: var(--vlk-avatar-fg, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-ink-tone)));
+	color: var(--vlk-avatar-fg, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-tone)));
 	user-select: none;
-	background-color: var(--vlk-avatar-bg, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-tone)));
+	background-color: var(
+		--vlk-avatar-bg,
+		color-mix(in srgb, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-tone)) 14%, transparent)
+	);
+	border: 1.5px solid color-mix(in srgb, currentcolor 55%, transparent);
 	border-radius: 50%;
 	container-type: inline-size;
 }
@@ -109,8 +113,8 @@
 }
 
 :where(.lk-participant-avatar-initials) {
-	font-size: 40cqi;
-	font-weight: 600;
+	font-size: 36cqi;
+	font-weight: 500;
 	line-height: 1;
 	letter-spacing: 0.02em;
 }
@@ -150,6 +154,7 @@
 	inset-inline-end: 0.5rem;
 	color: var(--vlk-tile-badge-fg);
 	background-color: var(--vlk-tile-badge-bg);
+	border-color: transparent;
 	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px);
 	opacity: 0;

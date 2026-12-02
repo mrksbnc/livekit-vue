@@ -13,13 +13,16 @@
 	white-space: nowrap;
 	cursor: pointer;
 	background-color: var(--vlk-control-bg);
-	border: 0;
+	border: 1px solid var(--vlk-border-strong);
 	border-radius: var(--vlk-radius);
-	transition: background-color var(--vlk-transition);
+	transition:
+		color var(--vlk-transition),
+		background-color var(--vlk-transition),
+		border-color var(--vlk-transition);
 }
 
 :where(.lk-button:not(:disabled):hover) {
-	background-color: var(--vlk-control-hover-bg);
+	border-color: var(--vlk-fg-muted);
 }
 
 :where(.lk-button:focus-visible) {
@@ -29,15 +32,15 @@
 
 :where(.lk-button:disabled) {
 	cursor: not-allowed;
-	opacity: 0.5;
+	opacity: 0.4;
 }
 
 :where(.lk-button[aria-pressed='true'], .lk-button[data-lk-enabled='true']) {
-	background-color: var(--vlk-control-active-bg);
+	background-color: var(--vlk-control-hover-bg);
 }
 
 :where(.lk-button[aria-pressed='true']:not(:disabled):hover) {
-	background-color: var(--vlk-control-active-hover-bg);
+	background-color: var(--vlk-control-active-bg);
 }
 
 :where(.lk-button--icon) {
@@ -45,22 +48,26 @@
 	aspect-ratio: 1;
 }
 
-:where(.lk-button--accent) {
+:where(.lk-button--accent, .lk-join-button) {
 	color: var(--vlk-accent-fg);
 	background-color: var(--vlk-accent-bg);
+	border-color: var(--vlk-accent-bg);
 }
 
-:where(.lk-button--accent:not(:disabled):hover) {
+:where(.lk-button--accent, .lk-join-button):where(:not(:disabled):hover) {
 	background-color: var(--vlk-accent-hover-bg);
+	border-color: var(--vlk-accent-hover-bg);
 }
 
-:where(.lk-button--danger) {
+:where(.lk-button--danger, .lk-disconnect-button) {
 	color: var(--vlk-danger-fg);
 	background-color: var(--vlk-danger-bg);
+	border-color: var(--vlk-danger-bg);
 }
 
-:where(.lk-button--danger:not(:disabled):hover) {
+:where(.lk-button--danger, .lk-disconnect-button):where(:not(:disabled):hover) {
 	background-color: var(--vlk-danger-hover-bg);
+	border-color: var(--vlk-danger-hover-bg);
 }
 
 :where(.lk-button-group) {
@@ -71,6 +78,10 @@
 :where(.lk-button-group > .lk-button:first-child) {
 	border-start-end-radius: 0;
 	border-end-end-radius: 0;
+}
+
+:where(.lk-button-group > :last-child:not(:first-child)) {
+	margin-inline-start: -1px;
 }
 
 :where(

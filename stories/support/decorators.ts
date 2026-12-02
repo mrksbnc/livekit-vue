@@ -1,6 +1,6 @@
 import { log } from '@livekit/components-core';
 import type { Decorator } from '@storybook/vue3-vite';
-import { Participant, ParticipantEvent, Room } from 'livekit-client';
+import { Participant, ParticipantEvent, Room, Track } from 'livekit-client';
 import { defineComponent, h, onBeforeUnmount } from 'vue';
 
 import {
@@ -33,11 +33,53 @@ function participantCount(value: unknown): number {
 	return Number.isInteger(count) && count > 0 ? count : 4;
 }
 
+const CAMERA_WIDTH = 640;
+const CAMERA_HEIGHT = 360;
+
+function paintCamera(room: Room): void {
+	const track = room.localParticipant.getTrackPublication(Track.Source.Camera)?.track;
+	const media = track?.mediaStreamTrack;
+	const canvas = media !== undefined && 'canvas' in media ? media.canvas : undefined;
+
+	if (!(canvas instanceof HTMLCanvasElement)) {
+		return;
+	}
+
+	canvas.width = CAMERA_WIDTH;
+	canvas.height = CAMERA_HEIGHT;
+	const ctx = canvas.getContext('2d');
+
+	if (ctx === null) {
+		return;
+	}
+
+	const wall = ctx.createLinearGradient(0, 0, CAMERA_WIDTH, CAMERA_HEIGHT);
+	wall.addColorStop(0, '#3b3a37');
+	wall.addColorStop(1, '#1f1e1c');
+	ctx.fillStyle = wall;
+	ctx.fillRect(0, 0, CAMERA_WIDTH, CAMERA_HEIGHT);
+
+	const light = ctx.createRadialGradient(470, 70, 10, 470, 70, 260);
+	light.addColorStop(0, 'rgb(255 236 200 / 0.35)');
+	light.addColorStop(1, 'rgb(255 236 200 / 0)');
+	ctx.fillStyle = light;
+	ctx.fillRect(0, 0, CAMERA_WIDTH, CAMERA_HEIGHT);
+
+	ctx.fillStyle = '#121212';
+	ctx.beginPath();
+	ctx.ellipse(320, 400, 165, 135, 0, Math.PI, 0);
+	ctx.fill();
+	ctx.beginPath();
+	ctx.ellipse(320, 170, 62, 76, 0, 0, Math.PI * 2);
+	ctx.fill();
+}
+
 async function simulate(room: Room, count: number): Promise<void> {
 	await room.simulateParticipants({
 		participants: { count, video: false, audio: false },
 		publish: { audio: true, video: true, useRealTracks: false },
 	});
+	paintCamera(room);
 	Object.assign(room.localParticipant, { permissions: FULL_PERMISSIONS });
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
 }
