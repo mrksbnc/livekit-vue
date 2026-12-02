@@ -1,0 +1,81 @@
+# Contributing
+
+## Set up
+
+1. Install Node.js 22.12 or later.
+2. Install the dependencies. The repository allows only pnpm, at the version in the
+   `packageManager` field of `package.json`:
+
+    ```bash
+    corepack enable
+    pnpm install
+    ```
+
+3. To try a change in a real room, create `.env.local` with `VITE_LIVEKIT_URL` and
+   `VITE_LIVEKIT_TOKEN`, and run `pnpm dev`.
+
+## Branches
+
+- Branch from `main`. Name the branch `<type>/<topic>`, for example `feat/storybook` or
+  `docs/library`.
+- Split a large change into a stack of dependent pull requests with
+  [`gh stack`](https://github.com/github/gh-stack). Each branch holds one concern.
+
+## Commits and pull requests
+
+Commit messages and pull request titles follow
+[Conventional Commits](https://www.conventionalcommits.org): `<type>(<scope>): <summary>`. The
+scope is optional.
+
+| Type       | Use for                               |
+| ---------- | ------------------------------------- |
+| `feat`     | A new component, composable or prop   |
+| `fix`      | A bug fix                             |
+| `refactor` | A code change that keeps the behavior |
+| `docs`     | Documentation                         |
+| `test`     | Tests only                            |
+| `chore`    | Tooling, dependencies and CI          |
+| `breaking` | A change that breaks the public API   |
+
+The type sets the next version:
+
+- `feat` raises the minor version.
+- `breaking` raises the major version. Do not write `!` after the scope.
+- Every other type raises the patch version.
+
+Sign your commits.
+
+## Tests
+
+- Put a unit test next to the file that it tests, as `X.test.ts`. Shared setup and mocks stay in
+  `test/`.
+- Tests run in Vitest with jsdom.
+- Run the checks before you push:
+
+    ```bash
+    pnpm check
+    ```
+
+    `pnpm check` runs the format check, the linter, the type check, the tests and the build.
+
+CI runs the same checks, the tests on Node.js 22 and 24, the bundle size check and the Storybook
+build. It comments the coverage and the bundle size on the pull request.
+
+## Code style
+
+`pnpm fmt` formats the code with Oxfmt, and `pnpm lint` runs Oxlint. Beyond what they check:
+
+- Write single-file components in the order template, script, style.
+- Use `defineModel` for two-way props, and `useTemplateRef` for element refs.
+- Prefer interfaces to types.
+- Give a composable one typed return object, named `UseX`. Give a context the functions
+  `useProvideXContext`, `useXContext` and `useMaybeXContext`.
+- Style components with `lk-*` classes and `--lk-*` tokens in `src/styles`.
+- Do not use type assertions or non-null assertions in library code. Tests may use them.
+- Add or update a story in `stories/` when you change a component.
+
+## Review
+
+- Merge a pull request only after CI passes.
+- Keep the description current: what changes, and why.
+- Address each review comment with a change or a reply.

@@ -6,7 +6,8 @@
     "coverage",
     "storybook-static",
     "pnpm-lock.yaml",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "doc/assets/diagrams/icons.json"
   ],
   "printWidth": 100,
   "semi": true,
