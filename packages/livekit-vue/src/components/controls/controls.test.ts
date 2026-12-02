@@ -203,6 +203,21 @@ describe('MediaDeviceSelect', () => {
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
 	});
+
+	it('applies the initial selection without an exact match', async () => {
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(new BehaviorSubject([]));
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+		const room = new Room();
+		const switchDevice = vi.spyOn(room, 'switchActiveDevice').mockResolvedValue(true);
+
+		inRoom(MediaDeviceSelect, { kind: 'videoinput', initialSelection: 'default' }, room);
+		await flushPromises();
+
+		expect(switchDevice).toHaveBeenCalledWith('videoinput', 'default', false);
+	});
 });
 
 describe('VideoQualitySelect', () => {
