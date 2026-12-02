@@ -48,6 +48,9 @@ for each prefab.
 3. In the playground, select **Generate a token**, and then **Join the room**. Each token joins the
    `livekit-vue-playground` room with a new identity, so you can join from two tabs.
 
+A banner above the connection form tells where the token comes from. The deployed playground has
+no server to sign one, so there you paste a server URL and a token that you created elsewhere.
+
 ## Project structure
 
 | Path                   | Contents                                         |
