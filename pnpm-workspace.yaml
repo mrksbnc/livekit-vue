@@ -14,3 +14,4 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3-vite@11.0.1'
   - '@storybook/vue3@11.0.1'
   - storybook@11.0.1
+  - '@livekit/track-processors@0.9.0'

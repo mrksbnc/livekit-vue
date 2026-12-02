@@ -147,7 +147,7 @@ and Escape closes them.
 | `vue`                         | Peer, `^3.5.46`         | The component model                                     |
 | `livekit-client`              | Peer, `^2.26.0`         | `Room`, tracks, and the connection to the server        |
 | `@livekit/krisp-noise-filter` | Optional peer, `^0.4.6` | Noise filtering, used only by the `krisp` entry         |
-| `@livekit/track-processors`   | Optional peer, `^0.8.3` | Background effects, used only by the `background` entry |
+| `@livekit/track-processors`   | Optional peer, `^0.9.0` | Background effects, used only by the `background` entry |
 | `@livekit/components-core`    | Dependency              | The observables and helpers of the components           |
 | `@vueuse/core`                | Dependency              | Browser APIs as composables                             |
 | `rxjs`                        | Dependency              | Subscriptions to the `components-core` observables      |
