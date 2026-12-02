@@ -4,3 +4,23 @@ export * from './components';
 export * from './composables';
 export * from './context';
 export type * from './types';
+
+export { isTrackReference, setLogExtension, setLogLevel } from '@livekit/components-core';
+
+export type {
+	ChatMessage,
+	GridLayoutDefinition,
+	LocalUserChoices,
+	ParticipantClickEvent,
+	ParticipantIdentifier,
+	PinState,
+	ReceivedAgentTranscriptionMessage,
+	ReceivedChatMessage,
+	ReceivedMessage,
+	ReceivedUserTranscriptionMessage,
+	SetMediaDeviceOptions,
+	TextStreamData,
+	TrackReference,
+	TrackReferenceOrPlaceholder,
+	WidgetState,
+} from '@livekit/components-core';
