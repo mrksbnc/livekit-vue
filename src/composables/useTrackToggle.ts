@@ -12,7 +12,7 @@ import type {
 	TrackPublishOptions,
 	VideoCaptureOptions,
 } from 'livekit-client';
-import { computed, ref, watchEffect, type ComputedRef, type Ref } from 'vue';
+import { computed, ref, watch, watchEffect, type ComputedRef, type Ref } from 'vue';
 
 import { useMaybeRoomContext } from '@/context/room.context';
 
@@ -138,16 +138,20 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
 		});
 	});
 
-	watchEffect(() => {
-		if (props.initialState === undefined) {
-			return;
-		}
+	watch(
+		mediaToggle,
+		(current) => {
+			if (props.initialState === undefined) {
+				return;
+			}
 
-		mediaToggle.value.toggle(props.initialState).catch((error: unknown) => {
-			log.error('Failed to set initial state:', error);
-			userInteraction.value = false;
-		});
-	});
+			current.toggle(props.initialState).catch((error: unknown) => {
+				log.error('Failed to set initial state:', error);
+				userInteraction.value = false;
+			});
+		},
+		{ immediate: true },
+	);
 
 	const result: UseTrackToggle = {
 		toggle: mediaToggle.value.toggle,

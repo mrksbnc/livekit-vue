@@ -97,6 +97,20 @@ describe('TrackToggle', () => {
 		await flushPromises();
 		expect(setCamera).toHaveBeenCalledWith(true, undefined, undefined);
 	});
+
+	it('stays on after a click outside a room when it starts off', async () => {
+		const onChange = vi.fn();
+		const wrapper = mount(TrackToggle, {
+			props: { source: Track.Source.Camera, initialState: false, onChange },
+		});
+		await flushPromises();
+
+		await wrapper.get('button').trigger('click');
+		await flushPromises();
+
+		expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
+		expect(onChange).toHaveBeenLastCalledWith(true, true);
+	});
 });
 
 describe('layout toggles', () => {
