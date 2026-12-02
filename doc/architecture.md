@@ -8,6 +8,8 @@ in the browser, except the user choices that `usePersistentUserChoices` saves to
 
 ## Layers
 
+The library is in `packages/livekit-vue`. Its paths below are relative to that folder.
+
 | Layer       | Path                     | Responsibility                                                                           |
 | ----------- | ------------------------ | ---------------------------------------------------------------------------------------- |
 | Prefabs     | `src/components/prefabs` | Complete views, such as `VideoConference`, `AudioConference`, `PreJoin` and `ControlBar` |
@@ -87,10 +89,10 @@ this entry.
 pnpm add @livekit/track-processors
 ```
 
-| Export                   | Use                                                                    |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes |
-| `BackgroundEffectSelect` | A picker for no effect, blur and your images, bound with `v-model`     |
+| Export                   | Use                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes                |
+| `BackgroundEffectSelect` | A picker for no effect, blur, your images and an uploaded image, bound with `v-model` |
 
 An effect is `{ mode: 'none' }`, `{ mode: 'blur', radius }` or `{ mode: 'image', imageUrl }`.
 `useBackgroundEffect` switches between blur and images on the same processor, so the video does
@@ -115,6 +117,31 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 </template>
 ```
 
+## Set the video quality
+
+`useVideoQuality` sets two qualities for a room. All callers in one room share them.
+
+| Setting         | Values                  | Effect                                                                  |
+| --------------- | ----------------------- | ----------------------------------------------------------------------- |
+| Receive quality | `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
+| Send resolution | `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+
+`VideoQualitySelect` lists one of the two settings, `kind="receive"` or `kind="send"`, as a menu
+with the active item checked. The send list is disabled while the camera is off. Pass both to the
+`settings` slot of `VideoConference`: the control bar then shows a settings button that opens them,
+and Escape closes them.
+
+```vue
+<VideoConference>
+    <template #settings>
+        <div class="lk-device-menu-heading">Incoming video</div>
+        <VideoQualitySelect />
+        <div class="lk-device-menu-heading">Camera resolution</div>
+        <VideoQualitySelect kind="send" />
+    </template>
+</VideoConference>
+```
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                     |
@@ -122,14 +149,14 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 | `vue`                         | Peer, `^3.5.46`         | The component model                                     |
 | `livekit-client`              | Peer, `^2.26.0`         | `Room`, tracks, and the connection to the server        |
 | `@livekit/krisp-noise-filter` | Optional peer, `^0.4.6` | Noise filtering, used only by the `krisp` entry         |
-| `@livekit/track-processors`   | Optional peer, `^0.8.3` | Background effects, used only by the `background` entry |
+| `@livekit/track-processors`   | Optional peer, `^0.9.0` | Background effects, used only by the `background` entry |
 | `@livekit/components-core`    | Dependency              | The observables and helpers of the components           |
 | `@vueuse/core`                | Dependency              | Browser APIs as composables                             |
 | `rxjs`                        | Dependency              | Subscriptions to the `components-core` observables      |
 
 ## Builds
 
-`pnpm build` writes `dist/`. The package exports four entries:
+`pnpm build` writes `packages/livekit-vue/dist/`. The package exports four entries:
 
 | Entry                             | Files                                                              |
 | --------------------------------- | ------------------------------------------------------------------ |
@@ -141,13 +168,13 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 `livekit-vue.umd.js` is a UMD build for a `<script>` tag. It exposes the global `LivekitVue`, and
 expects `Vue` and `LivekitClient` as globals.
 
-`pnpm size` checks each build against `.size-limit.json`:
+`pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit |
-| ---------- | ----- |
-| ESM        | 35 kB |
-| CommonJS   | 33 kB |
-| UMD        | 56 kB |
-| Krisp      | 1 kB  |
-| Background | 3 kB  |
-| Styles     | 4 kB  |
+| Build      | Limit  |
+| ---------- | ------ |
+| ESM        | 35 kB  |
+| CommonJS   | 33 kB  |
+| UMD        | 56 kB  |
+| Krisp      | 1 kB   |
+| Background | 3 kB   |
+| Styles     | 5.5 kB |

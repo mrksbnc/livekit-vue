@@ -6,7 +6,10 @@ version: 2
 updates:
   # Enable version updates for npm
   - package-ecosystem: 'npm'
-    directory: '/'
+    directories:
+      - '/'
+      - '/apps/*'
+      - '/packages/*'
     schedule:
       interval: 'weekly'
 

@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "type-check": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"]
+    },
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"]
+    }
+  }
+}

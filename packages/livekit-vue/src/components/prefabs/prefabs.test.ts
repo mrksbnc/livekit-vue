@@ -1,0 +1,467 @@
+import type { ReceivedChatMessage } from '@livekit/components-core';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { Participant, Room } from 'livekit-client';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
+
+import {
+	AudioConference,
+	Chat,
+	ControlBar,
+	MediaDeviceMenu,
+	PreJoin,
+	RoomContextProvider,
+	VideoConference,
+	VoiceAssistantControlBar,
+} from '@/components';
+import type { LayoutContext } from '@/context/layout.context';
+import { useProvideLayoutContext } from '@/context/layout.context';
+
+interface MountedInRoom {
+	readonly wrapper: VueWrapper;
+	readonly layout: () => LayoutContext;
+}
+
+const chat = vi.hoisted(() => ({ messages: undefined as unknown, send: undefined as unknown }));
+
+vi.mock('@/composables/useChat', async () => {
+	const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
+	return {
+		useChat: () => {
+			chat.messages = vueShallowRef<ReceivedChatMessage[]>([]);
+			chat.send = vi.fn().mockResolvedValue(undefined);
+			return { chatMessages: chat.messages, isSending: vueRef(false), send: chat.send };
+		},
+	};
+});
+
+function sendMock(): Mock<(message: string) => Promise<void>> {
+	return chat.send as Mock<(message: string) => Promise<void>>;
+}
+
+function messages(): ShallowRef<ReceivedChatMessage[]> {
+	return chat.messages as ShallowRef<ReceivedChatMessage[]>;
+}
+
+function message(id: string, from: Participant, timestamp: number): ReceivedChatMessage {
+	return { id, from, timestamp, message: `message ${id}` };
+}
+
+function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): MountedInRoom {
+	let layout!: ShallowRef<LayoutContext>;
+	const Host = defineComponent({
+		setup() {
+			layout = useProvideLayoutContext();
+			return child;
+		},
+	});
+	const wrapper = mount(RoomContextProvider, {
+		props: { room },
+		slots: { default: () => h(Host) },
+	});
+	const mounted: MountedInRoom = { wrapper, layout: () => layout.value };
+
+	return mounted;
+}
+
+function inRoom(
+	component: Component,
+	props: Record<string, unknown> = {},
+	room = new Room(),
+): MountedInRoom {
+	return mountInRoom(() => h(component, props), room);
+}
+
+describe('Chat', () => {
+	it('renders the header, the close toggle and the form', () => {
+		const { wrapper } = inRoom(Chat);
+		expect(wrapper.get('.lk-chat-header').text()).toContain('Messages');
+		expect(wrapper.find('.lk-chat-header .lk-chat-toggle').exists()).toBe(true);
+		expect(wrapper.get('.lk-chat-form-input').attributes('placeholder')).toBe('Enter a message...');
+	});
+
+	it('groups consecutive messages from one sender', async () => {
+		const { wrapper } = inRoom(Chat);
+		const ada = new Participant('PA_ada', 'ada', 'Ada');
+		const bob = new Participant('PA_bob', 'bob', 'Bob');
+		messages().value = [message('1', ada, 1000), message('2', ada, 2000), message('3', bob, 3000)];
+		await nextTick();
+
+		const entries = wrapper.findAll('.lk-chat-entry');
+		expect(entries).toHaveLength(3);
+		expect(entries[0]!.find('.lk-participant-name').exists()).toBe(true);
+		expect(entries[1]!.find('.lk-participant-name').exists()).toBe(false);
+		expect(entries[2]!.find('.lk-participant-name').exists()).toBe(true);
+	});
+
+	it('sends the trimmed draft and clears it', async () => {
+		const { wrapper } = inRoom(Chat);
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+		await input.setValue('  hello  ');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(chat.send).toHaveBeenCalledWith('hello');
+		expect(input.element.value).toBe('');
+	});
+
+	it('sends on Enter and keeps a new line on Shift+Enter', async () => {
+		const { wrapper } = inRoom(Chat);
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+		expect(input.element.tagName).toBe('TEXTAREA');
+
+		await input.setValue('first');
+		await input.trigger('keydown', { key: 'Enter', shiftKey: true });
+		await flushPromises();
+		expect(chat.send).not.toHaveBeenCalled();
+
+		await input.trigger('keydown', { key: 'Enter' });
+		await flushPromises();
+		expect(chat.send).toHaveBeenCalledWith('first');
+	});
+
+	it('keeps the draft and emits sendError when the message fails to send', async () => {
+		const { wrapper } = inRoom(Chat);
+		const failure = new Error('closed');
+		sendMock().mockRejectedValueOnce(failure);
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+
+		await input.setValue('lost');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(input.element.value).toBe('lost');
+		expect(wrapper.findComponent(Chat).emitted('sendError')).toEqual([[failure]]);
+	});
+
+	it('shows the empty state until the first message', async () => {
+		const { wrapper } = inRoom(Chat);
+		expect(wrapper.find('.lk-chat-empty').text()).toContain('No messages yet');
+		expect(wrapper.find('.lk-chat-messages').exists()).toBe(false);
+
+		messages().value = [message('1', new Participant('PA_ada', 'ada'), 1000)];
+		await nextTick();
+		expect(wrapper.find('.lk-chat-empty').exists()).toBe(false);
+		expect(wrapper.findAll('.lk-chat-entry')).toHaveLength(1);
+	});
+
+	it('labels the icon send button and enables it once the draft has text', async () => {
+		const { wrapper } = inRoom(Chat);
+		const send = wrapper.get('.lk-chat-form-button');
+		expect(send.attributes('aria-label')).toBe('Send');
+		expect(send.attributes('disabled')).toBeDefined();
+
+		await wrapper.get('.lk-chat-form-input').setValue('hi');
+		expect(send.attributes('disabled')).toBeUndefined();
+	});
+
+	it('counts unread messages while the chat is hidden', async () => {
+		const { layout } = inRoom(Chat);
+		const ada = new Participant('PA_ada', 'ada');
+		messages().value = [message('1', ada, 1000), message('2', ada, 2000)];
+		await nextTick();
+
+		expect(layout().widget.state.value.unreadMessages).toBe(2);
+	});
+});
+
+describe('ControlBar', () => {
+	it('shows only the leave button without publish permissions', () => {
+		const { wrapper } = inRoom(ControlBar);
+		expect(wrapper.find('.lk-disconnect-button').exists()).toBe(true);
+		expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+	});
+
+	it('shows the controls the local participant may publish', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [2], canPublishData: true },
+		});
+		const { wrapper } = inRoom(ControlBar, { controls: { chat: true } }, room);
+
+		const toggles = wrapper.findAll('.lk-track-toggle');
+		expect(toggles).toHaveLength(1);
+		expect(toggles[0]!.attributes('data-lk-source')).toBe('microphone');
+		expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
+		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+	});
+
+	it('renders the device menu slots in the microphone and camera menus', async () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const cameraMenu = vi.fn((props: { track: unknown; close: () => void }) =>
+			h('button', { class: 'camera-extra', onClick: props.close }, 'Blur'),
+		);
+		const { wrapper } = mountInRoom(
+			() =>
+				h(ControlBar, null, {
+					'microphone-menu': () => h('p', { class: 'microphone-extra' }, 'Noise filter'),
+					'camera-menu': cameraMenu,
+				}),
+			room,
+		);
+
+		const menus = wrapper.findAll('.lk-device-menu');
+		expect(menus).toHaveLength(2);
+		expect(menus[0]!.find('.microphone-extra').exists()).toBe(true);
+		expect(menus[1]!.find('.camera-extra').exists()).toBe(true);
+		expect(cameraMenu).toHaveBeenCalledWith(expect.objectContaining({ track: undefined }));
+
+		const cameraButton = wrapper.findAll('.lk-button-menu')[1]!;
+		await cameraButton.trigger('click');
+		expect(menus[1]!.attributes('data-lk-open')).toBe('true');
+
+		await menus[1]!.get('.camera-extra').trigger('click');
+		expect(menus[1]!.attributes('data-lk-open')).toBe('false');
+	});
+
+	it('renders icon-only buttons with accessible labels by default', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(ControlBar, { controls: { chat: true } }, room);
+
+		expect(wrapper.get('.lk-control-bar').attributes('data-lk-variation')).toBe('minimal');
+		const labels = wrapper
+			.findAll('.lk-track-toggle, .lk-chat-toggle, .lk-disconnect-button')
+			.map((button) => {
+				expect(button.text()).toBe('');
+				return button.attributes('aria-label');
+			});
+		expect(labels).toEqual(['Microphone', 'Camera', 'Chat', 'Leave']);
+	});
+
+	it('drops the extra labels when the buttons show text', () => {
+		const { wrapper } = inRoom(ControlBar, { variation: 'verbose' });
+		const leave = wrapper.get('.lk-disconnect-button');
+		expect(leave.text()).toBe('Leave');
+		expect(leave.attributes('aria-label')).toBeUndefined();
+	});
+
+	it('follows the variation', () => {
+		const { wrapper } = inRoom(ControlBar, { variation: 'textOnly' });
+		const leave = wrapper.get('.lk-disconnect-button');
+		expect(leave.text()).toBe('Leave');
+		expect(leave.find('svg').exists()).toBe(false);
+	});
+});
+
+describe('VoiceAssistantControlBar', () => {
+	it('shows only the disconnect button without publish permissions', () => {
+		const { wrapper } = inRoom(VoiceAssistantControlBar);
+		expect(wrapper.find('.lk-agent-control-bar').exists()).toBe(true);
+		expect(wrapper.get('.lk-disconnect-button').text()).toBe('Disconnect');
+		expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+	});
+
+	it('shows the microphone with a bar visualizer and a device menu', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(VoiceAssistantControlBar, {}, room);
+
+		const toggle = wrapper.get('.lk-track-toggle');
+		expect(toggle.attributes('data-lk-source')).toBe('microphone');
+		expect(toggle.findAll('.lk-audio-bar')).toHaveLength(7);
+		expect(toggle.find('svg').exists()).toBe(false);
+		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+	});
+
+	it('hides the controls the props turn off', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = inRoom(
+			VoiceAssistantControlBar,
+			{ controls: { microphone: false, leave: false } },
+			room,
+		);
+
+		expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+		expect(wrapper.find('.lk-disconnect-button').exists()).toBe(false);
+	});
+});
+
+describe('MediaDeviceMenu', () => {
+	beforeEach(() => {
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: {
+				enumerateDevices: vi.fn().mockResolvedValue([]),
+				addEventListener: vi.fn(),
+				removeEventListener: vi.fn(),
+			},
+		});
+	});
+
+	it('toggles the open model and lists both kinds without a kind', async () => {
+		const open = ref<boolean>(false);
+		const { wrapper } = mountInRoom(() =>
+			h(MediaDeviceMenu, {
+				open: open.value,
+				'onUpdate:open': (value: boolean) => (open.value = value),
+			}),
+		);
+		expect(wrapper.findAll('.lk-device-menu-heading').map((el) => el.text())).toEqual([
+			'Audio inputs',
+			'Video inputs',
+		]);
+
+		await wrapper.get('.lk-button-menu').trigger('click');
+		expect(open.value).toBe(true);
+		expect(wrapper.get('.lk-device-menu').attributes('data-lk-open')).toBe('true');
+	});
+
+	it('renders the prepend and append slots around the devices', () => {
+		const prepend = vi.fn(() => h('p', { class: 'menu-start' }, 'Start'));
+		const { wrapper } = mountInRoom(() =>
+			h(
+				MediaDeviceMenu,
+				{ kind: 'videoinput' },
+				{ prepend, append: () => h('p', { class: 'menu-end' }, 'End') },
+			),
+		);
+		const menu = wrapper.get('.lk-device-menu');
+		const children = [...menu.element.children];
+
+		expect(children.at(0)?.classList.contains('menu-start')).toBe(true);
+		expect(children.at(-1)?.classList.contains('menu-end')).toBe(true);
+		expect(prepend).toHaveBeenCalledWith(expect.objectContaining({ kind: 'videoinput' }));
+	});
+
+	it('leaves the menu out when disabled', () => {
+		const { wrapper } = inRoom(MediaDeviceMenu, { disabled: true });
+		expect(wrapper.find('.lk-device-menu').exists()).toBe(false);
+		expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+	});
+});
+
+vi.mock('livekit-client', async (importOriginal) => {
+	const actual = await importOriginal<object>();
+
+	return { ...actual, createLocalTracks: vi.fn().mockResolvedValue([]) };
+});
+
+describe('PreJoin', () => {
+	beforeEach(() => {
+		localStorage.clear();
+	});
+
+	it('enables the join button once the username is set and submits the choices', async () => {
+		const wrapper = mount(PreJoin, {
+			props: { persistUserChoices: false, defaults: { videoEnabled: false, audioEnabled: false } },
+		});
+		const join = wrapper.get('.lk-join-button');
+		expect(join.attributes('disabled')).toBeDefined();
+
+		await wrapper.get('input[name="username"]').setValue('ada');
+		expect(join.attributes('disabled')).toBeUndefined();
+
+		await wrapper.get('form').trigger('submit');
+		expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+			username: 'ada',
+			videoEnabled: false,
+			audioEnabled: false,
+		});
+	});
+
+	it('takes a custom validation', () => {
+		const wrapper = mount(PreJoin, {
+			props: { persistUserChoices: false, validate: () => true, defaults: { videoEnabled: false } },
+		});
+		expect(wrapper.get('.lk-join-button').attributes('disabled')).toBeUndefined();
+	});
+
+	it('shows the placeholder while the camera is off', () => {
+		const wrapper = mount(PreJoin, {
+			props: { persistUserChoices: false, defaults: { videoEnabled: false, audioEnabled: false } },
+		});
+		expect(wrapper.find('.lk-camera-off-note').exists()).toBe(true);
+		expect(wrapper.find('video').exists()).toBe(false);
+	});
+});
+
+describe('VideoConference', () => {
+	it('renders the grid, the control bar and a hidden chat', () => {
+		const { wrapper } = inRoom(VideoConference);
+		expect(wrapper.find('.lk-video-conference .lk-grid-layout').exists()).toBe(true);
+		expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
+		expect(wrapper.get('.lk-chat').attributes('data-lk-open')).toBe('false');
+	});
+
+	it('renders the settings slot in a modal', () => {
+		const { wrapper } = mountInRoom(() =>
+			h(VideoConference, null, { settings: () => h('p', { class: 'settings' }, 'Settings') }),
+		);
+		expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
+	});
+
+	it('opens the settings from the control bar and closes them on Escape', async () => {
+		const { wrapper } = mountInRoom(() =>
+			h(VideoConference, null, { settings: () => h('p', 'Settings') }),
+		);
+		const modalStyle = (): string | undefined =>
+			wrapper.get('.lk-settings-menu-modal').attributes('style');
+		expect(modalStyle()).toContain('display: none');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modalStyle()).toContain('display: block');
+
+		await wrapper.get('.lk-settings-menu-modal').trigger('keydown', { key: 'Escape' });
+		expect(modalStyle()).toContain('display: none');
+	});
+
+	it('forwards the camera menu and controls slots to the control bar', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = mountInRoom(
+			() =>
+				h(VideoConference, null, {
+					'camera-menu': () => h('p', { class: 'camera-extra' }, 'Blur'),
+					controls: () => h('button', { class: 'custom-control' }, 'Raise hand'),
+				}),
+			room,
+		);
+
+		expect(wrapper.find('.lk-control-bar .lk-device-menu .camera-extra').exists()).toBe(true);
+		expect(wrapper.find('.lk-control-bar .custom-control').exists()).toBe(true);
+	});
+});
+
+describe('AudioConference', () => {
+	it('renders the stage and an audio-only control bar', () => {
+		const { wrapper } = inRoom(AudioConference);
+		expect(wrapper.find('.lk-audio-conference-stage').exists()).toBe(true);
+		expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
+		expect(wrapper.find('.lk-chat').attributes('data-lk-open')).toBe('false');
+		expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
+		expect(wrapper.find('[data-lk-source="camera"]').exists()).toBe(false);
+	});
+
+	it('opens the chat from the control bar', async () => {
+		const { wrapper } = inRoom(AudioConference);
+
+		await wrapper.find('.lk-chat-toggle').trigger('click');
+
+		expect(wrapper.find('.lk-chat').attributes('data-lk-open')).toBe('true');
+	});
+
+	it('renders extra controls in the control bar', () => {
+		const { wrapper } = mountInRoom(
+			() =>
+				h(AudioConference, null, {
+					controls: () => h('button', { class: 'extra-control' }, 'Raise hand'),
+				}),
+			new Room(),
+		);
+
+		expect(wrapper.find('.lk-control-bar .extra-control').exists()).toBe(true);
+	});
+});

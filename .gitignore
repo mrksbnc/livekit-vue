@@ -37,3 +37,6 @@ storybook-static
 
 # Python
 __pycache__/
+
+packages/livekit-vue/LICENSE
+.turbo

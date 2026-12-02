@@ -1,20 +1,10 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.vitest.json"
-    },
-    {
-      "path": "./tsconfig.playground.json"
-    },
-    {
-      "path": "./tsconfig.storybook.json"
-    }
-  ]
+  "extends": "@tsconfig/node26/tsconfig.json",
+  "include": [".github/scripts/*.ts"],
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"]
+  }
 }

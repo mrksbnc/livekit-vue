@@ -1,7 +1,7 @@
 # Configuration
 
 You configure a room through the props of `LiveKitRoom`. The props of the other components are in
-Storybook: run `pnpm storybook`, and open the Docs page of a component.
+Storybook: run `pnpm dev --filter stories`, and open the Docs page of a component.
 
 | Name                   | Type                                   | Default     | Required | Description                                                                                |
 | ---------------------- | -------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------ |

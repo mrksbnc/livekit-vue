@@ -5,6 +5,7 @@
     "dist",
     "coverage",
     "storybook-static",
+    ".turbo",
     "pnpm-lock.yaml",
     "CHANGELOG.md",
     "doc/assets/diagrams/icons.json"
@@ -20,7 +21,7 @@
   "sortPackageJson": true,
   "sortImports": {
     "newlinesBetween": true,
-    "internalPattern": ["@/"],
+    "internalPattern": ["@/", "@mrksbnc/", "#stories/"],
     "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]]
   }
 }
