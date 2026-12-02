@@ -1,7 +1,13 @@
 <template>
 	<figure class="code-block">
 		<figcaption
-			v-if="label !== undefined"
+			v-if="slots.header !== undefined"
+			class="code-block-header"
+		>
+			<slot name="header" />
+		</figcaption>
+		<figcaption
+			v-else-if="label !== undefined"
 			class="code-block-label"
 		>
 			{{ label }}
@@ -40,6 +46,10 @@
 
 	const props = defineProps<CodeBlockProps>();
 
+	const slots = defineSlots<{
+		header?: () => unknown;
+	}>();
+
 	const { copy, copied } = useClipboard({ legacy: true });
 
 	const html = computedAsync<string | undefined>(
@@ -76,6 +86,12 @@
 		color: var(--site-muted);
 		font-family: var(--site-mono);
 		font-size: 0.75rem;
+	}
+
+	.code-block-header {
+		padding: 0.375rem;
+		border-bottom: 1px solid var(--site-line);
+		font-family: var(--site-mono);
 	}
 
 	.code-block-body,

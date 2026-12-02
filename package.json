@@ -56,7 +56,9 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "vite --config vite.playground.config.ts",
+    "dev": "run-p dev:site dev:storybook",
+    "dev:site": "vite --config vite.playground.config.ts",
+    "dev:storybook": "storybook dev -p 6006 --ci --quiet",
     "build": "run-s type-check build:clean",
     "build:clean": "vite build && vite build --mode umd",
     "size": "size-limit",

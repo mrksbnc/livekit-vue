@@ -69,7 +69,8 @@ for each prefab.
     reach the browser. If you already have a token, set `VITE_LIVEKIT_URL` and `VITE_LIVEKIT_TOKEN`
     instead, to prefill the connection form.
 
-2. Start the playground with `pnpm dev`, or Storybook with `pnpm storybook`.
+2. Run `pnpm dev`. It starts the playground on port 5173 and Storybook on port 6006, which the
+   playground links to. To start only one of them, run `pnpm dev:site` or `pnpm storybook`.
 3. In the playground, select **Generate a token**, and then **Join the room**. Each token joins the
    `livekit-vue-playground` room with a new identity, so you can join from two tabs.
 

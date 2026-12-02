@@ -2,7 +2,10 @@
 	<main class="home">
 		<section class="home-hero">
 			<p class="site-eyebrow">LiveKit components for Vue 3</p>
-			<h1 class="site-display">Realtime video and voice, built for&nbsp;Vue.</h1>
+			<h1 class="site-display">
+				<span class="home-line">Realtime video and voice,</span>
+				<span class="home-line">built for Vue.</span>
+			</h1>
 			<p class="site-lead">
 				Components, composables, and prefabs for building video conferences, audio rooms, and voice
 				agents on LiveKit.
@@ -31,10 +34,9 @@
 				</a>
 			</div>
 
-			<CodeBlock
+			<InstallCommand
 				class="home-install"
-				:code="INSTALL_SNIPPET"
-				:lang="CODE_LANGUAGE.SHELL"
+				:packages="LIBRARY_PACKAGES"
 			/>
 		</section>
 
@@ -74,11 +76,10 @@
 </template>
 
 <script setup lang="ts">
-	import CodeBlock from '../components/CodeBlock.vue';
-	import { CODE_LANGUAGE } from '../highlight';
+	import InstallCommand from '../components/InstallCommand.vue';
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
-	import { INSTALL_SNIPPET } from '../snippets';
+	import { LIBRARY_PACKAGES } from '../snippets';
 	import { DEMO_ID } from '../types';
 
 	interface IndexItem {
@@ -133,7 +134,11 @@
 	}
 
 	.home-hero .site-display {
-		max-width: 14ch;
+		font-size: clamp(2.25rem, 6.2vw, 4.75rem);
+	}
+
+	.home-line {
+		display: block;
 	}
 
 	.home-hero .site-lead {
@@ -149,7 +154,7 @@
 	}
 
 	.home-install {
-		width: min(100%, 30rem);
+		width: min(100%, 32rem);
 		margin-top: 2rem;
 		text-align: start;
 	}

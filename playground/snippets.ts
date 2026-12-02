@@ -1,4 +1,4 @@
-export const INSTALL_SNIPPET = 'pnpm add @mrksbnc/livekit-vue livekit-client';
+export const LIBRARY_PACKAGES = '@mrksbnc/livekit-vue livekit-client';
 
 export const STYLES_SNIPPET = `import { createApp } from 'vue';
 
@@ -77,7 +77,7 @@ export const TOKENS_SNIPPET = `.room {
 	--lk-radius: 0.25rem;
 }`;
 
-export const BACKGROUND_INSTALL_SNIPPET = 'pnpm add @livekit/track-processors';
+export const BACKGROUND_PACKAGES = '@livekit/track-processors';
 
 export const BACKGROUND_SNIPPET = `<template>
 	<VideoConference>

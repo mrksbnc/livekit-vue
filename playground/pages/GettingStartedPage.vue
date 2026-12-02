@@ -31,11 +31,7 @@
 					<code>livekit-client</code> and <code>vue</code> as peer dependencies, so your app
 					controls their versions.
 				</p>
-				<CodeBlock
-					label="Terminal"
-					:lang="CODE_LANGUAGE.SHELL"
-					:code="INSTALL_SNIPPET"
-				/>
+				<InstallCommand :packages="LIBRARY_PACKAGES" />
 			</section>
 
 			<section :id="SECTION.styles">
@@ -122,11 +118,7 @@
 					Background effects use LiveKit's track processors, an optional package. Install it only if
 					you need the effects:
 				</p>
-				<CodeBlock
-					label="Terminal"
-					:lang="CODE_LANGUAGE.SHELL"
-					:code="BACKGROUND_INSTALL_SNIPPET"
-				/>
+				<InstallCommand :packages="BACKGROUND_PACKAGES" />
 				<p>
 					Put <code>BackgroundEffectSelect</code> in the camera menu. It offers no effect, blur, and
 					the images you pass, and keeps the effect when the camera changes. To build your own
@@ -192,13 +184,14 @@
 	import { onMounted, watch } from 'vue';
 
 	import CodeBlock from '../components/CodeBlock.vue';
+	import InstallCommand from '../components/InstallCommand.vue';
 	import { CODE_LANGUAGE } from '../highlight';
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import {
-		BACKGROUND_INSTALL_SNIPPET,
+		BACKGROUND_PACKAGES,
 		BACKGROUND_SNIPPET,
-		INSTALL_SNIPPET,
+		LIBRARY_PACKAGES,
 		JOIN_SNIPPET,
 		STAGE_ROOM_SNIPPET,
 		STAGE_SNIPPET,
