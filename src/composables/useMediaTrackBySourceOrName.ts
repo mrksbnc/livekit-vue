@@ -7,16 +7,19 @@ import {
 import { Track, type TrackPublication } from 'livekit-client';
 import {
   computed,
+  type HTMLAttributes,
+  type MaybeRef,
+  type Ref,
   ref,
   shallowRef,
-  watchEffect,
-  type HTMLAttributes,
-  type Ref,
   type ShallowRef,
+  unref,
+  watchEffect,
 } from 'vue';
 
 export type UseMediaTrackOptions = {
-  element?: HTMLMediaElement | null;
+  /** The element to attach the track to. Pass a template ref to attach it once mounted. */
+  element?: MaybeRef<HTMLMediaElement | null | undefined>;
   props?: HTMLAttributes;
 };
 
@@ -95,7 +98,7 @@ export function useMediaTrackBySourceOrName(
 
   watchEffect((onCleanup) => {
     const currentTrack = track.value;
-    const element = props.options.element ?? null;
+    const element = unref(props.options.element) ?? null;
 
     if (currentTrack) {
       if (previousElement.value) {

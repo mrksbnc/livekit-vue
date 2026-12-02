@@ -1,5 +1,5 @@
 import { useMaybeParticipantContext } from '@/context/participant.context';
-import { useRoomContext } from '@/context/room.context';
+import { useMaybeRoomContext } from '@/context/room.context';
 import { participantTracksObservable, type TrackReference } from '@livekit/components-core';
 import type { Participant, Track } from 'livekit-client';
 import { computed, shallowRef, watchEffect, type ShallowRef } from 'vue';
@@ -15,11 +15,14 @@ export type UseParticipantTracks = {
 };
 
 export function useParticipantTracks(props: UseParticipantTracksProps): UseParticipantTracks {
-  const room = useRoomContext();
+  const room = useMaybeRoomContext();
   const participantContext = useMaybeParticipantContext();
   const trackReferences = shallowRef<TrackReference[]>([]);
 
   const participant = computed<Participant | undefined>(() => {
+    if (props.participant) {
+      return props.participant;
+    }
     if (props.participantIdentity && room?.value) {
       return room.value.getParticipantByIdentity(props.participantIdentity);
     }

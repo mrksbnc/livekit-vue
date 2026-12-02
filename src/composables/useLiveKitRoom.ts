@@ -1,13 +1,13 @@
-import { useRoomContext } from '@/context/room.context';
+import { useMaybeRoomContext } from '@/context/room.context';
 import type { LiveKitRoomProps } from '@/types/livekit_room.types';
 import { roomOptionsStringifyReplacer } from '@/utils/room.utils';
 import { DisconnectReason, MediaDeviceFailure, Room, RoomEvent } from 'livekit-client';
 import {
+  getCurrentInstance,
   onBeforeUnmount,
-  onMounted,
   ref,
   shallowRef,
-  toRefs,
+  watch,
   watchEffect,
   type Ref,
   type ShallowRef,
@@ -25,76 +25,71 @@ export type UseLiveKitRoom = {
   connectionState: Ref<ConnectionState>;
 };
 
-const defaultRoomProps: Partial<LiveKitRoomProps> = {
-  connect: true,
-  audio: false,
-  video: false,
-};
-
+/**
+ * Creates or reuses a room, and connects it while `connect` is true and both `serverUrl` and
+ * `token` are set.
+ *
+ * The props are read inside effects, so passing the reactive props of a component keeps the room
+ * in step with them: the room connects once a token arrives and disconnects when `connect` turns
+ * false. A room passed in `room`, or provided by `useProvideRoomContext`, is used instead of a new
+ * one; `options` then has no effect.
+ */
 export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
-  const {
-    token,
-    serverUrl,
-    options,
-    room: passedRoom,
-    connectOptions,
-    connect,
-    audio,
-    video,
-    screen,
-    onConnected,
-    onDisconnected,
-    onError,
-    onMediaDeviceFailure,
-    onEncryptionError,
-    simulateParticipants,
-  } = toRefs({ ...defaultRoomProps, ...props });
+  const contextRoom = useMaybeRoomContext();
 
   const connectionState = ref<ConnectionState>(ConnectionState.Disconnected);
-  const shouldConnect = ref<boolean>(connect?.value ?? false);
-  const room = shallowRef<Room | undefined>(passedRoom?.value ?? useRoomContext()?.value);
+  const room = shallowRef<Room | undefined>(undefined);
+  const shouldConnect = ref<boolean>(false);
 
-  const setupEventHandlers = (r: Room): (() => void) => {
+  watch(
+    () => [props.room, JSON.stringify(props.options ?? {}, roomOptionsStringifyReplacer)],
+    () => {
+      room.value = props.room ?? contextRoom?.value ?? new Room(props.options);
+    },
+    { immediate: true },
+  );
+
+  if (props.options && (props.room || contextRoom?.value)) {
+    console.warn(
+      'useLiveKitRoom: options are ignored for a room created outside. Set them when you create the room.',
+    );
+  }
+
+  function setupEventHandlers(r: Room): () => void {
     const onSignalConnected = (): void => {
       const localP = r.localParticipant;
       if (!localP) return;
 
-      console.debug('trying to publish local tracks');
+      const audio = props.audio ?? false;
+      const video = props.video ?? false;
+      const screen = props.screen ?? false;
+
       Promise.all([
-        localP.setMicrophoneEnabled(
-          !!audio?.value,
-          typeof audio?.value !== 'boolean' ? audio?.value : undefined,
-        ),
-        localP.setCameraEnabled(
-          !!video?.value,
-          typeof video?.value !== 'boolean' ? video?.value : undefined,
-        ),
-        localP.setScreenShareEnabled(
-          !!screen?.value,
-          typeof screen?.value !== 'boolean' ? screen?.value : undefined,
-        ),
+        localP.setMicrophoneEnabled(!!audio, typeof audio !== 'boolean' ? audio : undefined),
+        localP.setCameraEnabled(!!video, typeof video !== 'boolean' ? video : undefined),
+        localP.setScreenShareEnabled(!!screen, typeof screen !== 'boolean' ? screen : undefined),
       ]).catch((e: unknown) => {
         console.warn(e);
-        onError?.value?.(e as Error);
+        props.onError?.(e as Error);
       });
     };
 
     const handleMediaDeviceError = (e: Error): void => {
-      onMediaDeviceFailure?.value?.(MediaDeviceFailure.getFailure(e));
+      props.onMediaDeviceFailure?.(MediaDeviceFailure.getFailure(e));
     };
 
     const handleEncryptionError = (e: Error): void => {
-      onEncryptionError?.value?.(e);
+      props.onEncryptionError?.(e);
     };
 
     const handleDisconnected = (reason?: DisconnectReason): void => {
       connectionState.value = ConnectionState.Disconnected;
-      onDisconnected?.value?.(reason);
+      props.onDisconnected?.(reason);
     };
 
     const handleConnected = (): void => {
       connectionState.value = ConnectionState.Connected;
-      onConnected?.value?.();
+      props.onConnected?.();
     };
 
     r.on(RoomEvent.SignalConnected, onSignalConnected)
@@ -110,15 +105,14 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
         .off(RoomEvent.Disconnected, handleDisconnected)
         .off(RoomEvent.Connected, handleConnected);
     };
-  };
+  }
 
   watchEffect((onCleanup) => {
     if (!room.value) {
       return;
     }
 
-    const cleanup = setupEventHandlers(room.value);
-    onCleanup(cleanup);
+    onCleanup(setupEventHandlers(room.value));
   });
 
   watchEffect((onCleanup) => {
@@ -128,115 +122,81 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
     }
 
     const effectState = { canceled: false };
+    const connect = props.connect ?? true;
+    const token = props.token;
+    const serverUrl = props.serverUrl;
+    const connectOptions = props.connectOptions;
 
-    if (simulateParticipants?.value) {
+    if (props.simulateParticipants) {
       currentRoom.simulateParticipants({
-        participants: {
-          count: simulateParticipants.value,
-        },
-        publish: {
-          audio: true,
-          useRealTracks: true,
-        },
+        participants: { count: props.simulateParticipants },
+        publish: { audio: true, useRealTracks: true },
       });
       return;
     }
 
-    if (connect?.value) {
-      shouldConnect.value = true;
-      connectionState.value = ConnectionState.Connecting;
-      console.debug('connecting');
-
-      if (!token.value) {
-        console.debug('no token yet');
-        connectionState.value = ConnectionState.Failed;
-        return;
-      }
-
-      if (!serverUrl.value) {
-        console.warn('no livekit url provided');
-        connectionState.value = ConnectionState.Failed;
-        onError?.value?.(new Error('no livekit url provided'));
-        return;
-      }
-
-      const attemptConnection = async () => {
-        try {
-          const url = serverUrl.value;
-          const tokenValue = token.value;
-
-          if (!url || !tokenValue) {
-            return;
-          }
-
-          await currentRoom.connect(url, tokenValue, connectOptions?.value);
-
-          // Only update state if this effect instance hasn't been cleaned up
-          if (!effectState.canceled && shouldConnect.value) {
-            connectionState.value = ConnectionState.Connected;
-          }
-        } catch (e) {
-          console.warn('Connection error:', e);
-          // Only update state if this effect instance hasn't been cleaned up
-          if (!effectState.canceled && shouldConnect.value) {
-            connectionState.value = ConnectionState.Failed;
-            onError?.value?.(e as Error);
-          }
-        }
-      };
-
-      attemptConnection();
-    } else {
-      console.debug('disconnecting because connect is false');
+    if (!connect) {
       shouldConnect.value = false;
-
       currentRoom
         .disconnect()
-        .then(() => {
-          if (!effectState.canceled) {
-            connectionState.value = ConnectionState.Disconnected;
-          }
-        })
-        .catch(() => {
+        .catch(() => undefined)
+        .finally(() => {
           if (!effectState.canceled) {
             connectionState.value = ConnectionState.Disconnected;
           }
         });
+      onCleanup(() => {
+        effectState.canceled = true;
+      });
+      return;
     }
+
+    if (!token) {
+      // The token often arrives later; the effect runs again then.
+      connectionState.value = ConnectionState.Disconnected;
+      return;
+    }
+
+    if (!serverUrl) {
+      connectionState.value = ConnectionState.Failed;
+      props.onError?.(new Error('no livekit url provided'));
+      return;
+    }
+
+    shouldConnect.value = true;
+    connectionState.value = ConnectionState.Connecting;
+
+    currentRoom.connect(serverUrl, token, connectOptions).then(
+      () => {
+        if (!effectState.canceled && shouldConnect.value) {
+          connectionState.value = ConnectionState.Connected;
+        }
+      },
+      (e: unknown) => {
+        if (!effectState.canceled && shouldConnect.value) {
+          console.warn('Connection error:', e);
+          connectionState.value = ConnectionState.Failed;
+          props.onError?.(e as Error);
+        }
+      },
+    );
 
     onCleanup(() => {
       effectState.canceled = true;
-      if (currentRoom && shouldConnect.value) {
-        console.debug('disconnecting due to dependency change or unmount');
+      if (shouldConnect.value) {
         shouldConnect.value = false;
-
-        currentRoom.disconnect().catch(() => {
-          connectionState.value = ConnectionState.Disconnected;
-        });
+        currentRoom.disconnect().catch(() => undefined);
       }
     });
   });
 
-  watchEffect(() => {
-    JSON.stringify(options?.value, roomOptionsStringifyReplacer);
-    room.value = passedRoom?.value ?? new Room(options?.value);
-  });
-
-  onMounted(() => {
-    if (options?.value && passedRoom?.value) {
-      console.warn(
-        'when using a manually created room, the options object will be ignored. set the desired options directly when creating the room instead.',
-      );
-    }
-  });
-
-  onBeforeUnmount(() => {
-    if (room.value) {
-      room.value.disconnect().catch((e) => {
+  if (getCurrentInstance()) {
+    onBeforeUnmount(() => {
+      room.value?.disconnect().catch((e) => {
         console.warn('Error during disconnection:', e);
       });
-    }
-  });
+    });
+  }
 
   return { room, connectionState };
 }

@@ -1,5 +1,16 @@
+@use 'sass:meta';
 // Entry of the library stylesheet, published as `styles.css`.
 //
-// Every rule lives in the `lk` cascade layer. Declare it before your own layers, or import
-// this file before your own styles, and any rule you write wins without `!important`.
-@layer lk;
+// Every rule lives in the `lk` cascade layer, and every selector sits inside `:where()`, so it
+// has no specificity. Declare the layer before your own, or import this file before your own
+// styles, and any rule you write wins without `!important`.
+@layer lk {
+  @include meta.load-css('tokens');
+  @include meta.load-css('base');
+  @include meta.load-css('components/button');
+  @include meta.load-css('components/room');
+  @include meta.load-css('components/participant');
+  @include meta.load-css('components/controls');
+  @include meta.load-css('components/layout');
+  @include meta.load-css('components/prefabs');
+}

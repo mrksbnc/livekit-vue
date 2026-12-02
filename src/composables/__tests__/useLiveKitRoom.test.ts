@@ -8,7 +8,7 @@ import {
   type RoomOptions,
 } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref, shallowRef } from 'vue';
+import { nextTick, reactive, ref, shallowRef } from 'vue';
 
 vi.mock('livekit-client', async () => {
   const actual = await vi.importActual('livekit-client');
@@ -19,7 +19,7 @@ vi.mock('livekit-client', async () => {
 });
 
 vi.mock('@/context/room.context', () => ({
-  useRoomContext: vi.fn(),
+  useMaybeRoomContext: vi.fn(),
 }));
 
 describe('useLiveKitRoom', () => {
@@ -61,7 +61,7 @@ describe('useLiveKitRoom', () => {
       return mockRoom;
     });
 
-    vi.mocked(roomContext.useRoomContext).mockReturnValue(
+    vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       shallowRef<Room | undefined>(undefined) as any,
     );
@@ -92,7 +92,7 @@ describe('useLiveKitRoom', () => {
     const contextRoom = mockRoom as unknown as Room;
     // Use 'as any' to bypass strict type checking for the mock
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vi.mocked(roomContext.useRoomContext).mockReturnValue(shallowRef(contextRoom) as any);
+    vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(shallowRef(contextRoom) as any);
 
     useLiveKitRoom({
       token: 'mock-token',
@@ -330,5 +330,19 @@ describe('useLiveKitRoom', () => {
     disconnectedHandler(reason);
 
     expect(onDisconnectedMock).toHaveBeenCalledWith(reason);
+  });
+
+  it('connects once a token arrives in reactive props', async () => {
+    const props = reactive({
+      token: undefined as string | undefined,
+      serverUrl: 'wss://mock-server',
+    });
+    useLiveKitRoom(props);
+    await nextTick();
+    expect(mockRoom.connect).not.toHaveBeenCalled();
+
+    props.token = 'late-token';
+    await nextTick();
+    expect(mockRoom.connect).toHaveBeenCalledWith('wss://mock-server', 'late-token', undefined);
   });
 });

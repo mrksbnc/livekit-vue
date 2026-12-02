@@ -2,18 +2,19 @@ import { config } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
 beforeAll(() => {
-  globalThis.IntersectionObserver = vi.fn().mockImplementation(() => ({
-    disconnect: vi.fn(),
-    observe: vi.fn(),
-    takeRecords: vi.fn(),
-    unobserve: vi.fn(),
-  }));
+  // jsdom has neither observer. Classes, because vueuse constructs them with `new`.
+  globalThis.IntersectionObserver = class {
+    disconnect = vi.fn();
+    observe = vi.fn();
+    takeRecords = vi.fn(() => []);
+    unobserve = vi.fn();
+  } as unknown as typeof IntersectionObserver;
 
-  globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
-    disconnect: vi.fn(),
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-  }));
+  globalThis.ResizeObserver = class {
+    disconnect = vi.fn();
+    observe = vi.fn();
+    unobserve = vi.fn();
+  } as unknown as typeof ResizeObserver;
 
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
