@@ -17,7 +17,7 @@ const IMAGES = [
 const meta = {
 	title: 'Background/BackgroundEffectSelect',
 	component: BackgroundEffectSelect,
-	args: { images: IMAGES, blurRadius: 10 },
+	args: { images: IMAGES },
 	argTypes: {
 		size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
 	},

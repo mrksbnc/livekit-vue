@@ -56,7 +56,7 @@ export interface UseBackgroundEffect {
 
 export const BACKGROUND_PROCESSOR_NAME = 'lk-background-effect';
 
-export const DEFAULT_BLUR_RADIUS = 10;
+export const DEFAULT_BLUR_RADIUS = 48;
 
 function isBackgroundProcessor(processor: unknown): processor is BackgroundProcessorWrapper {
 	return (

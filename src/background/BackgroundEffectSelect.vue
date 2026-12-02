@@ -80,33 +80,62 @@
 						>
 							<circle
 								cx="8"
-								cy="8"
+								cy="5.75"
 								r="2.5"
 							/>
-							<circle
-								cx="3"
-								cy="8"
-								r="1.2"
-								opacity=".6"
-							/>
-							<circle
-								cx="13"
-								cy="8"
-								r="1.2"
-								opacity=".6"
-							/>
-							<circle
-								cx="8"
-								cy="3"
-								r="1.2"
-								opacity=".6"
-							/>
-							<circle
-								cx="8"
-								cy="13"
-								r="1.2"
-								opacity=".6"
-							/>
+							<path d="M3.75 14.5c0-2.6 1.9-4.5 4.25-4.5s4.25 1.9 4.25 4.5z" />
+							<g opacity=".45">
+								<circle
+									cx="1.75"
+									cy="2.5"
+									r=".9"
+								/>
+								<circle
+									cx="1.75"
+									cy="6.25"
+									r="1.1"
+								/>
+								<circle
+									cx="1.75"
+									cy="10"
+									r=".9"
+								/>
+								<circle
+									cx="1.75"
+									cy="13.75"
+									r=".7"
+								/>
+								<circle
+									cx="14.25"
+									cy="2.5"
+									r=".9"
+								/>
+								<circle
+									cx="14.25"
+									cy="6.25"
+									r="1.1"
+								/>
+								<circle
+									cx="14.25"
+									cy="10"
+									r=".9"
+								/>
+								<circle
+									cx="14.25"
+									cy="13.75"
+									r=".7"
+								/>
+								<circle
+									cx="4.5"
+									cy="1.5"
+									r=".7"
+								/>
+								<circle
+									cx="11.5"
+									cy="1.5"
+									r=".7"
+								/>
+							</g>
 						</svg>
 					</button>
 				</slot>
