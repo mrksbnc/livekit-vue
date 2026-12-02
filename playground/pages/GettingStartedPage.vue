@@ -63,6 +63,13 @@
 					Replace <code>serverUrl</code> and <code>token</code> with your values, and then start
 					your app. The browser asks for access to the camera and the microphone.
 				</p>
+				<p>
+					<code>audio</code> and <code>video</code> set whether the microphone and the camera start
+					on. <code>LiveKitRoom</code> remembers the last state the participant chose in local
+					storage: a camera turned off in one session stays off in the next, even when the browser
+					already has permission. A device that the props leave off always stays off. Set
+					<code>:persist-user-choices="false"</code> to start from the props every time.
+				</p>
 			</section>
 
 			<section :id="SECTION.layout">
@@ -100,7 +107,10 @@
 					:lang="CODE_LANGUAGE.VUE"
 					:code="THEME_SNIPPET"
 				/>
-				<p>To change colors and spacing, override the CSS custom properties:</p>
+				<p>
+					To change colors and spacing, override the CSS custom properties. The
+					<a :href="href(PAGE.cssVariables)">CSS variables</a> page lists all of them.
+				</p>
 				<CodeBlock
 					label="src/style.css"
 					:lang="CODE_LANGUAGE.CSS"
@@ -131,12 +141,36 @@
 				/>
 			</section>
 
+			<section :id="SECTION.avatar">
+				<h2><span class="guide-step">7</span>Show an avatar</h2>
+				<p>
+					A tile without video shows the participant's picture. <code>ParticipantAvatar</code> reads
+					the URL from the <code>avatar</code>, <code>avatarUrl</code>, <code>avatar_url</code> or
+					<code>picture</code> attribute, and then from the same keys in JSON metadata. Without a
+					picture, or when it fails to load, it shows the initials of the name on a color of its
+					own.
+				</p>
+				<p>
+					Set the attribute in the access token, or from the client when the participant may update
+					its own metadata:
+				</p>
+				<CodeBlock
+					label="src/components/AvatarPicker.vue"
+					:lang="CODE_LANGUAGE.VUE"
+					:code="AVATAR_SNIPPET"
+				/>
+			</section>
+
 			<section :id="SECTION.next">
 				<h2>What's next</h2>
 				<ul class="guide-next">
 					<li>
 						<a :href="href(PAGE.playground)">Playground</a>: join a room with each prefab, a custom
 						layout, a voice assistant, and an agent session.
+					</li>
+					<li>
+						<a :href="href(PAGE.cssVariables)">CSS variables</a>: every variable you can override,
+						with its default.
 					</li>
 					<li>
 						<a
@@ -189,6 +223,7 @@
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import {
+		AVATAR_SNIPPET,
 		BACKGROUND_PACKAGES,
 		BACKGROUND_SNIPPET,
 		LIBRARY_PACKAGES,
@@ -217,6 +252,7 @@
 		layout: 'custom-layout',
 		theme: 'theme-and-size',
 		background: 'background-effects',
+		avatar: 'avatar',
 		next: 'whats-next',
 	} as const;
 
@@ -228,6 +264,7 @@
 		{ id: SECTION.layout, title: 'Build a custom layout' },
 		{ id: SECTION.theme, title: 'Change the theme and size' },
 		{ id: SECTION.background, title: 'Blur or replace the background' },
+		{ id: SECTION.avatar, title: 'Show an avatar' },
 		{ id: SECTION.next, title: "What's next" },
 	];
 
@@ -244,125 +281,3 @@
 
 	watch(() => props.section, scrollToSection, { flush: 'post' });
 </script>
-
-<style scoped>
-	.guide {
-		display: grid;
-		grid-template-columns: minmax(0, 44rem) 13rem;
-		justify-content: center;
-		gap: 5rem;
-		padding: 4.5rem var(--site-gutter) 6rem;
-	}
-
-	.guide-header {
-		padding-bottom: 2.5rem;
-		border-bottom: 1px solid var(--site-line);
-	}
-
-	.guide-body section {
-		padding-top: 2.75rem;
-		scroll-margin-top: calc(var(--site-header-height) + 1rem);
-	}
-
-	.guide-body h2 {
-		display: flex;
-		align-items: baseline;
-		gap: 0.75rem;
-		margin: 0 0 1rem;
-		font-size: 1.25rem;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-	}
-
-	.guide-step {
-		display: inline-grid;
-		place-items: center;
-		flex: none;
-		width: 1.5rem;
-		height: 1.5rem;
-		border: 1px solid var(--site-line-strong);
-		border-radius: 50%;
-		color: var(--site-muted);
-		font-family: var(--site-mono);
-		font-size: 0.75rem;
-		font-weight: 400;
-		transform: translateY(-0.125rem);
-	}
-
-	.guide-body p,
-	.guide-body li {
-		color: var(--site-muted);
-		line-height: 1.7;
-	}
-
-	.guide-body p {
-		margin: 0 0 1rem;
-	}
-
-	.guide-body ul {
-		margin: 0;
-		padding-inline-start: 1.25rem;
-	}
-
-	.guide-body li + li {
-		margin-top: 0.5rem;
-	}
-
-	.guide-body .code-block {
-		margin: 1.25rem 0;
-	}
-
-	.guide-body code {
-		color: var(--site-fg);
-		font-family: var(--site-mono);
-		font-size: 0.875em;
-	}
-
-	.guide-body pre code {
-		font-size: inherit;
-	}
-
-	.guide-body a {
-		color: var(--site-fg);
-		text-underline-offset: 0.25em;
-	}
-
-	.guide-toc {
-		position: sticky;
-		top: calc(var(--site-header-height) + 4.5rem);
-		align-self: start;
-	}
-
-	.guide-toc ol {
-		margin: 0;
-		padding: 0;
-		border-inline-start: 1px solid var(--site-line);
-		list-style: none;
-	}
-
-	.guide-toc a {
-		display: block;
-		margin-inline-start: -1px;
-		padding: 0.375rem 0 0.375rem 1rem;
-		border-inline-start: 1px solid transparent;
-		color: var(--site-muted);
-		font-size: 0.8125rem;
-		text-decoration: none;
-	}
-
-	.guide-toc a:hover,
-	.guide-toc a[aria-current='location'] {
-		border-inline-start-color: var(--site-fg);
-		color: var(--site-fg);
-	}
-
-	@media (width < 64rem) {
-		.guide {
-			grid-template-columns: minmax(0, 44rem);
-		}
-
-		.guide-toc {
-			display: none;
-		}
-	}
-</style>

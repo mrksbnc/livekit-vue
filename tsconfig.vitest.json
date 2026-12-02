@@ -8,5 +8,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["test/**/*.ts", "src/**/*.ts", "src/**/*.vue", "env.d.ts"]
+  "include": [
+    "test/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "playground/css-variables*.ts",
+    "env.d.ts"
+  ]
 }

@@ -100,7 +100,7 @@
 
 	.voice-stage-state {
 		margin: 0;
-		color: var(--lk-fg-muted);
+		color: var(--vlk-fg-muted);
 		text-transform: capitalize;
 	}
 
@@ -115,6 +115,6 @@
 		padding: 0;
 		overflow-y: auto;
 		list-style: none;
-		line-height: var(--lk-line-height);
+		line-height: var(--vlk-line-height);
 	}
 </style>

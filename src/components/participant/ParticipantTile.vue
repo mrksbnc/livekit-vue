@@ -18,7 +18,7 @@
 						@subscription-status-changed="handleSubscribe"
 					/>
 					<div class="lk-participant-placeholder">
-						<ParticipantPlaceholder />
+						<ParticipantAvatar />
 					</div>
 					<div class="lk-participant-metadata">
 						<div class="lk-participant-metadata-item">
@@ -61,7 +61,6 @@
 	import TrackRefContextProvider from '@/components/context/TrackRefContextProvider.vue';
 	import FocusToggle from '@/components/controls/FocusToggle.vue';
 	import LockLockedIcon from '@/components/icons/LockLockedIcon.vue';
-	import ParticipantPlaceholder from '@/components/icons/ParticipantPlaceholder.vue';
 	import ScreenShareIcon from '@/components/icons/ScreenShareIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useIsEncrypted } from '@/composables/useIsEncrypted';
@@ -72,6 +71,7 @@
 
 	import AudioTrack from './AudioTrack.vue';
 	import ConnectionQualityIndicator from './ConnectionQualityIndicator.vue';
+	import ParticipantAvatar from './ParticipantAvatar.vue';
 	import ParticipantName from './ParticipantName.vue';
 	import TrackMutedIndicator from './TrackMutedIndicator.vue';
 	import VideoTrack from './VideoTrack.vue';

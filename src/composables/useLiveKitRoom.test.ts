@@ -1,9 +1,12 @@
 import {
 	DisconnectReason,
 	MediaDeviceFailure,
+	ParticipantEvent,
 	Room,
 	RoomEvent,
+	Track,
 	type RoomOptions,
+	type TrackPublication,
 } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, reactive, shallowRef } from 'vue';
@@ -23,6 +26,10 @@ vi.mock('@/context/room.context', () => ({
 	useMaybeRoomContext: vi.fn(),
 }));
 
+function publication(source: Track.Source, isMuted: boolean): TrackPublication {
+	return { source, isMuted } as unknown as TrackPublication;
+}
+
 describe('useLiveKitRoom', () => {
 	const mockRoom = {
 		connect: vi.fn().mockResolvedValue(undefined),
@@ -34,6 +41,8 @@ describe('useLiveKitRoom', () => {
 			setMicrophoneEnabled: vi.fn().mockResolvedValue(undefined),
 			setCameraEnabled: vi.fn().mockResolvedValue(undefined),
 			setScreenShareEnabled: vi.fn().mockResolvedValue(undefined),
+			on: vi.fn().mockReturnThis(),
+			off: vi.fn().mockReturnThis(),
 		},
 		state: ROOM_CONNECTION_STATE.DISCONNECTED,
 	};
@@ -46,6 +55,7 @@ describe('useLiveKitRoom', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		localStorage.clear();
 		mockRoom.state = ROOM_CONNECTION_STATE.DISCONNECTED;
 		(Room as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
 			return mockRoom;
@@ -71,6 +81,26 @@ describe('useLiveKitRoom', () => {
 			shallowRef<Room | undefined>(undefined) as never,
 		);
 	});
+
+	function localHandler(event: ParticipantEvent): (publication: TrackPublication) => void {
+		const call = mockRoom.localParticipant.on.mock.calls.find(([name]) => name === event);
+
+		return call?.[1] as (publication: TrackPublication) => void;
+	}
+
+	async function join(
+		props: { persistUserChoices?: boolean; video?: boolean } = {},
+	): Promise<void> {
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			audio: true,
+			video: props.video ?? true,
+			persistUserChoices: props.persistUserChoices,
+		});
+		await nextTick();
+		signalConnectedHandler();
+	}
 
 	it('should create a new Room instance if none is passed', () => {
 		useLiveKitRoom({
@@ -345,5 +375,81 @@ describe('useLiveKitRoom', () => {
 		props.token = 'late-token';
 		await nextTick();
 		expect(mockRoom.connect).toHaveBeenCalledWith('wss://mock-server', 'late-token', undefined);
+	});
+
+	describe('remembered camera and microphone state', () => {
+		const CHOICES_KEY = 'lk-user-choices';
+
+		function remember(choices: Record<string, unknown>): void {
+			localStorage.setItem(CHOICES_KEY, JSON.stringify(choices));
+		}
+
+		function stored(): Record<string, unknown> {
+			return JSON.parse(localStorage.getItem(CHOICES_KEY) ?? '{}') as Record<string, unknown>;
+		}
+
+		it('keeps the camera and microphone off when they were off last time', async () => {
+			remember({ videoEnabled: false, audioEnabled: false });
+
+			await join();
+
+			expect(mockRoom.localParticipant.setCameraEnabled).toHaveBeenCalledWith(false, undefined);
+			expect(mockRoom.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(false, undefined);
+		});
+
+		it('uses the props when nothing is remembered', async () => {
+			await join();
+
+			expect(mockRoom.localParticipant.setCameraEnabled).toHaveBeenCalledWith(true, undefined);
+			expect(mockRoom.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true, undefined);
+		});
+
+		it('never turns on a device the props leave off', async () => {
+			remember({ videoEnabled: true, audioEnabled: true });
+
+			await join({ video: false });
+
+			expect(mockRoom.localParticipant.setCameraEnabled).toHaveBeenCalledWith(false, undefined);
+		});
+
+		it('ignores the remembered state when persistUserChoices is false', async () => {
+			remember({ videoEnabled: false });
+
+			await join({ persistUserChoices: false });
+
+			expect(mockRoom.localParticipant.setCameraEnabled).toHaveBeenCalledWith(true, undefined);
+		});
+
+		it('remembers when the camera is turned off and on again', async () => {
+			await join();
+
+			localHandler(ParticipantEvent.TrackMuted)(publication(Track.Source.Camera, true));
+			expect(stored()).toMatchObject({ videoEnabled: false });
+
+			localHandler(ParticipantEvent.TrackUnmuted)(publication(Track.Source.Camera, false));
+			expect(stored()).toMatchObject({ videoEnabled: true });
+		});
+
+		it('remembers the microphone without touching the camera', async () => {
+			remember({ videoEnabled: false, audioEnabled: true, username: 'Ada' });
+
+			await join();
+			localHandler(ParticipantEvent.LocalTrackPublished)(
+				publication(Track.Source.Microphone, true),
+			);
+
+			expect(stored()).toMatchObject({ videoEnabled: false, audioEnabled: false, username: 'Ada' });
+		});
+
+		it('does not remember screen shares or anything when persistUserChoices is false', async () => {
+			await join();
+			localHandler(ParticipantEvent.TrackMuted)(publication(Track.Source.ScreenShare, true));
+			expect(localStorage.getItem(CHOICES_KEY)).toBeNull();
+
+			vi.clearAllMocks();
+			await join({ persistUserChoices: false });
+			localHandler(ParticipantEvent.TrackMuted)(publication(Track.Source.Camera, true));
+			expect(localStorage.getItem(CHOICES_KEY)).toBeNull();
+		});
 	});
 });

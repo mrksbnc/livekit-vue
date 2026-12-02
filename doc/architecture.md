@@ -14,7 +14,7 @@ in the browser, except the user choices that `usePersistentUserChoices` saves to
 | Components  | `src/components`         | Single parts, such as `ParticipantTile`, `GridLayout`, `TrackToggle` and `LiveKitRoom`   |
 | Composables | `src/composables`        | Room state as Vue refs, and actions on the room                                          |
 | Contexts    | `src/context`            | The room, participant, track reference, layout and session that a subtree shares         |
-| Styles      | `src/styles`             | The `lk-*` classes and the `--lk-*` theme tokens                                         |
+| Styles      | `src/styles`             | The `lk-*` classes and the `--vlk-*` theme tokens                                        |
 
 Prefabs compose components. Components call composables. Composables read the room, the
 participant or the track reference from a context when you do not pass one.
@@ -48,14 +48,14 @@ of a `useSession` session.
 ## Styles and themes
 
 Import `@mrksbnc/livekit-vue/styles.css` once. The stylesheet defines the `lk-*` classes and the
-`--lk-*` tokens, such as `--lk-bg`, `--lk-fg`, `--lk-accent-bg` and `--lk-radius`.
+`--vlk-*` tokens, such as `--vlk-bg`, `--vlk-fg`, `--vlk-accent-bg` and `--vlk-radius`.
 
 - Set `data-lk-theme="dark"` or `data-lk-theme="light"` on an element to theme its subtree. The
   default is dark.
 - Set the `size` prop of a component to `sm`, `md` or `lg` to scale its spacing and text. The
   default is `md`.
 - Set the `unstyled` prop to render a component without its `lk-*` classes.
-- Override a `--lk-*` token in your own CSS to change one value. The tokens use `:where()`, so any
+- Override a `--vlk-*` token in your own CSS to change one value. The tokens use `:where()`, so any
   selector of yours wins.
 
 ## Extend the device menus

@@ -15,6 +15,7 @@ export interface LiveKitRoomProps {
 	audio?: AudioCaptureOptions | boolean;
 	video?: VideoCaptureOptions | boolean;
 	screen?: ScreenShareCaptureOptions | boolean;
+	persistUserChoices?: boolean;
 	connect?: boolean;
 	options?: RoomOptions;
 	connectOptions?: RoomConnectOptions;

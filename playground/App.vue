@@ -5,6 +5,10 @@
 		v-else-if="page === PAGE.gettingStarted"
 		:section="section"
 	/>
+	<CssVariablesPage
+		v-else-if="page === PAGE.cssVariables"
+		:section="section"
+	/>
 	<PlaygroundPage
 		v-else
 		:demo-id="section"
@@ -15,6 +19,7 @@
 	import { watch } from 'vue';
 
 	import SiteHeader from './components/SiteHeader.vue';
+	import CssVariablesPage from './pages/CssVariablesPage.vue';
 	import GettingStartedPage from './pages/GettingStartedPage.vue';
 	import HomePage from './pages/HomePage.vue';
 	import PlaygroundPage from './pages/PlaygroundPage.vue';

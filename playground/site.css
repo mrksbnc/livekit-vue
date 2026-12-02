@@ -9,7 +9,7 @@
 	--site-line-strong: rgb(255 255 255 / 0.16);
 	--site-focus: #8ab4f8;
 	--site-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-	--site-sans: var(--lk-font-family, system-ui, sans-serif);
+	--site-sans: var(--vlk-font-family, system-ui, sans-serif);
 	--site-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--site-radius: 0.375rem;
 	--site-gutter: clamp(1.25rem, 4vw, 2.5rem);
@@ -134,7 +134,7 @@ button:focus-visible {
 
 .demo-error {
 	margin: 0;
-	color: var(--lk-connection-poor);
+	color: var(--vlk-connection-poor);
 }
 
 .demo-banner {

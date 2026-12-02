@@ -141,7 +141,7 @@
 	}
 
 	.agent-stage-state {
-		color: var(--lk-fg-muted);
+		color: var(--vlk-fg-muted);
 		text-transform: capitalize;
 	}
 
@@ -168,14 +168,14 @@
 		flex-direction: column;
 		max-width: 80%;
 		padding: 0.5rem 0.75rem;
-		border-radius: var(--lk-radius);
-		background: var(--lk-bg-2);
+		border-radius: var(--vlk-radius);
+		background: var(--vlk-bg-2);
 	}
 
 	.agent-stage-message[data-local='true'] {
 		align-self: flex-end;
-		background: var(--lk-accent-bg);
-		color: var(--lk-accent-fg);
+		background: var(--vlk-accent-bg);
+		color: var(--vlk-accent-fg);
 	}
 
 	.agent-stage-sender {

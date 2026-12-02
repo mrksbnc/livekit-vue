@@ -14,9 +14,9 @@
 	font-size: 0.625rem;
 	font-weight: 600;
 	line-height: 1;
-	color: var(--lk-accent-fg);
+	color: var(--vlk-accent-fg);
 	content: attr(data-lk-unread-msgs);
-	background-color: var(--lk-accent-bg);
+	background-color: var(--vlk-accent-bg);
 	border-radius: 999px;
 	transform: translate(25%, -25%);
 }
@@ -37,7 +37,7 @@
 }
 
 :where(.lk-media-device-select [data-lk-active='true'] .lk-button) {
-	background-color: var(--lk-control-active-bg);
+	background-color: var(--vlk-control-active-bg);
 }
 
 :where(.lk-pagination-control) {
@@ -47,10 +47,10 @@
 	display: flex;
 	align-items: stretch;
 	overflow: hidden;
-	background-color: var(--lk-control-bg);
-	border-radius: var(--lk-radius);
+	background-color: var(--vlk-control-bg);
+	border-radius: var(--vlk-radius);
 	opacity: 0;
-	transition: opacity var(--lk-transition);
+	transition: opacity var(--vlk-transition);
 	transform: translateX(-50%);
 }
 
@@ -66,8 +66,8 @@
 	display: flex;
 	align-items: center;
 	padding-inline: 0.75rem;
-	font-size: var(--lk-font-size-sm);
-	color: var(--lk-control-fg);
+	font-size: var(--vlk-font-size-sm);
+	color: var(--vlk-control-fg);
 }
 
 :where(.lk-pagination-indicator) {
@@ -82,7 +82,7 @@
 :where(.lk-pagination-indicator > span) {
 	inline-size: 0.375rem;
 	block-size: 0.375rem;
-	background-color: var(--lk-fg);
+	background-color: var(--vlk-fg);
 	border-radius: 50%;
 	opacity: 0.5;
 }
@@ -116,16 +116,16 @@
 	inline-size: 100%;
 	aspect-ratio: 4 / 3;
 	padding: 0;
-	color: var(--lk-fg);
+	color: var(--vlk-fg);
 	cursor: pointer;
-	background-color: var(--lk-control-bg);
+	background-color: var(--vlk-control-bg);
 	background-position: center;
 	background-size: cover;
 	border: 2px solid transparent;
-	border-radius: var(--lk-radius);
+	border-radius: var(--vlk-radius);
 	transition:
-		border-color var(--lk-transition),
-		transform var(--lk-transition);
+		border-color var(--vlk-transition),
+		transform var(--vlk-transition);
 }
 
 :where(.lk-background-effect-option:hover:not(:disabled)) {
@@ -133,7 +133,7 @@
 }
 
 :where(.lk-background-effect-option:focus-visible) {
-	outline: 2px solid var(--lk-accent-bg);
+	outline: 2px solid var(--vlk-accent-bg);
 	outline-offset: 2px;
 }
 
@@ -143,11 +143,11 @@
 }
 
 :where([data-lk-active='true'] > .lk-background-effect-option) {
-	border-color: var(--lk-accent-bg);
+	border-color: var(--vlk-accent-bg);
 }
 
 :where(.lk-background-effect-unsupported) {
 	margin: 0;
 	font-size: 0.875em;
-	color: var(--lk-fg-muted);
+	color: var(--vlk-fg-muted);
 }

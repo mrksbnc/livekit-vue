@@ -73,8 +73,8 @@ export const THEME_SNIPPET = `<LiveKitRoom
 </LiveKitRoom>`;
 
 export const TOKENS_SNIPPET = `.room {
-	--lk-accent-bg: #0b57d0;
-	--lk-radius: 0.25rem;
+	--vlk-accent-bg: #0b57d0;
+	--vlk-radius: 0.25rem;
 }`;
 
 export const BACKGROUND_PACKAGES = '@livekit/track-processors';
@@ -101,4 +101,27 @@ export const BACKGROUND_SNIPPET = `<template>
 
 	const effect = ref<BackgroundEffect>({ mode: 'none' });
 	const images: BackgroundImage[] = [{ url: '/backgrounds/office.jpg', label: 'Office' }];
+</script>`;
+
+export const CSS_VARIABLES_SNIPPET = `/* Every room, in both themes */
+.lk-room-container {
+	--vlk-accent-bg: #0b57d0;
+	--vlk-accent-hover-bg: #2f6fdc;
+	--vlk-tile-radius: 0.5rem;
+	--vlk-control-bar-radius: 2rem;
+}
+
+/* Only rooms in the light theme */
+[data-lk-theme='light'] .lk-room-container {
+	--vlk-bg: #fafaf9;
+}`;
+
+export const AVATAR_SNIPPET = `<script setup lang="ts">
+	import { useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+	const { localParticipant } = useLocalParticipant();
+
+	async function setAvatar(url: string): Promise<void> {
+		await localParticipant.value?.setAttributes({ avatar: url });
+	}
 </script>`;

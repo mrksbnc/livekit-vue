@@ -124,6 +124,15 @@ export {
 	type UseParticipantAttributesProps,
 } from './useParticipantAttributes';
 export {
+	avatarFromMetadata,
+	avatarHue,
+	getInitials,
+	PARTICIPANT_AVATAR_KEYS,
+	useParticipantAvatar,
+	type UseParticipantAvatar,
+	type UseParticipantAvatarProps,
+} from './useParticipantAvatar';
+export {
 	useParticipantInfo,
 	type ParticipantInfo,
 	type UseParticipantInfo,

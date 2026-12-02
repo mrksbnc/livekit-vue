@@ -144,8 +144,8 @@ describe('useGridLayout', () => {
 			gridElement,
 		});
 
-		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--lk-col-count', '2');
-		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--lk-row-count', '2');
+		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-col-count', '2');
+		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-row-count', '2');
 	});
 
 	it('should not set CSS variables when grid element is undefined', () => {

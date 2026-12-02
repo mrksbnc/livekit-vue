@@ -3,7 +3,7 @@
 		ref="aside"
 		v-bind="styleAttrs"
 		:data-lk-orientation="carouselOrientation"
-		:style="{ '--lk-max-visible-tiles': maxVisibleTiles }"
+		:style="{ '--vlk-max-visible-tiles': maxVisibleTiles }"
 	>
 		<TrackLoop :tracks="updatedTrackReferences">
 			<template #default="{ trackRef }">

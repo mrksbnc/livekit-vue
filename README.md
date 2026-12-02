@@ -83,7 +83,7 @@ for each prefab.
 | `src/context`     | Contexts, each with a `useProvideXContext` and a `useXContext` function   |
 | `src/krisp`       | The `@mrksbnc/livekit-vue/krisp` entry                                    |
 | `src/background`  | The `@mrksbnc/livekit-vue/background` entry                               |
-| `src/styles`      | The SCSS sources of `styles.css`, and the `--lk-*` theme tokens           |
+| `src/styles`      | The SCSS sources of `styles.css`, and the `--vlk-*` theme tokens          |
 | `playground`      | The documentation site and demos                                          |
 | `stories`         | Storybook stories                                                         |
 | `doc`             | Documentation and diagrams                                                |

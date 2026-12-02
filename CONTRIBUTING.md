@@ -72,7 +72,7 @@ coverage report to the run as the `coverage-report` artifact. The run summary li
 - Prefer interfaces to types.
 - Give a composable one typed return object, named `UseX`. Give a context the functions
   `useProvideXContext`, `useXContext` and `useMaybeXContext`.
-- Style components with `lk-*` classes and `--lk-*` tokens in `src/styles`.
+- Style components with `lk-*` classes and `--vlk-*` tokens in `src/styles`.
 - Do not use type assertions or non-null assertions in library code. Tests may use them.
 - Add or update a story in `stories/` when you change a component.
 
