@@ -6,10 +6,7 @@ const config: StorybookConfig = {
 	core: { disableTelemetry: true },
 	framework: {
 		name: '@storybook/vue3-vite',
-		options: {
-			builder: { viteConfigPath: '.storybook/vite.config.ts' },
-			docgen: { plugin: 'vue-component-meta', tsconfig: 'tsconfig.app.json' },
-		},
+		options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
 	},
 };
 
