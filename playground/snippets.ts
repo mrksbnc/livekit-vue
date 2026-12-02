@@ -102,3 +102,16 @@ export const BACKGROUND_SNIPPET = `<template>
 	const effect = ref<BackgroundEffect>({ mode: 'none' });
 	const images: BackgroundImage[] = [{ url: '/backgrounds/office.jpg', label: 'Office' }];
 </script>`;
+
+export const CSS_VARIABLES_SNIPPET = `/* Every room, in both themes */
+.lk-room-container {
+	--lk-accent-bg: #0b57d0;
+	--lk-accent-hover-bg: #2f6fdc;
+	--lk-tile-radius: 0.5rem;
+	--lk-control-bar-radius: 2rem;
+}
+
+/* Only rooms in the light theme */
+[data-lk-theme='light'] .lk-room-container {
+	--lk-bg: #fafaf9;
+}`;

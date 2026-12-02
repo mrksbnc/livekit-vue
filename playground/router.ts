@@ -4,6 +4,7 @@ import { computed, shallowRef, type ComputedRef } from 'vue';
 export const PAGE = {
 	home: 'home',
 	gettingStarted: 'getting-started',
+	cssVariables: 'css-variables',
 	playground: 'playground',
 } as const;
 

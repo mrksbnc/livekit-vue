@@ -13,7 +13,7 @@ export default defineConfig((env) =>
 				passWithNoTests: true,
 				exclude: [...configDefaults.exclude, 'e2e/**'],
 				root: fileURLToPath(new URL('./', import.meta.url)),
-				include: ['src/**/*.test.ts', 'vite/**/*.test.ts'],
+				include: ['src/**/*.test.ts', 'vite/**/*.test.ts', 'playground/**/*.test.ts'],
 				setupFiles: ['./test/setup.ts'],
 				coverage: {
 					provider: 'v8',

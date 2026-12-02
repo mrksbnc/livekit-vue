@@ -18,6 +18,12 @@
 				Get started
 			</a>
 			<a
+				:href="href(PAGE.cssVariables)"
+				:aria-current="page === PAGE.cssVariables ? 'page' : undefined"
+			>
+				CSS variables
+			</a>
+			<a
 				:href="href(PAGE.playground)"
 				:aria-current="page === PAGE.playground ? 'page' : undefined"
 			>
