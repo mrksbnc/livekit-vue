@@ -35,7 +35,9 @@ scope is optional.
 | `refactor` | A code change that keeps the behavior |
 | `docs`     | Documentation                         |
 | `test`     | Tests only                            |
-| `chore`    | Tooling, dependencies and CI          |
+| `build`    | The build and the workspace           |
+| `ci`       | The GitHub workflows                  |
+| `chore`    | Dependencies and other tooling        |
 | `breaking` | A change that breaks the public API   |
 
 The type sets the next version:
@@ -43,6 +45,14 @@ The type sets the next version:
 - `feat` raises the minor version.
 - `breaking` raises the major version. Do not write `!` after the scope.
 - Every other type raises the patch version.
+
+No workflow releases the package yet. A maintainer releases it by hand from `main`:
+
+1. Find the highest type since the last tag with `git log <last-tag>..main --format=%s`, and set
+   `version` in `packages/livekit-vue/package.json` from it.
+2. Merge that change, then tag the merge commit as `v<version>` and push the tag.
+3. Run `pnpm --filter @mrksbnc/livekit-vue publish`. It type-checks and builds the library, and
+   adds the license to the package.
 
 Sign your commits.
 
