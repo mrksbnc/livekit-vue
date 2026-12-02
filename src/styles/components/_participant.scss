@@ -11,6 +11,7 @@
 	color: var(--vlk-fg);
 	background-color: var(--vlk-bg-2);
 	border-radius: var(--vlk-tile-radius, 1rem);
+	box-shadow: 0 0 0 1px var(--vlk-border-color);
 }
 
 :where(.lk-participant-audio-tile) {
@@ -74,6 +75,7 @@
 	inline-size: auto;
 	max-inline-size: 100%;
 	padding: 10%;
+	color: var(--vlk-fg);
 }
 
 :where(
@@ -89,9 +91,9 @@
 	inline-size: var(--vlk-avatar-size, clamp(2.5rem, 40cqmin, 8rem));
 	aspect-ratio: 1;
 	overflow: hidden;
-	color: #fff;
+	color: var(--vlk-avatar-fg, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-ink-tone)));
 	user-select: none;
-	background-color: var(--vlk-avatar-bg, hsl(var(--vlk-avatar-hue, 210) 45% 40%));
+	background-color: var(--vlk-avatar-bg, hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-tone)));
 	border-radius: 50%;
 	container-type: inline-size;
 }
@@ -130,8 +132,8 @@
 	align-items: center;
 	min-inline-size: 0;
 	padding: 0.375rem 0.625rem;
-	color: #fff;
-	background-color: rgb(0 0 0 / 0.4);
+	color: var(--vlk-tile-badge-fg);
+	background-color: var(--vlk-tile-badge-bg);
 	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px) saturate(1.4);
 }
@@ -146,8 +148,8 @@
 	position: absolute;
 	inset-block-start: 0.5rem;
 	inset-inline-end: 0.5rem;
-	color: #fff;
-	background-color: rgb(0 0 0 / 0.4);
+	color: var(--vlk-tile-badge-fg);
+	background-color: var(--vlk-tile-badge-bg);
 	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px);
 	opacity: 0;

@@ -41,21 +41,43 @@ $warning: #f9b11f;
 	--vlk-line-height: 1.5;
 	--vlk-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
 	--vlk-transition: 150ms ease;
+	--vlk-avatar-tone: 45% 40%;
+	--vlk-avatar-ink-tone: 0% 100%;
+	--vlk-tile-badge-bg: rgb(0 0 0 / 0.4);
+	--vlk-tile-badge-fg: #fff;
 }
 
 :where([data-lk-theme='light']) {
 	color-scheme: light;
 
-	--vlk-bg: #fff;
-	--vlk-bg-2: #f3f4f6;
-	--vlk-bg-3: #e5e7eb;
-	--vlk-bg-4: #d1d5db;
-	--vlk-bg-5: #9ca3af;
-	--vlk-fg: #111;
-	--vlk-fg-muted: rgb(17 17 17 / 0.7);
-	--vlk-border-color: rgb(0 0 0 / 0.1);
-	--vlk-overlay-bg: rgb(255 255 255 / 0.6);
-	--vlk-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.08);
+	--vlk-bg: #f2f3f6;
+	--vlk-bg-2: #fff;
+	--vlk-bg-3: #e9ebf0;
+	--vlk-bg-4: #dcdfe6;
+	--vlk-bg-5: #c3c8d1;
+	--vlk-fg: #15171c;
+	--vlk-fg-muted: rgb(21 23 28 / 0.62);
+	--vlk-border-color: rgb(21 23 28 / 0.12);
+	--vlk-overlay-bg: rgb(242 243 246 / 0.7);
+
+	--vlk-accent-bg: #0b6bde;
+	--vlk-accent-hover-bg: #0a5dc2;
+	--vlk-danger-bg: #dc2334;
+	--vlk-danger-hover-bg: #c01d2d;
+	--vlk-success: #0f9a4c;
+	--vlk-warning: #c27803;
+
+	--vlk-connection-excellent: #0f9a4c;
+	--vlk-connection-good: #c27803;
+	--vlk-connection-poor: #dc2334;
+	--vlk-speaking-color: #0b6bde;
+	--vlk-focus-ring: #0b6bde;
+
+	--vlk-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 0.5rem 1.5rem rgb(16 24 40 / 0.08);
+	--vlk-avatar-tone: 72% 88%;
+	--vlk-avatar-ink-tone: 50% 30%;
+	--vlk-tile-badge-bg: rgb(255 255 255 / 0.85);
+	--vlk-tile-badge-fg: #15171c;
 }
 
 :where(:root),

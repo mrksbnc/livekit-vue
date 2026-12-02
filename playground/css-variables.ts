@@ -41,14 +41,14 @@ const SURFACES: CssVariableGroup = {
 		{
 			name: '--vlk-bg',
 			value: '#111',
-			light: '#fff',
+			light: '#f2f3f6',
 			color: true,
 			description: 'Background of the room, the prejoin screen, toasts and the settings dialog.',
 		},
 		{
 			name: '--vlk-bg-2',
 			value: '#1e1e1e',
-			light: '#f3f4f6',
+			light: '#fff',
 			color: true,
 			description:
 				'Participant tiles, the chat panel, device menus, form fields and the control bar dock.',
@@ -56,14 +56,14 @@ const SURFACES: CssVariableGroup = {
 		{
 			name: '--vlk-bg-3',
 			value: '#2b2b2b',
-			light: '#e5e7eb',
+			light: '#e9ebf0',
 			color: true,
 			description: 'The chat message field.',
 		},
 		{
 			name: '--vlk-bg-4',
 			value: '#373737',
-			light: '#d1d5db',
+			light: '#dcdfe6',
 			color: true,
 			description:
 				'Chat bubbles of other participants and the hover state of the chat close button.',
@@ -71,35 +71,35 @@ const SURFACES: CssVariableGroup = {
 		{
 			name: '--vlk-bg-5',
 			value: '#444',
-			light: '#9ca3af',
+			light: '#c3c8d1',
 			color: true,
 			description: 'The default of --vlk-control-active-hover-bg.',
 		},
 		{
 			name: '--vlk-fg',
 			value: '#fff',
-			light: '#111',
+			light: '#15171c',
 			color: true,
 			description: 'Text and icons, and the highlighted bars of the audio visualizer.',
 		},
 		{
 			name: '--vlk-fg-muted',
 			value: 'rgb(255 255 255 / 0.7)',
-			light: 'rgb(17 17 17 / 0.7)',
+			light: 'rgb(21 23 28 / 0.62)',
 			color: true,
 			description: 'Secondary text, such as chat timestamps.',
 		},
 		{
 			name: '--vlk-border-color',
 			value: 'rgb(255 255 255 / 0.1)',
-			light: 'rgb(0 0 0 / 0.1)',
+			light: 'rgb(21 23 28 / 0.12)',
 			color: true,
 			description: 'Borders of the chat, menus, toasts, form fields and the control bar dock.',
 		},
 		{
 			name: '--vlk-overlay-bg',
 			value: 'rgb(0 0 0 / 0.5)',
-			light: 'rgb(255 255 255 / 0.6)',
+			light: 'rgb(242 243 246 / 0.7)',
 			color: true,
 			description: 'Defined for your own overlays. The components do not read it.',
 		},
@@ -115,6 +115,7 @@ const ACCENT: CssVariableGroup = {
 		{
 			name: '--vlk-accent-bg',
 			value: '#1f8cf9',
+			light: '#0b6bde',
 			color: true,
 			description:
 				'Primary buttons, active chat, settings and screen share toggles, your own chat bubbles and the unread badge.',
@@ -128,12 +129,14 @@ const ACCENT: CssVariableGroup = {
 		{
 			name: '--vlk-accent-hover-bg',
 			value: '#3d9bfa',
+			light: '#0a5dc2',
 			color: true,
 			description: 'Hover state of accent buttons.',
 		},
 		{
 			name: '--vlk-danger-bg',
 			value: '#f91f31',
+			light: '#dc2334',
 			color: true,
 			description:
 				'The leave button, the muted indicator and the muted microphone and camera controls.',
@@ -147,18 +150,21 @@ const ACCENT: CssVariableGroup = {
 		{
 			name: '--vlk-danger-hover-bg',
 			value: '#fa3d4c',
+			light: '#c01d2d',
 			color: true,
 			description: 'Hover state of the leave button.',
 		},
 		{
 			name: '--vlk-success',
 			value: '#1ff968',
+			light: '#0f9a4c',
 			color: true,
 			description: 'Defined for your own components. The components do not read it.',
 		},
 		{
 			name: '--vlk-warning',
 			value: '#f9b11f',
+			light: '#c27803',
 			color: true,
 			description: 'Defined for your own components. The components do not read it.',
 		},
@@ -214,32 +220,64 @@ const STATUS: CssVariableGroup = {
 		{
 			name: '--vlk-connection-excellent',
 			value: '#06db4d',
+			light: '#0f9a4c',
 			color: true,
 			description: 'Connection quality indicator at excellent quality.',
 		},
 		{
 			name: '--vlk-connection-good',
 			value: '#f9b11f',
+			light: '#c27803',
 			color: true,
 			description: 'Connection quality indicator at good quality.',
 		},
 		{
 			name: '--vlk-connection-poor',
 			value: '#f91f31',
+			light: '#dc2334',
 			color: true,
 			description: 'Connection quality indicator at poor quality.',
 		},
 		{
 			name: '--vlk-speaking-color',
 			value: '#1f8cf9',
+			light: '#0b6bde',
 			color: true,
 			description: 'The ring around the tile of a participant who is speaking.',
 		},
 		{
 			name: '--vlk-focus-ring',
 			value: '#1f8cf9',
+			light: '#0b6bde',
 			color: true,
 			description: 'Keyboard focus outline of buttons and form fields.',
+		},
+		{
+			name: '--vlk-tile-badge-bg',
+			value: 'rgb(0 0 0 / 0.4)',
+			light: 'rgb(255 255 255 / 0.85)',
+			color: true,
+			description: 'Background of the name badge and the focus button on a tile.',
+		},
+		{
+			name: '--vlk-tile-badge-fg',
+			value: '#fff',
+			light: '#15171c',
+			color: true,
+			description: 'Text and icon color of the name badge and the focus button on a tile.',
+		},
+		{
+			name: '--vlk-avatar-tone',
+			value: '45% 40%',
+			light: '72% 88%',
+			description:
+				'Saturation and lightness of the initials background. Each participant adds its own hue.',
+		},
+		{
+			name: '--vlk-avatar-ink-tone',
+			value: '0% 100%',
+			light: '50% 30%',
+			description: 'Saturation and lightness of the initials, with the same hue as the background.',
 		},
 	],
 };
@@ -265,7 +303,7 @@ const TYPE_AND_MOTION: CssVariableGroup = {
 		{
 			name: '--vlk-shadow',
 			value: '0 0.5rem 1.5rem rgb(0 0 0 / 0.15)',
-			light: '0 0.5rem 1.5rem rgb(0 0 0 / 0.08)',
+			light: '0 1px 2px rgb(16 24 40 / 0.06), 0 0.5rem 1.5rem rgb(16 24 40 / 0.08)',
 			description:
 				'Shadow of the chat, menus, toasts, the settings dialog and the control bar dock.',
 		},
@@ -371,9 +409,14 @@ const LAYOUT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-avatar-bg',
-			value: 'hsl(var(--vlk-avatar-hue, 210) 45% 40%)',
-			color: true,
+			value: 'hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-tone))',
 			description: 'Background of the initials. The default gives each participant its own color.',
+		},
+		{
+			name: '--vlk-avatar-fg',
+			value: 'hsl(var(--vlk-avatar-hue, 210) var(--vlk-avatar-ink-tone))',
+			description:
+				'Color of the initials. The default is a dark shade of the background in the light theme.',
 		},
 		{
 			name: '--vlk-speaking-indicator-width',
