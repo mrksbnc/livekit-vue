@@ -12,4 +12,5 @@
   @include meta.load-css('components/participant');
   @include meta.load-css('components/controls');
   @include meta.load-css('components/layout');
+  @include meta.load-css('components/prefabs');
 }

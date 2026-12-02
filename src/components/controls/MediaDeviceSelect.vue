@@ -53,8 +53,12 @@ function handleError(error: Error): void {
 const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
   kind: props.kind,
   room: room?.value,
-  track: props.track,
-  requestPermissions: props.requestPermissions,
+  get track() {
+    return props.track;
+  },
+  get requestPermissions() {
+    return props.requestPermissions;
+  },
   onError: handleError,
 });
 

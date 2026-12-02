@@ -1,0 +1,157 @@
+import { Chat, ControlBar, MediaDeviceMenu, RoomContextProvider } from '@/components';
+import type { LayoutContext } from '@/context/layout.context';
+import { useProvideLayoutContext } from '@/context/layout.context';
+import type { ReceivedChatMessage } from '@livekit/components-core';
+import { flushPromises, mount } from '@vue/test-utils';
+import { Participant, Room } from 'livekit-client';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
+
+const chat = vi.hoisted(() => ({ messages: undefined as unknown, send: undefined as unknown }));
+
+vi.mock('@/composables/useChat', async () => {
+  const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
+  return {
+    useChat: () => {
+      chat.messages = vueShallowRef<ReceivedChatMessage[]>([]);
+      chat.send = vi.fn().mockResolvedValue(undefined);
+      return { chatMessages: chat.messages, isSending: vueRef(false), send: chat.send };
+    },
+  };
+});
+
+function messages(): ShallowRef<ReceivedChatMessage[]> {
+  return chat.messages as ShallowRef<ReceivedChatMessage[]>;
+}
+
+function message(id: string, from: Participant, timestamp: number): ReceivedChatMessage {
+  return { id, from, timestamp, message: `message ${id}` } as ReceivedChatMessage;
+}
+
+function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()) {
+  let layout!: ShallowRef<LayoutContext>;
+  const Host = defineComponent({
+    setup() {
+      layout = useProvideLayoutContext();
+      return child;
+    },
+  });
+  const wrapper = mount(RoomContextProvider, {
+    props: { room },
+    slots: { default: () => h(Host) },
+  });
+  return { wrapper, layout: () => layout.value };
+}
+
+function inRoom(component: Component, props: Record<string, unknown> = {}, room = new Room()) {
+  return mountInRoom(() => h(component, props), room);
+}
+
+describe('Chat', () => {
+  it('renders the header, the close toggle and the form', () => {
+    const { wrapper } = inRoom(Chat);
+    expect(wrapper.get('.lk-chat-header').text()).toContain('Messages');
+    expect(wrapper.find('.lk-chat-header .lk-chat-toggle').exists()).toBe(true);
+    expect(wrapper.get('.lk-chat-form-input').attributes('placeholder')).toBe('Enter a message...');
+  });
+
+  it('groups consecutive messages from one sender', async () => {
+    const { wrapper } = inRoom(Chat);
+    const ada = new Participant('PA_ada', 'ada', 'Ada');
+    const bob = new Participant('PA_bob', 'bob', 'Bob');
+    messages().value = [message('1', ada, 1000), message('2', ada, 2000), message('3', bob, 3000)];
+    await nextTick();
+
+    const entries = wrapper.findAll('.lk-chat-entry');
+    expect(entries).toHaveLength(3);
+    expect(entries[0]!.find('.lk-participant-name').exists()).toBe(true);
+    expect(entries[1]!.find('.lk-participant-name').exists()).toBe(false);
+    expect(entries[2]!.find('.lk-participant-name').exists()).toBe(true);
+  });
+
+  it('sends the trimmed draft and clears it', async () => {
+    const { wrapper } = inRoom(Chat);
+    const input = wrapper.get<HTMLInputElement>('.lk-chat-form-input');
+    await input.setValue('  hello  ');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(chat.send).toHaveBeenCalledWith('hello');
+    expect(input.element.value).toBe('');
+  });
+
+  it('counts unread messages while the chat is hidden', async () => {
+    const { layout } = inRoom(Chat);
+    const ada = new Participant('PA_ada', 'ada');
+    messages().value = [message('1', ada, 1000), message('2', ada, 2000)];
+    await nextTick();
+
+    expect(layout().widget.state.value.unreadMessages).toBe(2);
+  });
+});
+
+describe('ControlBar', () => {
+  it('shows only the leave button without publish permissions', () => {
+    const { wrapper } = inRoom(ControlBar);
+    expect(wrapper.find('.lk-disconnect-button').exists()).toBe(true);
+    expect(wrapper.find('.lk-track-toggle').exists()).toBe(false);
+  });
+
+  it('shows the controls the local participant may publish', () => {
+    const room = new Room();
+    Object.assign(room.localParticipant, {
+      permissions: { canPublish: true, canPublishSources: [2], canPublishData: true },
+    });
+    const { wrapper } = inRoom(ControlBar, { controls: { chat: true } }, room);
+
+    const toggles = wrapper.findAll('.lk-track-toggle');
+    expect(toggles).toHaveLength(1);
+    expect(toggles[0]!.attributes('data-lk-source')).toBe('microphone');
+    expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
+    expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+  });
+
+  it('follows the variation', () => {
+    const { wrapper } = inRoom(ControlBar, { variation: 'textOnly' });
+    const leave = wrapper.get('.lk-disconnect-button');
+    expect(leave.text()).toBe('Leave');
+    expect(leave.find('svg').exists()).toBe(false);
+  });
+});
+
+describe('MediaDeviceMenu', () => {
+  beforeEach(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        enumerateDevices: vi.fn().mockResolvedValue([]),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+  });
+
+  it('toggles the open model and lists both kinds without a kind', async () => {
+    const open = ref<boolean>(false);
+    const { wrapper } = mountInRoom(() =>
+      h(MediaDeviceMenu, {
+        open: open.value,
+        'onUpdate:open': (value: boolean) => (open.value = value),
+      }),
+    );
+    expect(wrapper.findAll('.lk-device-menu-heading').map((el) => el.text())).toEqual([
+      'Audio inputs',
+      'Video inputs',
+    ]);
+
+    await wrapper.get('.lk-button-menu').trigger('click');
+    expect(open.value).toBe(true);
+    expect(wrapper.get('.lk-device-menu').attributes('data-lk-open')).toBe('true');
+  });
+
+  it('leaves the menu out when disabled', () => {
+    const { wrapper } = inRoom(MediaDeviceMenu, { disabled: true });
+    expect(wrapper.find('.lk-device-menu').exists()).toBe(false);
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+  });
+});

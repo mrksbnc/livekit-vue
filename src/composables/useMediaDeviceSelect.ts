@@ -29,7 +29,9 @@ export type UseMediaDeviceSelect = {
 };
 
 export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMediaDeviceSelect {
-  const { kind, track, requestPermissions, onError } = props;
+  // Read `props` lazily, so a reactive props object or getters keep the list in step.
+  const { kind } = props;
+  const onError = (error: Error): void => props.onError?.(error);
   const roomContext = useMaybeRoomContext();
 
   const devices = shallowRef<MediaDeviceInfo[]>([]);
@@ -39,7 +41,7 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
   const activeDeviceId = ref<string | undefined>(room.value?.getActiveDevice(kind) ?? 'default');
 
   const deviceSelector = computed<ReturnType<typeof setupDeviceSelector>>(() =>
-    setupDeviceSelector(kind, room.value, track),
+    setupDeviceSelector(kind, room.value, props.track),
   );
 
   async function setActiveMediaDevice(
@@ -50,7 +52,7 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
   }
 
   watchEffect((onCleanup) => {
-    const observer = createMediaDeviceObserver(kind, onError, requestPermissions);
+    const observer = createMediaDeviceObserver(kind, onError, props.requestPermissions);
 
     if (!observer) {
       return;
@@ -89,6 +91,8 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
   });
 
   watchEffect((onCleanup) => {
+    // Absent outside secure contexts and during SSR.
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices) return;
     const refreshDevices = () => {
       navigator.mediaDevices
         .enumerateDevices()

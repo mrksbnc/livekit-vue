@@ -1,0 +1,123 @@
+// Prefabs: the chat, the control bar, the device menu and the form controls they share.
+//
+// `--lk-control-bar-height` and `--lk-chat-header-height` size the bars. Set them on any
+// ancestor to change them.
+
+:where(.lk-form-control) {
+  min-block-size: var(--lk-control-height);
+  padding-inline: var(--lk-control-padding-x);
+  font: inherit;
+  color: var(--lk-fg);
+  background-color: var(--lk-bg-2);
+  border: 1px solid var(--lk-border-color);
+  border-radius: var(--lk-radius);
+}
+
+:where(.lk-form-control:focus-visible) {
+  outline: 2px solid var(--lk-focus-ring);
+  outline-offset: 1px;
+}
+
+:where(.lk-button-menu)::after {
+  display: inline-block;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-block-start: -0.25rem;
+  content: '';
+  border-block-end: 0.125em solid;
+  border-inline-start: 0.125em solid;
+  transform: rotate(-45deg);
+  transform-origin: center;
+}
+
+:where(.lk-device-menu) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 5;
+  inline-size: max-content;
+  min-inline-size: 10rem;
+  padding: 0.5rem;
+  margin-block-end: 0.25rem;
+  white-space: nowrap;
+  background-color: var(--lk-bg-2);
+  border: 1px solid var(--lk-border-color);
+  border-radius: calc(var(--lk-radius) * 1.5);
+  box-shadow: var(--lk-shadow);
+}
+
+:where(.lk-device-menu-heading) {
+  padding: 0.25rem 0.5rem;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+:where(.lk-control-bar) {
+  display: flex;
+  gap: var(--lk-gap);
+  align-items: center;
+  justify-content: center;
+  max-block-size: var(--lk-control-bar-height, 69px);
+  padding: var(--lk-padding);
+  border-block-start: 1px solid var(--lk-border-color);
+}
+
+:where(.lk-chat) {
+  display: grid;
+  grid-template-rows: var(--lk-chat-header-height, 69px) 1fr var(--lk-control-bar-height, 69px);
+  align-items: end;
+  inline-size: clamp(200px, 55ch, 60ch);
+  background-color: var(--lk-bg-2);
+  border-inline-start: 1px solid var(--lk-border-color);
+}
+
+:where(.lk-chat-header) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--lk-chat-header-height, 69px);
+  padding: var(--lk-padding);
+}
+
+:where(.lk-chat-header .lk-close-button) {
+  position: absolute;
+  inset-inline-end: 0;
+  background-color: transparent;
+  transform: translateX(-50%);
+}
+
+:where(.lk-chat-header .lk-close-button:hover) {
+  background-color: var(--lk-control-active-hover-bg);
+}
+
+:where(.lk-chat-messages) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  inline-size: 100%;
+  max-block-size: 100%;
+  overflow: auto;
+}
+
+:where(.lk-chat-form) {
+  display: flex;
+  gap: var(--lk-padding);
+  max-block-size: var(--lk-control-bar-height, 69px);
+  padding: var(--lk-padding);
+  border-block-start: 1px solid var(--lk-border-color);
+}
+
+:where(.lk-chat-form-input) {
+  inline-size: 100%;
+  line-height: inherit;
+}
+
+@media (width <= 600px) {
+  :where(.lk-chat) {
+    position: fixed;
+    inset-block: 0 var(--lk-control-bar-height, 69px);
+    inset-inline-end: 0;
+    max-inline-size: 100%;
+  }
+}
