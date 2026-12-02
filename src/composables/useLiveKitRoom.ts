@@ -1,11 +1,13 @@
 import { log } from '@livekit/components-core';
 import {
 	MediaDeviceFailure,
+	ParticipantEvent,
 	Room,
 	RoomEvent,
 	type AudioCaptureOptions,
 	type DisconnectReason,
 	type ScreenShareCaptureOptions,
+	type TrackPublication,
 	type VideoCaptureOptions,
 } from 'livekit-client';
 import {
@@ -21,6 +23,11 @@ import {
 
 import { useMaybeRoomContext } from '@/context/room.context';
 import type { LiveKitRoomProps } from '@/types/livekit-room.types';
+import {
+	loadRememberedMediaState,
+	rememberMediaState,
+	type RememberedMediaState,
+} from '@/utils/media-choices.utils';
 import { roomOptionsStringifyReplacer } from '@/utils/room.utils';
 
 export type RoomConnectionState =
@@ -50,6 +57,12 @@ function captureOptions<
 	T extends AudioCaptureOptions | VideoCaptureOptions | ScreenShareCaptureOptions,
 >(value: T | boolean): T | undefined {
 	return typeof value === 'boolean' ? undefined : value;
+}
+
+const NOTHING_REMEMBERED: RememberedMediaState = { audioEnabled: true, videoEnabled: true };
+
+function shouldPersist(props: LiveKitRoomProps): boolean {
+	return props.persistUserChoices !== false;
 }
 
 function isNonEmpty(value: string | undefined): value is string {
@@ -92,6 +105,12 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 		props.onEncryptionError?.(e);
 	}
 
+	function handleLocalMediaChange(publication: TrackPublication): void {
+		if (shouldPersist(props)) {
+			rememberMediaState(publication);
+		}
+	}
+
 	function handleDisconnected(reason?: DisconnectReason): void {
 		connectionState.value = ROOM_CONNECTION_STATE.DISCONNECTED;
 		props.onDisconnected?.(reason);
@@ -108,16 +127,25 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 			const audio = props.audio ?? false;
 			const video = props.video ?? false;
 			const screen = props.screen ?? false;
+			const remembered = shouldPersist(props) ? loadRememberedMediaState() : NOTHING_REMEMBERED;
 
 			Promise.all([
-				localP.setMicrophoneEnabled(audio !== false, captureOptions(audio)),
-				localP.setCameraEnabled(video !== false, captureOptions(video)),
+				localP.setMicrophoneEnabled(
+					audio !== false && remembered.audioEnabled,
+					captureOptions(audio),
+				),
+				localP.setCameraEnabled(video !== false && remembered.videoEnabled, captureOptions(video)),
 				localP.setScreenShareEnabled(screen !== false, captureOptions(screen)),
 			]).catch((e: unknown) => {
 				log.warn(e);
 				props.onError?.(toError(e));
 			});
 		}
+
+		r.localParticipant
+			.on(ParticipantEvent.LocalTrackPublished, handleLocalMediaChange)
+			.on(ParticipantEvent.TrackMuted, handleLocalMediaChange)
+			.on(ParticipantEvent.TrackUnmuted, handleLocalMediaChange);
 
 		r.on(RoomEvent.SignalConnected, onSignalConnected)
 			.on(RoomEvent.MediaDevicesError, handleMediaDeviceError)
@@ -126,6 +154,10 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 			.on(RoomEvent.Connected, handleConnected);
 
 		return (): void => {
+			r.localParticipant
+				.off(ParticipantEvent.LocalTrackPublished, handleLocalMediaChange)
+				.off(ParticipantEvent.TrackMuted, handleLocalMediaChange)
+				.off(ParticipantEvent.TrackUnmuted, handleLocalMediaChange);
 			r.off(RoomEvent.SignalConnected, onSignalConnected)
 				.off(RoomEvent.MediaDevicesError, handleMediaDeviceError)
 				.off(RoomEvent.EncryptionError, handleEncryptionError)

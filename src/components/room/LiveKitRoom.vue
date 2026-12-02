@@ -34,6 +34,7 @@
 		audio?: AudioCaptureOptions | boolean;
 		video?: VideoCaptureOptions | boolean;
 		screen?: ScreenShareCaptureOptions | boolean;
+		persistUserChoices?: boolean;
 		connect?: boolean;
 		options?: RoomOptions;
 		connectOptions?: RoomConnectOptions;
@@ -45,6 +46,7 @@
 		audio: false,
 		video: false,
 		screen: false,
+		persistUserChoices: true,
 		connect: true,
 	});
 
@@ -73,6 +75,9 @@
 		},
 		get screen() {
 			return props.screen;
+		},
+		get persistUserChoices() {
+			return props.persistUserChoices;
 		},
 		get connect() {
 			return props.connect;

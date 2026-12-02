@@ -63,6 +63,13 @@
 					Replace <code>serverUrl</code> and <code>token</code> with your values, and then start
 					your app. The browser asks for access to the camera and the microphone.
 				</p>
+				<p>
+					<code>audio</code> and <code>video</code> set whether the microphone and the camera start
+					on. <code>LiveKitRoom</code> remembers the last state the participant chose in local
+					storage: a camera turned off in one session stays off in the next, even when the browser
+					already has permission. A device that the props leave off always stays off. Set
+					<code>:persist-user-choices="false"</code> to start from the props every time.
+				</p>
 			</section>
 
 			<section :id="SECTION.layout">
