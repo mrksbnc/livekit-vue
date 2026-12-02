@@ -2,7 +2,6 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type UserConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import svgLoader from 'vite-svg-loader';
 
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
 
@@ -21,7 +20,7 @@ function packagePattern(name: string): RegExp {
 }
 
 const shared: UserConfig = {
-  plugins: [vue(), svgLoader()],
+  plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
