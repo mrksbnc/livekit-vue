@@ -425,6 +425,28 @@ describe('AudioConference', () => {
 		const { wrapper } = inRoom(AudioConference);
 		expect(wrapper.find('.lk-audio-conference-stage').exists()).toBe(true);
 		expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
-		expect(wrapper.find('.lk-chat').exists()).toBe(false);
+		expect(wrapper.find('.lk-chat').attributes('data-lk-open')).toBe('false');
+		expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
+		expect(wrapper.find('[data-lk-source="camera"]').exists()).toBe(false);
+	});
+
+	it('opens the chat from the control bar', async () => {
+		const { wrapper } = inRoom(AudioConference);
+
+		await wrapper.find('.lk-chat-toggle').trigger('click');
+
+		expect(wrapper.find('.lk-chat').attributes('data-lk-open')).toBe('true');
+	});
+
+	it('renders extra controls in the control bar', () => {
+		const { wrapper } = mountInRoom(
+			() =>
+				h(AudioConference, null, {
+					controls: () => h('button', { class: 'extra-control' }, 'Raise hand'),
+				}),
+			new Room(),
+		);
+
+		expect(wrapper.find('.lk-control-bar .extra-control').exists()).toBe(true);
 	});
 });

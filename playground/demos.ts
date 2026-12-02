@@ -16,7 +16,7 @@ export const DEMOS: readonly Demo[] = [
 		id: DEMO_ID.audioConference,
 		title: 'Audio conference',
 		description:
-			'The AudioConference prefab, with a tile for each participant and an audio-only control bar.',
+			'The AudioConference prefab, with a tile for each participant, an audio-only control bar and the chat.',
 		component: defineAsyncComponent(() => import('./demos/AudioConferenceDemo.vue')),
 	},
 	{
