@@ -209,11 +209,29 @@
         "typescript/no-non-null-assertion": "off",
         "typescript/unbound-method": "off"
       }
+    },
+    {
+      "files": ["stories/**/*.stories.ts"],
+      "rules": {
+        "import/no-default-export": "off",
+        "unicorn/filename-case": [
+          "error",
+          {
+            "case": "pascalCase"
+          }
+        ]
+      }
+    },
+    {
+      "files": [".storybook/*.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
     }
   ],
   "env": {
     "browser": true,
     "es2024": true
   },
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/coverage/**"]
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/coverage/**", "**/storybook-static/**"]
 }

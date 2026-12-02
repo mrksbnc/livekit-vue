@@ -1,0 +1,38 @@
+import { withThemeByDataAttribute } from '@storybook/addon-themes';
+import type { Preview } from '@storybook/vue3-vite';
+
+import '@/styles/index.scss';
+
+import './preview.css';
+
+const preview: Preview = {
+	tags: ['autodocs'],
+	parameters: {
+		layout: 'centered',
+		controls: { expanded: true },
+		a11y: { test: 'error' },
+	},
+	globalTypes: {
+		participantCount: {
+			description: 'Simulated participants in a room story',
+			toolbar: {
+				title: 'Participants',
+				icon: 'users',
+				items: ['1', '2', '4', '9', '16'],
+				dynamicTitle: true,
+			},
+		},
+	},
+	initialGlobals: {
+		participantCount: '4',
+	},
+	decorators: [
+		withThemeByDataAttribute({
+			themes: { dark: 'dark', light: 'light' },
+			defaultTheme: 'dark',
+			attributeName: 'data-lk-theme',
+		}),
+	],
+};
+
+export default preview;

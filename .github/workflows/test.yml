@@ -110,3 +110,6 @@ jobs:
 
       - name: Check bundle size
         run: pnpm size
+
+      - name: Build Storybook
+        run: pnpm build-storybook

@@ -12,6 +12,9 @@
     },
     {
       "path": "./tsconfig.playground.json"
+    },
+    {
+      "path": "./tsconfig.storybook.json"
     }
   ]
 }

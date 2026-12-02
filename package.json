@@ -61,7 +61,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "run-s fmt:check lint type-check test build:clean",
-    "lint:fix": "oxlint --type-aware --fix"
+    "lint:fix": "oxlint --type-aware --fix",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@livekit/components-core": "^0.12.17",
@@ -72,6 +74,10 @@
     "@changesets/cli": "^3.1.0",
     "@livekit/krisp-noise-filter": "^0.4.6",
     "@size-limit/file": "^14.3.0",
+    "@storybook/addon-a11y": "^10.6.9",
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-themes": "^10.6.9",
+    "@storybook/vue3-vite": "^10.6.9",
     "@tsconfig/node22": "^22.0.7",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.7",
@@ -87,6 +93,7 @@
     "oxlint-tsgolint": "^7.0.2009",
     "sass-embedded": "^1.108.2",
     "size-limit": "^14.3.0",
+    "storybook": "^10.6.9",
     "typescript": "6.0.3",
     "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
