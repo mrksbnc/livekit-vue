@@ -6,6 +6,8 @@ export { default as LiveKitRoom } from './LiveKitRoom.vue';
 export type { LiveKitRoomComponentProps } from './LiveKitRoom.vue';
 export { default as ParticipantLoop } from './ParticipantLoop.vue';
 export type { ParticipantLoopProps } from './ParticipantLoop.vue';
+export { default as ParticipantNotices } from './ParticipantNotices.vue';
+export type { ParticipantNoticeSlotProps, ParticipantNoticesProps } from './ParticipantNotices.vue';
 export { default as RoomAudioRenderer } from './RoomAudioRenderer.vue';
 export type { RoomAudioRendererProps } from './RoomAudioRenderer.vue';
 export { default as RoomName } from './RoomName.vue';

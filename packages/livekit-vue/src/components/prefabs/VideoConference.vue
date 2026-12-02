@@ -61,6 +61,10 @@
 			/>
 		</LayoutContextProvider>
 		<RoomAudioRenderer />
+		<ParticipantNotices
+			v-show="participantNotices"
+			@notice="(notice) => emits('participantNotice', notice)"
+		/>
 		<ConnectionStateToast />
 	</div>
 </template>
@@ -86,8 +90,10 @@
 	import GridLayout from '@/components/layout/GridLayout.vue';
 	import LayoutContextProvider from '@/components/layout/LayoutContextProvider.vue';
 	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
+	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
 	import RoomAudioRenderer from '@/components/room/RoomAudioRenderer.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
 	import { usePinnedTracks } from '@/composables/usePinnedTracks';
 	import { useTracks } from '@/composables/useTracks';
 	import { createLayoutContext } from '@/context/layout.context';
@@ -102,13 +108,21 @@
 		chatMessageFormatter?: MessageFormatter;
 		chatMessageEncoder?: MessageEncoder;
 		chatMessageDecoder?: MessageDecoder;
+		/** Shows a notice when someone joins or leaves. */
+		participantNotices?: boolean;
 	}
 
 	const props = withDefaults(defineProps<VideoConferenceProps>(), {
 		chatMessageFormatter: undefined,
 		chatMessageEncoder: undefined,
 		chatMessageDecoder: undefined,
+		participantNotices: true,
 	});
+
+	const emits = defineEmits<{
+		/** Someone joined or left. It fires also when `participantNotices` is `false`. */
+		participantNotice: [notice: ParticipantNotice];
+	}>();
 
 	const slots = defineSlots<{
 		settings?: () => unknown;

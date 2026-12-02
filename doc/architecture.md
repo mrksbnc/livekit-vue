@@ -159,6 +159,24 @@ and Escape closes them.
 </VideoConference>
 ```
 
+## Join and leave notices
+
+`VideoConference` and `AudioConference` show a short notice when someone joins or leaves, above the
+control bar, and emit it as `participant-notice`. To show the notices in your own toasts, set
+`:participant-notices="false"` and listen to the event: it still fires.
+
+```vue
+<VideoConference
+    :participant-notices="false"
+    @participant-notice="(notice) => toast(`${notice.name} ${notice.kind}`)"
+/>
+```
+
+A notice is `{ id, kind, participant, name, at }`, where `kind` is `joined` or `left`. Outside the
+prefabs, `ParticipantNotices` renders the same list, and `useParticipantNotices` gives you the
+notices without markup. A notice goes away after 4 seconds (`duration`), and at most 3 show at a
+time (`max`). The local participant never gets one, and leaving the room clears them.
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                     |

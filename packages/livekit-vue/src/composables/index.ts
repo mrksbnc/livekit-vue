@@ -140,6 +140,16 @@ export {
 	type UseParticipantInfoProps,
 } from './useParticipantInfo';
 export {
+	DEFAULT_PARTICIPANT_NOTICE_DURATION,
+	DEFAULT_PARTICIPANT_NOTICE_MAX,
+	PARTICIPANT_NOTICE_KIND,
+	useParticipantNotices,
+	type ParticipantNotice,
+	type ParticipantNoticeKind,
+	type UseParticipantNotices,
+	type UseParticipantNoticesProps,
+} from './useParticipantNotices';
+export {
 	useParticipantPermissions,
 	type UseParticipantPermissions,
 	type UseParticipantPermissionsProps,

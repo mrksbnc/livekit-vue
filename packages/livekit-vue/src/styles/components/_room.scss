@@ -22,6 +22,61 @@
 	transform: translateX(-50%);
 }
 
+// The join and leave notices sit in the bottom left corner, above the control bar.
+:where(.lk-participant-notices) {
+	position: absolute;
+	inset-block-end: calc(var(--vlk-control-bar-height, 69px) + var(--vlk-gap));
+	inset-inline-start: var(--vlk-gap);
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	align-items: flex-start;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	pointer-events: none;
+}
+
+:where(.lk-participant-notice) {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.5rem 0.75rem;
+	font-size: var(--vlk-font-size-sm);
+	line-height: 1.25rem;
+	color: var(--vlk-fg-muted);
+	pointer-events: auto;
+	background-color: var(--vlk-bg-2);
+	border: 1px solid var(--vlk-border-color);
+	border-radius: var(--vlk-radius);
+	box-shadow: var(--vlk-shadow);
+	animation: lk-notice-in 160ms ease-out;
+}
+
+:where(.lk-participant-notice .lk-participant-notice-name) {
+	font-weight: 500;
+	color: var(--vlk-fg);
+}
+
+:where(.lk-participant-notice > .lk-icon) {
+	flex: none;
+	color: var(--vlk-fg-subtle);
+}
+
+@keyframes lk-notice-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.25rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(.lk-participant-notice) {
+		animation: none;
+	}
+}
+
 :where(.lk-chat-entry) {
 	display: flex;
 	flex-direction: column;

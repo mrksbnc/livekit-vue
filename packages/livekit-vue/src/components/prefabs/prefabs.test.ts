@@ -1,6 +1,6 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room } from 'livekit-client';
+import { Participant, Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
@@ -16,6 +16,10 @@ import {
 } from '@/components';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
+
+function remote(identity: string, name: string): RemoteParticipant {
+	return { identity, name } as unknown as RemoteParticipant;
+}
 
 interface MountedInRoom {
 	readonly wrapper: VueWrapper;
@@ -537,5 +541,36 @@ describe('AudioConference', () => {
 		);
 
 		expect(wrapper.find('.lk-control-bar .extra-control').exists()).toBe(true);
+	});
+});
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('%s participant notices', (_name, component) => {
+	it('shows a notice when someone joins, and emits it', async () => {
+		const room = new Room();
+		const onParticipantNotice = vi.fn();
+		const { wrapper } = inRoom(component, { onParticipantNotice }, room);
+
+		room.emit(RoomEvent.ParticipantConnected, remote('ada', 'Ada'));
+		await nextTick();
+
+		expect(wrapper.get('.lk-participant-notice').text()).toBe('Ada joined');
+		expect(onParticipantNotice).toHaveBeenCalledWith(
+			expect.objectContaining({ kind: 'joined', name: 'Ada' }),
+		);
+	});
+
+	it('hides the notices without participantNotices, and still emits them', async () => {
+		const room = new Room();
+		const onParticipantNotice = vi.fn();
+		const { wrapper } = inRoom(component, { participantNotices: false, onParticipantNotice }, room);
+
+		room.emit(RoomEvent.ParticipantConnected, remote('ada', 'Ada'));
+		await nextTick();
+
+		expect(wrapper.get('.lk-participant-notices').attributes('style')).toContain('display: none');
+		expect(onParticipantNotice).toHaveBeenCalledTimes(1);
 	});
 });

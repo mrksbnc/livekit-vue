@@ -27,6 +27,10 @@
 				:message-decoder="chatMessageDecoder"
 			/>
 		</LayoutContextProvider>
+		<ParticipantNotices
+			v-show="participantNotices"
+			@notice="(notice) => emits('participantNotice', notice)"
+		/>
 		<ConnectionStateToast />
 	</div>
 </template>
@@ -40,8 +44,10 @@
 	import LayoutContextProvider from '@/components/layout/LayoutContextProvider.vue';
 	import ParticipantAudioTile from '@/components/participant/ParticipantAudioTile.vue';
 	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
+	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
 	import TrackLoop from '@/components/room/TrackLoop.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
 	import { useTracks } from '@/composables/useTracks';
 
 	import Chat from './Chat.vue';
@@ -51,13 +57,21 @@
 		chatMessageFormatter?: MessageFormatter;
 		chatMessageEncoder?: MessageEncoder;
 		chatMessageDecoder?: MessageDecoder;
+		/** Shows a notice when someone joins or leaves. */
+		participantNotices?: boolean;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
 		chatMessageFormatter: undefined,
 		chatMessageEncoder: undefined,
 		chatMessageDecoder: undefined,
+		participantNotices: true,
 	});
+
+	const emits = defineEmits<{
+		/** Someone joined or left. It fires also when `participantNotices` is `false`. */
+		participantNotice: [notice: ParticipantNotice];
+	}>();
 
 	const slots = defineSlots<{
 		controls?: () => unknown;
