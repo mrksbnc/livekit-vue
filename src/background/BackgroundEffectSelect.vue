@@ -141,6 +141,35 @@
 				</slot>
 			</li>
 		</ul>
+		<label
+			v-if="isSupported && allowUpload"
+			:class="unstyled ? undefined : 'lk-button lk-background-effect-upload'"
+			:data-lk-disabled="track === undefined"
+		>
+			<input
+				type="file"
+				accept="image/*"
+				:class="unstyled ? undefined : 'lk-sr-only'"
+				:disabled="track === undefined"
+				@change="onUpload"
+			/>
+			<svg
+				v-if="!unstyled"
+				class="lk-icon"
+				aria-hidden="true"
+				focusable="false"
+				viewBox="0 0 16 16"
+				width="16"
+				height="16"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"
+				stroke-linecap="round"
+			>
+				<path d="M8 3v10M3 8h10" />
+			</svg>
+			<slot name="upload">Upload image</slot>
+		</label>
 	</div>
 </template>
 
@@ -167,6 +196,7 @@
 		images?: readonly BackgroundImage[];
 		blurRadius?: number;
 		processorOptions?: BackgroundEffectProcessorOptions;
+		allowUpload?: boolean;
 	}
 
 	export interface BackgroundEffectOptionSlotProps {
@@ -188,10 +218,12 @@
 		images: () => [],
 		blurRadius: undefined,
 		processorOptions: undefined,
+		allowUpload: true,
 	});
 
 	const emits = defineEmits<{
 		error: [error: Error];
+		upload: [file: File];
 	}>();
 
 	const effect = defineModel<BackgroundEffect>('effect', {
@@ -202,6 +234,7 @@
 		heading?: () => unknown;
 		unsupported?: () => unknown;
 		option?: (props: BackgroundEffectOptionSlotProps) => unknown;
+		upload?: () => unknown;
 	}>();
 
 	const { isSupported, isPending, error } = useBackgroundEffect({
@@ -225,8 +258,47 @@
 			{ key: 'none', label: 'No effect', effect: { mode: BACKGROUND_EFFECT_MODE.NONE } },
 			{ key: 'blur', label: 'Blur', effect: { mode: BACKGROUND_EFFECT_MODE.BLUR } },
 			...images,
+			...customOption(props.images),
 		];
 	});
+
+	let uploadedUrl: string | undefined;
+
+	function customOption(images: readonly BackgroundImage[]): BackgroundEffectOption[] {
+		const current = effect.value;
+
+		if (
+			current.mode !== BACKGROUND_EFFECT_MODE.IMAGE ||
+			images.some((image) => image.url === current.imageUrl)
+		) {
+			return [];
+		}
+
+		return [{ key: 'custom', label: 'Your image', effect: current, thumbnail: current.imageUrl }];
+	}
+
+	function onUpload(event: Event): void {
+		const input = event.target;
+
+		if (!(input instanceof HTMLInputElement)) {
+			return;
+		}
+
+		const file = input.files?.[0];
+		input.value = '';
+
+		if (file === undefined) {
+			return;
+		}
+
+		if (uploadedUrl !== undefined) {
+			URL.revokeObjectURL(uploadedUrl);
+		}
+
+		uploadedUrl = URL.createObjectURL(file);
+		effect.value = { mode: BACKGROUND_EFFECT_MODE.IMAGE, imageUrl: uploadedUrl };
+		emits('upload', file);
+	}
 
 	function isActive(candidate: BackgroundEffect): boolean {
 		const current = effect.value;

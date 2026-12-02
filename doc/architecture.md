@@ -87,10 +87,10 @@ this entry.
 pnpm add @livekit/track-processors
 ```
 
-| Export                   | Use                                                                    |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes |
-| `BackgroundEffectSelect` | A picker for no effect, blur and your images, bound with `v-model`     |
+| Export                   | Use                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `useBackgroundEffect`    | Applies an effect to a `LocalVideoTrack` and keeps it on track changes                |
+| `BackgroundEffectSelect` | A picker for no effect, blur, your images and an uploaded image, bound with `v-model` |
 
 An effect is `{ mode: 'none' }`, `{ mode: 'blur', radius }` or `{ mode: 'image', imageUrl }`.
 `useBackgroundEffect` switches between blur and images on the same processor, so the video does

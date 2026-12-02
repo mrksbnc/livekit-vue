@@ -130,9 +130,10 @@
 				</p>
 				<InstallCommand :packages="BACKGROUND_PACKAGES" />
 				<p>
-					Put <code>BackgroundEffectSelect</code> in the camera menu. It offers no effect, blur, and
-					the images you pass, and keeps the effect when the camera changes. To build your own
-					controls, use <code>useBackgroundEffect</code> from the same entry.
+					Put <code>BackgroundEffectSelect</code> in the camera menu. It offers no effect, blur, the
+					images you pass and an upload for the user's own image, and keeps the effect when the
+					camera changes. Set <code>allow-upload</code> to <code>false</code> to hide the upload. To
+					build your own controls, use <code>useBackgroundEffect</code> from the same entry.
 				</p>
 				<CodeBlock
 					label="src/App.vue"

@@ -114,6 +114,52 @@ describe('BackgroundEffectSelect', () => {
 		expect(processors.created).toHaveLength(1);
 	});
 
+	it('uses an uploaded image and lists it as an option', async () => {
+		const createObjectURL = vi.fn(() => 'blob:custom');
+		const revokeObjectURL = vi.fn();
+		const original = { createObjectURL: URL.createObjectURL, revokeObjectURL: URL.revokeObjectURL };
+		Object.assign(URL, { createObjectURL, revokeObjectURL });
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: {
+				track: fakeTrack(),
+				images: IMAGES,
+				'onUpdate:effect': (effect: background.BackgroundEffect) => wrapper.setProps({ effect }),
+			},
+		});
+		const input = wrapper.find('input[type="file"]');
+		const file = new File(['image'], 'desk.png', { type: 'image/png' });
+		Object.defineProperty(input.element, 'files', { value: [file], configurable: true });
+
+		await input.trigger('change');
+		await flushPromises();
+
+		expect(createObjectURL).toHaveBeenCalledWith(file);
+		expect(wrapper.emitted('upload')).toEqual([[file]]);
+		expect(wrapper.props('effect')).toEqual({ mode: 'image', imageUrl: 'blob:custom' });
+		expect(wrapper.find('[data-lk-active="true"] button').attributes('aria-label')).toBe(
+			'Your image',
+		);
+
+		await input.trigger('change');
+
+		expect(revokeObjectURL).toHaveBeenCalledWith('blob:custom');
+		Object.assign(URL, original);
+	});
+
+	it('hides the upload when allowUpload is false', () => {
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: { track: fakeTrack(), allowUpload: false },
+		});
+
+		expect(wrapper.find('input[type="file"]').exists()).toBe(false);
+	});
+
+	it('disables the upload until a track exists', () => {
+		const wrapper = mount(BackgroundEffectSelect);
+
+		expect(wrapper.find('input[type="file"]').attributes('disabled')).toBeDefined();
+	});
+
 	it('is exported from the background entry', () => {
 		expect(background.BackgroundEffectSelect).toBe(BackgroundEffectSelect);
 		expect(typeof background.useBackgroundEffect).toBe('function');
