@@ -56,6 +56,10 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "vite build && vite build --mode umd",
     "lint:package": "attw --pack . --profile node16 --exclude-entrypoints styles.css",

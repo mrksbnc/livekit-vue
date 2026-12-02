@@ -1,0 +1,34 @@
+name: PR title
+
+# The title of a pull request becomes the commit that the release reads, so it sets the version.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Check the title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 'Match type(scope): subject'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='breaking|feat|fix|perf|refactor|docs|test|build|ci|style|chore'
+          if ! printf '%s\n' "$TITLE" | grep -Eq "^($types)\([^)]+\): [^[:upper:][:space:]].*[^.[:space:]]$"; then
+            echo "::error title=PR title::\"$TITLE\" is not type(scope): lowercase subject without a period, with a type of $types"
+            exit 1
+          fi
+
+          if printf '%s\n' "$TITLE" | grep -Eq '^breaking\('; then
+            release='major'
+          elif printf '%s\n' "$TITLE" | grep -Eq '^feat\('; then
+            release='minor'
+          else
+            release='patch'
+          fi
+          echo "::notice title=Release::merging this pull request releases a $release version"
