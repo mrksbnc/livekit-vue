@@ -1,3 +1,15 @@
+## [1.0.1](https://github.com/mrksbnc/livekit-vue/compare/v1.0.0...v1.0.1) (2026-12-02)
+
+### Documentation
+
+* **example:** add a Vue app that uses the published package ([088b97a](https://github.com/mrksbnc/livekit-vue/commit/088b97ad6a8bc167408c4307f87a262826bc54db))
+* **example:** add the background effect to the camera menu ([f3ce477](https://github.com/mrksbnc/livekit-vue/commit/f3ce477112a0be5aff37d44aa61edf9f2d68b0f2))
+* **example:** show only the microphone on the audio pre-join page ([739454c](https://github.com/mrksbnc/livekit-vue/commit/739454c93855b78fb2a034d71b26fe0c6d939010))
+
+### Build and CI
+
+* **site:** deploy the playground and Storybook on Vercel ([46daf66](https://github.com/mrksbnc/livekit-vue/commit/46daf6661c4cec8f612c9f933cee197d0072cc29))
+
 ## [1.0.0](https://github.com/mrksbnc/livekit-vue/compare/v0.0.4...v1.0.0) (2026-12-02)
 
 ### Breaking Changes
