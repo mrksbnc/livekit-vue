@@ -62,7 +62,11 @@ export function usePreviewTracks(props: UsePreviewTracksProps = {}): UsePreviewT
   }
 
   watch(
-    () => JSON.stringify({ audio: props.audio ?? true, video: props.video ?? true }),
+    // A processor holds live state, so it is keyed by name.
+    () =>
+      JSON.stringify({ audio: props.audio ?? true, video: props.video ?? true }, (key, value) =>
+        key === 'processor' ? (value as { name?: string } | undefined)?.name : value,
+      ),
     (_options, _previous, onCleanup) => {
       let canceled = false;
       onCleanup(() => {

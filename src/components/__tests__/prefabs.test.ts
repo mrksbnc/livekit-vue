@@ -1,4 +1,12 @@
-import { Chat, ControlBar, MediaDeviceMenu, RoomContextProvider } from '@/components';
+import {
+  AudioConference,
+  Chat,
+  ControlBar,
+  MediaDeviceMenu,
+  PreJoin,
+  RoomContextProvider,
+  VideoConference,
+} from '@/components';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 import type { ReceivedChatMessage } from '@livekit/components-core';
@@ -153,5 +161,72 @@ describe('MediaDeviceMenu', () => {
     const { wrapper } = inRoom(MediaDeviceMenu, { disabled: true });
     expect(wrapper.find('.lk-device-menu').exists()).toBe(false);
     expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+  });
+});
+
+vi.mock('livekit-client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('livekit-client')>();
+  return { ...actual, createLocalTracks: vi.fn().mockResolvedValue([]) };
+});
+
+describe('PreJoin', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('enables the join button once the username is set and submits the choices', async () => {
+    const wrapper = mount(PreJoin, {
+      props: { persistUserChoices: false, defaults: { videoEnabled: false, audioEnabled: false } },
+    });
+    const join = wrapper.get('.lk-join-button');
+    expect(join.attributes('disabled')).toBeDefined();
+
+    await wrapper.get('input[name="username"]').setValue('ada');
+    expect(join.attributes('disabled')).toBeUndefined();
+
+    await wrapper.get('form').trigger('submit');
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      username: 'ada',
+      videoEnabled: false,
+      audioEnabled: false,
+    });
+  });
+
+  it('takes a custom validation', async () => {
+    const wrapper = mount(PreJoin, {
+      props: { persistUserChoices: false, validate: () => true, defaults: { videoEnabled: false } },
+    });
+    expect(wrapper.get('.lk-join-button').attributes('disabled')).toBeUndefined();
+  });
+
+  it('shows the placeholder while the camera is off', () => {
+    const wrapper = mount(PreJoin, {
+      props: { persistUserChoices: false, defaults: { videoEnabled: false, audioEnabled: false } },
+    });
+    expect(wrapper.find('.lk-camera-off-note').exists()).toBe(true);
+    expect(wrapper.find('video').exists()).toBe(false);
+  });
+});
+
+describe('VideoConference', () => {
+  it('renders the grid, the control bar and a hidden chat', () => {
+    const { wrapper } = inRoom(VideoConference);
+    expect(wrapper.find('.lk-video-conference .lk-grid-layout').exists()).toBe(true);
+    expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
+    expect(wrapper.get('.lk-chat').attributes('style')).toContain('display: none');
+  });
+
+  it('renders the settings slot in a modal', () => {
+    const { wrapper } = mountInRoom(() =>
+      h(VideoConference, null, { settings: () => h('p', { class: 'settings' }, 'Settings') }),
+    );
+    expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
+  });
+});
+
+describe('AudioConference', () => {
+  it('renders the stage and an audio-only control bar', () => {
+    const { wrapper } = inRoom(AudioConference);
+    expect(wrapper.find('.lk-audio-conference-stage').exists()).toBe(true);
+    expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
+    expect(wrapper.find('.lk-chat').exists()).toBe(false);
   });
 });
