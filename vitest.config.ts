@@ -18,6 +18,9 @@ export default defineConfig((env) =>
 				coverage: {
 					provider: 'v8',
 					reporter: ['text', 'json-summary', 'json'],
+					reportOnFailure: true,
+					include: ['src/**/*.{ts,vue}'],
+					exclude: ['src/**/*.test.ts', 'src/**/*.stories.ts', 'src/**/index.ts'],
 				},
 			},
 			resolve: {

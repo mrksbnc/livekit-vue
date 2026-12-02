@@ -1,0 +1,95 @@
+name: Size
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  size:
+    name: Bundle size
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Checkout the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: head/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            head/pnpm-lock.yaml
+            base/pnpm-lock.yaml
+
+      - name: Build the pull request
+        working-directory: head
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:clean
+
+      - name: Build the base branch
+        id: base-build
+        continue-on-error: true
+        working-directory: base
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:clean
+
+      - name: Measure the pull request
+        id: head-size
+        continue-on-error: true
+        working-directory: head
+        run: pnpm exec size-limit --json > ../size-head.json
+
+      - name: Measure the base branch
+        if: steps.base-build.outcome == 'success'
+        continue-on-error: true
+        working-directory: head
+        run: |
+          cp .size-limit.json ../base/.size-limit.json
+          pnpm exec size-limit --json --config ../base/.size-limit.json > ../size-base.json
+
+      - name: Comment on the pull request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { postSizeComment } = await import(
+              `${process.env.GITHUB_WORKSPACE}/head/.github/scripts/size-comment.ts`
+            );
+            await postSizeComment({
+              github,
+              context,
+              headPath: `${process.env.GITHUB_WORKSPACE}/size-head.json`,
+              basePath: `${process.env.GITHUB_WORKSPACE}/size-base.json`,
+            });
+
+      - name: Fail when an entry is over its limit
+        if: steps.head-size.outcome == 'failure'
+        run: |
+          echo "size-limit failed: an entry is over its limit or could not be measured."
+          exit 1
