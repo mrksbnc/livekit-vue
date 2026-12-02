@@ -65,7 +65,7 @@ export function usePagination(
 	});
 
 	const firstItemIndex = computed<number>(() => {
-		return Math.max(0, lastItemIndex.value - perPage.value);
+		return Math.min((currentPage.value - 1) * perPage.value, totalItems.value);
 	});
 
 	const hasNextPage = computed<boolean>(() => {
