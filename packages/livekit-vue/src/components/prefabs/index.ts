@@ -13,7 +13,7 @@ export type {
 export { default as MediaDeviceMenu } from './MediaDeviceMenu.vue';
 export type { MediaDeviceMenuProps, MediaDeviceMenuSlotProps } from './MediaDeviceMenu.vue';
 export { default as PreJoin } from './PreJoin.vue';
-export type { PreJoinProps } from './PreJoin.vue';
+export type { PreJoinChoices, PreJoinProps } from './PreJoin.vue';
 export { default as VideoConference } from './VideoConference.vue';
 export type { VideoConferenceProps } from './VideoConference.vue';
 export { default as VoiceAssistantControlBar } from './VoiceAssistantControlBar.vue';

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
 import {
+	AudioOutputToggle,
 	ChatToggle,
 	ClearPinButton,
 	DisconnectButton,
@@ -18,6 +19,7 @@ import {
 	TrackToggle,
 	VideoQualitySelect,
 } from '@/components';
+import { getAudioOutputState } from '@/composables/useAudioOutput';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
@@ -114,6 +116,47 @@ describe('TrackToggle', () => {
 	});
 });
 
+describe('AudioOutputToggle', () => {
+	it('mutes and unmutes the output of the room', async () => {
+		const room = new Room();
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(AudioOutputToggle) },
+		});
+		const button = wrapper.get('.lk-audio-output-toggle');
+
+		expect(button.attributes('aria-pressed')).toBe('true');
+		expect(button.find('svg').exists()).toBe(true);
+
+		await button.trigger('click');
+
+		expect(getAudioOutputState(room).value).toBe(false);
+		expect(button.attributes('aria-pressed')).toBe('false');
+		expect(button.attributes('data-lk-enabled')).toBe('false');
+	});
+
+	it('follows and updates its enabled model', async () => {
+		const wrapper = mount(AudioOutputToggle, {
+			props: { enabled: false, showIcon: false },
+			slots: { default: 'Speaker' },
+		});
+		const button = wrapper.get('button');
+
+		expect(button.attributes('aria-pressed')).toBe('false');
+		expect(button.find('svg').exists()).toBe(false);
+
+		await button.trigger('click');
+
+		expect(wrapper.emitted('update:enabled')).toEqual([[true]]);
+		expect(wrapper.emitted('change')).toEqual([[true]]);
+
+		await wrapper.setProps({ enabled: true });
+		await wrapper.setProps({ enabled: false });
+
+		expect(button.attributes('aria-pressed')).toBe('false');
+	});
+});
+
 describe('layout toggles', () => {
 	it('ChatToggle toggles the chat and shows the unread count', async () => {
 		const { wrapper, layout } = withLayout(() => h(ChatToggle));
@@ -202,6 +245,21 @@ describe('MediaDeviceSelect', () => {
 		await items[1]!.get('button').trigger('click');
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
+	});
+
+	it('applies the initial selection without an exact match', async () => {
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(new BehaviorSubject([]));
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+		const room = new Room();
+		const switchDevice = vi.spyOn(room, 'switchActiveDevice').mockResolvedValue(true);
+
+		inRoom(MediaDeviceSelect, { kind: 'videoinput', initialSelection: 'default' }, room);
+		await flushPromises();
+
+		expect(switchDevice).toHaveBeenCalledWith('videoinput', 'default', false);
 	});
 });
 

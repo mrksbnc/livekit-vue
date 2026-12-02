@@ -11,6 +11,7 @@ Storybook: run `pnpm dev --filter stories`, and open the Docs page of a componen
 | `audio`                | `boolean \| AudioCaptureOptions`       | `false`     | No       | Publishes the microphone after the room connects.                                          |
 | `video`                | `boolean \| VideoCaptureOptions`       | `false`     | No       | Publishes the camera after the room connects.                                              |
 | `screen`               | `boolean \| ScreenShareCaptureOptions` | `false`     | No       | Publishes a screen share after the room connects.                                          |
+| `audioOutput`          | `boolean \| AudioOutputOptions`        | `undefined` | No       | `false` mutes the audio of the room, and `{ deviceId }` plays it on that speaker.          |
 | `options`              | `RoomOptions`                          | `undefined` | No       | The options of the new `Room`. Ignored when you pass `room`.                               |
 | `connectOptions`       | `RoomConnectOptions`                   | `undefined` | No       | The options of `room.connect()`.                                                           |
 | `room`                 | `Room`                                 | `undefined` | No       | A room that you create. By default, `LiveKitRoom` uses the room context or creates a room. |

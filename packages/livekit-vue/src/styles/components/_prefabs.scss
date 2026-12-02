@@ -121,7 +121,11 @@
 }
 
 :where(
-	.lk-control-bar .lk-track-toggle[data-lk-enabled='true']:not([data-lk-source='screen_share'])
+	.lk-control-bar
+		:is(
+			.lk-track-toggle[data-lk-enabled='true']:not([data-lk-source='screen_share']),
+			.lk-audio-output-toggle[data-lk-enabled='true']
+		)
 ) {
 	background-color: transparent;
 }
@@ -154,8 +158,12 @@
 					[data-lk-source='microphone'],
 					[data-lk-source='camera']
 				)[data-lk-enabled='false'],
+			.lk-audio-output-toggle[data-lk-enabled='false'],
 			.lk-button-group:has(
-					> .lk-track-toggle[data-lk-enabled='false']:not([data-lk-source='screen_share'])
+					> :is(
+						.lk-track-toggle:not([data-lk-source='screen_share']),
+						.lk-audio-output-toggle
+					)[data-lk-enabled='false']
 				)
 				.lk-button-group-menu
 				> .lk-button
@@ -174,8 +182,12 @@
 					[data-lk-source='microphone'],
 					[data-lk-source='camera']
 				)[data-lk-enabled='false'],
+			.lk-audio-output-toggle[data-lk-enabled='false'],
 			.lk-button-group:has(
-					> .lk-track-toggle[data-lk-enabled='false']:not([data-lk-source='screen_share'])
+					> :is(
+						.lk-track-toggle:not([data-lk-source='screen_share']),
+						.lk-audio-output-toggle
+					)[data-lk-enabled='false']
 				)
 				.lk-button-group-menu
 				> .lk-button
@@ -507,12 +519,13 @@
 
 :where(.lk-prejoin .lk-button-group-container) {
 	display: flex;
-	flex-wrap: nowrap;
-	gap: 1rem;
+	flex-direction: column;
+	gap: 0.5rem;
 }
 
 :where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
-	inline-size: 50%;
+	display: flex;
+	inline-size: 100%;
 }
 
 :where(.lk-prejoin .lk-button-group-container > .lk-button-group > .lk-button) {
@@ -520,17 +533,14 @@
 }
 
 :where(.lk-prejoin .lk-button-group-container > .lk-button-group > .lk-button:first-child) {
-	inline-size: 100%;
+	flex: 1 1 auto;
+	min-inline-size: 0;
 }
 
-@media (width <= 400px) {
-	:where(.lk-prejoin .lk-button-group-container) {
-		flex-wrap: wrap;
-	}
-
-	:where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
-		inline-size: 100%;
-	}
+:where(.lk-prejoin .lk-device-label) {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 :where(.lk-prejoin .lk-username-container) {

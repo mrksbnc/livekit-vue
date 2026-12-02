@@ -86,8 +86,8 @@
 		emits('error', error);
 	}
 
-	function select(deviceId: string): void {
-		setActiveMediaDevice(deviceId, { exact: props.exactMatch }).catch((error: unknown) => {
+	function select(deviceId: string, exact: boolean = props.exactMatch): void {
+		setActiveMediaDevice(deviceId, { exact }).catch((error: unknown) => {
 			emits('deviceSelectError', error instanceof Error ? error : new Error(String(error)));
 		});
 	}
@@ -114,8 +114,10 @@
 	onMounted(() => {
 		const initial = props.initialSelection ?? activeDeviceModel.value;
 
+		// The initial selection is often `default`, which Chrome has for microphones only. An exact
+		// match on it would fail and stop a camera track, so the initial selection is a preference.
 		if (initial !== undefined) {
-			select(initial);
+			select(initial, false);
 		}
 	});
 </script>

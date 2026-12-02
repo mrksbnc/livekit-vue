@@ -1,5 +1,6 @@
 import type {
 	AudioCaptureOptions,
+	AudioOutputOptions,
 	DisconnectReason,
 	MediaDeviceFailure,
 	Room,
@@ -15,6 +16,8 @@ export interface LiveKitRoomProps {
 	audio?: AudioCaptureOptions | boolean;
 	video?: VideoCaptureOptions | boolean;
 	screen?: ScreenShareCaptureOptions | boolean;
+	/** `false` mutes the audio of the room, and `{ deviceId }` picks the speaker that plays it. */
+	audioOutput?: AudioOutputOptions | boolean;
 	persistUserChoices?: boolean;
 	connect?: boolean;
 	options?: RoomOptions;

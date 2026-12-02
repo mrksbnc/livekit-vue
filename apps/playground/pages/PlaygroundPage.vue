@@ -40,6 +40,8 @@
 				<h1 class="site-display site-display-sm">{{ activeDemo.title }}</h1>
 				<p class="site-lead">{{ activeDemo.description }}</p>
 
+				<TokenBanner :can-request-token="canRequestToken" />
+
 				<form
 					class="playground-form"
 					@submit.prevent="join"
@@ -99,6 +101,7 @@
 <script setup lang="ts">
 	import { computed, ref, watch } from 'vue';
 
+	import TokenBanner from '../components/TokenBanner.vue';
 	import { usePlaygroundConnection } from '../connection';
 	import { DEMOS, findDemo } from '../demos';
 	import { href, PAGE } from '../router';
