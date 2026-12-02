@@ -1,8 +1,10 @@
+import { useEventListener } from '@vueuse/core';
+
 type Listener = (...args: never[]) => void;
 
-export type EventMap = Record<string, Listener>;
+export type EventMap<Events> = { readonly [K in keyof Events]: Listener };
 
-export class TypedEmitter<Events extends EventMap> {
+export class TypedEmitter<Events extends EventMap<Events>> {
 	declare public readonly events?: Events;
 
 	private readonly listeners = new Map<keyof Events, Set<Listener>>();
@@ -57,4 +59,59 @@ export class TypedEmitter<Events extends EventMap> {
 
 		return this;
 	}
+}
+
+export function waitForValue<T, U extends T>(
+	subscribe: (listener: (value: T) => void) => () => void,
+	accept: (value: T) => value is U,
+	abortMessage: string,
+	signal?: AbortSignal,
+): Promise<U>;
+export function waitForValue<T>(
+	subscribe: (listener: (value: T) => void) => () => void,
+	accept: (value: T) => boolean,
+	abortMessage: string,
+	signal?: AbortSignal,
+): Promise<T>;
+export function waitForValue<T>(
+	subscribe: (listener: (value: T) => void) => () => void,
+	accept: (value: T) => boolean,
+	abortMessage: string,
+	signal?: AbortSignal,
+): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		if (signal?.aborted === true) {
+			reject(new Error(abortMessage));
+
+			return;
+		}
+
+		const stops: (() => void)[] = [];
+
+		function cleanup(): void {
+			for (const stop of stops.splice(0)) {
+				stop();
+			}
+		}
+
+		function onAbort(): void {
+			cleanup();
+			reject(new Error(abortMessage));
+		}
+
+		function onValue(value: T): void {
+			if (!accept(value)) {
+				return;
+			}
+
+			cleanup();
+			resolve(value);
+		}
+
+		stops.push(subscribe(onValue));
+
+		if (signal !== undefined) {
+			stops.push(useEventListener(signal, 'abort', onAbort));
+		}
+	});
 }
