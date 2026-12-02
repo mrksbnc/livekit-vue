@@ -21,7 +21,7 @@ export function useMaybeRoomContext(): RoomContext | undefined {
 export function useRoomContext(): RoomContext {
 	const context = useMaybeRoomContext();
 
-	if (!context) {
+	if (context === undefined) {
 		throw new NoContextDataProvidedError(
 			'Please call `useProvideRoomContext` on the appropriate parent component',
 		);
@@ -31,7 +31,7 @@ export function useRoomContext(): RoomContext {
 }
 
 export function useEnsureRoomContext(room?: Room): RoomContext {
-	if (room) {
+	if (room !== undefined) {
 		return shallowRef(room);
 	}
 

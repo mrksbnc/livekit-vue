@@ -1,5 +1,6 @@
 import {
 	connectedParticipantObserver,
+	log,
 	participantByIdentifierObserver,
 	type ParticipantIdentifier,
 } from '@livekit/components-core';
@@ -8,33 +9,25 @@ import { computed, shallowRef, watchEffect, type Ref } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseRemoteParticipantOptions = {
-	updateOnlyOn?: ParticipantEvent[];
-};
+export interface UseRemoteParticipantOptions {
+	readonly updateOnlyOn?: ParticipantEvent[];
+}
 
-export type UseRemoteParticipantProps = {
-	identityOrIdentifier: string | ParticipantIdentifier;
-	options: UseRemoteParticipantOptions;
-};
+export interface UseRemoteParticipantProps {
+	readonly identityOrIdentifier: string | ParticipantIdentifier;
+	readonly options: UseRemoteParticipantOptions;
+}
 
-export type UseRemoteParticipant = {
-	participant: Ref<RemoteParticipant | undefined>;
-};
+export interface UseRemoteParticipant {
+	readonly participant: Ref<RemoteParticipant | undefined>;
+}
 
 export function useRemoteParticipant(props: UseRemoteParticipantProps): UseRemoteParticipant {
 	const room = useEnsureRoomContext();
 	const participant = shallowRef<RemoteParticipant | undefined>(undefined);
 
-	const observable = computed<
-		| ReturnType<typeof connectedParticipantObserver>
-		| ReturnType<typeof participantByIdentifierObserver>
-		| null
-	>(() => {
-		if (!room.value) {
-			return null;
-		}
-
-		const additionalEvents = props.options.updateOnlyOn || [];
+	const observable = computed<ReturnType<typeof connectedParticipantObserver>>(() => {
+		const additionalEvents = props.options.updateOnlyOn ?? [];
 
 		return typeof props.identityOrIdentifier === 'string'
 			? connectedParticipantObserver(room.value, props.identityOrIdentifier, {
@@ -46,23 +39,24 @@ export function useRemoteParticipant(props: UseRemoteParticipantProps): UseRemot
 	});
 
 	watchEffect((onCleanup) => {
-		const currentObservable = observable.value;
-		if (!currentObservable) {
-			return;
-		}
-
-		const subscription = currentObservable.subscribe({
-			next: (p) => {
-				participant.value = p;
+		const subscription = observable.value.subscribe({
+			next: (remoteParticipant) => {
+				participant.value = remoteParticipant;
 			},
-			error: (err) => {
-				console.error('Error in remote participant observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in remote participant observer:', error);
 				participant.value = undefined;
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	return { participant };
+	const result: UseRemoteParticipant = {
+		participant,
+	};
+
+	return result;
 }

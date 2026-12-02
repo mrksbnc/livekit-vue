@@ -11,19 +11,15 @@ import {
 
 import type { AgentState } from '@/types/agent.types';
 
-export type UseBarAnimatorProps = {
-	/** The agent state to animate. Unset highlights every bar. */
-	state: MaybeRefOrGetter<AgentState | undefined>;
-	/** The number of bars. */
-	columns: MaybeRefOrGetter<number>;
-	/** The time between two steps of the animation, in milliseconds. */
-	interval: MaybeRefOrGetter<number>;
-};
+export interface UseBarAnimatorProps {
+	readonly state: MaybeRefOrGetter<AgentState | undefined>;
+	readonly columns: MaybeRefOrGetter<number>;
+	readonly interval: MaybeRefOrGetter<number>;
+}
 
-export type UseBarAnimator = {
-	/** The indices of the bars to highlight in the current step. */
-	highlightedIndices: ComputedRef<number[]>;
-};
+export interface UseBarAnimator {
+	readonly highlightedIndices: ComputedRef<number[]>;
+}
 
 function connectingSequence(columns: number): number[][] {
 	return Array.from({ length: columns }, (_, x) => [x, columns - 1 - x]);
@@ -44,23 +40,34 @@ function sequenceFor(state: AgentState | undefined, columns: number): number[][]
 		case undefined:
 		case 'speaking':
 			return [Array.from({ length: columns }, (_, idx) => idx)];
-		default:
-			return [[]];
+		case 'disconnected':
+		case 'failed':
+		case 'idle':
+		case 'pre-connect-buffering':
+			break;
 	}
+
+	return [[]];
 }
 
-/** Steps through the bar highlight sequence of an agent state, for a bar visualizer. */
 export function useBarAnimator(props: UseBarAnimatorProps): UseBarAnimator {
-	const sequence = computed<number[][]>(() =>
-		sequenceFor(toValue(props.state), toValue(props.columns)),
-	);
 	const index = ref<number>(0);
 
+	const sequence = computed<number[][]>(() => {
+		return sequenceFor(toValue(props.state), toValue(props.columns));
+	});
+
+	const highlightedIndices = computed<number[]>(() => {
+		return sequence.value[index.value % sequence.value.length] ?? [];
+	});
+
 	let frame: number | null = null;
+
 	function stop(): void {
 		if (frame !== null && typeof cancelAnimationFrame !== 'undefined') {
 			cancelAnimationFrame(frame);
 		}
+
 		frame = null;
 	}
 
@@ -69,28 +76,34 @@ export function useBarAnimator(props: UseBarAnimatorProps): UseBarAnimator {
 		([, interval]) => {
 			stop();
 			index.value = 0;
-			if (typeof requestAnimationFrame === 'undefined') return;
+
+			if (typeof requestAnimationFrame === 'undefined') {
+				return;
+			}
 
 			let startTime = performance.now();
-			const animate = (time: DOMHighResTimeStamp): void => {
+
+			function animate(time: DOMHighResTimeStamp): void {
 				if (time - startTime >= interval) {
 					index.value += 1;
 					startTime = time;
 				}
+
 				frame = requestAnimationFrame(animate);
-			};
+			}
+
 			frame = requestAnimationFrame(animate);
 		},
 		{ immediate: true },
 	);
 
-	if (getCurrentScope()) {
+	if (getCurrentScope() !== undefined) {
 		onScopeDispose(stop);
 	}
 
-	const highlightedIndices = computed<number[]>(
-		() => sequence.value[index.value % sequence.value.length] ?? [],
-	);
+	const barAnimator: UseBarAnimator = {
+		highlightedIndices,
+	};
 
-	return { highlightedIndices };
+	return barAnimator;
 }

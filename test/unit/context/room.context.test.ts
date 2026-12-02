@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { Room } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, type SetupContext } from 'vue';
+import { defineComponent, h, type PropType, type SetupContext } from 'vue';
 
 import {
 	useEnsureRoomContext,
@@ -19,7 +19,7 @@ describe('Room Context', () => {
 
 	const RoomProvider = defineComponent({
 		name: 'RoomProvider',
-		props: ['room'],
+		props: { room: { type: Object as PropType<Room>, required: true } },
 
 		setup(props, { slots }: SetupContext) {
 			useProvideRoomContext(props.room);
@@ -32,7 +32,7 @@ describe('Room Context', () => {
 		setup() {
 			const room = useRoomContext();
 			return () => {
-				return h('div', { id: 'consumer', 'data-name': room.value?.name ?? '' });
+				return h('div', { id: 'consumer', 'data-name': room.value.name });
 			};
 		},
 	});
@@ -45,7 +45,7 @@ describe('Room Context', () => {
 				return h(
 					'div',
 					{ id: 'maybe-consumer', 'data-has-context': !!room },
-					room ? (room.value?.name ?? '') : 'no-context',
+					room ? room.value.name : 'no-context',
 				);
 			};
 		},
@@ -53,11 +53,11 @@ describe('Room Context', () => {
 
 	const EnsureRoomConsumer = defineComponent({
 		name: 'EnsureRoomConsumer',
-		props: ['localRoom'],
+		props: { localRoom: { type: Object as PropType<Room>, default: undefined } },
 		setup(props) {
 			const room = useEnsureRoomContext(props.localRoom);
 			return () => {
-				return h('div', { id: 'ensure-consumer', 'data-name': room.value?.name ?? '' });
+				return h('div', { id: 'ensure-consumer', 'data-name': room.value.name });
 			};
 		},
 	});
@@ -115,7 +115,9 @@ describe('Room Context', () => {
 	});
 
 	it('should use passed room with useEnsureRoomContext', () => {
-		const localRoom = { ...currentMockRoom, name: 'local-room' };
+		const localRoom = new Room();
+
+		Object.defineProperty(localRoom, 'name', { value: 'local-room' });
 
 		const wrapper = mount(EnsureRoomConsumer, {
 			props: { localRoom },

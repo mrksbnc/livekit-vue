@@ -2,42 +2,48 @@ import { computed, type ComputedRef } from 'vue';
 
 import { useToastContext, type ToastMessage } from '@/context/toast.context';
 
-export type UseToast = {
-	messages: ComputedRef<ToastMessage[]>;
-	addToast: (message: string, type?: ToastMessage['type'], timeout?: number) => string;
-	removeToast: (id: string) => void;
-	clearToasts: () => void;
-};
+export interface UseToast {
+	readonly messages: ComputedRef<ToastMessage[]>;
+	readonly addToast: (message: string, type?: ToastMessage['type'], timeout?: number) => string;
+	readonly removeToast: (id: string) => void;
+	readonly clearToasts: () => void;
+}
+
+const DEFAULT_TOAST_TIMEOUT_MS = 5000;
 
 export function useToast(): UseToast {
 	const toastContext = useToastContext();
 
-	const messages = computed<ToastMessage[]>(() => toastContext.messages.value);
+	const messages = computed<ToastMessage[]>(() => {
+		return toastContext.messages.value;
+	});
 
-	const addToast = (
+	function addToast(
 		message: string,
 		type: ToastMessage['type'] = 'info',
-		timeout: number = 5000,
-	): string => {
+		timeout: number = DEFAULT_TOAST_TIMEOUT_MS,
+	): string {
 		return toastContext.add({
 			message,
 			type,
 			timeout,
 		});
-	};
+	}
 
-	const removeToast = (id: string): void => {
+	function removeToast(id: string): void {
 		toastContext.remove(id);
-	};
+	}
 
-	const clearToasts = (): void => {
+	function clearToasts(): void {
 		toastContext.clear();
-	};
+	}
 
-	return {
+	const result: UseToast = {
 		messages,
 		addToast,
 		removeToast,
 		clearToasts,
 	};
+
+	return result;
 }

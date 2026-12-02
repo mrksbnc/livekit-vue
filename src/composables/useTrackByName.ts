@@ -6,21 +6,26 @@ import { useEnsureParticipant } from '@/context/participant.context';
 
 import { useTrackRefBySourceOrName } from './useTrackRefBySourceOrName';
 
-export type UseTrackByName = {
-	trackReference: Ref<TrackReferenceOrPlaceholder>;
-};
+export interface UseTrackByName {
+	readonly trackReference: Ref<TrackReferenceOrPlaceholder>;
+}
 
-export type UseTrackByNameProps = {
-	name: string;
-	participant?: Participant;
-};
+export interface UseTrackByNameProps {
+	readonly name: string;
+	readonly participant?: Participant;
+}
 
 export function useTrackByName(props: UseTrackByNameProps): UseTrackByName {
-	const { name, participant } = props;
-	const ensuredParticipant = useEnsureParticipant(participant);
+	const participant = useEnsureParticipant(props.participant);
 
-	return useTrackRefBySourceOrName({
-		name,
-		participant: ensuredParticipant.value,
+	const { trackReference } = useTrackRefBySourceOrName({
+		name: props.name,
+		participant: participant.value,
 	});
+
+	const result: UseTrackByName = {
+		trackReference,
+	};
+
+	return result;
 }

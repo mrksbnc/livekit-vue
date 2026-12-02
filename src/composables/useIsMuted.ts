@@ -1,4 +1,5 @@
 import {
+	log,
 	mutedObserver,
 	type TrackReference,
 	type TrackReferenceOrPlaceholder,
@@ -9,16 +10,15 @@ import { computed, ref, watchEffect, type Ref } from 'vue';
 
 import { useEnsureParticipant } from '@/context/participant.context';
 
-export type UseIsMutedProps = {
-	participant?: Participant;
-	sourceOrTrackRef: TrackReferenceOrPlaceholder | Track.Source;
-};
+export interface UseIsMutedProps {
+	readonly participant?: Participant;
+	readonly sourceOrTrackRef: TrackReferenceOrPlaceholder | Track.Source;
+}
 
-export type UseIsMuted = {
-	isMuted: Ref<boolean>;
-};
+export interface UseIsMuted {
+	readonly isMuted: Ref<boolean>;
+}
 
-export function useIsMuted(props: UseIsMutedProps): UseIsMuted;
 export function useIsMuted(props: UseIsMutedProps): UseIsMuted {
 	const passedParticipant =
 		typeof props.sourceOrTrackRef === 'string'
@@ -34,23 +34,21 @@ export function useIsMuted(props: UseIsMutedProps): UseIsMuted {
 	});
 
 	const isMuted = ref<boolean>(
-		!!(
-			trackReference.value.publication?.isMuted ||
-			p.value.getTrackPublication(trackReference.value.source)?.isMuted
-		),
+		trackReference.value.publication?.isMuted === true ||
+			p.value.getTrackPublication(trackReference.value.source)?.isMuted === true,
 	);
 
-	const observable = computed<ReturnType<typeof mutedObserver>>(() =>
-		mutedObserver(trackReference.value),
-	);
+	const observable = computed<ReturnType<typeof mutedObserver>>(() => {
+		return mutedObserver(trackReference.value);
+	});
 
 	watchEffect((onCleanup): void => {
 		const subscription = observable.value.subscribe({
 			next: (muted: boolean): void => {
 				isMuted.value = muted;
 			},
-			error: (err: Error): void => {
-				console.error('Muted state observer error:', err);
+			error: (err: unknown): void => {
+				log.error('Muted state observer error:', err);
 			},
 		});
 
@@ -59,5 +57,9 @@ export function useIsMuted(props: UseIsMutedProps): UseIsMuted {
 		});
 	});
 
-	return { isMuted };
+	const muted: UseIsMuted = {
+		isMuted,
+	};
+
+	return muted;
 }

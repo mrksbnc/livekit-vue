@@ -6,18 +6,15 @@ import dts from 'vite-plugin-dts';
 
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
 
-/** Peer dependencies: the consumer always provides these, in every format. */
 const peers = ['vue', 'livekit-client'];
 
-/** Globals the UMD build expects on `window` for its peer dependencies. */
 const umdGlobals: Record<string, string> = {
 	vue: 'Vue',
 	'livekit-client': 'LivekitClient',
 };
 
-/** Matches a package and its subpaths, such as `rxjs` and `rxjs/operators`. */
 function packagePattern(name: string): RegExp {
-	return new RegExp(`^${name.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}(/.*)?$`);
+	return new RegExp(`^${name.replaceAll(/[/\\^$*+?.()|[\]{}]/gu, '\\$&')}(/.*)?$`, 'u');
 }
 
 const shared: UserConfig = {
@@ -29,13 +26,6 @@ const shared: UserConfig = {
 	},
 };
 
-/**
- * `vite build` emits the ES module and CommonJS builds with their types and the stylesheet.
- * Every dependency stays external, so the consumer's bundler dedupes Vue and the SDK.
- *
- * `vite build --mode umd` emits a single UMD file for `<script>` use. It bundles every
- * dependency except the peers, which it reads from the globals in `umdGlobals`.
- */
 export default defineConfig(({ command, mode }): UserConfig => {
 	if (mode === 'umd') {
 		return {
@@ -51,7 +41,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 					fileName: () => 'livekit-vue.umd.js',
 					cssFileName: 'styles',
 				},
-				rollupOptions: {
+				rolldownOptions: {
 					external: peers.map(packagePattern),
 					output: { globals: umdGlobals, exports: 'named' },
 				},
@@ -63,7 +53,6 @@ export default defineConfig(({ command, mode }): UserConfig => {
 		...shared,
 		plugins: [
 			...(shared.plugins ?? []),
-			// Vitest loads this config too; it needs no declarations.
 			...(command === 'build'
 				? [dts({ tsconfigPath: './tsconfig.app.json', entryRoot: 'src' })]
 				: []),
@@ -77,7 +66,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 				fileName: (format) => (format === 'es' ? 'livekit-vue.js' : 'livekit-vue.cjs'),
 				cssFileName: 'styles',
 			},
-			rollupOptions: {
+			rolldownOptions: {
 				external: [
 					...peers,
 					'rxjs',

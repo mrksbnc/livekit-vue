@@ -1,8 +1,8 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { mount } from '@vue/test-utils';
+import { mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
-import { defineComponent, effectScope, h, nextTick, ref, type Component } from 'vue';
+import { defineComponent, effectScope, h, nextTick, ref, type Component, type VNode } from 'vue';
 
 import {
 	CarouselLayout,
@@ -23,7 +23,11 @@ function tracks(count: number): TrackReferenceOrPlaceholder[] {
 	}));
 }
 
-function inRoom(component: Component, props: Record<string, unknown>, slots = {}) {
+function inRoom(
+	component: Component,
+	props: Record<string, unknown>,
+	slots: Record<string, () => VNode> = {},
+): VueWrapper {
 	return mount(RoomContextProvider, {
 		props: { room: new Room() },
 		slots: { default: () => h(component, props, slots) },
@@ -45,7 +49,6 @@ describe('GridLayout', () => {
 	});
 
 	it('pages the tracks that do not fit', () => {
-		// jsdom has no layout, so the grid measures 0×0 and fits one tile.
 		const wrapper = inRoom(
 			GridLayout,
 			{ tracks: tracks(3) },
@@ -66,7 +69,7 @@ describe('GridLayout', () => {
 	it('provides the feature flags to its tiles', () => {
 		let autoSubscription: boolean | undefined;
 		const Probe = defineComponent(() => {
-			autoSubscription = useMaybeFeatureContext()?.value?.autoSubscription;
+			autoSubscription = useMaybeFeatureContext()?.value.autoSubscription;
 			return () => null;
 		});
 		inRoom(
@@ -118,8 +121,8 @@ describe('LayoutContextProvider', () => {
 		});
 		const wrapper = mount(LayoutContextProvider, { slots: { default: () => h(Probe) } });
 
-		const [trackRef] = tracks(1);
-		layout!.value.pin.dispatch({ msg: 'set_pin', trackReference: trackRef! });
+		const trackRef = tracks(1)[0]!;
+		layout!.value.pin.dispatch({ msg: 'set_pin', trackReference: trackRef });
 		layout!.value.widget.dispatch({ msg: 'toggle_chat' });
 		await nextTick();
 

@@ -1,56 +1,76 @@
 import {
 	getTrackByIdentifier,
+	log,
 	setupMediaTrack,
 	type TrackIdentifier,
+	type TrackReference,
 	type TrackReferenceOrPlaceholder,
+	type TrackReferencePlaceholder,
 } from '@livekit/components-core';
-import { Track, TrackPublication } from 'livekit-client';
-import { computed, ref, watchEffect, type ComputedRef } from 'vue';
+import { Track, type TrackPublication } from 'livekit-client';
+import { computed, shallowRef, watchEffect, type ComputedRef } from 'vue';
 
-export type UseTrackRefBySourceOrName = {
-	trackReference: ComputedRef<TrackReferenceOrPlaceholder>;
-};
+export interface UseTrackRefBySourceOrName {
+	readonly trackReference: ComputedRef<TrackReferenceOrPlaceholder>;
+}
 
-export type UseTrackRefBySourceOrNameProps = {
-	options: TrackIdentifier;
-};
+export interface UseTrackRefBySourceOrNameProps {
+	readonly options: TrackIdentifier;
+}
 
 export function useTrackRefBySource(
 	props: UseTrackRefBySourceOrNameProps,
 ): UseTrackRefBySourceOrName {
-	const publication = ref<TrackPublication | undefined>(getTrackByIdentifier(props.options));
+	const publication = shallowRef<TrackPublication | undefined>(getTrackByIdentifier(props.options));
 
-	const mediaTrackSetup = computed<ReturnType<typeof setupMediaTrack>>(() =>
-		setupMediaTrack(props.options),
-	);
+	const mediaTrackSetup = computed<ReturnType<typeof setupMediaTrack>>(() => {
+		return setupMediaTrack(props.options);
+	});
 
 	watchEffect((onCleanup) => {
-		const observer = mediaTrackSetup.value.trackObserver;
-		if (!observer) {
-			return;
-		}
-
 		try {
-			const subscription = observer.subscribe({
+			const subscription = mediaTrackSetup.value.trackObserver.subscribe({
 				next: (pub) => {
 					publication.value = pub;
 				},
-				error: (err) => {
-					console.error('Error in track observer:', err);
+				error: (error: unknown) => {
+					log.error('Error in track observer:', error);
 				},
 			});
 
-			onCleanup(() => subscription.unsubscribe());
+			onCleanup(() => {
+				subscription.unsubscribe();
+			});
 		} catch (error) {
-			console.error('Failed to subscribe to track observer:', error);
+			log.error('Failed to subscribe to track observer:', error);
 		}
 	});
 
-	const trackReference = computed<TrackReferenceOrPlaceholder>(() => ({
-		participant: props.options.participant,
-		source: props.options.source ?? Track.Source.Unknown,
-		publication: publication.value as TrackPublication,
-	}));
+	const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
+		const participant = props.options.participant;
+		const trackSource = props.options.source ?? Track.Source.Unknown;
 
-	return { trackReference };
+		if (publication.value === undefined) {
+			const placeholder: TrackReferencePlaceholder = {
+				participant,
+				source: trackSource,
+			};
+
+			return placeholder;
+		}
+
+		const reference: TrackReference = {
+			participant,
+			source: trackSource,
+			publication: publication.value,
+		};
+
+		return reference;
+	});
+
+	const result: UseTrackRefBySourceOrName = {
+		trackReference,
+	};
+
+	return result;
 }

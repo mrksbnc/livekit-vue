@@ -1,3 +1,16 @@
+<template>
+	<Toast
+		v-if="notification !== undefined"
+		:size="size"
+		:unstyled="unstyled"
+		:class="{ 'lk-toast-connection-state': !unstyled }"
+		:data-lk-connection-state="connectionState"
+	>
+		<SpinnerIcon v-if="notification.busy" />
+		{{ notification.label }}
+	</Toast>
+</template>
+
 <script setup lang="ts">
 	import { ConnectionState, type Room } from 'livekit-client';
 	import { computed } from 'vue';
@@ -8,10 +21,9 @@
 
 	import Toast from './Toast.vue';
 
-	export type ConnectionStateToastProps = LkStyleProps & {
-		/** The room whose state to show. Defaults to the room from the context. */
+	export interface ConnectionStateToastProps extends LkStyleProps {
 		room?: Room;
-	};
+	}
 
 	const props = defineProps<ConnectionStateToastProps>();
 
@@ -31,16 +43,3 @@
 		}
 	});
 </script>
-
-<template>
-	<Toast
-		v-if="notification"
-		:size="size"
-		:unstyled="unstyled"
-		:class="{ 'lk-toast-connection-state': !unstyled }"
-		:data-lk-connection-state="connectionState"
-	>
-		<SpinnerIcon v-if="notification.busy" />
-		{{ notification.label }}
-	</Toast>
-</template>

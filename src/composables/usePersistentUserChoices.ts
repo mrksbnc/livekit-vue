@@ -1,34 +1,41 @@
-import { loadUserChoices, saveUserChoices, type LocalUserChoices } from '@livekit/components-core';
+import {
+	defaultUserChoices,
+	loadUserChoices,
+	log,
+	saveUserChoices,
+	type LocalUserChoices,
+} from '@livekit/components-core';
 import { ref, watchEffect, type Ref } from 'vue';
 
-export type UsePersistentUserChoicesProps = {
-	defaults?: Partial<LocalUserChoices>;
-	preventSave?: boolean;
-	preventLoad?: boolean;
-};
+export interface UsePersistentUserChoicesProps {
+	readonly defaults?: Partial<LocalUserChoices>;
+	readonly preventSave?: boolean;
+	readonly preventLoad?: boolean;
+}
 
-export type UsePersistentUserChoices = {
-	userChoices: Ref<LocalUserChoices>;
-	saveAudioInputEnabled: (enabled: boolean) => void;
-	saveVideoInputEnabled: (enabled: boolean) => void;
-	saveAudioInputDeviceId: (deviceId: string) => void;
-	saveVideoInputDeviceId: (deviceId: string) => void;
-	saveUsername: (username: string) => void;
-};
+export interface UsePersistentUserChoices {
+	readonly userChoices: Ref<LocalUserChoices>;
+	readonly saveAudioInputEnabled: (enabled: boolean) => void;
+	readonly saveVideoInputEnabled: (enabled: boolean) => void;
+	readonly saveAudioInputDeviceId: (deviceId: string) => void;
+	readonly saveVideoInputDeviceId: (deviceId: string) => void;
+	readonly saveUsername: (username: string) => void;
+}
+
+function getInitialChoices(props: UsePersistentUserChoicesProps): LocalUserChoices {
+	try {
+		return loadUserChoices(props.defaults, props.preventLoad ?? false);
+	} catch (error) {
+		log.error('Error loading user choices:', error);
+
+		return { ...defaultUserChoices, ...props.defaults };
+	}
+}
 
 export function usePersistentUserChoices(
 	props: UsePersistentUserChoicesProps = {},
 ): UsePersistentUserChoices {
-	let initialChoices: LocalUserChoices;
-
-	try {
-		initialChoices = loadUserChoices(props.defaults, props.preventLoad ?? false);
-	} catch (error) {
-		console.error('Error loading user choices:', error);
-		initialChoices = (props.defaults as LocalUserChoices) || ({} as LocalUserChoices);
-	}
-
-	const userChoices = ref<LocalUserChoices>(initialChoices);
+	const userChoices = ref<LocalUserChoices>(getInitialChoices(props));
 
 	function saveAudioInputDeviceId(deviceId: string): void {
 		userChoices.value = { ...userChoices.value, audioDeviceId: deviceId };
@@ -54,11 +61,11 @@ export function usePersistentUserChoices(
 		try {
 			saveUserChoices(userChoices.value, props.preventSave ?? false);
 		} catch (error) {
-			console.error('Error saving user choices:', error);
+			log.error('Error saving user choices:', error);
 		}
 	});
 
-	return {
+	const result: UsePersistentUserChoices = {
 		userChoices,
 		saveAudioInputEnabled,
 		saveVideoInputEnabled,
@@ -66,4 +73,6 @@ export function usePersistentUserChoices(
 		saveVideoInputDeviceId,
 		saveUsername,
 	};
+
+	return result;
 }

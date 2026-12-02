@@ -1,95 +1,52 @@
 import * as componentsCore from '@livekit/components-core';
 import { Room } from 'livekit-client';
+import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { effectScope, nextTick, shallowRef } from 'vue';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useAudioPlayback } from '@/composables/useAudioPlayback';
 import * as roomContext from '@/context/room.context';
 
-vi.mock('@livekit/components-core', () => ({
-	roomAudioPlaybackAllowedObservable: vi.fn(),
-}));
+vi.mock('@livekit/components-core', async (importOriginal) => {
+	const actual = await importOriginal<typeof componentsCore>();
+
+	return { ...actual, roomAudioPlaybackAllowedObservable: vi.fn() };
+});
 
 vi.mock('@/context/room.context', () => ({
 	useEnsureRoomContext: vi.fn(),
 }));
 
-vi.mock('livekit-client', async () => {
-	const actual = await vi.importActual('livekit-client');
-	return {
-		...actual,
-		Room: vi.fn(),
-	};
-});
-
 describe('useAudioPlayback', () => {
-	const mockRoom = {
-		canPlaybackAudio: false,
-		startAudio: vi.fn().mockResolvedValue(undefined),
-	} as unknown as Room;
+	let room: Room;
+	let playback: Subject<{ canPlayAudio: boolean }>;
 
-	const mockSubscribe = {
-		unsubscribe: vi.fn(),
-	};
-
-	const mockObserverCallbacks = {
-		next: null as any,
-		error: null as any,
-	};
-
-	const mockObservable = {
-		subscribe: vi.fn((observer: any) => {
-			mockObserverCallbacks.next = observer.next;
-			mockObserverCallbacks.error = observer.error;
-			return mockSubscribe;
-		}),
-	};
+	function setCanPlaybackAudio(value: boolean): void {
+		Object.defineProperty(room, 'canPlaybackAudio', { configurable: true, value });
+	}
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-
-		Object.defineProperty(mockRoom, 'canPlaybackAudio', {
-			writable: true,
-			value: false,
-		});
-
-		(Room as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => mockRoom);
-
-		vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(ref(mockRoom) as any);
-		vi.mocked(componentsCore.roomAudioPlaybackAllowedObservable).mockReturnValue(
-			mockObservable as any,
-		);
+		room = new Room();
+		vi.spyOn(room, 'startAudio').mockResolvedValue(undefined);
+		setCanPlaybackAudio(false);
+		playback = new Subject<{ canPlayAudio: boolean }>();
+		vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(shallowRef<Room>(room));
+		vi.mocked(componentsCore.roomAudioPlaybackAllowedObservable).mockReturnValue(playback);
 	});
 
 	it('should initialize with room.canPlaybackAudio value', () => {
-		Object.defineProperty(mockRoom, 'canPlaybackAudio', {
-			writable: true,
-			value: true,
-		});
+		setCanPlaybackAudio(true);
 
 		const { canPlayAudio } = useAudioPlayback({});
 
 		expect(canPlayAudio.value).toBe(true);
-
-		Object.defineProperty(mockRoom, 'canPlaybackAudio', {
-			writable: true,
-			value: false,
-		});
-	});
-
-	it('should initialize as false when no room is available', () => {
-		vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(ref(undefined) as any);
-
-		const { canPlayAudio } = useAudioPlayback({});
-
-		expect(canPlayAudio.value).toBe(false);
 	});
 
 	it('should create audio playback observable from the room', () => {
 		useAudioPlayback({});
 
-		expect(componentsCore.roomAudioPlaybackAllowedObservable).toHaveBeenCalledWith(mockRoom);
+		expect(componentsCore.roomAudioPlaybackAllowedObservable).toHaveBeenCalledWith(room);
 	});
 
 	it('should update canPlayAudio when observable emits', async () => {
@@ -97,28 +54,20 @@ describe('useAudioPlayback', () => {
 
 		expect(canPlayAudio.value).toBe(false);
 
-		if (mockObserverCallbacks.next) {
-			mockObserverCallbacks.next({ canPlayAudio: true });
-		}
-
+		playback.next({ canPlayAudio: true });
 		await nextTick();
+
 		expect(canPlayAudio.value).toBe(true);
 	});
 
 	it('should handle errors from the observable', async () => {
-		const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
 
 		useAudioPlayback({});
-
-		if (mockObserverCallbacks.error) {
-			mockObserverCallbacks.error(new Error('Test error'));
-		}
-
+		playback.error(new Error('Test error'));
 		await nextTick();
 
-		expect(consoleSpy).toHaveBeenCalledWith('Audio playback observable error:', expect.any(Error));
-
-		consoleSpy.mockRestore();
+		expect(logSpy).toHaveBeenCalledWith('Audio playback observable error:', expect.any(Error));
 	});
 
 	it('should call room.startAudio when startAudio is called', async () => {
@@ -126,49 +75,37 @@ describe('useAudioPlayback', () => {
 
 		await startAudio();
 
-		expect(mockRoom.startAudio).toHaveBeenCalled();
+		expect(room.startAudio).toHaveBeenCalled();
 	});
 
 	it('should handle errors when starting audio', async () => {
-		const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		vi.spyOn(mockRoom, 'startAudio').mockRejectedValueOnce(new Error('Start audio error'));
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
+		vi.spyOn(room, 'startAudio').mockRejectedValueOnce(new Error('Start audio error'));
 
 		const { startAudio } = useAudioPlayback({});
 
 		await startAudio();
 
-		expect(consoleSpy).toHaveBeenCalledWith('Failed to start audio playback:', expect.any(Error));
-
-		consoleSpy.mockRestore();
-	});
-
-	it('should do nothing when startAudio is called without a room', async () => {
-		vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(ref(undefined) as any);
-
-		const { startAudio } = useAudioPlayback({});
-
-		await startAudio();
-
-		expect(mockRoom.startAudio).not.toHaveBeenCalled();
+		expect(logSpy).toHaveBeenCalledWith('Failed to start audio playback:', expect.any(Error));
 	});
 
 	it('should accept a custom room in props', () => {
-		const customRoom = { ...mockRoom } as unknown as Room;
+		const customRoom = new Room();
 
 		useAudioPlayback({ room: customRoom });
 
 		expect(roomContext.useEnsureRoomContext).toHaveBeenCalledWith(customRoom);
 	});
 
-	it('should unsubscribe from the observable on cleanup', () => {
-		useAudioPlayback({});
+	it('should unsubscribe from the observable when the scope ends', () => {
+		const scope = effectScope();
 
-		const cleanup = vi.fn();
-		const onCleanup = (fn: () => void) => cleanup.mockImplementation(fn);
+		scope.run(() => useAudioPlayback({}));
 
-		onCleanup(() => mockSubscribe.unsubscribe());
-		cleanup();
+		expect(playback.observed).toBe(true);
 
-		expect(mockSubscribe.unsubscribe).toHaveBeenCalled();
+		scope.stop();
+
+		expect(playback.observed).toBe(false);
 	});
 });

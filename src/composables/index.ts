@@ -30,7 +30,8 @@ export {
 } from './useDisconnectButton';
 export { useEvents, type EmitterTarget, type UseEvents } from './useEvents';
 export {
-	FacingMode,
+	FACING_MODE,
+	type FacingMode,
 	useFacingMode,
 	type FacingModeProps,
 	type UseFacingMode,
@@ -46,7 +47,12 @@ export { useIsEncrypted, type UseIsEncrypted, type UseIsEncryptedProps } from '.
 export { useIsMuted, type UseIsMuted, type UseIsMutedProps } from './useIsMuted';
 export { useIsRecording, type UseIsRecording, type UseIsRecordingProps } from './useIsRecording';
 export { useIsSpeaking, type UseIsSpeaking, type UseIsSpeakingProps } from './useIsSpeaking';
-export { ConnectionState, useLiveKitRoom, type UseLiveKitRoom } from './useLiveKitRoom';
+export {
+	ROOM_CONNECTION_STATE,
+	useLiveKitRoom,
+	type RoomConnectionState,
+	type UseLiveKitRoom,
+} from './useLiveKitRoom';
 export {
 	useLocalParticipant,
 	type UseLocalParticipant,
@@ -69,7 +75,8 @@ export {
 	type UseMediaDeviceSelectProps,
 } from './useMediaDeviceSelect';
 export {
-	TrackOrientation,
+	TRACK_ORIENTATION,
+	type TrackOrientation,
 	useMediaTrackBySourceOrName,
 	type MediaTrackAttributes,
 	type UseMediaTrackBySourceOrName,
@@ -77,7 +84,8 @@ export {
 	type UseMediaTrackOptions,
 } from './useMediaTrackBySourceOrName';
 export {
-	PaginationDirection,
+	PAGINATION_DIRECTION,
+	type PaginationDirection,
 	usePagination,
 	type UsePagination,
 	type UsePaginationOptions,

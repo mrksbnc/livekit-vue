@@ -1,5 +1,5 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
-import { flushPromises, mount } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
@@ -15,6 +15,11 @@ import {
 } from '@/components';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
+
+interface MountedInRoom {
+	readonly wrapper: VueWrapper;
+	readonly layout: () => LayoutContext;
+}
 
 const chat = vi.hoisted(() => ({ messages: undefined as unknown, send: undefined as unknown }));
 
@@ -34,10 +39,10 @@ function messages(): ShallowRef<ReceivedChatMessage[]> {
 }
 
 function message(id: string, from: Participant, timestamp: number): ReceivedChatMessage {
-	return { id, from, timestamp, message: `message ${id}` } as ReceivedChatMessage;
+	return { id, from, timestamp, message: `message ${id}` };
 }
 
-function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()) {
+function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): MountedInRoom {
 	let layout!: ShallowRef<LayoutContext>;
 	const Host = defineComponent({
 		setup() {
@@ -49,10 +54,16 @@ function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()) {
 		props: { room },
 		slots: { default: () => h(Host) },
 	});
-	return { wrapper, layout: () => layout.value };
+	const mounted: MountedInRoom = { wrapper, layout: () => layout.value };
+
+	return mounted;
 }
 
-function inRoom(component: Component, props: Record<string, unknown> = {}, room = new Room()) {
+function inRoom(
+	component: Component,
+	props: Record<string, unknown> = {},
+	room = new Room(),
+): MountedInRoom {
 	return mountInRoom(() => h(component, props), room);
 }
 
@@ -166,12 +177,15 @@ describe('MediaDeviceMenu', () => {
 });
 
 vi.mock('livekit-client', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('livekit-client')>();
+	const actual = await importOriginal<object>();
+
 	return { ...actual, createLocalTracks: vi.fn().mockResolvedValue([]) };
 });
 
 describe('PreJoin', () => {
-	beforeEach(() => localStorage.clear());
+	beforeEach(() => {
+		localStorage.clear();
+	});
 
 	it('enables the join button once the username is set and submits the choices', async () => {
 		const wrapper = mount(PreJoin, {
@@ -191,7 +205,7 @@ describe('PreJoin', () => {
 		});
 	});
 
-	it('takes a custom validation', async () => {
+	it('takes a custom validation', () => {
 		const wrapper = mount(PreJoin, {
 			props: { persistUserChoices: false, validate: () => true, defaults: { videoEnabled: false } },
 		});

@@ -1,5 +1,3 @@
-// Participant components: tiles, video and audio, metadata, indicators and visualizers.
-
 :where(.lk-participant-tile) {
 	--lk-speaking-indicator-width: 2.5px;
 
@@ -19,7 +17,6 @@
 	min-block-size: 10rem;
 }
 
-// The speaking ring. It fades out slowly and with a delay, and in quickly.
 :where(.lk-participant-tile)::after {
 	position: absolute;
 	inset: 0;
@@ -131,7 +128,6 @@
 	transition-delay: 0s;
 }
 
-// Small tiles drop the name, to leave room for the indicators.
 @container (max-width: 8rem) {
 	:where(.lk-participant-tile .lk-participant-name) {
 		display: none;

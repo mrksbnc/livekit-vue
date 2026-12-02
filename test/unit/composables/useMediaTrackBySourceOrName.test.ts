@@ -1,27 +1,26 @@
 import type { TrackIdentifier } from '@livekit/components-core';
 import * as componentsCore from '@livekit/components-core';
-import {
-	LocalParticipant,
-	Participant,
-	RemoteParticipant,
-	Track,
-	TrackPublication,
-} from 'livekit-client';
+import type { LocalParticipant, RemoteParticipant, TrackPublication } from 'livekit-client';
+import { Track } from 'livekit-client';
+import type { Subscription } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 
 import {
-	TrackOrientation,
+	TRACK_ORIENTATION,
 	useMediaTrackBySourceOrName,
 } from '@/composables/useMediaTrackBySourceOrName';
 
-vi.mock('@livekit/components-core', async () => {
-	const actual = await vi.importActual('@livekit/components-core');
+vi.mock('@livekit/components-core', async (importOriginal) => {
+	const actual = await importOriginal<typeof componentsCore>();
+
 	return {
 		...actual,
 		getTrackByIdentifier: vi.fn(),
 		setupMediaTrack: vi.fn(),
-		isTrackReference: vi.fn((identifier) => identifier && identifier.publication !== undefined),
+		isTrackReference: vi.fn((identifier: { readonly publication?: unknown }): boolean => {
+			return identifier.publication !== undefined;
+		}),
 	};
 });
 
@@ -55,17 +54,18 @@ describe('useMediaTrackBySourceOrName', () => {
 	} as unknown as LocalParticipant;
 
 	const mockTrackIdentifier: TrackIdentifier = {
-		participant: mockParticipant as Participant,
+		participant: mockParticipant,
 		source: Track.Source.Camera,
 	};
 
 	const mockTrackObserver = {
-		subscribe: vi.fn().mockReturnValue({ unsubscribe: vi.fn() }),
+		subscribe: vi
+			.fn<(callback: (publication: TrackPublication | undefined) => void) => Subscription>()
+			.mockReturnValue({ unsubscribe: vi.fn() } as unknown as Subscription),
 	};
 
 	const mockMediaTrackSetup = {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		trackObserver: mockTrackObserver as any,
+		trackObserver: mockTrackObserver as never,
 	};
 
 	const mockElement = document.createElement('video');
@@ -124,8 +124,7 @@ describe('useMediaTrackBySourceOrName', () => {
 
 		vi.mocked(componentsCore.getTrackByIdentifier).mockReturnValue(mockPublication);
 		vi.mocked(componentsCore.isTrackReference).mockReturnValue(false);
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		vi.mocked(componentsCore.setupMediaTrack).mockReturnValue(mockMediaTrackSetup as any);
+		vi.mocked(componentsCore.setupMediaTrack).mockReturnValue(mockMediaTrackSetup as never);
 	});
 
 	it('should initialize with track publication', () => {
@@ -164,7 +163,7 @@ describe('useMediaTrackBySourceOrName', () => {
 		expect(attributes.value).toEqual({
 			'data-lk-local-participant': false,
 			'data-lk-source': Track.Source.Camera,
-			'data-lk-orientation': TrackOrientation.Landscape,
+			'data-lk-orientation': TRACK_ORIENTATION.LANDSCAPE,
 		});
 	});
 
@@ -174,10 +173,10 @@ describe('useMediaTrackBySourceOrName', () => {
 			options: {},
 		});
 
-		expect(attributes.value['data-lk-orientation']).toBe(TrackOrientation.Landscape);
+		expect(attributes.value['data-lk-orientation']).toBe(TRACK_ORIENTATION.LANDSCAPE);
 
 		const portraitPublication = {
-			...mockPublication,
+			...(mockPublication as object),
 			dimensions: { width: 480, height: 640 },
 		} as unknown as TrackPublication;
 		vi.mocked(componentsCore.getTrackByIdentifier).mockReturnValue(portraitPublication);
@@ -189,7 +188,7 @@ describe('useMediaTrackBySourceOrName', () => {
 
 		await nextTick();
 		await nextTick();
-		expect(portraitAttributes.value['data-lk-orientation']).toBe(TrackOrientation.Portrait);
+		expect(portraitAttributes.value['data-lk-orientation']).toBe(TRACK_ORIENTATION.PORTRAIT);
 	});
 
 	it('should update track when observer emits new publication', async () => {
@@ -215,7 +214,7 @@ describe('useMediaTrackBySourceOrName', () => {
 			trackSid: 'new-track-sid',
 		} as unknown as TrackPublication;
 
-		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0][0];
+		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0]![0];
 		subscribeFn(newMockPublication);
 		await nextTick();
 
@@ -253,7 +252,7 @@ describe('useMediaTrackBySourceOrName', () => {
 		} as unknown as Track;
 
 		const localAudioPublication = {
-			...mockPublication,
+			...(mockPublication as object),
 			track: localAudioTrack,
 			kind: Track.Kind.Audio,
 			source: Track.Source.Microphone,
@@ -263,7 +262,7 @@ describe('useMediaTrackBySourceOrName', () => {
 		vi.mocked(componentsCore.getTrackByIdentifier).mockReturnValue(localAudioPublication);
 
 		const localIdentifier: TrackIdentifier = {
-			participant: mockLocalParticipant as Participant,
+			participant: mockLocalParticipant,
 			source: Track.Source.Microphone,
 		};
 
@@ -279,7 +278,7 @@ describe('useMediaTrackBySourceOrName', () => {
 	it('should detach old track and attach new track when observer causes track change', async () => {
 		const elementRef = shallowRef<HTMLMediaElement | null>(mockElement);
 		const identifier: TrackIdentifier = {
-			participant: mockParticipant as Participant,
+			participant: mockParticipant,
 			source: Track.Source.Camera,
 		};
 
@@ -293,7 +292,7 @@ describe('useMediaTrackBySourceOrName', () => {
 
 		(mockTrack.attach as ReturnType<typeof vi.fn>).mockClear();
 
-		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0][0];
+		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0]![0];
 		subscribeFn(undefined);
 		await nextTick();
 
@@ -308,10 +307,10 @@ describe('useMediaTrackBySourceOrName', () => {
 			detach: vi.fn(),
 		} as unknown as Track;
 		const newMockPublication = {
-			...mockPublication,
+			...(mockPublication as object),
 			track: newMockTrack,
 			trackSid: 'sid-new',
-		} as TrackPublication;
+		} as unknown as TrackPublication;
 		subscribeFn(newMockPublication);
 		await nextTick();
 
@@ -321,7 +320,7 @@ describe('useMediaTrackBySourceOrName', () => {
 	});
 
 	it('should handle errors when detaching track', async () => {
-		const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
 		const error = new Error('Detach error');
 		vi.mocked(mockTrack.detach).mockImplementation(() => {
 			throw error;
@@ -333,12 +332,12 @@ describe('useMediaTrackBySourceOrName', () => {
 		});
 		await nextTick();
 
-		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0][0];
+		const subscribeFn = mockTrackObserver.subscribe.mock.calls[0]![0];
 		subscribeFn(undefined);
 		await nextTick();
 
-		expect(consoleErrorSpy).toHaveBeenCalledWith('Error detaching track during cleanup:', error);
+		expect(logSpy).toHaveBeenCalledWith('Error detaching track from element:', error);
 
-		consoleErrorSpy.mockRestore();
+		logSpy.mockRestore();
 	});
 });

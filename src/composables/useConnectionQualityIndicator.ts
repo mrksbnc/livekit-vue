@@ -1,39 +1,35 @@
-import { setupConnectionQualityIndicator } from '@livekit/components-core';
+import { log, setupConnectionQualityIndicator } from '@livekit/components-core';
 import { ConnectionQuality, type Participant } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
 import { useEnsureParticipant } from '@/context/participant.context';
 
-export type ConnectionQualityIndicatorProps = {
-	participant?: Participant;
-};
+export interface ConnectionQualityIndicatorProps {
+	readonly participant?: Participant;
+}
 
-export type UseConnectionQualityIndicator = {
-	quality: Ref<ConnectionQuality>;
-};
+export interface UseConnectionQualityIndicator {
+	readonly quality: Ref<ConnectionQuality>;
+}
 
 export function useConnectionQualityIndicator(
 	props: ConnectionQualityIndicatorProps = {},
 ): UseConnectionQualityIndicator {
 	const participant = useEnsureParticipant(props.participant);
+
 	const quality = ref<ConnectionQuality>(ConnectionQuality.Unknown);
 
-	const setup = computed<ReturnType<typeof setupConnectionQualityIndicator>>(() =>
-		setupConnectionQualityIndicator(participant.value),
-	);
+	const setup = computed<ReturnType<typeof setupConnectionQualityIndicator>>(() => {
+		return setupConnectionQualityIndicator(participant.value);
+	});
 
 	watchEffect((onCleanup): void => {
-		const currentParticipant = participant.value;
-		if (!currentParticipant) {
-			return;
-		}
-
 		const subscription = setup.value.connectionQualityObserver.subscribe({
 			next: (q: ConnectionQuality): void => {
 				quality.value = q;
 			},
-			error: (err: Error): void => {
-				console.error('Connection quality observer error:', err);
+			error: (err: unknown): void => {
+				log.error('Connection quality observer error:', err);
 			},
 		});
 
@@ -42,7 +38,9 @@ export function useConnectionQualityIndicator(
 		});
 	});
 
-	return {
+	const connectionQualityIndicator: UseConnectionQualityIndicator = {
 		quality,
 	};
+
+	return connectionQualityIndicator;
 }

@@ -1,9 +1,4 @@
 @use 'sass:meta';
-// Entry of the library stylesheet, published as `styles.css`.
-//
-// Every rule lives in the `lk` cascade layer, and every selector sits inside `:where()`, so it
-// has no specificity. Declare the layer before your own, or import this file before your own
-// styles, and any rule you write wins without `!important`.
 @layer lk {
 	@include meta.load-css('tokens');
 	@include meta.load-css('base');

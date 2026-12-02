@@ -8,44 +8,45 @@ import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue'
 
 import { useTextStream } from './useTextStream';
 
-export type UseTranscriptionsProps = {
-	/** The room to use in place of the room context. */
-	room?: Room;
-	/** Keeps only the transcriptions of these participants. */
-	participantIdentities?: MaybeRefOrGetter<string[] | undefined>;
-	/** Keeps only the transcriptions of these tracks. */
-	trackSids?: MaybeRefOrGetter<string[] | undefined>;
-};
+export interface UseTranscriptionsProps {
+	readonly room?: Room;
+	readonly participantIdentities?: MaybeRefOrGetter<string[] | undefined>;
+	readonly trackSids?: MaybeRefOrGetter<string[] | undefined>;
+}
 
-export type UseTranscriptions = {
-	/** The transcriptions received so far, oldest first. */
-	transcriptions: ComputedRef<TextStreamData[]>;
-};
+export interface UseTranscriptions {
+	readonly transcriptions: ComputedRef<TextStreamData[]>;
+}
 
-/**
- * Collects the transcriptions sent on the `lk.transcription` topic, such as an agent's speech
- * and the speech-to-text of the local user.
- *
- * @example
- * ```ts
- * const { transcriptions } = useTranscriptions();
- * ```
- */
+function matchesFilters(
+	stream: TextStreamData,
+	identities: string[] | undefined,
+	trackSids: string[] | undefined,
+): boolean {
+	const matchesIdentity =
+		identities === undefined || identities.includes(stream.participantInfo.identity);
+	const transcribedTrackId =
+		stream.streamInfo.attributes?.[ParticipantAgentAttributes.TranscribedTrackId] ?? '';
+	const matchesTrack = trackSids === undefined || trackSids.includes(transcribedTrackId);
+
+	return matchesIdentity && matchesTrack;
+}
+
 export function useTranscriptions(props: UseTranscriptionsProps = {}): UseTranscriptions {
 	const { textStreams } = useTextStream({ topic: DataTopic.TRANSCRIPTION, room: props.room });
 
 	const transcriptions = computed<TextStreamData[]>(() => {
 		const identities = toValue(props.participantIdentities);
 		const trackSids = toValue(props.trackSids);
-		return textStreams.value.filter(
-			(stream) =>
-				(!identities || identities.includes(stream.participantInfo.identity)) &&
-				(!trackSids ||
-					trackSids.includes(
-						stream.streamInfo.attributes?.[ParticipantAgentAttributes.TranscribedTrackId] ?? '',
-					)),
-		);
+
+		return textStreams.value.filter((stream) => {
+			return matchesFilters(stream, identities, trackSids);
+		});
 	});
 
-	return { transcriptions };
+	const result: UseTranscriptions = {
+		transcriptions,
+	};
+
+	return result;
 }

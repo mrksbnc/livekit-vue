@@ -1,5 +1,5 @@
 import * as componentsCore from '@livekit/components-core';
-import { flushPromises, mount } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,11 +21,17 @@ import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@livekit/components-core')>();
+	const actual = await importOriginal<typeof componentsCore>();
+
 	return { ...actual, createMediaDeviceObserver: vi.fn(actual.createMediaDeviceObserver) };
 });
 
-function withLayout(child: () => ReturnType<typeof h>) {
+interface LayoutHarness {
+	readonly wrapper: VueWrapper;
+	readonly layout: () => LayoutContext;
+}
+
+function withLayout(child: () => ReturnType<typeof h>): LayoutHarness {
 	let layout!: ShallowRef<LayoutContext>;
 	const Host = defineComponent({
 		setup() {
@@ -33,10 +39,16 @@ function withLayout(child: () => ReturnType<typeof h>) {
 			return child;
 		},
 	});
-	return { wrapper: mount(Host), layout: () => layout.value };
+	const harness: LayoutHarness = { wrapper: mount(Host), layout: () => layout.value };
+
+	return harness;
 }
 
-function inRoom(component: Component, props: Record<string, unknown> = {}, room = new Room()) {
+function inRoom(
+	component: Component,
+	props: Record<string, unknown> = {},
+	room = new Room(),
+): VueWrapper {
 	return mount(RoomContextProvider, {
 		props: { room },
 		slots: { default: () => h(component, props) },

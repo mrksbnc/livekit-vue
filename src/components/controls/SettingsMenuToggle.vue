@@ -1,3 +1,14 @@
+<template>
+	<button
+		type="button"
+		v-bind="styleAttrs"
+		:aria-pressed="isVisible"
+		@click="toggle"
+	>
+		<slot :is-visible="isVisible" />
+	</button>
+</template>
+
 <script setup lang="ts">
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useSettingsToggle } from '@/composables/useSettingsToggle';
@@ -11,14 +22,3 @@
 	const { isVisible, toggle } = useSettingsToggle();
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-settings-toggle']);
 </script>
-
-<template>
-	<button
-		type="button"
-		v-bind="styleAttrs"
-		:aria-pressed="isVisible"
-		@click="toggle"
-	>
-		<slot :is-visible="isVisible" />
-	</button>
-</template>

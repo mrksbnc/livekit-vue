@@ -17,19 +17,19 @@ import {
 } from '@/components';
 import { useParticipantContext } from '@/context/participant.context';
 import { useRoomContext } from '@/context/room.context';
-import { useTrackRefContext } from '@/context/track_reference.context';
+import { useTrackRefContext } from '@/context/track-reference.context';
 
 const RoomProbe = defineComponent({
 	setup() {
 		const room = useRoomContext();
-		return () => h('span', { class: 'probe' }, room.value === undefined ? 'none' : 'room');
+		return () => h('span', { class: 'probe' }, room.value instanceof Room ? 'room' : 'none');
 	},
 });
 
 const ParticipantProbe = defineComponent({
 	setup() {
-		const participant = useParticipantContext();
-		return () => h('span', { class: 'probe' }, participant.value.identity);
+		const current = useParticipantContext();
+		return () => h('span', { class: 'probe' }, current.value.identity);
 	},
 });
 

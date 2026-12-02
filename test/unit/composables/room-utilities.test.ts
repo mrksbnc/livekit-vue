@@ -11,7 +11,8 @@ import { useTranscriptions } from '@/composables/useTranscriptions';
 import { TypedEmitter } from '@/internal';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@livekit/components-core')>();
+	const actual = await importOriginal<typeof componentsCore>();
+
 	return { ...actual, setupTextStream: vi.fn() };
 });
 
@@ -112,8 +113,10 @@ describe('useSequentialRoomConnectDisconnect', () => {
 					};
 				}),
 		);
-		vi.spyOn(room, 'disconnect').mockImplementation(async () => {
+		vi.spyOn(room, 'disconnect').mockImplementation(() => {
 			order.push('disconnect');
+
+			return Promise.resolve();
 		});
 
 		const { connect, disconnect } = effectScope().run(() =>
@@ -121,7 +124,9 @@ describe('useSequentialRoomConnectDisconnect', () => {
 		)!;
 		const connected = connect('wss://example.test', 'token');
 		const disconnected = disconnect();
-		await vi.waitFor(() => expect(finishConnect).toBeDefined());
+		await vi.waitFor(() => {
+			expect(finishConnect).toBeDefined();
+		});
 		expect(order).toEqual([]);
 
 		finishConnect!();

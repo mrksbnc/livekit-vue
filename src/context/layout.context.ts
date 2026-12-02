@@ -1,13 +1,13 @@
 import { createInjectionState } from '@vueuse/core';
-import { computed, shallowRef, type ShallowRef } from 'vue';
+import { shallowRef, type ShallowRef } from 'vue';
 
 import { createPinContext, type PinContext } from './pin.context';
 import { createWidgetContext, type WidgetContext } from './widget.context';
 
-export type LayoutContext = {
+export interface LayoutContext {
 	pin: PinContext;
 	widget: WidgetContext;
-};
+}
 
 const [useProvideLayoutContext, useLayoutContextRaw] = createInjectionState(
 	(initialState?: LayoutContext): ShallowRef<LayoutContext> => {
@@ -17,11 +17,13 @@ const [useProvideLayoutContext, useLayoutContextRaw] = createInjectionState(
 
 export function useLayoutContext(): ShallowRef<LayoutContext> {
 	const context = useLayoutContextRaw();
-	if (!context) {
+
+	if (context === undefined) {
 		throw new Error(
 			'Layout context not found. Make sure you have a LayoutContextProvider in your component tree.',
 		);
 	}
+
 	return context;
 }
 
@@ -32,8 +34,8 @@ export function useMaybeLayoutContext(): ShallowRef<LayoutContext> | undefined {
 }
 
 export function useEnsureLayoutContext(layoutContext?: LayoutContext): ShallowRef<LayoutContext> {
-	if (layoutContext) {
-		return shallowRef(layoutContext);
+	if (layoutContext !== undefined) {
+		return shallowRef<LayoutContext>(layoutContext);
 	}
 
 	return useLayoutContext();
@@ -53,9 +55,5 @@ export function useCreateLayoutContext(): LayoutContext {
 export function useEnsureCreateLayoutContext(
 	layoutContext?: LayoutContext,
 ): ShallowRef<LayoutContext> {
-	if (layoutContext) {
-		return shallowRef(layoutContext);
-	}
-
-	return computed(() => createLayoutContext());
+	return shallowRef<LayoutContext>(layoutContext ?? createLayoutContext());
 }

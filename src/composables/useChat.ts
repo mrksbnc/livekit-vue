@@ -1,4 +1,9 @@
-import { setupChat, type ChatOptions, type ReceivedChatMessage } from '@livekit/components-core';
+import {
+	log,
+	setupChat,
+	type ChatOptions,
+	type ReceivedChatMessage,
+} from '@livekit/components-core';
 import { ConnectionState } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
 
@@ -6,15 +11,15 @@ import { useEnsureRoomContext } from '@/context/room.context';
 
 import { useConnectionStatus } from './useConnectionStatus';
 
-export type UseChat = {
-	chatMessages: Ref<ReceivedChatMessage[]>;
-	isSending: Ref<boolean>;
-	send: (message: string) => Promise<unknown>;
-};
+export interface UseChat {
+	readonly chatMessages: Ref<ReceivedChatMessage[]>;
+	readonly isSending: Ref<boolean>;
+	readonly send: (message: string) => Promise<unknown>;
+}
 
-export type UseChatProps = {
-	options?: ChatOptions;
-};
+export interface UseChatProps {
+	readonly options?: ChatOptions;
+}
 
 export function useChat(props: UseChatProps = {}): UseChat {
 	const room = useEnsureRoomContext();
@@ -23,24 +28,21 @@ export function useChat(props: UseChatProps = {}): UseChat {
 	const isSendingRef = ref<boolean>(false);
 	const chatMessagesRef = shallowRef<ReceivedChatMessage[]>([]);
 
-	const isDisconnected = computed<boolean>(
-		() => connectionState.value === ConnectionState.Disconnected,
-	);
+	const isDisconnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Disconnected;
+	});
 
-	const chatSetup = computed<ReturnType<typeof setupChat>>(() =>
-		setupChat(room.value, props.options),
-	);
+	const chatSetup = computed<ReturnType<typeof setupChat>>(() => {
+		return setupChat(room.value, props.options);
+	});
 
 	watchEffect((onCleanup) => {
 		const messagesSub = chatSetup.value.messageObservable.subscribe({
 			next: (messages: ReceivedChatMessage[]) => {
 				chatMessagesRef.value = messages;
 			},
-			error: (error: Error) => {
-				console.error('Error subscribing to chat messages:', error);
-			},
-			complete: () => {
-				console.log('Chat messages subscription completed');
+			error: (error: unknown) => {
+				log.error('Error subscribing to chat messages:', error);
 			},
 		});
 
@@ -48,11 +50,8 @@ export function useChat(props: UseChatProps = {}): UseChat {
 			next: (isSending: boolean) => {
 				isSendingRef.value = isSending;
 			},
-			error: (error: Error) => {
-				console.error('Error subscribing to chat sending state:', error);
-			},
-			complete: () => {
-				console.log('Chat sending state subscription completed');
+			error: (error: unknown) => {
+				log.error('Error subscribing to chat sending state:', error);
 			},
 		});
 
@@ -66,9 +65,11 @@ export function useChat(props: UseChatProps = {}): UseChat {
 		});
 	});
 
-	return {
+	const chat: UseChat = {
 		isSending: isSendingRef,
 		chatMessages: chatMessagesRef,
 		send: chatSetup.value.send,
 	};
+
+	return chat;
 }

@@ -1,28 +1,3 @@
-<script setup lang="ts">
-	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-
-	import FocusToggleIcon from '@/components/icons/FocusToggleIcon.vue';
-	import UnfocusToggleIcon from '@/components/icons/UnfocusToggleIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useFocusToggle } from '@/composables/useFocusToggle';
-
-	export type FocusToggleComponentProps = LkStyleProps & {
-		/** The track to focus. Defaults to the track reference from the context. */
-		trackRef?: TrackReferenceOrPlaceholder;
-	};
-
-	const props = defineProps<FocusToggleComponentProps>();
-
-	defineSlots<{ default?: (props: { inFocus: boolean }) => unknown }>();
-
-	const { inFocus, attributes, onClick } = useFocusToggle({ trackRef: props.trackRef });
-	const styleAttrs = useStyleAttrs(props, () => [
-		'lk-button',
-		'lk-button--icon',
-		'lk-focus-toggle',
-	]);
-</script>
-
 <template>
 	<button
 		type="button"
@@ -37,3 +12,27 @@
 		</slot>
 	</button>
 </template>
+
+<script setup lang="ts">
+	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+
+	import FocusToggleIcon from '@/components/icons/FocusToggleIcon.vue';
+	import UnfocusToggleIcon from '@/components/icons/UnfocusToggleIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useFocusToggle } from '@/composables/useFocusToggle';
+
+	export interface FocusToggleComponentProps extends LkStyleProps {
+		trackRef?: TrackReferenceOrPlaceholder;
+	}
+
+	const props = defineProps<FocusToggleComponentProps>();
+
+	defineSlots<{ default?: (props: { inFocus: boolean }) => unknown }>();
+
+	const { inFocus, attributes, onClick } = useFocusToggle({ trackRef: props.trackRef });
+	const styleAttrs = useStyleAttrs(props, () => [
+		'lk-button',
+		'lk-button--icon',
+		'lk-focus-toggle',
+	]);
+</script>

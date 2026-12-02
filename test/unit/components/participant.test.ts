@@ -1,5 +1,5 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { mount } from '@vue/test-utils';
+import { mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { effectScope, h, type Component } from 'vue';
@@ -15,6 +15,7 @@ import {
 	RoomContextProvider,
 	TrackMutedIndicator,
 } from '@/components';
+import type { BarVisualizerBarAttrs } from '@/components';
 import { useBarAnimator } from '@/composables/useBarAnimator';
 
 function participant(identity: string, name?: string): Participant {
@@ -25,7 +26,7 @@ function camera(p: Participant): TrackReferenceOrPlaceholder {
 	return { participant: p, source: Track.Source.Camera };
 }
 
-function inRoom(component: Component, props: Record<string, unknown>) {
+function inRoom(component: Component, props: Record<string, unknown>): VueWrapper {
 	return mount(RoomContextProvider, {
 		props: { room: new Room() },
 		slots: { default: () => h(component, props) },
@@ -134,7 +135,7 @@ describe('BarVisualizer', () => {
 		const wrapper = mount(BarVisualizer, {
 			props: { barCount: 5, state: 'speaking', track: undefined },
 			slots: {
-				default: (props: { attrs: Record<string, unknown> }) => h('i', props.attrs),
+				default: (props: { attrs: BarVisualizerBarAttrs }) => h('i', { ...props.attrs }),
 			},
 		});
 		const bars = wrapper.findAll('i.lk-audio-bar');
@@ -145,14 +146,16 @@ describe('BarVisualizer', () => {
 	});
 });
 
-describe('useBarAnimator', () => {
-	function animator(state: Parameters<typeof useBarAnimator>[0]['state']) {
-		const scope = effectScope();
-		const result = scope.run(() => useBarAnimator({ state, columns: 5, interval: 1000 }))!;
-		scope.stop();
-		return result.highlightedIndices.value;
-	}
+function animator(state: Parameters<typeof useBarAnimator>[0]['state']): number[] {
+	const scope = effectScope();
+	const result = scope.run(() => useBarAnimator({ state, columns: 5, interval: 1000 }))!;
 
+	scope.stop();
+
+	return result.highlightedIndices.value;
+}
+
+describe('useBarAnimator', () => {
 	it('highlights every bar while speaking or without a state', () => {
 		expect(animator('speaking')).toEqual([0, 1, 2, 3, 4]);
 		expect(animator(undefined)).toEqual([0, 1, 2, 3, 4]);

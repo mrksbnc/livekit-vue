@@ -1,23 +1,3 @@
-<script setup lang="ts">
-	import { computed } from 'vue';
-
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useChatToggle } from '@/composables/useChatToggle';
-
-	export type ChatToggleProps = LkStyleProps;
-
-	const props = defineProps<ChatToggleProps>();
-
-	defineSlots<{ default?: (props: { isVisible: boolean; unreadCount: number }) => unknown }>();
-
-	const { isVisible, unreadCount, toggle } = useChatToggle();
-
-	const unreadLabel = computed<string>(() =>
-		unreadCount.value > 9 ? '9+' : String(unreadCount.value),
-	);
-	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-chat-toggle']);
-</script>
-
 <template>
 	<button
 		type="button"
@@ -32,3 +12,23 @@
 		/>
 	</button>
 </template>
+
+<script setup lang="ts">
+	import { computed } from 'vue';
+
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useChatToggle } from '@/composables/useChatToggle';
+
+	export type ChatToggleProps = LkStyleProps;
+
+	const props = defineProps<ChatToggleProps>();
+
+	defineSlots<{ default?: (props: { isVisible: boolean; unreadCount: number }) => unknown }>();
+
+	const { isVisible, unreadCount, toggle } = useChatToggle();
+	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-chat-toggle']);
+
+	const unreadLabel = computed<string>(() => {
+		return unreadCount.value > 9 ? '9+' : String(unreadCount.value);
+	});
+</script>

@@ -1,11 +1,21 @@
+<template>
+	<button
+		type="button"
+		v-bind="styleAttrs"
+		:disabled="disabled"
+		@click="onClick"
+	>
+		<slot />
+	</button>
+</template>
+
 <script setup lang="ts">
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useDisconnectButton } from '@/composables/useDisconnectButton';
 
-	export type DisconnectButtonProps = LkStyleProps & {
-		/** Stops the local tracks when leaving. Defaults to true. */
+	export interface DisconnectButtonProps extends LkStyleProps {
 		stopTracks?: boolean;
-	};
+	}
 
 	const props = withDefaults(defineProps<DisconnectButtonProps>(), { stopTracks: true });
 
@@ -22,14 +32,3 @@
 		'lk-disconnect-button',
 	]);
 </script>
-
-<template>
-	<button
-		type="button"
-		v-bind="styleAttrs"
-		:disabled="disabled"
-		@click="onClick"
-	>
-		<slot />
-	</button>
-</template>

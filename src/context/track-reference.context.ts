@@ -21,7 +21,7 @@ export function useMaybeTrackRefContext(): TrackRefContext | undefined {
 export function useTrackRefContext(): TrackRefContext {
 	const context = useMaybeTrackRefContext();
 
-	if (!context) {
+	if (context === undefined) {
 		throw new NoContextDataProvidedError(
 			'Please call `useProvideTrackRefContext` on the appropriate parent component',
 		);
@@ -31,7 +31,7 @@ export function useTrackRefContext(): TrackRefContext {
 }
 
 export function useEnsureTrackRef(trackRef?: TrackReferenceOrPlaceholder): TrackRefContext {
-	if (trackRef) {
+	if (trackRef !== undefined) {
 		return shallowRef(trackRef);
 	}
 

@@ -4,20 +4,20 @@ import { computed, type ComputedRef } from 'vue';
 import { useConnectionState, type ConnectionStateProps } from './useConnectionState';
 
 export interface UseConnectionStatus {
-	connectionState: ComputedRef<ConnectionState>;
-	statusText: ComputedRef<string>;
-	isConnecting: ComputedRef<boolean>;
-	isConnected: ComputedRef<boolean>;
-	isReconnecting: ComputedRef<boolean>;
-	isDisconnected: ComputedRef<boolean>;
-	attributes: ComputedRef<Record<string, unknown>>;
+	readonly connectionState: ComputedRef<ConnectionState>;
+	readonly statusText: ComputedRef<string>;
+	readonly isConnecting: ComputedRef<boolean>;
+	readonly isConnected: ComputedRef<boolean>;
+	readonly isReconnecting: ComputedRef<boolean>;
+	readonly isDisconnected: ComputedRef<boolean>;
+	readonly attributes: ComputedRef<Record<string, unknown>>;
 }
 
 export interface ConnectionStatusProps extends ConnectionStateProps {
-	statusMessages?: Partial<Record<ConnectionState, string>>;
+	readonly statusMessages?: Partial<Record<ConnectionState, string>>;
 }
 
-const DEFAULT_STATUS_MESSAGES: Record<ConnectionState, string> = {
+const DEFAULT_STATUS_MESSAGES: Readonly<Record<ConnectionState, string>> = {
 	[ConnectionState.Connecting]: 'Connecting...',
 	[ConnectionState.Connected]: 'Connected',
 	[ConnectionState.Disconnected]: 'Disconnected',
@@ -28,21 +28,31 @@ const DEFAULT_STATUS_MESSAGES: Record<ConnectionState, string> = {
 export function useConnectionStatus(props: ConnectionStatusProps = {}): UseConnectionStatus {
 	const { connectionState } = useConnectionState({ room: props.room });
 
-	const statusText = computed<string>(() => {
-		const customMessage = props.statusMessages?.[connectionState.value];
-		return customMessage || DEFAULT_STATUS_MESSAGES[connectionState.value];
+	const currentState = computed<ConnectionState>(() => {
+		return connectionState.value;
 	});
 
-	const isConnecting = computed<boolean>(
-		() => connectionState.value === ConnectionState.Connecting,
-	);
-	const isConnected = computed<boolean>(() => connectionState.value === ConnectionState.Connected);
-	const isReconnecting = computed<boolean>(
-		() => connectionState.value === ConnectionState.Reconnecting,
-	);
-	const isDisconnected = computed<boolean>(
-		() => connectionState.value === ConnectionState.Disconnected,
-	);
+	const statusText = computed<string>(() => {
+		const customMessage = props.statusMessages?.[connectionState.value];
+
+		return customMessage ?? DEFAULT_STATUS_MESSAGES[connectionState.value];
+	});
+
+	const isConnecting = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Connecting;
+	});
+
+	const isConnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Connected;
+	});
+
+	const isReconnecting = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Reconnecting;
+	});
+
+	const isDisconnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Disconnected;
+	});
 
 	const attributes = computed<Record<string, unknown>>(() => {
 		return {
@@ -53,8 +63,8 @@ export function useConnectionStatus(props: ConnectionStatusProps = {}): UseConne
 		};
 	});
 
-	return {
-		connectionState: computed(() => connectionState.value),
+	const connectionStatus: UseConnectionStatus = {
+		connectionState: currentState,
 		statusText,
 		isConnecting,
 		isConnected,
@@ -62,4 +72,6 @@ export function useConnectionStatus(props: ConnectionStatusProps = {}): UseConne
 		isDisconnected,
 		attributes,
 	};
+
+	return connectionStatus;
 }

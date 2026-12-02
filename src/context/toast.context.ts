@@ -3,52 +3,56 @@ import { ref, type Ref } from 'vue';
 
 import { NoContextDataProvidedError } from './error';
 
-export type ToastMessage = {
-	id: string;
-	message: string;
-	type: 'info' | 'success' | 'warning' | 'error';
-	timeout?: number;
-};
+export interface ToastMessage {
+	readonly id: string;
+	readonly message: string;
+	readonly type: 'info' | 'success' | 'warning' | 'error';
+	readonly timeout?: number;
+}
 
-export type ToastContext = {
-	messages: Ref<ToastMessage[]>;
-	add: (message: Omit<ToastMessage, 'id'>) => string;
-	remove: (id: string) => void;
-	clear: () => void;
-};
+export interface ToastContext {
+	readonly messages: Ref<ToastMessage[]>;
+	readonly add: (message: Omit<ToastMessage, 'id'>) => string;
+	readonly remove: (id: string) => void;
+	readonly clear: () => void;
+}
 
-const [useProvideToastContext, useToastContextRaw] = createInjectionState((): ToastContext => {
+function createToastContext(): ToastContext {
 	const messages = ref<ToastMessage[]>([]);
 
-	const add = (message: Omit<ToastMessage, 'id'>) => {
-		const id = crypto.randomUUID();
-		const newMessage = { ...message, id };
-		messages.value = [...messages.value, newMessage];
+	function remove(id: string): void {
+		messages.value = messages.value.filter((message) => message.id !== id);
+	}
 
-		if (message.timeout) {
+	function add(message: Omit<ToastMessage, 'id'>): string {
+		const id = crypto.randomUUID();
+
+		messages.value = [...messages.value, { ...message, id }];
+
+		if (message.timeout !== undefined && message.timeout > 0) {
 			setTimeout(() => {
 				remove(id);
 			}, message.timeout);
 		}
 
 		return id;
-	};
+	}
 
-	const remove = (id: string) => {
-		messages.value = messages.value.filter((m) => m.id !== id);
-	};
-
-	const clear = () => {
+	function clear(): void {
 		messages.value = [];
-	};
+	}
 
-	return {
+	const context: ToastContext = {
 		messages,
 		add,
 		remove,
 		clear,
 	};
-});
+
+	return context;
+}
+
+const [useProvideToastContext, useToastContextRaw] = createInjectionState(createToastContext);
 
 export { useProvideToastContext, useToastContextRaw };
 
@@ -59,7 +63,7 @@ export function useMaybeToastContext(): ToastContext | undefined {
 export function useToastContext(): ToastContext {
 	const context = useMaybeToastContext();
 
-	if (!context) {
+	if (context === undefined) {
 		throw new NoContextDataProvidedError(
 			'Please call `useProvideToastContext` on the appropriate parent component',
 		);

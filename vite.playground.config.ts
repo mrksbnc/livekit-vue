@@ -4,7 +4,6 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 import vueDevTools from 'vite-plugin-vue-devtools';
 
-// The playground runs the library from source, so a change shows up without a build.
 export default defineConfig({
 	root: fileURLToPath(new URL('./playground', import.meta.url)),
 	envDir: fileURLToPath(new URL('./', import.meta.url)),

@@ -1,20 +1,22 @@
 import { mount } from '@vue/test-utils';
 import { ConnectionState } from 'livekit-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref, type SetupContext } from 'vue';
+import { defineComponent, h, ref, type PropType, type Ref, type SetupContext } from 'vue';
 
 import {
 	useConnectionStateContext,
 	useMaybeConnectionStateContext,
 	useProvideConnectionStateContext,
-} from '@/context/connection_state.context';
+} from '@/context/connection-state.context';
 
 describe('Connection State Context', () => {
-	const initialConnectionStateRef = ref(ConnectionState.Connected);
+	const initialConnectionStateRef = ref<ConnectionState>(ConnectionState.Connected);
 
 	const ConnectionStateProvider = defineComponent({
 		name: 'ConnectionStateProvider',
-		props: ['initialStateRef'],
+		props: {
+			initialStateRef: { type: Object as PropType<Ref<ConnectionState>>, required: true },
+		},
 		setup(props, { expose, slots }: SetupContext) {
 			const context = useProvideConnectionStateContext({ connectionState: props.initialStateRef });
 			expose({ setConnectionState: context.setConnectionState });
@@ -107,16 +109,13 @@ describe('Connection State Context', () => {
 	});
 
 	it('should handle state changes correctly via setConnectionState', async () => {
-		// Create a dedicated wrapper component for this test
 		const TestStateChangeWrapper = defineComponent({
 			name: 'TestStateChangeWrapper',
 			setup(_, { expose }: SetupContext) {
-				// Provide the context and expose the setter
 				const { setConnectionState } = useProvideConnectionStateContext({
-					connectionState: initialConnectionStateRef, // Use the ref from the outer scope
+					connectionState: initialConnectionStateRef,
 				});
 				expose({ setConnectionState });
-				// Render the actual consumer
 				return () => h(ConnectionStateConsumer);
 			},
 		});
@@ -124,31 +123,27 @@ describe('Connection State Context', () => {
 		const wrapper = mount(TestStateChangeWrapper);
 		await wrapper.vm.$nextTick();
 
-		// Access the exposed method from the wrapper's vm using double cast
 		const setConnectionState = (
 			wrapper.vm as unknown as { setConnectionState: (state: ConnectionState) => void }
 		).setConnectionState;
 
-		// Now find the consumer rendered by the wrapper
 		let consumer = wrapper.find('#consumer');
 		expect(consumer.exists()).toBe(true);
 		expect(consumer.attributes('data-is-connected')).toBe('true');
 		expect(consumer.attributes('data-is-reconnecting')).toBe('false');
 
-		// Set state to Reconnecting
 		setConnectionState(ConnectionState.Reconnecting);
 		await wrapper.vm.$nextTick();
 
-		consumer = wrapper.find('#consumer'); // Re-find after update
+		consumer = wrapper.find('#consumer');
 		expect(consumer.exists()).toBe(true);
 		expect(consumer.attributes('data-is-connected')).toBe('false');
 		expect(consumer.attributes('data-is-reconnecting')).toBe('true');
 
-		// Set state to Disconnected
 		setConnectionState(ConnectionState.Disconnected);
 		await wrapper.vm.$nextTick();
 
-		consumer = wrapper.find('#consumer'); // Re-find after update
+		consumer = wrapper.find('#consumer');
 		expect(consumer.exists()).toBe(true);
 		expect(consumer.attributes('data-is-reconnecting')).toBe('false');
 		expect(consumer.attributes('data-is-disconnected')).toBe('true');

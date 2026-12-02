@@ -12,7 +12,7 @@
 
 	useProvideRoomContext(new Room({ adaptiveStream: true }));
 
-	const connectionState = shallowRef(ConnectionState.Disconnected);
+	const connectionState = shallowRef<ConnectionState>(ConnectionState.Disconnected);
 </script>
 
 <style scoped>

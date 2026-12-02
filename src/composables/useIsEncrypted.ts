@@ -1,40 +1,44 @@
-import { encryptionStatusObservable } from '@livekit/components-core';
-import type { LocalParticipant, Participant, Room } from 'livekit-client';
+import { encryptionStatusObservable, log } from '@livekit/components-core';
+import { LocalParticipant, type Participant, type Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
 import { useEnsureParticipant } from '@/context/participant.context';
 import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseIsEncryptedProps = {
-	room?: Room;
-	participant?: Participant;
-};
+export interface UseIsEncryptedProps {
+	readonly room?: Room;
+	readonly participant?: Participant;
+}
 
-export type UseIsEncrypted = {
-	isEncrypted: Ref<boolean>;
-};
+export interface UseIsEncrypted {
+	readonly isEncrypted: Ref<boolean>;
+}
+
+function initialEncryption(participant: Participant): boolean {
+	if (participant instanceof LocalParticipant) {
+		return participant.isE2EEEnabled;
+	}
+
+	return participant.isEncrypted;
+}
 
 export function useIsEncrypted(props: UseIsEncryptedProps): UseIsEncrypted {
 	const room = useEnsureRoomContext(props.room);
 	const participant = useEnsureParticipant(props.participant);
 
-	const isEncrypted = ref<boolean>(
-		participant.value.isLocal
-			? (participant.value as LocalParticipant).isE2EEEnabled
-			: !!participant.value?.isEncrypted,
-	);
+	const isEncrypted = ref<boolean>(initialEncryption(participant.value));
 
-	const observable = computed<ReturnType<typeof encryptionStatusObservable>>(() =>
-		encryptionStatusObservable(room.value, participant.value),
-	);
+	const observable = computed<ReturnType<typeof encryptionStatusObservable>>(() => {
+		return encryptionStatusObservable(room.value, participant.value);
+	});
 
 	watchEffect((onCleanup): void => {
 		const subscription = observable.value.subscribe({
 			next: (encrypted: boolean): void => {
 				isEncrypted.value = encrypted;
 			},
-			error: (err: Error): void => {
-				console.error('Encryption status observable error:', err);
+			error: (err: unknown): void => {
+				log.error('Encryption status observable error:', err);
 			},
 		});
 
@@ -43,5 +47,9 @@ export function useIsEncrypted(props: UseIsEncryptedProps): UseIsEncrypted {
 		});
 	});
 
-	return { isEncrypted };
+	const encryption: UseIsEncrypted = {
+		isEncrypted,
+	};
+
+	return encryption;
 }

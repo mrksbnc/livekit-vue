@@ -1,33 +1,3 @@
-<script setup lang="ts">
-	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-	import { computed } from 'vue';
-
-	import { getSourceIcon } from '@/components/icons/utils';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useTrackMutedIndicator } from '@/composables/useTrackMutedIndicator';
-
-	export type TrackMutedIndicatorProps = LkStyleProps & {
-		/** The track whose muted state to show. */
-		trackRef: TrackReferenceOrPlaceholder;
-		/** When to render: always, only while muted, or only while unmuted. */
-		show?: 'always' | 'muted' | 'unmuted';
-	};
-
-	const props = withDefaults(defineProps<TrackMutedIndicatorProps>(), { show: 'always' });
-
-	defineSlots<{ default?: (props: { isMuted: boolean }) => unknown }>();
-
-	const { isMuted } = useTrackMutedIndicator({ trackRef: props.trackRef });
-
-	const visible = computed<boolean>(
-		() =>
-			props.show === 'always' ||
-			(props.show === 'muted' && isMuted.value) ||
-			(props.show === 'unmuted' && !isMuted.value),
-	);
-	const styleAttrs = useStyleAttrs(props, () => ['lk-track-muted-indicator']);
-</script>
-
 <template>
 	<div
 		v-if="visible"
@@ -40,3 +10,32 @@
 		</slot>
 	</div>
 </template>
+
+<script setup lang="ts">
+	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+	import { computed } from 'vue';
+
+	import { getSourceIcon } from '@/components/icons/utils';
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useTrackMutedIndicator } from '@/composables/useTrackMutedIndicator';
+
+	export interface TrackMutedIndicatorProps extends LkStyleProps {
+		trackRef: TrackReferenceOrPlaceholder;
+		show?: 'always' | 'muted' | 'unmuted';
+	}
+
+	const props = withDefaults(defineProps<TrackMutedIndicatorProps>(), { show: 'always' });
+
+	defineSlots<{ default?: (props: { isMuted: boolean }) => unknown }>();
+
+	const { isMuted } = useTrackMutedIndicator({ trackRef: props.trackRef });
+	const styleAttrs = useStyleAttrs(props, () => ['lk-track-muted-indicator']);
+
+	const visible = computed<boolean>(() => {
+		return (
+			props.show === 'always' ||
+			(props.show === 'muted' && isMuted.value) ||
+			(props.show === 'unmuted' && !isMuted.value)
+		);
+	});
+</script>

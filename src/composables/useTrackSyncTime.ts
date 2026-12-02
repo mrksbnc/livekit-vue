@@ -1,18 +1,22 @@
-import { trackSyncTimeObserver, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import {
+	log,
+	trackSyncTimeObserver,
+	type TrackReferenceOrPlaceholder,
+} from '@livekit/components-core';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-export type UseTrackSyncTimeData = {
-	timestamp: number;
-	rtpTimestamp: number | undefined;
-};
+export interface UseTrackSyncTimeData {
+	readonly timestamp: number;
+	readonly rtpTimestamp: number | undefined;
+}
 
-export type UseTrackSyncTime = {
-	data: Ref<UseTrackSyncTimeData>;
-};
+export interface UseTrackSyncTime {
+	readonly data: Ref<UseTrackSyncTimeData>;
+}
 
-export type UseTrackSyncTimeProps = {
-	trackRef: TrackReferenceOrPlaceholder | undefined;
-};
+export interface UseTrackSyncTimeProps {
+	readonly trackRef: TrackReferenceOrPlaceholder | undefined;
+}
 
 export function useTrackSyncTime(props: UseTrackSyncTimeProps): UseTrackSyncTime {
 	const data = ref<UseTrackSyncTimeData>({
@@ -21,20 +25,25 @@ export function useTrackSyncTime(props: UseTrackSyncTimeProps): UseTrackSyncTime
 	});
 
 	const observable = computed<ReturnType<typeof trackSyncTimeObserver> | undefined>(() => {
-		if (!props.trackRef?.publication?.track) {
+		const track = props.trackRef?.publication?.track;
+
+		if (track === undefined) {
 			return undefined;
 		}
+
 		try {
-			return trackSyncTimeObserver(props.trackRef.publication.track);
+			return trackSyncTimeObserver(track);
 		} catch (error) {
-			console.error('Failed to create track sync time observer:', error);
+			log.error('Failed to create track sync time observer:', error);
+
 			return undefined;
 		}
 	});
 
 	watchEffect((onCleanup) => {
 		const currentObservable = observable.value;
-		if (!currentObservable) {
+
+		if (currentObservable === undefined) {
 			return;
 		}
 
@@ -46,16 +55,22 @@ export function useTrackSyncTime(props: UseTrackSyncTimeProps): UseTrackSyncTime
 						rtpTimestamp: props.trackRef?.publication?.track?.rtpTimestamp,
 					};
 				},
-				error: (err) => {
-					console.error('Error in track sync time subscription:', err);
+				error: (error: unknown) => {
+					log.error('Error in track sync time subscription:', error);
 				},
 			});
 
-			onCleanup(() => subscription.unsubscribe());
+			onCleanup(() => {
+				subscription.unsubscribe();
+			});
 		} catch (error) {
-			console.error('Failed to subscribe to track sync time:', error);
+			log.error('Failed to subscribe to track sync time:', error);
 		}
 	});
 
-	return { data };
+	const result: UseTrackSyncTime = {
+		data,
+	};
+
+	return result;
 }

@@ -1,8 +1,3 @@
-// Prefabs: the chat, the control bar, the device menu and the form controls they share.
-//
-// `--lk-control-bar-height` and `--lk-chat-header-height` size the bars. Set them on any
-// ancestor to change them.
-
 :where(.lk-form-control) {
 	min-block-size: var(--lk-control-height);
 	padding-inline: var(--lk-control-padding-x);

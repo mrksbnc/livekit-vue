@@ -1,9 +1,3 @@
-// Design tokens, as custom properties.
-//
-// Every token starts with `--lk-`. Set one on any element, or on `:root`, to change it for
-// everything inside: the defaults below sit in the `lk` layer under `:where()`, so any rule of
-// yours wins.
-
 @use 'sass:color';
 
 $bg: #111;
@@ -70,8 +64,6 @@ $warning: #f9b11f;
 	--lk-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.08);
 }
 
-// Sizes. A component's `size` prop sets `data-lk-size` on its root; the tokens inherit, so a
-// size set on a container sizes every component inside it.
 :where(:root),
 :where([data-lk-size='md']) {
 	--lk-font-size: 1rem;

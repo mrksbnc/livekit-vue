@@ -1,3 +1,9 @@
+<template>
+	<div v-bind="styleAttrs">
+		<slot />
+	</div>
+</template>
+
 <script setup lang="ts">
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 
@@ -9,9 +15,3 @@
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-focus-layout']);
 </script>
-
-<template>
-	<div v-bind="styleAttrs">
-		<slot />
-	</div>
-</template>

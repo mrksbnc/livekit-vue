@@ -1,52 +1,55 @@
 import {
+	log,
 	setupTrackMutedIndicator,
 	type TrackReferenceOrPlaceholder,
 } from '@livekit/components-core';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureTrackRef } from '@/context/track_reference.context';
+import { useEnsureTrackRef } from '@/context/track-reference.context';
 
-export type UseTrackMutedIndicator = {
-	isMuted: Ref<boolean>;
-};
+export interface UseTrackMutedIndicator {
+	readonly isMuted: Ref<boolean>;
+}
 
-export type UseTrackMutedIndicatorProps = {
-	trackRef: TrackReferenceOrPlaceholder;
-};
+export interface UseTrackMutedIndicatorProps {
+	readonly trackRef: TrackReferenceOrPlaceholder;
+}
+
+function getInitialMuted(trackReference: TrackReferenceOrPlaceholder): boolean {
+	if (trackReference.publication?.isMuted === true) {
+		return true;
+	}
+
+	return trackReference.participant.getTrackPublication(trackReference.source)?.isMuted === true;
+}
 
 export function useTrackMutedIndicator(props: UseTrackMutedIndicatorProps): UseTrackMutedIndicator {
 	const trackReference = useEnsureTrackRef(props.trackRef);
 
-	const isMuted = ref<boolean>(
-		!!(
-			trackReference.value.publication?.isMuted ||
-			trackReference.value.participant.getTrackPublication(trackReference.value.source)?.isMuted
-		),
-	);
+	const isMuted = ref<boolean>(getInitialMuted(trackReference.value));
 
-	const mutedIndicator = computed<ReturnType<typeof setupTrackMutedIndicator>>(() =>
-		setupTrackMutedIndicator(trackReference.value),
-	);
+	const mutedIndicator = computed<ReturnType<typeof setupTrackMutedIndicator>>(() => {
+		return setupTrackMutedIndicator(trackReference.value);
+	});
 
 	watchEffect((onCleanup) => {
-		const observer = mutedIndicator.value.mediaMutedObserver;
-		if (!observer) {
-			return;
-		}
-
-		const subscription = observer.subscribe({
+		const subscription = mutedIndicator.value.mediaMutedObserver.subscribe({
 			next: (muted) => {
 				isMuted.value = muted;
 			},
-			error: (err) => {
-				console.error('Error in media muted observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in media muted observer:', error);
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	return {
+	const result: UseTrackMutedIndicator = {
 		isMuted,
 	};
+
+	return result;
 }

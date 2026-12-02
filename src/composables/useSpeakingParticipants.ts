@@ -1,35 +1,35 @@
-import { activeSpeakerObserver } from '@livekit/components-core';
+import { activeSpeakerObserver, log } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseSpeakingParticipants = {
-	activeSpeakers: ShallowRef<Participant[]>;
-};
+export interface UseSpeakingParticipants {
+	readonly activeSpeakers: ShallowRef<Participant[]>;
+}
 
 export function useSpeakingParticipants(): UseSpeakingParticipants {
 	const room = useEnsureRoomContext();
-	const activeSpeakers = shallowRef<Participant[]>(room.value?.activeSpeakers ?? []);
+	const activeSpeakers = shallowRef<Participant[]>(room.value.activeSpeakers);
 
 	watchEffect((onCleanup) => {
-		if (!room.value) {
-			return;
-		}
-
-		const observable = activeSpeakerObserver(room.value);
-
-		const subscription = observable.subscribe({
+		const subscription = activeSpeakerObserver(room.value).subscribe({
 			next: (speakers) => {
-				activeSpeakers.value = speakers ?? [];
+				activeSpeakers.value = speakers;
 			},
-			error: (err) => {
-				console.error('Error in active speaker observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in active speaker observer:', error);
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	return { activeSpeakers };
+	const result: UseSpeakingParticipants = {
+		activeSpeakers,
+	};
+
+	return result;
 }

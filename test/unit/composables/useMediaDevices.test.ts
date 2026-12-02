@@ -1,6 +1,6 @@
 import * as componentsCore from '@livekit/components-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { effectScope, nextTick } from 'vue';
 
 import { useMediaDevices } from '@/composables/useMediaDevices';
 
@@ -55,8 +55,7 @@ describe('useMediaDevices', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(mockObservable as any);
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(mockObservable as never);
 
 		Object.defineProperty(navigator, 'mediaDevices', {
 			value: {
@@ -99,7 +98,7 @@ describe('useMediaDevices', () => {
 
 		const newDeviceList = [
 			mockAudioInputDevice,
-			{ ...mockAudioInputDevice, deviceId: 'audio-2' } as MediaDeviceInfo,
+			{ ...(mockAudioInputDevice as object), deviceId: 'audio-2' } as unknown as MediaDeviceInfo,
 		];
 		if (mockObserverCallbacks.next) {
 			mockObserverCallbacks.next(newDeviceList);
@@ -151,11 +150,11 @@ describe('useMediaDevices', () => {
 	});
 
 	it('should unsubscribe from the observer on cleanup', () => {
-		useMediaDevices({ kind: 'audioinput' });
-		const cleanup = vi.fn();
-		const onCleanup = (fn: () => void) => cleanup.mockImplementation(fn);
-		onCleanup(() => mockSubscribe.unsubscribe());
-		cleanup();
+		const scope = effectScope();
+
+		scope.run(() => useMediaDevices({ kind: 'audioinput' }));
+		scope.stop();
+
 		expect(mockObservable.subscribe).toHaveBeenCalled();
 		expect(mockSubscribe.unsubscribe).toHaveBeenCalled();
 	});
@@ -168,21 +167,21 @@ describe('useMediaDevices', () => {
 			}
 		});
 
-		useMediaDevices({ kind: 'audioinput' });
+		const scope = effectScope();
 
-		expect(mockAddEventListener).toHaveBeenCalledWith('devicechange', expect.any(Function));
+		scope.run(() => useMediaDevices({ kind: 'audioinput' }));
+
+		expect(mockAddEventListener.mock.calls[0]?.slice(0, 2)).toEqual([
+			'devicechange',
+			expect.any(Function),
+		]);
 		expect(capturedListener).toBeDefined();
 
-		const cleanup = vi.fn();
-		const onCleanup = (fn: () => void) => cleanup.mockImplementation(fn);
+		scope.stop();
 
-		onCleanup(() => {
-			if (capturedListener) {
-				mockRemoveEventListener('devicechange', capturedListener);
-			}
-		});
-		cleanup();
-
-		expect(mockRemoveEventListener).toHaveBeenCalledWith('devicechange', capturedListener);
+		expect(mockRemoveEventListener.mock.calls[0]?.slice(0, 2)).toEqual([
+			'devicechange',
+			capturedListener,
+		]);
 	});
 });

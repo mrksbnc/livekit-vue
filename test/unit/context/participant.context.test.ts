@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { Participant } from 'livekit-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, type SetupContext } from 'vue';
+import { defineComponent, h, type PropType, type SetupContext } from 'vue';
 
 import {
 	useEnsureParticipant,
@@ -10,14 +10,12 @@ import {
 	useProvideParticipantContext,
 } from '@/context/participant.context';
 
-const mockParticipant = vi.mocked(
-	new Participant('test-identity', 'Test User', 'test-name', 'metadata', {}),
-);
+const mockParticipant = new Participant('test-identity', 'Test User', 'test-name', 'metadata', {});
 
 describe('Participant Context', () => {
 	const ParticipantProvider = defineComponent({
 		name: 'ParticipantProvider',
-		props: ['participant'],
+		props: { participant: { type: Object as PropType<Participant>, required: true } },
 
 		setup(props, { slots }: SetupContext) {
 			useProvideParticipantContext(props.participant);
@@ -50,7 +48,7 @@ describe('Participant Context', () => {
 	const EnsureParticipantConsumer = defineComponent({
 		name: 'EnsureParticipantConsumer',
 
-		props: ['localParticipant'],
+		props: { localParticipant: { type: Object as PropType<Participant>, default: undefined } },
 		setup(props) {
 			const participant = useEnsureParticipant(props.localParticipant);
 
@@ -113,7 +111,7 @@ describe('Participant Context', () => {
 	});
 
 	it('should use passed participant with useEnsureParticipant', () => {
-		const localParticipant = { ...mockParticipant, identity: 'local-identity' };
+		const localParticipant = new Participant('local-sid', 'local-identity');
 
 		const wrapper = mount(EnsureParticipantConsumer, {
 			props: { localParticipant },

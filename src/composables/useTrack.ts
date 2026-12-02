@@ -6,15 +6,15 @@ import { useEnsureParticipant } from '@/context/participant.context';
 
 import { useTrackRefBySourceOrName } from './useTrackRefBySourceOrName';
 
-export type UseTrack = {
-	trackReference: Ref<TrackReferenceOrPlaceholder>;
-	isTrackAvailable: ComputedRef<boolean>;
-};
+export interface UseTrack {
+	readonly trackReference: Ref<TrackReferenceOrPlaceholder>;
+	readonly isTrackAvailable: ComputedRef<boolean>;
+}
 
-export type UseTrackProps = {
-	source: Track.Source;
-	participant?: Participant;
-};
+export interface UseTrackProps {
+	readonly source: Track.Source;
+	readonly participant?: Participant;
+}
 
 export function useTrack(props: UseTrackProps): UseTrack {
 	const participant = useEnsureParticipant(props.participant);
@@ -24,9 +24,16 @@ export function useTrack(props: UseTrackProps): UseTrack {
 		participant: participant.value,
 	});
 
-	const isTrackAvailable = computed<boolean>(
-		() => !!(trackReference.value.publication?.track && !trackReference.value.publication.isMuted),
-	);
+	const isTrackAvailable = computed<boolean>(() => {
+		const publication = trackReference.value.publication;
 
-	return { trackReference, isTrackAvailable };
+		return publication?.track !== undefined && !publication.isMuted;
+	});
+
+	const result: UseTrack = {
+		trackReference,
+		isTrackAvailable,
+	};
+
+	return result;
 }

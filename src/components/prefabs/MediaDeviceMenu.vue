@@ -1,90 +1,3 @@
-<script setup lang="ts">
-	import { computeMenuPosition, wasClickOutside } from '@livekit/components-core';
-	import { useEventListener } from '@vueuse/core';
-	import type { LocalAudioTrack, LocalVideoTrack } from 'livekit-client';
-	import { ref, useTemplateRef, watch, watchEffect } from 'vue';
-
-	import MediaDeviceSelect from '@/components/controls/MediaDeviceSelect.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-
-	export type MediaDeviceMenuProps = LkStyleProps & {
-		/** The kind of device to list. Lists audio and video inputs when unset. */
-		kind?: MediaDeviceKind;
-		/** The device to switch to when the menu mounts. Needs `kind`. */
-		initialSelection?: string;
-		/** Local tracks to switch, in place of the room's devices. */
-		tracks?: Partial<Record<MediaDeviceKind, LocalAudioTrack | LocalVideoTrack | undefined>>;
-		/**
-		 * Asks for media permission to read device labels before the menu first opens. Opening the
-		 * menu asks anyway. Some browsers prompt again for each request.
-		 */
-		requestPermissions?: boolean;
-		/** Disables the button and leaves the menu out. */
-		disabled?: boolean;
-	};
-
-	defineOptions({ inheritAttrs: false });
-
-	const props = withDefaults(defineProps<MediaDeviceMenuProps>(), {
-		kind: undefined,
-		initialSelection: undefined,
-		tracks: undefined,
-		requestPermissions: false,
-		disabled: false,
-	});
-
-	/** Whether the menu is open. Bind it with `v-model:open` to open it from outside. */
-	const open = defineModel<boolean>('open', { default: false });
-
-	const emit = defineEmits<{ activeDeviceChange: [kind: MediaDeviceKind, deviceId: string] }>();
-
-	defineSlots<{
-		/** The button label. */
-		default?: (props: { open: boolean }) => unknown;
-	}>();
-
-	const button = useTemplateRef<HTMLButtonElement>('button');
-	const menu = useTemplateRef<HTMLDivElement>('menu');
-
-	// Device labels need media permission, so ask only once the user opens the menu.
-	const needPermissions = ref<boolean>(props.requestPermissions);
-	watch(
-		open,
-		(isOpen) => {
-			if (isOpen) needPermissions.value = true;
-		},
-		{ immediate: true },
-	);
-
-	watchEffect((onCleanup) => {
-		if (!open.value || !button.value || !menu.value) return;
-		const target = menu.value;
-		const cleanup = computeMenuPosition(button.value, target, (x, y) => {
-			Object.assign(target.style, { left: `${x}px`, top: `${y}px` });
-		});
-		onCleanup(cleanup);
-	});
-
-	useEventListener(
-		() => (typeof document === 'undefined' ? undefined : document),
-		'click',
-		(event: MouseEvent) => {
-			if (!open.value || !menu.value || !button.value) return;
-			if (button.value.contains(event.target as Node)) return;
-			if (wasClickOutside(menu.value, event)) open.value = false;
-		},
-	);
-
-	function handleActiveDeviceChange(kind: MediaDeviceKind, deviceId: string | undefined): void {
-		if (deviceId === undefined) return;
-		open.value = false;
-		emit('activeDeviceChange', kind, deviceId);
-	}
-
-	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-button-menu']);
-	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
-</script>
-
 <template>
 	<button
 		ref="button"
@@ -99,7 +12,6 @@
 	>
 		<slot :open="open" />
 	</button>
-	<!-- Rendered only when enabled, so a disabled menu never asks for permissions. -->
 	<div
 		v-if="!disabled"
 		ref="menu"
@@ -108,7 +20,7 @@
 		:style="{ visibility: open ? 'visible' : 'hidden' }"
 	>
 		<MediaDeviceSelect
-			v-if="kind"
+			v-if="kind !== undefined"
 			:kind="kind"
 			:initial-selection="initialSelection"
 			:track="tracks?.[kind]"
@@ -136,3 +48,96 @@
 		</template>
 	</div>
 </template>
+
+<script setup lang="ts">
+	import { computeMenuPosition, wasClickOutside } from '@livekit/components-core';
+	import { useEventListener } from '@vueuse/core';
+	import type { LocalAudioTrack, LocalVideoTrack } from 'livekit-client';
+	import { ref, useTemplateRef, watch, watchEffect } from 'vue';
+
+	import MediaDeviceSelect from '@/components/controls/MediaDeviceSelect.vue';
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+
+	export interface MediaDeviceMenuProps extends LkStyleProps {
+		kind?: MediaDeviceKind;
+		initialSelection?: string;
+		tracks?: Partial<Record<MediaDeviceKind, LocalAudioTrack | LocalVideoTrack | undefined>>;
+		requestPermissions?: boolean;
+		disabled?: boolean;
+	}
+
+	const props = withDefaults(defineProps<MediaDeviceMenuProps>(), {
+		kind: undefined,
+		initialSelection: undefined,
+		tracks: undefined,
+		requestPermissions: false,
+		disabled: false,
+	});
+
+	const emits = defineEmits<{ activeDeviceChange: [kind: MediaDeviceKind, deviceId: string] }>();
+
+	const open = defineModel<boolean>('open', { default: false });
+
+	defineSlots<{
+		default?: (props: { open: boolean }) => unknown;
+	}>();
+
+	defineOptions({ inheritAttrs: false });
+
+	const button = useTemplateRef<HTMLButtonElement>('button');
+	const menu = useTemplateRef<HTMLDivElement>('menu');
+	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-button-menu']);
+	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
+
+	const needPermissions = ref<boolean>(props.requestPermissions);
+
+	function handleActiveDeviceChange(kind: MediaDeviceKind, deviceId: string | undefined): void {
+		if (deviceId === undefined) {
+			return;
+		}
+
+		open.value = false;
+		emits('activeDeviceChange', kind, deviceId);
+	}
+
+	useEventListener(
+		() => (typeof document === 'undefined' ? undefined : document),
+		'click',
+		(event: MouseEvent) => {
+			if (!open.value || menu.value === null || button.value === null) {
+				return;
+			}
+
+			if (event.target instanceof Node && button.value.contains(event.target)) {
+				return;
+			}
+
+			if (wasClickOutside(menu.value, event)) {
+				open.value = false;
+			}
+		},
+	);
+
+	watch(
+		open,
+		(isOpen) => {
+			if (isOpen) {
+				needPermissions.value = true;
+			}
+		},
+		{ immediate: true },
+	);
+
+	watchEffect((onCleanup) => {
+		if (!open.value || button.value === null || menu.value === null) {
+			return;
+		}
+
+		const target = menu.value;
+		const cleanup = computeMenuPosition(button.value, target, (x, y) => {
+			Object.assign(target.style, { left: `${x}px`, top: `${y}px` });
+		});
+
+		onCleanup(cleanup);
+	});
+</script>

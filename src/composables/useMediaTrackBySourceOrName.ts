@@ -1,52 +1,63 @@
 import {
 	getTrackByIdentifier,
 	isTrackReference,
+	log,
 	setupMediaTrack,
 	type TrackIdentifier,
 } from '@livekit/components-core';
 import { Track, type TrackPublication } from 'livekit-client';
 import {
 	computed,
+	ref,
+	shallowRef,
+	unref,
+	watch,
+	watchEffect,
 	type HTMLAttributes,
 	type MaybeRef,
 	type Ref,
-	ref,
-	shallowRef,
 	type ShallowRef,
-	unref,
-	watchEffect,
 } from 'vue';
 
-export type UseMediaTrackOptions = {
-	/** The element to attach the track to. Pass a template ref to attach it once mounted. */
-	element?: MaybeRef<HTMLMediaElement | null | undefined>;
-	props?: HTMLAttributes;
-};
-
-export enum TrackOrientation {
-	Landscape = 'landscape',
-	Portrait = 'portrait',
-	Unknown = 'unknown',
+export interface UseMediaTrackOptions {
+	readonly element?: MaybeRef<HTMLMediaElement | null | undefined>;
+	readonly props?: HTMLAttributes;
 }
 
-export type MediaTrackAttributes = {
-	'data-lk-local-participant': boolean;
-	'data-lk-source': Track.Source;
-	'data-lk-orientation': TrackOrientation;
-};
+export const TRACK_ORIENTATION = {
+	LANDSCAPE: 'landscape',
+	PORTRAIT: 'portrait',
+	UNKNOWN: 'unknown',
+} as const;
 
-export type UseMediaTrackBySourceOrName = {
-	publication: ShallowRef<TrackPublication | undefined>;
-	isMuted: Ref<boolean>;
-	isSubscribed: Ref<boolean>;
-	track: ShallowRef<Track | undefined>;
-	attributes: Ref<MediaTrackAttributes>;
-};
+export type TrackOrientation = (typeof TRACK_ORIENTATION)[keyof typeof TRACK_ORIENTATION];
 
-export type UseMediaTrackBySourceOrNameProps = {
-	observerOptions: TrackIdentifier;
-	options: UseMediaTrackOptions;
-};
+export interface MediaTrackAttributes {
+	readonly 'data-lk-local-participant': boolean;
+	readonly 'data-lk-source': Track.Source;
+	readonly 'data-lk-orientation': TrackOrientation;
+}
+
+export interface UseMediaTrackBySourceOrName {
+	readonly publication: ShallowRef<TrackPublication | undefined>;
+	readonly isMuted: Ref<boolean>;
+	readonly isSubscribed: Ref<boolean>;
+	readonly track: ShallowRef<Track | undefined>;
+	readonly attributes: Ref<MediaTrackAttributes>;
+}
+
+export interface UseMediaTrackBySourceOrNameProps {
+	readonly observerOptions: TrackIdentifier;
+	readonly options: UseMediaTrackOptions;
+}
+
+function detachTrack(track: Track, element: HTMLMediaElement): void {
+	try {
+		track.detach(element);
+	} catch (error) {
+		log.error('Error detaching track from element:', error);
+	}
+}
 
 export function useMediaTrackBySourceOrName(
 	props: UseMediaTrackBySourceOrNameProps,
@@ -57,61 +68,62 @@ export function useMediaTrackBySourceOrName(
 	const isMuted = ref<boolean>(publication.value?.isMuted ?? false);
 	const isSubscribed = ref<boolean>(publication.value?.isSubscribed ?? false);
 	const track = shallowRef<Track | undefined>(publication.value?.track);
-	const orientation = ref<TrackOrientation>(TrackOrientation.Landscape);
+	const orientation = ref<TrackOrientation>(TRACK_ORIENTATION.LANDSCAPE);
 	const previousElement = ref<HTMLMediaElement | null>(null);
 
-	const deps = computed<(string | false | undefined)[]>(() => [
-		props.observerOptions.participant.sid ?? props.observerOptions.participant.identity,
-		props.observerOptions.source,
-		isTrackReference(props.observerOptions) && props.observerOptions.publication.trackSid,
-	]);
+	const deps = computed<(string | undefined)[]>(() => {
+		const { participant, source } = props.observerOptions;
+		const trackSid = isTrackReference(props.observerOptions)
+			? props.observerOptions.publication.trackSid
+			: undefined;
 
-	const mediaTrack = computed<ReturnType<typeof setupMediaTrack>>(() =>
-		setupMediaTrack(props.observerOptions),
-	);
-
-	const attributes = computed<MediaTrackAttributes>(() => ({
-		'data-lk-local-participant': props.observerOptions.participant.isLocal,
-		'data-lk-source': publication.value?.source ?? Track.Source.Unknown,
-		'data-lk-orientation':
-			publication.value?.kind === 'video' ? orientation.value : TrackOrientation.Unknown,
-	}));
-
-	watchEffect((onCleanup) => {
-		// Force evaluation of dependencies to ensure reactivity
-		const _ = deps.value;
-
-		const trackObserver = mediaTrack.value.trackObserver;
-		if (!trackObserver) {
-			return;
-		}
-
-		const subscription = trackObserver.subscribe((pub) => {
-			publication.value = pub;
-			isMuted.value = pub?.isMuted ?? false;
-			isSubscribed.value = pub?.isSubscribed ?? false;
-			track.value = pub?.track;
-		});
-
-		onCleanup(() => subscription.unsubscribe());
+		return [participant.sid, participant.identity, source, trackSid];
 	});
+
+	const mediaTrack = computed<ReturnType<typeof setupMediaTrack>>(() => {
+		return setupMediaTrack(props.observerOptions);
+	});
+
+	const attributes = computed<MediaTrackAttributes>(() => {
+		return {
+			'data-lk-local-participant': props.observerOptions.participant.isLocal,
+			'data-lk-source': publication.value?.source ?? Track.Source.Unknown,
+			'data-lk-orientation':
+				publication.value?.kind === Track.Kind.Video
+					? orientation.value
+					: TRACK_ORIENTATION.UNKNOWN,
+		};
+	});
+
+	watch(
+		[deps, mediaTrack],
+		([, currentMediaTrack], _previous, onCleanup) => {
+			const subscription = currentMediaTrack.trackObserver.subscribe((pub) => {
+				publication.value = pub;
+				isMuted.value = pub?.isMuted ?? false;
+				isSubscribed.value = pub?.isSubscribed ?? false;
+				track.value = pub?.track;
+			});
+
+			onCleanup(() => {
+				subscription.unsubscribe();
+			});
+		},
+		{ immediate: true },
+	);
 
 	watchEffect((onCleanup) => {
 		const currentTrack = track.value;
 		const element = unref(props.options.element) ?? null;
 
-		if (currentTrack) {
-			if (previousElement.value) {
-				try {
-					currentTrack.detach(previousElement.value);
-				} catch (error) {
-					console.error('Error detaching track from previous element:', error);
-				}
+		if (currentTrack !== undefined) {
+			if (previousElement.value !== null) {
+				detachTrack(currentTrack, previousElement.value);
 			}
 
 			if (
-				element &&
-				!(props.observerOptions.participant.isLocal && currentTrack.kind === 'audio')
+				element !== null &&
+				!(props.observerOptions.participant.isLocal && currentTrack.kind === Track.Kind.Audio)
 			) {
 				currentTrack.attach(element);
 			}
@@ -120,31 +132,32 @@ export function useMediaTrackBySourceOrName(
 		previousElement.value = element;
 
 		onCleanup(() => {
-			if (previousElement.value && currentTrack) {
-				try {
-					currentTrack.detach(previousElement.value);
-				} catch (error) {
-					console.error('Error detaching track during cleanup:', error);
-				}
+			if (previousElement.value !== null && currentTrack !== undefined) {
+				detachTrack(currentTrack, previousElement.value);
 			}
 		});
 	});
 
 	watchEffect(() => {
-		const pub = publication.value;
-		if (pub?.dimensions?.width && pub?.dimensions?.height) {
-			orientation.value =
-				pub.dimensions.width > pub.dimensions.height
-					? TrackOrientation.Landscape
-					: TrackOrientation.Portrait;
+		const dimensions = publication.value?.dimensions;
+
+		if (dimensions === undefined || dimensions.width === 0 || dimensions.height === 0) {
+			return;
 		}
+
+		orientation.value =
+			dimensions.width > dimensions.height
+				? TRACK_ORIENTATION.LANDSCAPE
+				: TRACK_ORIENTATION.PORTRAIT;
 	});
 
-	return {
+	const result: UseMediaTrackBySourceOrName = {
 		publication,
 		isMuted,
 		isSubscribed,
 		track,
 		attributes,
 	};
+
+	return result;
 }

@@ -1,15 +1,18 @@
 import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import * as componentsCore from '@livekit/components-core';
-import { Participant, Track, TrackPublication } from 'livekit-client';
+import type { Participant, TrackPublication } from 'livekit-client';
+import { Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, shallowRef } from 'vue';
+import { effectScope, nextTick, shallowRef } from 'vue';
 
 import { useIsMuted } from '@/composables/useIsMuted';
 import * as participantContext from '@/context/participant.context';
 
-vi.mock('@livekit/components-core', () => ({
-	mutedObserver: vi.fn(),
-}));
+vi.mock('@livekit/components-core', async (importOriginal) => {
+	const actual = await importOriginal<typeof componentsCore>();
+
+	return { ...actual, mutedObserver: vi.fn() };
+});
 
 vi.mock('@/context/participant.context', () => ({
 	useEnsureParticipant: vi.fn(),
@@ -68,8 +71,7 @@ describe('useIsMuted', () => {
 			shallowRef(mockParticipant),
 		);
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		vi.mocked(componentsCore.mutedObserver).mockReturnValue(mockObservable as any);
+		vi.mocked(componentsCore.mutedObserver).mockReturnValue(mockObservable as never);
 	});
 
 	it('should initialize with muted state from TrackReference publication', () => {
@@ -131,7 +133,10 @@ describe('useIsMuted', () => {
 	});
 
 	it('should use participant from context if not provided in props (with Track.Source)', () => {
-		const contextParticipant = { ...mockParticipant, sid: 'context-p' } as Participant;
+		const contextParticipant = {
+			...(mockParticipant as object),
+			sid: 'context-p',
+		} as unknown as Participant;
 		vi.spyOn(participantContext, 'useEnsureParticipant').mockReturnValue(
 			shallowRef(contextParticipant),
 		);
@@ -148,8 +153,14 @@ describe('useIsMuted', () => {
 	});
 
 	it('should use participant from TrackReference if provided (ignoring context and prop participant)', () => {
-		const trackRefParticipant = { ...mockParticipant, sid: 'trackref-p' } as Participant;
-		const propParticipant = { ...mockParticipant, sid: 'prop-p' } as Participant;
+		const trackRefParticipant = {
+			...(mockParticipant as object),
+			sid: 'trackref-p',
+		} as unknown as Participant;
+		const propParticipant = {
+			...(mockParticipant as object),
+			sid: 'prop-p',
+		} as unknown as Participant;
 		const trackRef: TrackReference = {
 			participant: trackRefParticipant,
 			source: Track.Source.Camera,
@@ -186,7 +197,7 @@ describe('useIsMuted', () => {
 	});
 
 	it('should handle errors from the observable', async () => {
-		const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
 		const trackRef: TrackReference = {
 			participant: mockParticipant,
 			source: Track.Source.Camera,
@@ -200,9 +211,9 @@ describe('useIsMuted', () => {
 
 		await nextTick();
 
-		expect(consoleSpy).toHaveBeenCalledWith('Muted state observer error:', expect.any(Error));
+		expect(logSpy).toHaveBeenCalledWith('Muted state observer error:', expect.any(Error));
 
-		consoleSpy.mockRestore();
+		logSpy.mockRestore();
 	});
 
 	it('should unsubscribe from the observable on cleanup', () => {
@@ -211,12 +222,10 @@ describe('useIsMuted', () => {
 			source: Track.Source.Camera,
 			publication: mockPublication,
 		};
-		useIsMuted({ sourceOrTrackRef: trackRef });
+		const scope = effectScope();
 
-		const cleanup = vi.fn();
-		const onCleanup = (fn: () => void) => cleanup.mockImplementation(fn);
-		onCleanup(() => mockSubscribe.unsubscribe());
-		cleanup();
+		scope.run(() => useIsMuted({ sourceOrTrackRef: trackRef }));
+		scope.stop();
 
 		expect(mockSubscribe.unsubscribe).toHaveBeenCalled();
 	});

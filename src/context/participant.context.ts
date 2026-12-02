@@ -21,7 +21,7 @@ export function useMaybeParticipantContext(): ParticipantContext | undefined {
 export function useParticipantContext(): ParticipantContext {
 	const context = useMaybeParticipantContext();
 
-	if (!context) {
+	if (context === undefined) {
 		throw new NoContextDataProvidedError(
 			'Please call `useProvideParticipantContext` on the appropriate parent component',
 		);
@@ -31,7 +31,7 @@ export function useParticipantContext(): ParticipantContext {
 }
 
 export function useEnsureParticipant(participant?: Participant): ParticipantContext {
-	if (participant) {
+	if (participant !== undefined) {
 		return shallowRef(participant);
 	}
 

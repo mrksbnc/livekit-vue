@@ -4,16 +4,16 @@ import { computed, type ComputedRef } from 'vue';
 import { useLocalParticipant } from './useLocalParticipant';
 import { useRemoteParticipants } from './useRemoteParticipants';
 
-export type UseParticipantsProps = {
-	updateOnlyOn?: RoomEvent[];
-	room?: Room;
-};
+export interface UseParticipantsProps {
+	readonly updateOnlyOn?: RoomEvent[];
+	readonly room?: Room;
+}
 
 export type MixedParticipantArray = (RemoteParticipant | LocalParticipant)[];
 
-export type UseParticipants = {
-	participants: ComputedRef<MixedParticipantArray>;
-};
+export interface UseParticipants {
+	readonly participants: ComputedRef<MixedParticipantArray>;
+}
 
 export function useParticipants(props: UseParticipantsProps = {}): UseParticipants {
 	const { participants: remoteParticipants } = useRemoteParticipants({
@@ -26,18 +26,16 @@ export function useParticipants(props: UseParticipantsProps = {}): UseParticipan
 	});
 
 	const participants = computed<MixedParticipantArray>(() => {
-		const result: MixedParticipantArray = [];
-
-		if (localParticipant.value) {
-			result.push(localParticipant.value as LocalParticipant);
+		if (localParticipant.value === undefined) {
+			return [...remoteParticipants.value];
 		}
 
-		if (remoteParticipants.value?.length) {
-			result.push(...(remoteParticipants.value as RemoteParticipant[]));
-		}
-
-		return result;
+		return [localParticipant.value, ...remoteParticipants.value];
 	});
 
-	return { participants };
+	const result: UseParticipants = {
+		participants,
+	};
+
+	return result;
 }

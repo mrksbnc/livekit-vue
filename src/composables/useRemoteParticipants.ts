@@ -1,46 +1,45 @@
-import { connectedParticipantsObserver } from '@livekit/components-core';
-import type { Participant, Room, RoomEvent } from 'livekit-client';
+import { connectedParticipantsObserver, log } from '@livekit/components-core';
+import type { RemoteParticipant, Room, RoomEvent } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseRemoteParticipantsProps = {
-	updateOnlyOn?: RoomEvent[];
-	room?: Room;
-};
+export interface UseRemoteParticipantsProps {
+	readonly updateOnlyOn?: RoomEvent[];
+	readonly room?: Room;
+}
 
-export type UseRemoteParticipants = {
-	participants: ShallowRef<Participant[]>;
-};
+export interface UseRemoteParticipants {
+	readonly participants: ShallowRef<RemoteParticipant[]>;
+}
 
 export function useRemoteParticipants(
 	props: UseRemoteParticipantsProps = {},
 ): UseRemoteParticipants {
 	const room = useEnsureRoomContext(props.room);
-	const participants = shallowRef<Participant[]>([]);
+	const participants = shallowRef<RemoteParticipant[]>([]);
 
 	watchEffect((onCleanup) => {
-		if (!room.value) {
-			participants.value = [];
-			return;
-		}
-
-		const observable = connectedParticipantsObserver(room.value, {
+		const subscription = connectedParticipantsObserver(room.value, {
 			additionalRoomEvents: props.updateOnlyOn,
-		});
-
-		const subscription = observable.subscribe({
+		}).subscribe({
 			next: (participantList) => {
 				participants.value = participantList;
 			},
-			error: (err) => {
-				console.error('Error in remote participants observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in remote participants observer:', error);
 				participants.value = [];
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	return { participants };
+	const result: UseRemoteParticipants = {
+		participants,
+	};
+
+	return result;
 }

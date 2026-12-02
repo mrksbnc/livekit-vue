@@ -1,14 +1,16 @@
 import * as componentsCore from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, shallowRef } from 'vue';
+import { effectScope, nextTick, shallowRef } from 'vue';
 
 import { useIsSpeaking } from '@/composables/useIsSpeaking';
 import * as participantContext from '@/context/participant.context';
 
-vi.mock('@livekit/components-core', () => ({
-	createIsSpeakingObserver: vi.fn(),
-}));
+vi.mock('@livekit/components-core', async (importOriginal) => {
+	const actual = await importOriginal<typeof componentsCore>();
+
+	return { ...actual, createIsSpeakingObserver: vi.fn() };
+});
 
 vi.mock('@/context/participant.context', () => ({
 	useEnsureParticipant: vi.fn(),
@@ -55,8 +57,7 @@ describe('useIsSpeaking', () => {
 			shallowRef(mockParticipant),
 		);
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		vi.mocked(componentsCore.createIsSpeakingObserver).mockReturnValue(mockObservable as any);
+		vi.mocked(componentsCore.createIsSpeakingObserver).mockReturnValue(mockObservable as never);
 	});
 
 	it('should initialize with participant.isSpeaking value', () => {
@@ -72,7 +73,10 @@ describe('useIsSpeaking', () => {
 	});
 
 	it('should create speaking observer with the ensured participant', () => {
-		const ensuredParticipant = { ...mockParticipant, sid: 'ensured-p' } as Participant;
+		const ensuredParticipant = {
+			...(mockParticipant as object),
+			sid: 'ensured-p',
+		} as unknown as Participant;
 		vi.spyOn(participantContext, 'useEnsureParticipant').mockReturnValue(
 			shallowRef(ensuredParticipant),
 		);
@@ -102,7 +106,7 @@ describe('useIsSpeaking', () => {
 	});
 
 	it('should handle errors from the observable', async () => {
-		const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
 		useIsSpeaking({ participant: mockParticipant });
 
 		if (mockObserverCallbacks.error) {
@@ -110,18 +114,16 @@ describe('useIsSpeaking', () => {
 		}
 		await nextTick();
 
-		expect(consoleSpy).toHaveBeenCalledWith('Speaking state observer error:', expect.any(Error));
+		expect(logSpy).toHaveBeenCalledWith('Speaking state observer error:', expect.any(Error));
 
-		consoleSpy.mockRestore();
+		logSpy.mockRestore();
 	});
 
 	it('should unsubscribe from the observable on cleanup', () => {
-		useIsSpeaking({ participant: mockParticipant });
+		const scope = effectScope();
 
-		const cleanup = vi.fn();
-		const onCleanup = (fn: () => void) => cleanup.mockImplementation(fn);
-		onCleanup(() => mockSubscribe.unsubscribe());
-		cleanup();
+		scope.run(() => useIsSpeaking({ participant: mockParticipant }));
+		scope.stop();
 
 		expect(mockSubscribe.unsubscribe).toHaveBeenCalled();
 	});

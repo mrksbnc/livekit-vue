@@ -1,37 +1,38 @@
-import { observeParticipantMedia, type ParticipantMedia } from '@livekit/components-core';
-import { LocalParticipant, TrackPublication, type Room } from 'livekit-client';
+import { log, observeParticipantMedia, type ParticipantMedia } from '@livekit/components-core';
+import type { LocalParticipant, Room, TrackPublication } from 'livekit-client';
 import { ref, shallowRef, watchEffect, type Ref, type ShallowRef } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
-export type UseLocalParticipantProps = {
-	room?: Room;
-};
+export interface UseLocalParticipantProps {
+	readonly room?: Room;
+}
 
-export type UseLocalParticipant = {
-	isMicrophoneEnabled: Ref<boolean>;
-	isScreenShareEnabled: Ref<boolean>;
-	isCameraEnabled: Ref<boolean>;
-	microphoneTrack: ShallowRef<TrackPublication | undefined>;
-	cameraTrack: ShallowRef<TrackPublication | undefined>;
-	lastMicrophoneError: Ref<Error | undefined>;
-	lastCameraError: Ref<Error | undefined>;
-	localParticipant: ShallowRef<LocalParticipant | undefined>;
-};
+export interface UseLocalParticipant {
+	readonly isMicrophoneEnabled: Ref<boolean>;
+	readonly isScreenShareEnabled: Ref<boolean>;
+	readonly isCameraEnabled: Ref<boolean>;
+	readonly microphoneTrack: ShallowRef<TrackPublication | undefined>;
+	readonly cameraTrack: ShallowRef<TrackPublication | undefined>;
+	readonly lastMicrophoneError: Ref<Error | undefined>;
+	readonly lastCameraError: Ref<Error | undefined>;
+	readonly localParticipant: ShallowRef<LocalParticipant | undefined>;
+}
 
 export function useLocalParticipant(props: UseLocalParticipantProps = {}): UseLocalParticipant {
 	const room = useEnsureRoomContext(props.room);
+	const initialParticipant = room.value.localParticipant;
 
-	const localParticipant = shallowRef<LocalParticipant | undefined>(room.value?.localParticipant);
-	const isMicrophoneEnabled = ref<boolean>(localParticipant.value?.isMicrophoneEnabled ?? false);
-	const isCameraEnabled = ref<boolean>(localParticipant.value?.isCameraEnabled ?? false);
-	const isScreenShareEnabled = ref<boolean>(localParticipant.value?.isScreenShareEnabled ?? false);
-	const lastMicrophoneError = ref<Error | undefined>(localParticipant.value?.lastMicrophoneError);
-	const lastCameraError = ref<Error | undefined>(localParticipant.value?.lastCameraError);
+	const localParticipant = shallowRef<LocalParticipant | undefined>(initialParticipant);
+	const isMicrophoneEnabled = ref<boolean>(initialParticipant.isMicrophoneEnabled);
+	const isCameraEnabled = ref<boolean>(initialParticipant.isCameraEnabled);
+	const isScreenShareEnabled = ref<boolean>(initialParticipant.isScreenShareEnabled);
+	const lastMicrophoneError = ref<Error | undefined>(initialParticipant.lastMicrophoneError);
+	const lastCameraError = ref<Error | undefined>(initialParticipant.lastCameraError);
 	const microphoneTrack = shallowRef<TrackPublication | undefined>(undefined);
 	const cameraTrack = shallowRef<TrackPublication | undefined>(undefined);
 
-	const handleUpdate = (media: ParticipantMedia<LocalParticipant>): void => {
+	function handleUpdate(media: ParticipantMedia<LocalParticipant>): void {
 		isCameraEnabled.value = media.isCameraEnabled;
 		isMicrophoneEnabled.value = media.isMicrophoneEnabled;
 		isScreenShareEnabled.value = media.isScreenShareEnabled;
@@ -40,25 +41,24 @@ export function useLocalParticipant(props: UseLocalParticipantProps = {}): UseLo
 		lastMicrophoneError.value = media.participant.lastMicrophoneError;
 		lastCameraError.value = media.participant.lastCameraError;
 		localParticipant.value = media.participant;
-	};
+	}
 
 	watchEffect((onCleanup) => {
-		if (!room.value?.localParticipant) {
-			return;
-		}
-
 		const mediaObservable = observeParticipantMedia(room.value.localParticipant);
+
 		const subscription = mediaObservable.subscribe({
 			next: handleUpdate,
-			error: (err) => {
-				console.error('Error in participant media observable:', err);
+			error: (err: unknown) => {
+				log.error('Error in participant media observable:', err);
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	return {
+	const result: UseLocalParticipant = {
 		isMicrophoneEnabled,
 		isScreenShareEnabled,
 		isCameraEnabled,
@@ -68,4 +68,6 @@ export function useLocalParticipant(props: UseLocalParticipantProps = {}): UseLo
 		lastCameraError,
 		localParticipant,
 	};
+
+	return result;
 }

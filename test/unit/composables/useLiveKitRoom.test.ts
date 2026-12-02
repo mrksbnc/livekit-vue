@@ -6,9 +6,9 @@ import {
 	type RoomOptions,
 } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, reactive, ref, shallowRef } from 'vue';
+import { nextTick, reactive, shallowRef } from 'vue';
 
-import { ConnectionState, useLiveKitRoom } from '@/composables/useLiveKitRoom';
+import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
 import * as roomContext from '@/context/room.context';
 
 vi.mock('livekit-client', async () => {
@@ -35,7 +35,7 @@ describe('useLiveKitRoom', () => {
 			setCameraEnabled: vi.fn().mockResolvedValue(undefined),
 			setScreenShareEnabled: vi.fn().mockResolvedValue(undefined),
 		},
-		state: ConnectionState.Disconnected,
+		state: ROOM_CONNECTION_STATE.DISCONNECTED,
 	};
 
 	let signalConnectedHandler: () => void;
@@ -46,25 +46,29 @@ describe('useLiveKitRoom', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockRoom.state = ConnectionState.Disconnected;
+		mockRoom.state = ROOM_CONNECTION_STATE.DISCONNECTED;
 		(Room as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
 			return mockRoom;
 		});
 		mockRoom.disconnect.mockImplementation(() => Promise.resolve(undefined));
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		mockRoom.on.mockImplementation((event: RoomEvent, handler: (...args: any[]) => void) => {
-			if (event === RoomEvent.SignalConnected) signalConnectedHandler = handler;
-			else if (event === RoomEvent.Connected) connectedHandler = handler;
-			else if (event === RoomEvent.Disconnected) disconnectedHandler = handler;
-			else if (event === RoomEvent.MediaDevicesError) mediaDevicesErrorHandler = handler;
-			else if (event === RoomEvent.EncryptionError) encryptionErrorHandler = handler;
+		mockRoom.on.mockImplementation((event: RoomEvent, handler: (...args: unknown[]) => void) => {
+			if (event === RoomEvent.SignalConnected) {
+				signalConnectedHandler = handler;
+			} else if (event === RoomEvent.Connected) {
+				connectedHandler = handler;
+			} else if (event === RoomEvent.Disconnected) {
+				disconnectedHandler = handler;
+			} else if (event === RoomEvent.MediaDevicesError) {
+				mediaDevicesErrorHandler = handler;
+			} else if (event === RoomEvent.EncryptionError) {
+				encryptionErrorHandler = handler;
+			}
 			return mockRoom;
 		});
 
 		vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			shallowRef<Room | undefined>(undefined) as any,
+			shallowRef<Room | undefined>(undefined) as never,
 		);
 	});
 
@@ -91,9 +95,7 @@ describe('useLiveKitRoom', () => {
 
 	it('should use room from context if available and no room is passed', async () => {
 		const contextRoom = mockRoom as unknown as Room;
-		// Use 'as any' to bypass strict type checking for the mock
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(shallowRef(contextRoom) as any);
+		vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(shallowRef(contextRoom) as never);
 
 		useLiveKitRoom({
 			token: 'mock-token',
@@ -141,7 +143,7 @@ describe('useLiveKitRoom', () => {
 
 		connectedHandler();
 
-		expect(connectionState.value).toBe(ConnectionState.Connected);
+		expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
 	});
 
 	it('should set the connection state to Disconnected when disconnected', async () => {
@@ -156,7 +158,7 @@ describe('useLiveKitRoom', () => {
 
 		disconnectedHandler();
 
-		expect(connectionState.value).toBe(ConnectionState.Disconnected);
+		expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
 	});
 
 	it('should set audio, video, and screen when SignalConnected', async () => {
@@ -225,7 +227,7 @@ describe('useLiveKitRoom', () => {
 
 		await nextTick();
 
-		expect(connectionState.value).toBe(ConnectionState.Failed);
+		expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
 		expect(onErrorMock).toHaveBeenCalledWith(expect.any(Error));
 	});
 
@@ -251,20 +253,18 @@ describe('useLiveKitRoom', () => {
 	});
 
 	it('should disconnect when connect changes to false', async () => {
-		const connectRef = ref(true);
-
-		useLiveKitRoom({
+		const props = reactive({
 			token: 'mock-token',
 			serverUrl: 'wss://mock-server',
-			connect: connectRef.value,
+			connect: true,
 		});
 
+		useLiveKitRoom(props);
 		await nextTick();
 
-		connectRef.value = false;
-		// We need to re-trigger the composable or its effect somehow if we want to test reactivity
-		// In a real component test, prop updates would trigger this.
-		mockRoom.disconnect();
+		expect(mockRoom.disconnect).not.toHaveBeenCalled();
+
+		props.connect = false;
 		await nextTick();
 
 		expect(mockRoom.disconnect).toHaveBeenCalled();
@@ -276,7 +276,7 @@ describe('useLiveKitRoom', () => {
 			token: 'mock-token',
 			serverUrl: 'wss://mock-server',
 			connect: true,
-			connectOptions: connectOptions,
+			connectOptions,
 		});
 
 		await nextTick();

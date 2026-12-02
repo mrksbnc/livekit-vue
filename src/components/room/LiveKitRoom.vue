@@ -1,3 +1,17 @@
+<template>
+	<div
+		v-bind="styleAttrs"
+		:data-lk-connection-state="connectionState"
+	>
+		<RoomContextProvider
+			v-if="room !== undefined"
+			:room="room"
+		>
+			<slot :room="room" />
+		</RoomContextProvider>
+	</div>
+</template>
+
 <script setup lang="ts">
 	import type {
 		AudioCaptureOptions,
@@ -14,27 +28,18 @@
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useLiveKitRoom } from '@/composables/useLiveKitRoom';
 
-	export type LiveKitRoomComponentProps = LkStyleProps & {
-		/** The URL of the LiveKit server, such as `wss://<project>.livekit.cloud`. */
+	export interface LiveKitRoomComponentProps extends LkStyleProps {
 		serverUrl?: string;
-		/** The access token of the participant. The room connects once both this and `serverUrl` are set. */
 		token?: string;
-		/** Publishes the microphone once connected. */
 		audio?: AudioCaptureOptions | boolean;
-		/** Publishes the camera once connected. */
 		video?: VideoCaptureOptions | boolean;
-		/** Publishes a screen share once connected. */
 		screen?: ScreenShareCaptureOptions | boolean;
-		/** Connects while true, and disconnects when it turns false. */
 		connect?: boolean;
-		/** Options for a room this component creates. Without effect when `room` is set. */
 		options?: RoomOptions;
 		connectOptions?: RoomConnectOptions;
-		/** A room to use instead of creating one. */
 		room?: Room;
-		/** Fills the room with this many simulated participants, for development. */
 		simulateParticipants?: number;
-	};
+	}
 
 	const props = withDefaults(defineProps<LiveKitRoomComponentProps>(), {
 		audio: false,
@@ -43,7 +48,7 @@
 		connect: true,
 	});
 
-	const emit = defineEmits<{
+	const emits = defineEmits<{
 		connected: [];
 		disconnected: [reason?: DisconnectReason];
 		error: [error: Error];
@@ -84,26 +89,12 @@
 		get simulateParticipants() {
 			return props.simulateParticipants;
 		},
-		onConnected: () => emit('connected'),
-		onDisconnected: (reason) => emit('disconnected', reason),
-		onError: (error) => emit('error', error),
-		onMediaDeviceFailure: (failure) => emit('mediaDeviceFailure', failure),
-		onEncryptionError: (error) => emit('encryptionError', error),
+		onConnected: () => emits('connected'),
+		onDisconnected: (reason) => emits('disconnected', reason),
+		onError: (error) => emits('error', error),
+		onMediaDeviceFailure: (failure) => emits('mediaDeviceFailure', failure),
+		onEncryptionError: (error) => emits('encryptionError', error),
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-root', 'lk-room-container']);
 </script>
-
-<template>
-	<div
-		v-bind="styleAttrs"
-		:data-lk-connection-state="connectionState"
-	>
-		<RoomContextProvider
-			v-if="room"
-			:room="room"
-		>
-			<slot :room="room" />
-		</RoomContextProvider>
-	</div>
-</template>

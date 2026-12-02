@@ -1,3 +1,17 @@
+<template>
+	<LayoutContextProvider @widget-change="(state) => (widgetState = state)">
+		<div v-bind="styleAttrs">
+			<div class="lk-audio-conference-stage">
+				<TrackLoop :tracks="audioTracks">
+					<ParticipantAudioTile />
+				</TrackLoop>
+			</div>
+			<ControlBar :controls="{ microphone: true, screenShare: false, camera: false, chat: true }" />
+			<Chat v-if="widgetState.showChat" />
+		</div>
+	</LayoutContextProvider>
+</template>
+
 <script setup lang="ts">
 	import type { WidgetState } from '@livekit/components-core';
 	import { Track } from 'livekit-client';
@@ -16,23 +30,8 @@
 
 	const props = defineProps<AudioConferenceProps>();
 
-	const widgetState = ref<WidgetState>({ showChat: false, unreadMessages: 0 });
-
 	const { trackReferences: audioTracks } = useTracks([Track.Source.Microphone]);
-
 	const styleAttrs = useStyleAttrs(props, () => ['lk-audio-conference']);
-</script>
 
-<template>
-	<LayoutContextProvider @widget-change="(state) => (widgetState = state)">
-		<div v-bind="styleAttrs">
-			<div class="lk-audio-conference-stage">
-				<TrackLoop :tracks="audioTracks">
-					<ParticipantAudioTile />
-				</TrackLoop>
-			</div>
-			<ControlBar :controls="{ microphone: true, screenShare: false, camera: false, chat: true }" />
-			<Chat v-if="widgetState.showChat" />
-		</div>
-	</LayoutContextProvider>
-</template>
+	const widgetState = ref<WidgetState>({ showChat: false, unreadMessages: 0 });
+</script>

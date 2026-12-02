@@ -1,49 +1,67 @@
-import type { SetMediaDeviceOptions } from '@livekit/components-core';
-import { createMediaDeviceObserver, setupDeviceSelector } from '@livekit/components-core';
+import {
+	createMediaDeviceObserver,
+	log,
+	setupDeviceSelector,
+	type SetMediaDeviceOptions,
+} from '@livekit/components-core';
+import { useEventListener } from '@vueuse/core';
 import { Room, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
 
 import { useMaybeRoomContext } from '@/context';
 
-export type UseMediaDeviceSelectProps = {
-	kind: MediaDeviceKind;
-	room?: Room;
-	track?: LocalAudioTrack | LocalVideoTrack;
-	/**
-	 * this will call getUserMedia if the permissions are not yet given to enumerate the devices with device labels.
-	 * in some browsers multiple calls to getUserMedia result in multiple permission prompts.
-	 * It's generally advised only flip this to true, once a (preview) track has been acquired successfully with the
-	 * appropriate permissions.
-	 *
-	 * @see {@link MediaDeviceMenu}
-	 * @see {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/enumerateDevices | MDN enumerateDevices}
-	 */
-	requestPermissions?: boolean;
-	onError?: (e: Error) => void;
-};
+export interface UseMediaDeviceSelectProps {
+	readonly kind: MediaDeviceKind;
+	readonly room?: Room;
+	readonly track?: LocalAudioTrack | LocalVideoTrack;
+	readonly requestPermissions?: boolean;
+	readonly onError?: (e: Error) => void;
+}
 
-export type UseMediaDeviceSelect = {
-	devices: Ref<MediaDeviceInfo[]>;
-	activeDeviceId: Ref<string | undefined>;
-	/** Switches the device. Rejects when the device cannot be used. */
-	setActiveMediaDevice: (deviceId: string, options?: SetMediaDeviceOptions) => Promise<void>;
-};
+export interface UseMediaDeviceSelect {
+	readonly devices: Ref<MediaDeviceInfo[]>;
+	readonly activeDeviceId: Ref<string | undefined>;
+	readonly setActiveMediaDevice: (
+		deviceId: string,
+		options?: SetMediaDeviceOptions,
+	) => Promise<void>;
+}
+
+function getMediaDevices(): MediaDevices | undefined {
+	return typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
+}
 
 export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMediaDeviceSelect {
-	// Read `props` lazily, so a reactive props object or getters keep the list in step.
 	const { kind } = props;
-	const onError = (error: Error): void => props.onError?.(error);
 	const roomContext = useMaybeRoomContext();
 
 	const devices = shallowRef<MediaDeviceInfo[]>([]);
 
-	const room = computed<Room>(() => props.room ?? roomContext?.value ?? new Room());
+	const room = computed<Room>(() => {
+		return props.room ?? roomContext?.value ?? new Room();
+	});
 
-	const activeDeviceId = ref<string | undefined>(room.value?.getActiveDevice(kind) ?? 'default');
+	const activeDeviceId = ref<string | undefined>(room.value.getActiveDevice(kind) ?? 'default');
 
-	const deviceSelector = computed<ReturnType<typeof setupDeviceSelector>>(() =>
-		setupDeviceSelector(kind, room.value, props.track),
-	);
+	const deviceSelector = computed<ReturnType<typeof setupDeviceSelector>>(() => {
+		return setupDeviceSelector(kind, room.value, props.track);
+	});
+
+	function onError(error: Error): void {
+		props.onError?.(error);
+	}
+
+	function refreshDevices(): void {
+		const mediaDevices = getMediaDevices();
+
+		if (mediaDevices === undefined) {
+			return;
+		}
+
+		mediaDevices.enumerateDevices().catch((error: unknown) => {
+			onError(error instanceof Error ? error : new Error(String(error)));
+		});
+	}
 
 	async function setActiveMediaDevice(
 		deviceId: string,
@@ -53,60 +71,48 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
 	}
 
 	watchEffect((onCleanup) => {
-		const observer = createMediaDeviceObserver(kind, onError, props.requestPermissions);
-
-		if (!observer) {
-			return;
-		}
-
-		const subscription = observer.subscribe({
+		const subscription = createMediaDeviceObserver(
+			kind,
+			onError,
+			props.requestPermissions,
+		).subscribe({
 			next: (deviceList: MediaDeviceInfo[]) => {
 				devices.value = deviceList;
 			},
-			error: (err) => {
-				console.error('Error in media device observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in media device observer:', error);
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
 	watchEffect((onCleanup) => {
-		const observable = deviceSelector.value.activeDeviceObservable;
-		if (!observable) {
-			return;
-		}
-
-		const subscription = observable.subscribe({
+		const subscription = deviceSelector.value.activeDeviceObservable.subscribe({
 			next: (deviceId) => {
-				if (deviceId) {
+				if (deviceId !== '') {
 					activeDeviceId.value = deviceId;
 				}
 			},
-			error: (err) => {
-				console.error('Error in media device observer:', err);
+			error: (error: unknown) => {
+				log.error('Error in media device observer:', error);
 			},
 		});
 
-		onCleanup(() => subscription.unsubscribe());
+		onCleanup(() => {
+			subscription.unsubscribe();
+		});
 	});
 
-	watchEffect((onCleanup) => {
-		// Absent outside secure contexts and during SSR.
-		if (typeof navigator === 'undefined' || !navigator.mediaDevices) return;
-		const refreshDevices = () => {
-			navigator.mediaDevices
-				.enumerateDevices()
-				.catch((e) => onError?.(e instanceof Error ? e : new Error(String(e))));
-		};
+	useEventListener(getMediaDevices(), 'devicechange', refreshDevices);
 
-		navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
-		onCleanup(() => navigator.mediaDevices.removeEventListener('devicechange', refreshDevices));
-	});
-
-	return {
+	const result: UseMediaDeviceSelect = {
 		devices,
 		activeDeviceId,
 		setActiveMediaDevice,
 	};
+
+	return result;
 }

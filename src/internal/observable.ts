@@ -2,7 +2,7 @@ import type { Observable } from 'rxjs';
 import {
 	getCurrentScope,
 	onScopeDispose,
-	readonly,
+	shallowReadonly,
 	shallowRef,
 	toValue,
 	watch,
@@ -12,28 +12,15 @@ import {
 
 import { isBrowser } from './refs';
 
-/**
- * Bridges an RxJS observable into a shallow ref.
- *
- * It subscribes to the observable that `source` resolves to, and subscribes again when `source`
- * resolves to another observable. The subscription ends when that happens, and when the effect
- * scope of the caller is disposed. Pass a getter, such as `() => mutedObserver(trackRef.value)`,
- * so a new observable is created only when its inputs change.
- *
- * @param source - The observable, or a ref or getter that resolves to it.
- * @param startWith - The value until the observable emits, and during server-side rendering.
- * @param resetWhenObservableChanges - Whether to return to `startWith` when `source` changes.
- * @internal
- */
 export function useObservableState<T>(
 	source: MaybeRefOrGetter<Observable<T> | undefined>,
 	startWith: T,
 	resetWhenObservableChanges = true,
 ): Readonly<ShallowRef<T>> {
-	const state = shallowRef<T>(startWith) as ShallowRef<T>;
+	const state = shallowRef<T>(startWith);
 
 	if (!isBrowser()) {
-		return readonly(state) as Readonly<ShallowRef<T>>;
+		return shallowReadonly(state);
 	}
 
 	const stop = watch(
@@ -43,7 +30,7 @@ export function useObservableState<T>(
 				state.value = startWith;
 			}
 
-			if (!observable) {
+			if (observable === undefined) {
 				return;
 			}
 
@@ -51,14 +38,16 @@ export function useObservableState<T>(
 				state.value = value;
 			});
 
-			onCleanup(() => subscription.unsubscribe());
+			onCleanup(() => {
+				subscription.unsubscribe();
+			});
 		},
 		{ immediate: true },
 	);
 
-	if (getCurrentScope()) {
+	if (getCurrentScope() !== undefined) {
 		onScopeDispose(stop);
 	}
 
-	return readonly(state) as Readonly<ShallowRef<T>>;
+	return shallowReadonly(state);
 }

@@ -1,7 +1,3 @@
-// Layouts: the grid, the focus layout and the carousel.
-//
-// `--lk-grid-gap` sets the space between tiles in every layout. It defaults to `--lk-gap`.
-
 :where(.lk-grid-layout) {
 	--lk-col-count: 1;
 	--lk-row-count: 1;

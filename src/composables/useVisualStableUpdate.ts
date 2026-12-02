@@ -1,4 +1,4 @@
-import { updatePages, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import { log, updatePages, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import {
 	computed,
 	ref,
@@ -10,19 +10,19 @@ import {
 	type ShallowRef,
 } from 'vue';
 
-export type UseVisualStableUpdateProps = {
-	trackReferences: TrackReferenceOrPlaceholder[] | MaybeRef<TrackReferenceOrPlaceholder[]>;
-	maxItemsOnPage: number;
-	customSortFunction?: (
+export interface UseVisualStableUpdateProps {
+	readonly trackReferences: TrackReferenceOrPlaceholder[] | MaybeRef<TrackReferenceOrPlaceholder[]>;
+	readonly maxItemsOnPage: number;
+	readonly customSortFunction?: (
 		trackReferences: TrackReferenceOrPlaceholder[],
 	) => TrackReferenceOrPlaceholder[];
-};
+}
 
-export type UseVisualStableUpdate = {
-	isLayoutChanged: ComputedRef<boolean>;
-	sortedTrackReferences: ComputedRef<TrackReferenceOrPlaceholder[]>;
-	updatedTrackReferences: ShallowRef<TrackReferenceOrPlaceholder[]>;
-};
+export interface UseVisualStableUpdate {
+	readonly isLayoutChanged: ComputedRef<boolean>;
+	readonly sortedTrackReferences: ComputedRef<TrackReferenceOrPlaceholder[]>;
+	readonly updatedTrackReferences: ShallowRef<TrackReferenceOrPlaceholder[]>;
+}
 
 export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVisualStableUpdate {
 	const lastMaxItemsOnPage = ref<number>(-1);
@@ -37,9 +37,9 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 	});
 
 	const sortedTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() => {
-		return props.customSortFunction
-			? props.customSortFunction(trackReferences.value)
-			: trackReferences.value;
+		return props.customSortFunction === undefined
+			? trackReferences.value
+			: props.customSortFunction(trackReferences.value);
 	});
 
 	const updatedTrackReferences = shallowRef<TrackReferenceOrPlaceholder[]>([
@@ -55,7 +55,7 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 					props.maxItemsOnPage,
 				);
 			} catch (error) {
-				console.error('Error while running updatePages(): ', error);
+				log.error('Error while running updatePages(): ', error);
 			}
 		}
 
@@ -64,6 +64,7 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 		} else {
 			lastTrackRefs.value = updatedTrackReferences.value;
 		}
+
 		lastMaxItemsOnPage.value = props.maxItemsOnPage;
 	}
 
@@ -77,9 +78,11 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 		updateTrackReferences();
 	});
 
-	return {
+	const result: UseVisualStableUpdate = {
 		isLayoutChanged,
 		sortedTrackReferences,
 		updatedTrackReferences,
 	};
+
+	return result;
 }

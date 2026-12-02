@@ -2,26 +2,28 @@ import type { PinState, TrackReferenceOrPlaceholder } from '@livekit/components-
 import { createInjectionState } from '@vueuse/core';
 import { shallowRef, type ShallowRef } from 'vue';
 
-export type PinContextAction =
-	| {
-			msg: 'set_pin';
-			trackReference: TrackReferenceOrPlaceholder;
-	  }
-	| { msg: 'clear_pin' };
-
-export interface PinContext {
-	state: ShallowRef<PinState>;
-	dispatch: (action: PinContextAction) => void;
+export interface SetPinAction {
+	readonly msg: 'set_pin';
+	readonly trackReference: TrackReferenceOrPlaceholder;
 }
 
-export function pinReducer(state: PinState, action: PinContextAction): PinState {
+export interface ClearPinAction {
+	readonly msg: 'clear_pin';
+}
+
+export type PinContextAction = SetPinAction | ClearPinAction;
+
+export interface PinContext {
+	readonly state: ShallowRef<PinState>;
+	readonly dispatch: (action: PinContextAction) => void;
+}
+
+export function pinReducer(_state: PinState, action: PinContextAction): PinState {
 	if (action.msg === 'set_pin') {
 		return [action.trackReference];
-	} else if (action.msg === 'clear_pin') {
-		return [];
-	} else {
-		return [...state];
 	}
+
+	return [];
 }
 
 export function createPinContext(initialValue?: PinState): PinContext {
@@ -31,10 +33,12 @@ export function createPinContext(initialValue?: PinState): PinContext {
 		state.value = pinReducer(state.value, action);
 	}
 
-	return {
+	const context: PinContext = {
 		state,
 		dispatch,
 	};
+
+	return context;
 }
 
 const [useProvidePinContext, usePinContextRaw] = createInjectionState(createPinContext);
@@ -43,11 +47,13 @@ export { usePinContextRaw, useProvidePinContext };
 
 export function usePinContext(): PinContext {
 	const context = usePinContextRaw();
-	if (!context) {
+
+	if (context === undefined) {
 		throw new Error(
 			'Pin context not found. Make sure you have a PinContextProvider in your component tree.',
 		);
 	}
+
 	return context;
 }
 
@@ -56,7 +62,7 @@ export function useMaybePinContext(): PinContext | undefined {
 }
 
 export function useEnsurePinContext(pinContext?: PinContext): PinContext {
-	if (pinContext) {
+	if (pinContext !== undefined) {
 		return pinContext;
 	}
 
