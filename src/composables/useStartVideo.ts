@@ -12,8 +12,8 @@ export type UseStartVideo = {
   onClick: () => Promise<void>;
 };
 
-export function useStartVideo({ room }: UseStartVideoProps): UseStartVideo {
-  const roomEnsured = useEnsureRoomContext(room);
+export function useStartVideo(props: UseStartVideoProps = {}): UseStartVideo {
+  const roomEnsured = useEnsureRoomContext(props.room);
 
   const canPlayVideo = ref<boolean>(roomEnsured.value?.canPlaybackVideo ?? false);
 

@@ -12,8 +12,8 @@ export type UseStartAudio = {
   onClick: () => Promise<void>;
 };
 
-export function useStartAudio(room?: Room): UseStartAudio {
-  const roomEnsured = useEnsureRoomContext(room);
+export function useStartAudio(props: UseStartAudioProps = {}): UseStartAudio {
+  const roomEnsured = useEnsureRoomContext(props.room);
   const canPlayAudio = ref<boolean>(roomEnsured.value?.canPlaybackAudio ?? false);
   const setupStartAudioResult = computed(() => setupStartAudio());
 
