@@ -17,6 +17,37 @@ The app has three steps:
 The sidebar lists the last five rooms you joined. To invite someone, select **Copy link** in the
 top bar and send them the link.
 
+If the pre-join page says that the browser blocked the camera or the microphone, the browser's
+prompt was closed or refused. Chrome calls this "Permission dismissed" or "Permission denied".
+Select the site settings icon next to the address bar, allow the camera and the microphone, and
+reload the page.
+
+## Test with many people
+
+Select **Add 4 test people** in the top bar of a call. Each click connects four more participants
+from your tab, up to 28, and **Remove** disconnects them. Each one takes a token from `/api/token`
+like any participant, and two of every three send a video drawn on a canvas, so the grid shows
+video and avatars. They subscribe to nothing, so they cost little bandwidth. The grid fits 25 tiles
+on a wide screen: with 28 test people, or with the chat open, it makes pages. The test people leave
+when you leave the call.
+
+## Connect an outside chat
+
+The **Team chat** page stands in for a chat outside the call, such as a Slack channel. Select
+**Team chat** in the top bar of a call to open it in a new tab. Its messages show in the chat of the
+call with their source, and what people type in the call shows on the page:
+
+```vue
+<VideoConference
+    :chat-external-messages="teamMessages"
+    @chat-send="(message) => teamChat.post(message, username, 'call')"
+/>
+```
+
+The page keeps the messages of a room in `localStorage`, so it only reaches the tabs of one
+browser. In your app, a bridge on your server relays the messages between the other chat and the
+call. The library's external chat needs a release after 1.0.1.
+
 ## Prerequisites
 
 - Node.js 22.12 or later, and pnpm.
@@ -77,17 +108,22 @@ in `src/lib/api.ts` then only needs a new URL.
 
 ## Project structure
 
-| Path                             | Content                                                            |
-| -------------------------------- | ------------------------------------------------------------------ |
-| `server/livekit-api.ts`          | The token and participants routes of the Vite server               |
-| `src/router.ts`                  | `/video/:room?` and `/audio/:room?`                                |
-| `src/pages/CallPage.vue`         | Switches between the three steps, and fetches the token            |
-| `src/components/StartCall.vue`   | The room name form                                                 |
-| `src/components/CallPreJoin.vue` | `PreJoin` in a two-column layout, with the people in the room      |
-| `src/components/CallRoom.vue`    | `LiveKitRoom` with `VideoConference` or `AudioConference`          |
-| `src/components/TokenBanner.vue` | The banner on the start and pre-join pages that explains the token |
-| `src/lib/backgrounds.ts`         | The images that the camera menu offers as a background             |
-| `src/styles/call-controls.css`   | The theme of the call buttons                                      |
+| Path                                  | Content                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `server/livekit-api.ts`               | The token and participants routes of the Vite server               |
+| `src/router.ts`                       | `/video/:room?`, `/audio/:room?` and `/team-chat/:room?`           |
+| `src/pages/CallPage.vue`              | Switches between the three steps, and fetches the token            |
+| `src/components/StartCall.vue`        | The room name form                                                 |
+| `src/components/CallPreJoin.vue`      | `PreJoin` in a two-column layout, with the people in the room      |
+| `src/components/CallRoom.vue`         | `LiveKitRoom` with `VideoConference` or `AudioConference`          |
+| `src/components/TokenBanner.vue`      | The banner on the start and pre-join pages that explains the token |
+| `src/components/TestPeopleButton.vue` | The buttons that add and remove test people                        |
+| `src/pages/TeamChatPage.vue`          | The team chat page, with `TeamChatRoom.vue` for one room           |
+| `src/lib/backgrounds.ts`              | The images that the camera menu offers as a background             |
+| `src/lib/test-participants.ts`        | Connects the test people, with a canvas camera                     |
+| `src/lib/team-chat.ts`                | The messages of the team chat, shared between tabs                 |
+| `src/lib/device-errors.ts`            | Turns a camera or microphone error into what to do                 |
+| `src/styles/call-controls.css`        | The theme of the call buttons                                      |
 
 ## Theme the call buttons
 

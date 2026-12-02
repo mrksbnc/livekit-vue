@@ -9,6 +9,14 @@
 		>
 			{{ elapsed }}
 		</span>
+		<TestPeopleButton :room="room" />
+		<RouterLink
+			class="lk-button call-team-chat"
+			:to="`/team-chat/${room}`"
+			target="_blank"
+		>
+			Team chat
+		</RouterLink>
 		<CopyLinkButton />
 	</CallHeader>
 
@@ -24,7 +32,12 @@
 		@disconnected="emits('leave')"
 		@error="(cause: Error) => emits('error', cause.message)"
 	>
-		<VideoConference v-if="kind === 'video'">
+		<!-- The chat shows the team chat, and every message you send goes there as well. -->
+		<VideoConference
+			v-if="kind === 'video'"
+			:chat-external-messages="teamMessages"
+			@chat-send="toTeamChat"
+		>
 			<template #camera-menu="{ track }">
 				<BackgroundEffectSelect
 					v-model:effect="effect"
@@ -33,7 +46,11 @@
 				/>
 			</template>
 		</VideoConference>
-		<AudioConference v-else />
+		<AudioConference
+			v-else
+			:chat-external-messages="teamMessages"
+			@chat-send="toTeamChat"
+		/>
 	</LiveKitRoom>
 </template>
 
@@ -52,8 +69,10 @@
 	import type { ConnectionDetails } from '../lib/api';
 	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
 	import type { CallKind } from '../lib/calls';
+	import { useTeamChat } from '../lib/team-chat';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
+	import TestPeopleButton from './TestPeopleButton.vue';
 
 	const props = defineProps<{
 		kind: CallKind;
@@ -65,6 +84,25 @@
 	const emits = defineEmits<{ leave: []; error: [message: string] }>();
 
 	const effect = defineModel<BackgroundEffect>('effect', { required: true });
+
+	const teamChat = useTeamChat(props.room);
+
+	/** The team chat messages in the shape of an external chat message of the library. */
+	const teamMessages = computed(() => {
+		return teamChat.messages.value
+			.filter((entry) => entry.origin === 'team')
+			.map((entry) => ({
+				id: entry.id,
+				timestamp: entry.timestamp,
+				message: entry.message,
+				author: { name: entry.author },
+				source: 'Team chat',
+			}));
+	});
+
+	function toTeamChat(message: string): void {
+		teamChat.post(message, props.choices.username, 'call');
+	}
 
 	const startedAt = ref<number>();
 	const now = ref<number>(Date.now());
@@ -94,6 +132,10 @@
 	.call-room {
 		flex: 1;
 		min-block-size: 0;
+	}
+
+	.call-team-chat {
+		text-decoration: none;
 	}
 
 	.call-time {
