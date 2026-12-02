@@ -1,5 +1,5 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { facingModeFromLocalTrack, LocalTrackPublication } from 'livekit-client';
+import { facingModeFromLocalTrack, LocalTrackPublication, Track } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
 export type FacingMode = (typeof FACING_MODE)[keyof typeof FACING_MODE];
@@ -24,7 +24,10 @@ export function useFacingMode(props: FacingModeProps): UseFacingMode {
 	const facingMode = computed<FacingMode>(() => {
 		const { trackReference } = props;
 
-		if (trackReference.publication instanceof LocalTrackPublication) {
+		if (
+			trackReference.source === Track.Source.Camera &&
+			trackReference.publication instanceof LocalTrackPublication
+		) {
 			const localTrack = trackReference.publication.track;
 
 			if (localTrack !== undefined) {
