@@ -1,13 +1,15 @@
 <template>
 	<SessionProvider :session="session">
-		<p
-			v-if="error !== undefined"
-			class="demo-error demo-banner"
-			role="alert"
-		>
-			{{ error }}
-		</p>
-		<AgentSessionStage @end="end" />
+		<div class="demo-column">
+			<p
+				v-if="error !== undefined"
+				class="demo-error demo-banner"
+				role="alert"
+			>
+				{{ error }}
+			</p>
+			<AgentSessionStage @end="end" />
+		</div>
 	</SessionProvider>
 </template>
 

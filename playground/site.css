@@ -33,6 +33,12 @@
 	color-scheme: light;
 }
 
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
 html,
 body {
 	margin: 0;
@@ -135,6 +141,17 @@ button:focus-visible {
 .demo-error {
 	margin: 0;
 	color: var(--vlk-connection-poor);
+}
+
+.demo-column {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.demo-column > :last-child {
+	flex: 1;
+	min-height: 0;
 }
 
 .demo-banner {
