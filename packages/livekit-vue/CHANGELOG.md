@@ -1,0 +1,94 @@
+## [1.0.0](https://github.com/mrksbnc/livekit-vue/compare/v0.0.4...v1.0.0) (2026-12-02)
+
+### Breaking Changes
+
+* **build:** publish ES module, CommonJS and UMD builds with a Sass stylesheet ([8361d95](https://github.com/mrksbnc/livekit-vue/commit/8361d9536f149fb47e375458781309df87b1472d))
+* **components:** remove the prototype components ([b41c22b](https://github.com/mrksbnc/livekit-vue/commit/b41c22b5db055c4731456012b213b5c5f2490c48))
+* **styles:** rename the CSS variables from --lk- to --vlk- ([724b05e](https://github.com/mrksbnc/livekit-vue/commit/724b05e0c92045a064a06df2fff10d5b8f7079d6))
+
+### Features
+
+* **agents:** add the voice assistant, agent expression and agent control bar ([1e10208](https://github.com/mrksbnc/livekit-vue/commit/1e10208b9d758569510e7bb05af8de0903b71146))
+* **background:** blur or replace the camera background ([110e12e](https://github.com/mrksbnc/livekit-vue/commit/110e12e018773dc60b0ad54ec170a63745c84d7f))
+* **background:** blur the background harder by default ([88a509d](https://github.com/mrksbnc/livekit-vue/commit/88a509d59e6096e43213873ec5d7184599a75c17))
+* **background:** upload a custom background image ([73e4e39](https://github.com/mrksbnc/livekit-vue/commit/73e4e3937282730d2b5bbcf4dfd324ec3a098324))
+* **chat:** a wider chat panel with a textarea and an empty state ([489383c](https://github.com/mrksbnc/livekit-vue/commit/489383cb4e3123bda402a9daf7879e6e8155f0d2))
+* **components:** add the chat, control bar and device menu prefabs ([45145ef](https://github.com/mrksbnc/livekit-vue/commit/45145ef8bc2e167bae886de2b511933ea2b769b4))
+* **components:** add the control components ([8f16193](https://github.com/mrksbnc/livekit-vue/commit/8f16193fa411a2af5d691752b6ac7898e5815832))
+* **components:** add the layout components ([8d444e9](https://github.com/mrksbnc/livekit-vue/commit/8d444e930d240145386b519b187fb3e973b889e8))
+* **components:** add the participant tiles, indicators and visualizers ([dc94cda](https://github.com/mrksbnc/livekit-vue/commit/dc94cda7172a5221dd471e68178573f84c89c0c4))
+* **components:** add the pre-join and conference prefabs ([cab13df](https://github.com/mrksbnc/livekit-vue/commit/cab13df23ed3fafae9e5a15e5730c446dd1c6a0f))
+* **components:** add the room, loop, toast and chat entry components ([0c057a6](https://github.com/mrksbnc/livekit-vue/commit/0c057a6dd37581189a8c2d7edd2595fbcab5c86e))
+* **composables:** add the event, transcription and sequential connect composables ([c511d79](https://github.com/mrksbnc/livekit-vue/commit/c511d7996198346db6e9e310905b8d92fac66deb))
+* **controls:** set the video quality from a settings menu ([98cf059](https://github.com/mrksbnc/livekit-vue/commit/98cf059c4db4dccf68a9cd781b40aadfd4dc7aa7))
+* **controls:** square, outlined control bar buttons ([f2647d3](https://github.com/mrksbnc/livekit-vue/commit/f2647d31c5b4c62ddb74bb24557af28f3bdf6f2d))
+* **krisp:** add useKrispNoiseFilter under the krisp subpath ([aa11373](https://github.com/mrksbnc/livekit-vue/commit/aa1137339aaaffc0935161527a10793f7e445e30))
+* **library:** re-export the shared types and helpers of components-core ([2d0cf96](https://github.com/mrksbnc/livekit-vue/commit/2d0cf96b27f59f7c0cc56cda1eea0c1920a47949))
+* new contexts and composebles added to project ([8195aed](https://github.com/mrksbnc/livekit-vue/commit/8195aed0c3c039969bbb0223339d0edf6bbf1dff))
+* **participant:** show an avatar on tiles without video ([9c90164](https://github.com/mrksbnc/livekit-vue/commit/9c901648b61dd8d4a4899857955eaacdfdb92a24))
+* **playground:** add a demo for each prefab, the agents and Krisp ([b9e7f16](https://github.com/mrksbnc/livekit-vue/commit/b9e7f16b22b47753d00d71bdfd399c67fc867fbb))
+* **prefabs:** add slots for extra items in the device menus ([bc767e5](https://github.com/mrksbnc/livekit-vue/commit/bc767e5062404e309f9d01940862013173a64530))
+* **prefabs:** fit AudioConference to its room with controls and chat ([0ed27eb](https://github.com/mrksbnc/livekit-vue/commit/0ed27eb2c02478f82d268ef4453e000ab0d30c1c))
+* **room:** remember whether the camera and microphone were on ([ae93f8b](https://github.com/mrksbnc/livekit-vue/commit/ae93f8bf096ccc14f7dba31f92a7f5b7500e3510))
+* **session:** add the session, agent, RPC and session-messages composables ([089cd67](https://github.com/mrksbnc/livekit-vue/commit/089cd67a3a69a17d11897b4c5bd9039956486593))
+* **site:** highlight the code samples ([8f86f13](https://github.com/mrksbnc/livekit-vue/commit/8f86f138783c95eb89563dcc7068155f3b69a09c))
+* **site:** install tabs, a two-line headline and Storybook in dev ([0e13cf2](https://github.com/mrksbnc/livekit-vue/commit/0e13cf2e5b87462b5793e9c21fe628d2a76754bb))
+* **site:** turn the playground into a documentation site ([78666a1](https://github.com/mrksbnc/livekit-vue/commit/78666a1c92872652ed639a507ccdd063acdc01a8))
+* **storybook:** add stories for the components and prefabs ([902ad10](https://github.com/mrksbnc/livekit-vue/commit/902ad109193d00b3f9d97d5975a404c6f7716ac5))
+* **styles:** a clearer light theme ([082b6d2](https://github.com/mrksbnc/livekit-vue/commit/082b6d2fc4431f5871f08baab07dc8a319737a94))
+* **styles:** add design tokens, sizes, button styles and icons ([99f07d1](https://github.com/mrksbnc/livekit-vue/commit/99f07d17a63e032f4e4136f695f364ed1b34fa64))
+* **styles:** bring the room UI in line with the playground design ([c3d3a53](https://github.com/mrksbnc/livekit-vue/commit/c3d3a5332af1514a617c0ceb6e293cd9fc335994))
+* **styles:** make the control bar buttons rounded squares ([2af0031](https://github.com/mrksbnc/livekit-vue/commit/2af00317d9b04563935c03b2e3204ccf5f525d6a))
+* **styles:** restyle the conference controls, tiles and chat ([99be2ad](https://github.com/mrksbnc/livekit-vue/commit/99be2ad7e00a4aa166ace8c4ca3c0839f02d6865))
+* **styles:** turn the control bar into a floating dock ([8c4686b](https://github.com/mrksbnc/livekit-vue/commit/8c4686b94f86a8aa09a7331c27508373b6559c0a))
+
+### Bug Fixes
+
+* bugfixes after type updates ([4d000b9](https://github.com/mrksbnc/livekit-vue/commit/4d000b9f8f2d8b018f137e6181f945377b845650))
+* composable update & build fix ([af08796](https://github.com/mrksbnc/livekit-vue/commit/af087962ed5fcfe2a5a7e8f7cb763753f43efbb9))
+* **composables:** follow reactive props and stop reading stale state ([836c471](https://github.com/mrksbnc/livekit-vue/commit/836c4714c4900f2ccef57f25e9106b2314614f09))
+* **context:** stop layout and connection state composables from throwing ([8ef6241](https://github.com/mrksbnc/livekit-vue/commit/8ef62410ebecce82d932149ecc0ee228300d0a65))
+* **controls:** keep a track toggle on after a click outside a room ([c9a4bf3](https://github.com/mrksbnc/livekit-vue/commit/c9a4bf3475fbc3753c59ff0910714912141f9029))
+* **layout:** show only the remaining tiles on the last grid page ([d2dc039](https://github.com/mrksbnc/livekit-vue/commit/d2dc0393e0bee4d5645b347c0e97315a64993046))
+* **participant:** stop mirroring the local screen share ([ab59939](https://github.com/mrksbnc/livekit-vue/commit/ab5993959e5dd430ea68193e51437129510bd268))
+* **playground:** fit the demo pages to the viewport ([42fd78c](https://github.com/mrksbnc/livekit-vue/commit/42fd78c943d7a9153d3035f6a9cad42bd6c2dbc9))
+* **playground:** sign participant tokens on the dev server ([9a2c962](https://github.com/mrksbnc/livekit-vue/commit/9a2c962300fb01bbd0d7d0d972bf533953ecb249))
+* **prefabs:** leave focus when the pinned participant leaves ([f7d843b](https://github.com/mrksbnc/livekit-vue/commit/f7d843b718759d583e3a91553dd0f76017a6a0dc))
+* release ci update ([29569e6](https://github.com/mrksbnc/livekit-vue/commit/29569e6dd2b7e4203f62aa3a67500bf867480990))
+* reused already defined observable based on PR comment ([7a88399](https://github.com/mrksbnc/livekit-vue/commit/7a88399bc0a289a773e41aaf1f33c5a100658e6b))
+* **storybook:** highlight Vue code samples ([6533321](https://github.com/mrksbnc/livekit-vue/commit/65333212e3ef2ec5d6b471583103ec5926ea49cb))
+* **storybook:** type-check and lint the Vue grammar ([fb0b329](https://github.com/mrksbnc/livekit-vue/commit/fb0b32926a6e8aa3f3a5d7862ca2b96ea767baf1))
+* **styles:** give the control bar one button size and solid groups ([5486de9](https://github.com/mrksbnc/livekit-vue/commit/5486de964ad756ed536f136b6b8ee4891307d3ab))
+* **types:** resolve the type declarations under node16 and nodenext ([bd32b5d](https://github.com/mrksbnc/livekit-vue/commit/bd32b5d0bb89e6e8184b65e3f2b3075c03e002e0))
+
+### Refactoring
+
+* adopt the dvarion lint rules and code style ([9a053fd](https://github.com/mrksbnc/livekit-vue/commit/9a053fda92493952f4685a64c783b45e7e8d732c))
+* all composables refactored to recieve a props object as argument | cleanup and other refactor tasks ([abaf5d7](https://github.com/mrksbnc/livekit-vue/commit/abaf5d7bcee8c973dc8bc164642bae7f108b6412))
+* ci changes and boilerplate ([5821fa7](https://github.com/mrksbnc/livekit-vue/commit/5821fa7370af4836223f483bf07e6f1ae3963367))
+* ci script update ([4f5f659](https://github.com/mrksbnc/livekit-vue/commit/4f5f659619c0e9da430949f8f9b2a468c2abff47))
+* ci script update ([1163751](https://github.com/mrksbnc/livekit-vue/commit/1163751ab78552af38631735c6a8fa72f814efa4))
+* cleanup ([45882bd](https://github.com/mrksbnc/livekit-vue/commit/45882bddd0ac6b73d6c81b41804da30d99988bd6))
+* cleanup ([0b06483](https://github.com/mrksbnc/livekit-vue/commit/0b0648392c60bac9d7c1863b6d83a33e05e08ffc))
+* composable updates and changes ([6ac9d20](https://github.com/mrksbnc/livekit-vue/commit/6ac9d20deefaeda58e4f19c1437b6d49b6b4591f))
+* composable updates and rework to better support native vue features ([68760dd](https://github.com/mrksbnc/livekit-vue/commit/68760ddb407c565e84269e80a65a84b2e56aeb0d))
+* content update ([2ce0ef0](https://github.com/mrksbnc/livekit-vue/commit/2ce0ef0f3b7417f58b2c4a9301ddc0a29f77f63e))
+* **internal:** add an observable bridge for the core observables ([5512e3f](https://github.com/mrksbnc/livekit-vue/commit/5512e3f3c18efa4120a2a36478c9b20e0346ae67))
+* temp removal of release script ([a050156](https://github.com/mrksbnc/livekit-vue/commit/a0501563ae193d5b21e0ed3b4962514ba92ffa41))
+
+### Documentation
+
+* **contributing:** list the build and ci types, and describe the manual release ([894e12c](https://github.com/mrksbnc/livekit-vue/commit/894e12c48c32b0e628fe4a9aadb56d10b9ff2daf))
+* document the library and its flows ([e4dd41f](https://github.com/mrksbnc/livekit-vue/commit/e4dd41f66fb45c480c9e9cc5f8c18a3b8af0885a))
+* **playground:** offer background effects in the PreJoin demo ([0e850de](https://github.com/mrksbnc/livekit-vue/commit/0e850def63db5a2025acbb2f8f30255ae1c0e051))
+* **site:** list every CSS variable on its own page ([a9298f8](https://github.com/mrksbnc/livekit-vue/commit/a9298f82d6ea48fccb4411fb2f0c3e776bd416dc))
+* stop tracking the Python bytecode cache of the diagrams ([72d6b4a](https://github.com/mrksbnc/livekit-vue/commit/72d6b4adb6e0d1d93d9a63b3e3b229712f897df9))
+
+### Build and CI
+
+* **deps:** type Node against the 26 LTS ([c03257d](https://github.com/mrksbnc/livekit-vue/commit/c03257d8bb41b201a043bd3c8dd8f84755b3a79e))
+* **deps:** update @livekit/track-processors to 0.9.0 ([d73204e](https://github.com/mrksbnc/livekit-vue/commit/d73204e3b0d1c5595f385ea5ea30db0e65d4b90b))
+* **release:** publish the library with semantic-release after the tests pass on main ([c7fe892](https://github.com/mrksbnc/livekit-vue/commit/c7fe892c2fdcd3206b0b3422f716ce653ab5a2ec))
+* **release:** publish to npm with trusted publishing only ([ca2d7f9](https://github.com/mrksbnc/livekit-vue/commit/ca2d7f9da1e55aa205dc1604c972d3d8eac891d8))
+* report bundle size and coverage on pull requests, pin actions ([6098979](https://github.com/mrksbnc/livekit-vue/commit/60989799e3e7d875cf5df7bd74a8be4481ab8761))
+* **workspace:** move to a pnpm and Turbo workspace ([d0b91de](https://github.com/mrksbnc/livekit-vue/commit/d0b91de5fd87cc2619b4ccd1a2e6871fdae65251))
