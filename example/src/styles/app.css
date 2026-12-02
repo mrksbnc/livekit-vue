@@ -1,0 +1,25 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	block-size: 100%;
+}
+
+body {
+	font-family: var(--vlk-font-family);
+	font-size: var(--vlk-font-size);
+	line-height: var(--vlk-line-height);
+	color: var(--vlk-fg);
+	background-color: var(--vlk-bg);
+	-webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+	outline: 2px solid var(--vlk-focus-ring);
+	outline-offset: 2px;
+}
