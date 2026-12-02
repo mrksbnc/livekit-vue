@@ -83,7 +83,7 @@
     "livekit-client": "^2.26.2",
     "sass-embedded": "^1.108.2",
     "size-limit": "^14.3.0",
-    "typescript": "6.0.3",
+    "typescript": "7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
