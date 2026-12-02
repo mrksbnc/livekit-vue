@@ -1,6 +1,8 @@
 import { config } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
+import { stopScopes } from './scope';
+
 beforeAll(() => {
 	globalThis.IntersectionObserver = class {
 		disconnect = vi.fn();
@@ -35,6 +37,7 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+	stopScopes();
 	vi.restoreAllMocks();
 });
 

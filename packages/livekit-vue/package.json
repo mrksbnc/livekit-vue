@@ -19,37 +19,37 @@
   ],
   "main": "./dist/livekit-vue.cjs",
   "module": "./dist/livekit-vue.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.cts",
   "unpkg": "./dist/livekit-vue.umd.js",
   "jsdelivr": "./dist/livekit-vue.umd.js",
   "exports": {
     ".": {
       "import": {
-        "types": "./dist/index.d.ts",
+        "types": "./dist/index.d.mts",
         "default": "./dist/livekit-vue.js"
       },
       "require": {
-        "types": "./dist/index.d.ts",
+        "types": "./dist/index.d.cts",
         "default": "./dist/livekit-vue.cjs"
       }
     },
     "./krisp": {
       "import": {
-        "types": "./dist/krisp/index.d.ts",
+        "types": "./dist/krisp/index.d.mts",
         "default": "./dist/krisp.js"
       },
       "require": {
-        "types": "./dist/krisp/index.d.ts",
+        "types": "./dist/krisp/index.d.cts",
         "default": "./dist/krisp.cjs"
       }
     },
     "./background": {
       "import": {
-        "types": "./dist/background/index.d.ts",
+        "types": "./dist/background/index.d.mts",
         "default": "./dist/background.js"
       },
       "require": {
-        "types": "./dist/background/index.d.ts",
+        "types": "./dist/background/index.d.cts",
         "default": "./dist/background.cjs"
       }
     },
@@ -58,6 +58,7 @@
   },
   "scripts": {
     "build": "vite build && vite build --mode umd",
+    "lint:package": "attw --pack . --profile node16 --exclude-entrypoints styles.css",
     "prepack": "cp ../../LICENSE LICENSE",
     "prepublishOnly": "pnpm run type-check && pnpm run build",
     "size": "size-limit",
@@ -72,6 +73,7 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@livekit/krisp-noise-filter": "^0.4.6",
     "@livekit/track-processors": "^0.9.0",
     "@size-limit/file": "^14.3.0",

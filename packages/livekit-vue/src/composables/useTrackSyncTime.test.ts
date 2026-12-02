@@ -1,0 +1,100 @@
+import * as componentsCore from '@livekit/components-core';
+import type { TrackReference } from '@livekit/components-core';
+import { Subject } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+
+import { useTrackSyncTime } from '@/composables/useTrackSyncTime';
+
+import { runInScope } from '../../test/scope';
+
+vi.mock('@livekit/components-core', async (importOriginal) => {
+	const actual = await importOriginal<typeof componentsCore>();
+
+	return { ...actual, trackSyncTimeObserver: vi.fn() };
+});
+
+describe('useTrackSyncTime', () => {
+	const track = { rtpTimestamp: 900 };
+	const trackRef = { publication: { track } } as unknown as TrackReference;
+	let subject: Subject<number>;
+
+	beforeEach(() => {
+		subject = new Subject();
+		track.rtpTimestamp = 900;
+		vi.mocked(componentsCore.trackSyncTimeObserver).mockReturnValue(subject);
+	});
+
+	it('starts with the current time and the RTP timestamp of the track', () => {
+		const { result } = runInScope(() => useTrackSyncTime({ trackRef }));
+
+		expect(result.data.value.rtpTimestamp).toBe(900);
+		expect(result.data.value.timestamp).toBeGreaterThan(0);
+	});
+
+	it('updates the timestamps when the observer emits', () => {
+		const { result } = runInScope(() => useTrackSyncTime({ trackRef }));
+
+		track.rtpTimestamp = 1800;
+		subject.next(42);
+
+		expect(result.data.value).toEqual({ timestamp: 42, rtpTimestamp: 1800 });
+	});
+
+	it('does not observe without a track', async () => {
+		const { result } = runInScope(() => useTrackSyncTime({ trackRef: undefined }));
+
+		await nextTick();
+
+		expect(componentsCore.trackSyncTimeObserver).not.toHaveBeenCalled();
+		expect(result.data.value.rtpTimestamp).toBeUndefined();
+	});
+
+	it('logs when the observer cannot be created', () => {
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
+
+		vi.mocked(componentsCore.trackSyncTimeObserver).mockImplementation(() => {
+			throw new Error('unsupported');
+		});
+
+		runInScope(() => useTrackSyncTime({ trackRef }));
+
+		expect(logSpy).toHaveBeenCalledWith(
+			'Failed to create track sync time observer:',
+			expect.any(Error),
+		);
+	});
+
+	it('logs when the observer fails or cannot be subscribed to', () => {
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
+
+		runInScope(() => useTrackSyncTime({ trackRef }));
+		subject.error(new Error('failed'));
+
+		expect(logSpy).toHaveBeenCalledWith(
+			'Error in track sync time subscription:',
+			expect.any(Error),
+		);
+
+		vi.mocked(componentsCore.trackSyncTimeObserver).mockReturnValue({
+			subscribe: () => {
+				throw new Error('broken');
+			},
+		} as never);
+
+		runInScope(() => useTrackSyncTime({ trackRef }));
+
+		expect(logSpy).toHaveBeenCalledWith(
+			'Failed to subscribe to track sync time:',
+			expect.any(Error),
+		);
+	});
+
+	it('unsubscribes when its scope stops', () => {
+		const { scope } = runInScope(() => useTrackSyncTime({ trackRef }));
+
+		scope.stop();
+
+		expect(subject.observed).toBe(false);
+	});
+});
