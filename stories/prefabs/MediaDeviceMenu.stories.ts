@@ -29,3 +29,19 @@ export const Microphones: Story = {
 export const Disabled: Story = {
 	args: { disabled: true },
 };
+
+export const WithExtraItems: Story = {
+	args: { kind: 'videoinput' },
+	render: (args) => ({
+		components: { MediaDeviceMenu },
+		setup: () => ({ args }),
+		template: `
+			<MediaDeviceMenu v-bind="args">
+				<template #append="{ close }">
+					<div class="lk-device-menu-heading">Effects</div>
+					<button type="button" class="lk-button" @click="close">Mirror my video</button>
+				</template>
+			</MediaDeviceMenu>
+		`,
+	}),
+};

@@ -132,6 +132,37 @@ describe('ControlBar', () => {
 		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
 	});
 
+	it('renders the device menu slots in the microphone and camera menus', async () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const cameraMenu = vi.fn((props: { track: unknown; close: () => void }) =>
+			h('button', { class: 'camera-extra', onClick: props.close }, 'Blur'),
+		);
+		const { wrapper } = mountInRoom(
+			() =>
+				h(ControlBar, null, {
+					'microphone-menu': () => h('p', { class: 'microphone-extra' }, 'Noise filter'),
+					'camera-menu': cameraMenu,
+				}),
+			room,
+		);
+
+		const menus = wrapper.findAll('.lk-device-menu');
+		expect(menus).toHaveLength(2);
+		expect(menus[0]!.find('.microphone-extra').exists()).toBe(true);
+		expect(menus[1]!.find('.camera-extra').exists()).toBe(true);
+		expect(cameraMenu).toHaveBeenCalledWith(expect.objectContaining({ track: undefined }));
+
+		const cameraButton = wrapper.findAll('.lk-button-menu')[1]!;
+		await cameraButton.trigger('click');
+		expect(menus[1]!.attributes('data-lk-open')).toBe('true');
+
+		await menus[1]!.get('.camera-extra').trigger('click');
+		expect(menus[1]!.attributes('data-lk-open')).toBe('false');
+	});
+
 	it('follows the variation', () => {
 		const { wrapper } = inRoom(ControlBar, { variation: 'textOnly' });
 		const leave = wrapper.get('.lk-disconnect-button');
@@ -208,6 +239,23 @@ describe('MediaDeviceMenu', () => {
 		expect(wrapper.get('.lk-device-menu').attributes('data-lk-open')).toBe('true');
 	});
 
+	it('renders the prepend and append slots around the devices', () => {
+		const prepend = vi.fn(() => h('p', { class: 'menu-start' }, 'Start'));
+		const { wrapper } = mountInRoom(() =>
+			h(
+				MediaDeviceMenu,
+				{ kind: 'videoinput' },
+				{ prepend, append: () => h('p', { class: 'menu-end' }, 'End') },
+			),
+		);
+		const menu = wrapper.get('.lk-device-menu');
+		const children = [...menu.element.children];
+
+		expect(children.at(0)?.classList.contains('menu-start')).toBe(true);
+		expect(children.at(-1)?.classList.contains('menu-end')).toBe(true);
+		expect(prepend).toHaveBeenCalledWith(expect.objectContaining({ kind: 'videoinput' }));
+	});
+
 	it('leaves the menu out when disabled', () => {
 		const { wrapper } = inRoom(MediaDeviceMenu, { disabled: true });
 		expect(wrapper.find('.lk-device-menu').exists()).toBe(false);
@@ -273,6 +321,24 @@ describe('VideoConference', () => {
 			h(VideoConference, null, { settings: () => h('p', { class: 'settings' }, 'Settings') }),
 		);
 		expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
+	});
+
+	it('forwards the camera menu and controls slots to the control bar', () => {
+		const room = new Room();
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canPublishData: true },
+		});
+		const { wrapper } = mountInRoom(
+			() =>
+				h(VideoConference, null, {
+					'camera-menu': () => h('p', { class: 'camera-extra' }, 'Blur'),
+					controls: () => h('button', { class: 'custom-control' }, 'Raise hand'),
+				}),
+			room,
+		);
+
+		expect(wrapper.find('.lk-control-bar .lk-device-menu .camera-extra').exists()).toBe(true);
+		expect(wrapper.find('.lk-control-bar .custom-control').exists()).toBe(true);
 	});
 });
 

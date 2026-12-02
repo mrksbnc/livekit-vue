@@ -19,6 +19,11 @@
 		:data-lk-open="open"
 		:style="{ visibility: open ? 'visible' : 'hidden' }"
 	>
+		<slot
+			name="prepend"
+			:kind="kind"
+			:close="close"
+		/>
 		<MediaDeviceSelect
 			v-if="kind !== undefined"
 			:kind="kind"
@@ -46,6 +51,11 @@
 				@update:active-device-id="handleActiveDeviceChange('videoinput', $event)"
 			/>
 		</template>
+		<slot
+			name="append"
+			:kind="kind"
+			:close="close"
+		/>
 	</div>
 </template>
 
@@ -74,12 +84,19 @@
 		disabled: false,
 	});
 
+	export interface MediaDeviceMenuSlotProps {
+		kind: MediaDeviceKind | undefined;
+		close: () => void;
+	}
+
 	const emits = defineEmits<{ activeDeviceChange: [kind: MediaDeviceKind, deviceId: string] }>();
 
 	const open = defineModel<boolean>('open', { default: false });
 
 	defineSlots<{
 		default?: (props: { open: boolean }) => unknown;
+		prepend?: (props: MediaDeviceMenuSlotProps) => unknown;
+		append?: (props: MediaDeviceMenuSlotProps) => unknown;
 	}>();
 
 	defineOptions({ inheritAttrs: false });
@@ -90,6 +107,10 @@
 	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
 
 	const needPermissions = ref<boolean>(props.requestPermissions);
+
+	function close(): void {
+		open.value = false;
+	}
 
 	function handleActiveDeviceChange(kind: MediaDeviceKind, deviceId: string | undefined): void {
 		if (deviceId === undefined) {

@@ -43,3 +43,22 @@ export const LeaveOnly: Story = {
 		controls: { microphone: false, camera: false, screenShare: false, chat: false, leave: true },
 	},
 };
+
+export const WithMenuSlots: Story = {
+	render: (args) => ({
+		components: { ControlBar },
+		setup: () => ({ args }),
+		template: `
+			<ControlBar v-bind="args">
+				<template #microphone-menu="{ close }">
+					<div class="lk-device-menu-heading">Audio</div>
+					<button type="button" class="lk-button" @click="close">Noise filter</button>
+				</template>
+				<template #camera-menu="{ close }">
+					<div class="lk-device-menu-heading">Effects</div>
+					<button type="button" class="lk-button" @click="close">Blur my background</button>
+				</template>
+			</ControlBar>
+		`,
+	}),
+};

@@ -39,7 +39,18 @@
 						:disabled="audioTrack === undefined"
 						:tracks="{ audioinput: audioTrack }"
 						@active-device-change="(_kind, id) => (audioDeviceId = id)"
-					/>
+					>
+						<template
+							v-if="slots['microphone-menu'] !== undefined"
+							#append="{ close }"
+						>
+							<slot
+								name="microphone-menu"
+								:track="audioTrack"
+								:close="close"
+							/>
+						</template>
+					</MediaDeviceMenu>
 				</div>
 			</div>
 			<div
@@ -61,7 +72,18 @@
 						:disabled="videoTrack === undefined"
 						:tracks="{ videoinput: videoTrack }"
 						@active-device-change="(_kind, id) => (videoDeviceId = id)"
-					/>
+					>
+						<template
+							v-if="slots['camera-menu'] !== undefined"
+							#append="{ close }"
+						>
+							<slot
+								name="camera-menu"
+								:track="videoTrack"
+								:close="close"
+							/>
+						</template>
+					</MediaDeviceMenu>
 				</div>
 			</div>
 		</div>
@@ -110,6 +132,7 @@
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
 	import { usePreviewTracks } from '@/composables/usePreviewTracks';
 
+	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 
 	export interface PreJoinProps extends LkStyleProps {
@@ -141,8 +164,10 @@
 		error: [error: Error];
 	}>();
 
-	defineSlots<{
+	const slots = defineSlots<{
 		placeholder?: () => unknown;
+		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
+		'camera-menu'?: (props: CameraMenuSlotProps) => unknown;
 	}>();
 
 	const {

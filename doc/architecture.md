@@ -58,6 +58,25 @@ Import `@mrksbnc/livekit-vue/styles.css` once. The stylesheet defines the `lk-*`
 - Override a `--lk-*` token in your own CSS to change one value. The tokens use `:where()`, so any
   selector of yours wins.
 
+## Extend the device menus
+
+The device menus take extra items through slots. Each slot receives `close`, which closes the
+menu, and the camera and microphone slots also receive the local `track`.
+
+| Component               | Slots                                                              |
+| ----------------------- | ------------------------------------------------------------------ |
+| `MediaDeviceMenu`       | `prepend` and `append`, before and after the device list           |
+| `ControlBar`, `PreJoin` | `microphone-menu` and `camera-menu`, at the end of each menu       |
+| `VideoConference`       | `microphone-menu`, `camera-menu`, and `controls` for extra buttons |
+
+```vue
+<VideoConference>
+    <template #camera-menu="{ track, close }">
+        <button class="lk-button" @click="applyEffect(track); close()">Blur my background</button>
+    </template>
+</VideoConference>
+```
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                |
