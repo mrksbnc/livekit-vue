@@ -1,7 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
+import { ref } from 'vue';
 
+import { BackgroundEffectSelect, type BackgroundEffect } from '@/background';
 import { PreJoin } from '@/components';
+
+import dawn from '../../playground/assets/backgrounds/dawn.jpg';
+import lagoon from '../../playground/assets/backgrounds/lagoon.jpg';
+import studio from '../../playground/assets/backgrounds/studio.jpg';
+
+const IMAGES = [
+	{ url: dawn, label: 'Dawn' },
+	{ url: lagoon, label: 'Lagoon' },
+	{ url: studio, label: 'Studio' },
+];
 
 const meta = {
 	title: 'Prefabs/PreJoin',
@@ -28,4 +40,25 @@ export const WithUsername: Story = {
 	args: {
 		defaults: { username: 'Ada', audioEnabled: false, videoEnabled: false },
 	},
+};
+
+export const WithBackgroundEffects: Story = {
+	args: {
+		defaults: { username: 'Ada', audioEnabled: false, videoEnabled: true },
+	},
+	render: (args) => ({
+		components: { PreJoin, BackgroundEffectSelect },
+		setup() {
+			const effect = ref<BackgroundEffect>({ mode: 'blur' });
+
+			return { args, effect, images: IMAGES };
+		},
+		template: `
+			<PreJoin v-bind="args">
+				<template #camera-menu="{ track }">
+					<BackgroundEffectSelect v-model:effect="effect" :track="track" :images="images" />
+				</template>
+			</PreJoin>
+		`,
+	}),
 };

@@ -7,7 +7,15 @@
 			:defaults="{ username: 'Ada' }"
 			@submit="onSubmit"
 			@error="onError"
-		/>
+		>
+			<template #camera-menu="{ track }">
+				<BackgroundEffectSelect
+					v-model:effect="effect"
+					:track="track"
+					:images="BACKGROUND_IMAGES"
+				/>
+			</template>
+		</PreJoin>
 		<p
 			v-if="error !== undefined"
 			class="demo-error"
@@ -27,17 +35,27 @@
 		@disconnected="room.onDisconnected"
 		@error="room.onError"
 	>
-		<VideoConference />
+		<VideoConference>
+			<template #camera-menu="{ track }">
+				<BackgroundEffectSelect
+					v-model:effect="effect"
+					:track="track"
+					:images="BACKGROUND_IMAGES"
+				/>
+			</template>
+		</VideoConference>
 	</LiveKitRoom>
 </template>
 
 <script setup lang="ts">
 	import type { LocalUserChoices } from '@livekit/components-core';
 	import type { AudioCaptureOptions, VideoCaptureOptions } from 'livekit-client';
-	import { computed, shallowRef } from 'vue';
+	import { computed, ref, shallowRef } from 'vue';
 
+	import { BackgroundEffectSelect, type BackgroundEffect } from '@/background';
 	import { LiveKitRoom, PreJoin, VideoConference } from '@/index';
 
+	import { BACKGROUND_IMAGES } from '../backgrounds';
 	import { useDemoRoomEvents } from '../room-events';
 	import type { DemoEmits, DemoProps } from '../types';
 
@@ -49,6 +67,7 @@
 
 	const choices = shallowRef<LocalUserChoices | undefined>();
 	const error = shallowRef<Error | undefined>();
+	const effect = ref<BackgroundEffect>({ mode: 'none' });
 
 	const audio = computed<AudioCaptureOptions | false>(() => {
 		const current = choices.value;

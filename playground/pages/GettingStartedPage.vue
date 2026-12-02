@@ -139,6 +139,11 @@
 					:lang="CODE_LANGUAGE.VUE"
 					:code="BACKGROUND_SNIPPET"
 				/>
+				<p>
+					<code>PreJoin</code> has the same <code>camera-menu</code> slot. Bind one
+					<code>effect</code> ref to the select in <code>PreJoin</code> and to the one in
+					<code>VideoConference</code>, and the effect chosen before joining stays on in the room.
+				</p>
 			</section>
 
 			<section :id="SECTION.avatar">
