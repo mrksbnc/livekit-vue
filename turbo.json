@@ -16,6 +16,10 @@
     "test:coverage": {
       "outputs": ["coverage/**"]
     },
+    "lint:package": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
     "size": {
       "dependsOn": ["build"],
       "outputs": []

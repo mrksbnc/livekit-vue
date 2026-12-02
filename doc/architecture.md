@@ -158,12 +158,16 @@ and Escape closes them.
 
 `pnpm build` writes `packages/livekit-vue/dist/`. The package exports four entries:
 
-| Entry                             | Files                                                              |
-| --------------------------------- | ------------------------------------------------------------------ |
-| `@mrksbnc/livekit-vue`            | `livekit-vue.js` (ESM), `livekit-vue.cjs` (CommonJS), `index.d.ts` |
-| `@mrksbnc/livekit-vue/krisp`      | `krisp.js` (ESM), `krisp.cjs` (CommonJS)                           |
-| `@mrksbnc/livekit-vue/background` | `background.js` (ESM), `background.cjs` (CommonJS)                 |
-| `@mrksbnc/livekit-vue/styles.css` | `styles.css`                                                       |
+| Entry                             | Files                                                |
+| --------------------------------- | ---------------------------------------------------- |
+| `@mrksbnc/livekit-vue`            | `livekit-vue.js` (ESM), `livekit-vue.cjs` (CommonJS) |
+| `@mrksbnc/livekit-vue/krisp`      | `krisp.js` (ESM), `krisp.cjs` (CommonJS)             |
+| `@mrksbnc/livekit-vue/background` | `background.js` (ESM), `background.cjs` (CommonJS)   |
+| `@mrksbnc/livekit-vue/styles.css` | `styles.css`                                         |
+
+Each entry has types for both formats: `index.d.mts` for ESM and `index.d.cts` for CommonJS. They
+resolve under the `bundler`, `node16` and `nodenext` settings of TypeScript, and `pnpm lint:package`
+checks them.
 
 `livekit-vue.umd.js` is a UMD build for a `<script>` tag. It exposes the global `LivekitVue`, and
 expects `Vue` and `LivekitClient` as globals.

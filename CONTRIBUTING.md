@@ -58,7 +58,8 @@ Sign your commits.
     ```
 
     `pnpm check` runs the format check and the linter on the repository, and then Turbo runs the
-    type check, the tests and the build of each package. Turbo caches each task, so a second run
+    type check, the tests and the build of each package, and checks the published types of the
+    library with Are the Types Wrong. Turbo caches each task, so a second run
     repeats only the tasks whose inputs changed.
 
 CI runs the same checks, the tests on Node.js 22, 24 and 26, the bundle size check and the Storybook

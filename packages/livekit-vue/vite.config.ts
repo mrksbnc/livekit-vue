@@ -56,7 +56,16 @@ export default defineConfig(({ command, mode }): UserConfig => {
 		plugins: [
 			...(shared.plugins ?? []),
 			...(command === 'build'
-				? [dts({ tsconfigPath: './tsconfig.app.json', entryRoot: 'src' })]
+				? [
+						dts({
+							tsconfigPath: './tsconfig.app.json',
+							entryRoot: 'src',
+							outDirs: [
+								{ dir: 'dist', moduleFormat: 'esm' },
+								{ dir: 'dist', moduleFormat: 'cjs' },
+							],
+						}),
+					]
 				: []),
 		],
 		build: {
