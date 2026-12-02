@@ -197,5 +197,5 @@ expects `Vue` and `LivekitClient` as globals.
 | CommonJS   | 35 kB  |
 | UMD        | 56 kB  |
 | Krisp      | 1 kB   |
-| Background | 3 kB   |
+| Background | 3.5 kB |
 | Styles     | 5.5 kB |
