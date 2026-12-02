@@ -1,0 +1,16 @@
+{
+  "extends": "@tsconfig/node26/tsconfig.json",
+  "include": [
+    ".storybook/main.ts",
+    ".storybook/vite.config.ts",
+    "../livekit-vue/source-aliases.ts"
+  ],
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"]
+  }
+}

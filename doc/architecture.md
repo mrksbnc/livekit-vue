@@ -8,6 +8,8 @@ in the browser, except the user choices that `usePersistentUserChoices` saves to
 
 ## Layers
 
+The library is in `packages/livekit-vue`. Its paths below are relative to that folder.
+
 | Layer       | Path                     | Responsibility                                                                           |
 | ----------- | ------------------------ | ---------------------------------------------------------------------------------------- |
 | Prefabs     | `src/components/prefabs` | Complete views, such as `VideoConference`, `AudioConference`, `PreJoin` and `ControlBar` |
@@ -154,7 +156,7 @@ and Escape closes them.
 
 ## Builds
 
-`pnpm build` writes `dist/`. The package exports four entries:
+`pnpm build` writes `packages/livekit-vue/dist/`. The package exports four entries:
 
 | Entry                             | Files                                                              |
 | --------------------------------- | ------------------------------------------------------------------ |
@@ -166,13 +168,13 @@ and Escape closes them.
 `livekit-vue.umd.js` is a UMD build for a `<script>` tag. It exposes the global `LivekitVue`, and
 expects `Vue` and `LivekitClient` as globals.
 
-`pnpm size` checks each build against `.size-limit.json`:
+`pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit |
-| ---------- | ----- |
-| ESM        | 35 kB |
-| CommonJS   | 33 kB |
-| UMD        | 56 kB |
-| Krisp      | 1 kB  |
-| Background | 3 kB  |
-| Styles     | 4 kB  |
+| Build      | Limit  |
+| ---------- | ------ |
+| ESM        | 35 kB  |
+| CommonJS   | 33 kB  |
+| UMD        | 56 kB  |
+| Krisp      | 1 kB   |
+| Background | 3 kB   |
+| Styles     | 5.5 kB |

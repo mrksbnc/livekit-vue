@@ -48,8 +48,8 @@ Sign your commits.
 
 ## Tests
 
-- Put a unit test next to the file that it tests, as `X.test.ts`. Shared setup and mocks stay in
-  `test/`.
+- Put a unit test next to the file that it tests, as `X.test.ts`. Shared setup and mocks of the
+  library stay in `packages/livekit-vue/test/`.
 - Tests run in Vitest with jsdom.
 - Run the checks before you push:
 
@@ -57,7 +57,9 @@ Sign your commits.
     pnpm check
     ```
 
-    `pnpm check` runs the format check, the linter, the type check, the tests and the build.
+    `pnpm check` runs the format check and the linter on the repository, and then Turbo runs the
+    type check, the tests and the build of each package. Turbo caches each task, so a second run
+    repeats only the tasks whose inputs changed.
 
 CI runs the same checks, the tests on Node.js 22, 24 and 26, the bundle size check and the Storybook
 build. It comments the coverage and the bundle size on the pull request, and attaches the HTML
@@ -72,9 +74,9 @@ coverage report to the run as the `coverage-report` artifact. The run summary li
 - Prefer interfaces to types.
 - Give a composable one typed return object, named `UseX`. Give a context the functions
   `useProvideXContext`, `useXContext` and `useMaybeXContext`.
-- Style components with `lk-*` classes and `--vlk-*` tokens in `src/styles`.
+- Style components with `lk-*` classes and `--vlk-*` tokens in `packages/livekit-vue/src/styles`.
 - Do not use type assertions or non-null assertions in library code. Tests may use them.
-- Add or update a story in `stories/` when you change a component.
+- Add or update a story in `packages/stories/src` when you change a component.
 
 ## Review
 

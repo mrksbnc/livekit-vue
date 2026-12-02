@@ -2,54 +2,27 @@
 
 `@mrksbnc/livekit-vue` is a Vue 3 port of the LiveKit React components. It gives you components,
 prefabs and composables to build video, audio and voice agent apps on
-[LiveKit](https://livekit.io). The library builds on `@livekit/components-core` and `livekit-client`.
+[LiveKit](https://livekit.io). To install and use the library, see its
+[README](packages/livekit-vue/README.md).
+
+This repository is a pnpm workspace that [Turborepo](https://turborepo.com) runs.
 
 ## Prerequisites
 
 - Node.js 22.12 or later.
-- Vue 3.5 or later, and `livekit-client` 2.26 or later.
-- A LiveKit server URL, and a participant token that your backend issues.
+- pnpm, at the version in the `packageManager` field of `package.json`.
+- A LiveKit project, to join a room from the playground.
 
 ## Quick start
 
-1. Install the package and the LiveKit client:
+```bash
+corepack enable
+pnpm install
+pnpm check
+```
 
-    ```bash
-    pnpm add @mrksbnc/livekit-vue livekit-client
-    ```
-
-2. Import the stylesheet once, in `main.ts`:
-
-    ```ts
-    import '@mrksbnc/livekit-vue/styles.css';
-    ```
-
-3. Join a room with `LiveKitRoom`, and render the `VideoConference` prefab in it:
-
-    ```vue
-    <template>
-        <LiveKitRoom
-            :server-url="serverUrl"
-            :token="token"
-            :audio="true"
-            :video="true"
-        >
-            <VideoConference />
-        </LiveKitRoom>
-    </template>
-
-    <script setup lang="ts">
-        import { LiveKitRoom, VideoConference } from '@mrksbnc/livekit-vue';
-
-        const serverUrl = 'wss://your-project.livekit.cloud';
-        const token = 'your-participant-token';
-    </script>
-    ```
-
-To filter noise with Krisp, install `@livekit/krisp-noise-filter` and import `useKrispNoiseFilter`
-from `@mrksbnc/livekit-vue/krisp`. To blur or replace the camera background, install
-`@livekit/track-processors` and import `BackgroundEffectSelect` or `useBackgroundEffect` from
-`@mrksbnc/livekit-vue/background`.
+`pnpm check` runs the format check and the linter on the whole repository, and then the type check,
+the tests and the build of each package.
 
 ## Run the playground and Storybook
 
@@ -69,24 +42,37 @@ for each prefab.
     reach the browser. If you already have a token, set `VITE_LIVEKIT_URL` and `VITE_LIVEKIT_TOKEN`
     instead, to prefill the connection form.
 
-2. Run `pnpm dev`. It starts the playground on port 5173 and Storybook on port 6006, which the
-   playground links to. To start only one of them, run `pnpm dev:site` or `pnpm storybook`.
+2. Run `pnpm dev`. Turbo starts the playground on port 5173 and Storybook on port 6006, which the
+   playground links to. To start only one of them, run `pnpm dev --filter playground` or
+   `pnpm dev --filter stories`.
 3. In the playground, select **Generate a token**, and then **Join the room**. Each token joins the
    `livekit-vue-playground` room with a new identity, so you can join from two tabs.
 
 ## Project structure
 
-| Path              | Contents                                                                  |
-| ----------------- | ------------------------------------------------------------------------- |
-| `src/components`  | Components, grouped by room, participant, controls, layout, chat, prefabs |
-| `src/composables` | Composables, such as `useTracks`, `useSession` and `useAgent`             |
-| `src/context`     | Contexts, each with a `useProvideXContext` and a `useXContext` function   |
-| `src/krisp`       | The `@mrksbnc/livekit-vue/krisp` entry                                    |
-| `src/background`  | The `@mrksbnc/livekit-vue/background` entry                               |
-| `src/styles`      | The SCSS sources of `styles.css`, and the `--vlk-*` theme tokens          |
-| `playground`      | The documentation site and demos                                          |
-| `stories`         | Storybook stories                                                         |
-| `doc`             | Documentation and diagrams                                                |
+| Path                   | Contents                                         |
+| ---------------------- | ------------------------------------------------ |
+| `packages/livekit-vue` | The library, published as `@mrksbnc/livekit-vue` |
+| `packages/stories`     | Storybook stories of the library's components    |
+| `apps/playground`      | The documentation site and demos                 |
+| `doc`                  | Documentation and diagrams                       |
+
+The playground and Storybook import the library by its package name. Their Vite configurations
+resolve it to the library's source, so a change to the library reloads them without a build.
+
+## Scripts
+
+| Script               | What it does                                                             |
+| -------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`           | Starts the playground and Storybook                                      |
+| `pnpm build`         | Builds the library, the playground and Storybook                         |
+| `pnpm build:site`    | Builds the playground with Storybook in `apps/playground/dist/storybook` |
+| `pnpm test`          | Runs the tests of each package                                           |
+| `pnpm test:coverage` | Runs the tests with coverage                                             |
+| `pnpm type-check`    | Type checks each package and the CI scripts                              |
+| `pnpm size`          | Builds the library and checks the size of each entry                     |
+| `pnpm lint`          | Runs Oxlint on the repository                                            |
+| `pnpm fmt`           | Formats the repository with Oxfmt                                        |
 
 ## Documentation
 

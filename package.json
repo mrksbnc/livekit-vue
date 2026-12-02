@@ -1,135 +1,43 @@
 {
-  "name": "@mrksbnc/livekit-vue",
-  "version": "0.0.5",
-  "description": "Vue 3 components and composables for building LiveKit video and audio apps.",
+  "name": "livekit-vue-monorepo",
+  "private": true,
+  "description": "The workspace of @mrksbnc/livekit-vue: the library, its Storybook and its playground.",
   "license": "MIT",
   "author": "Bence Markus",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mrksbnc/livekit-vue.git"
   },
-  "files": [
-    "dist"
-  ],
   "type": "module",
-  "sideEffects": [
-    "**/*.css",
-    "**/*.scss"
-  ],
-  "main": "./dist/livekit-vue.cjs",
-  "module": "./dist/livekit-vue.js",
-  "types": "./dist/index.d.ts",
-  "unpkg": "./dist/livekit-vue.umd.js",
-  "jsdelivr": "./dist/livekit-vue.umd.js",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/livekit-vue.js"
-      },
-      "require": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/livekit-vue.cjs"
-      }
-    },
-    "./krisp": {
-      "import": {
-        "types": "./dist/krisp/index.d.ts",
-        "default": "./dist/krisp.js"
-      },
-      "require": {
-        "types": "./dist/krisp/index.d.ts",
-        "default": "./dist/krisp.cjs"
-      }
-    },
-    "./background": {
-      "import": {
-        "types": "./dist/background/index.d.ts",
-        "default": "./dist/background.js"
-      },
-      "require": {
-        "types": "./dist/background/index.d.ts",
-        "default": "./dist/background.cjs"
-      }
-    },
-    "./styles.css": "./dist/styles.css",
-    "./package.json": "./package.json"
-  },
   "scripts": {
-    "dev": "run-p dev:site dev:storybook",
-    "dev:site": "vite --config vite.playground.config.ts",
-    "dev:storybook": "storybook dev -p 6006 --ci --quiet",
-    "build": "run-s type-check build:clean",
-    "build:clean": "vite build && vite build --mode umd",
-    "size": "size-limit",
-    "preview": "vite preview --config vite.playground.config.ts",
-    "build:site": "vite build --config vite.playground.config.ts && storybook build --quiet -o playground/dist/storybook",
-    "test:unit": "vitest --coverage",
-    "type-check": "vue-tsc --build --force",
-    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
-    "preinstall": "npx only-allow pnpm",
-    "prepublishOnly": "pnpm run build",
+    "build": "turbo run build",
+    "build:site": "turbo run build --filter=playground --filter=stories && rm -rf apps/playground/dist/storybook && cp -R packages/stories/storybook-static apps/playground/dist/storybook",
+    "check": "run-s fmt:check lint check:packages",
+    "check:packages": "turbo run type-check test build",
+    "dev": "turbo run dev",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "check": "run-s fmt:check lint type-check test build:clean",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
     "lint:fix": "oxlint --type-aware --fix",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
-  },
-  "dependencies": {
-    "@livekit/components-core": "^0.12.17",
-    "@vueuse/core": "^15.1.0",
-    "rxjs": "^7.8.2"
+    "preinstall": "npx only-allow pnpm",
+    "size": "turbo run size --filter=@mrksbnc/livekit-vue",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "type-check": "run-p type-check:root type-check:packages",
+    "type-check:packages": "turbo run type-check",
+    "type-check:root": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@livekit/krisp-noise-filter": "^0.4.6",
-    "@livekit/track-processors": "^0.9.0",
-    "@size-limit/file": "^14.3.0",
-    "@storybook/addon-a11y": "^11.0.1",
-    "@storybook/addon-docs": "^11.0.1",
-    "@storybook/addon-themes": "^11.0.1",
-    "@storybook/vue3-vite": "^11.0.1",
     "@tsconfig/node26": "^26.0.2",
-    "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "@vitest/coverage-v8": "^5.1.2",
-    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
-    "jsdom": "^31.0.1",
-    "livekit-client": "^2.26.2",
     "npm-run-all2": "^9.1.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "sass-embedded": "^1.108.2",
-    "shiki": "^4.6.0",
-    "size-limit": "^14.3.0",
-    "storybook": "^11.0.1",
-    "typescript": "6.0.3",
-    "vite": "^8.4.1",
-    "vite-plugin-dts": "^5.1.2",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vitest": "^5.1.2",
-    "vue": "^3.5.46",
-    "vue-tsc": "^3.3.14"
-  },
-  "peerDependencies": {
-    "@livekit/krisp-noise-filter": "^0.4.6",
-    "@livekit/track-processors": "^0.9.0",
-    "livekit-client": "^2.26.0",
-    "vue": "^3.5.46"
-  },
-  "peerDependenciesMeta": {
-    "@livekit/krisp-noise-filter": {
-      "optional": true
-    },
-    "@livekit/track-processors": {
-      "optional": true
-    }
+    "turbo": "^2.11.13",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=22.12"

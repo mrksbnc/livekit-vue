@@ -50,7 +50,7 @@ jobs:
         working-directory: head
         run: |
           pnpm install --frozen-lockfile
-          pnpm build:clean
+          pnpm --filter @mrksbnc/livekit-vue build
 
       - name: Build the base branch
         id: base-build
@@ -58,21 +58,27 @@ jobs:
         working-directory: base
         run: |
           pnpm install --frozen-lockfile
-          pnpm build:clean
+          if [ -d packages/livekit-vue ]; then
+            pnpm --filter @mrksbnc/livekit-vue build
+          else
+            pnpm build:clean
+          fi
 
       - name: Measure the pull request
         id: head-size
         continue-on-error: true
-        working-directory: head
-        run: pnpm exec size-limit --json > ../size-head.json
+        working-directory: head/packages/livekit-vue
+        run: pnpm exec size-limit --json > "$GITHUB_WORKSPACE/size-head.json"
 
       - name: Measure the base branch
         if: steps.base-build.outcome == 'success'
         continue-on-error: true
-        working-directory: head
+        working-directory: head/packages/livekit-vue
         run: |
-          cp .size-limit.json ../base/.size-limit.json
-          pnpm exec size-limit --json --config ../base/.size-limit.json > ../size-base.json
+          base="$GITHUB_WORKSPACE/base"
+          if [ -d "$base/packages/livekit-vue" ]; then base="$base/packages/livekit-vue"; fi
+          cp .size-limit.json "$base/.size-limit.json"
+          pnpm exec size-limit --json --config "$base/.size-limit.json" > "$GITHUB_WORKSPACE/size-base.json"
 
       - name: Comment on the pull request
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

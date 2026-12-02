@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.app.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "playground/**/*", "playground/**/*.vue"],
-  "exclude": ["src/**/*.test.ts", "playground/**/*.test.ts"],
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.playground.tsbuildinfo",
-    "noEmit": true
-  }
-}

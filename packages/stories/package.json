@@ -1,0 +1,29 @@
+{
+  "name": "stories",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "storybook build --quiet",
+    "dev": "storybook dev -p 6006 --ci --quiet",
+    "type-check": "vue-tsc --build --force"
+  },
+  "dependencies": {
+    "@livekit/components-core": "^0.12.17",
+    "@livekit/track-processors": "^0.9.0",
+    "@mrksbnc/livekit-vue": "workspace:*",
+    "livekit-client": "^2.26.2",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.1",
+    "@storybook/addon-docs": "^11.0.1",
+    "@storybook/addon-themes": "^11.0.1",
+    "@storybook/vue3-vite": "^11.0.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "sass-embedded": "^1.108.2",
+    "storybook": "^11.0.1",
+    "typescript": "6.0.3",
+    "vite": "^8.4.1",
+    "vue-tsc": "^3.3.14"
+  }
+}

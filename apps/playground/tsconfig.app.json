@@ -1,0 +1,32 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "env.d.ts",
+    "**/*.ts",
+    "**/*.vue",
+    "../../packages/livekit-vue/env.d.ts",
+    "../../packages/livekit-vue/src/**/*",
+    "../../packages/livekit-vue/src/**/*.vue"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vite/**",
+    "dist/**",
+    "node_modules/**",
+    "../../packages/livekit-vue/src/**/*.test.ts"
+  ],
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "noEmit": true,
+    "paths": {
+      "@/*": ["../../packages/livekit-vue/src/*"],
+      "@mrksbnc/livekit-vue": ["../../packages/livekit-vue/src/index.ts"],
+      "@mrksbnc/livekit-vue/background": ["../../packages/livekit-vue/src/background/index.ts"],
+      "@mrksbnc/livekit-vue/krisp": ["../../packages/livekit-vue/src/krisp/index.ts"],
+      "@mrksbnc/livekit-vue/styles.css": ["../../packages/livekit-vue/src/styles/index.scss"]
+    }
+  }
+}
