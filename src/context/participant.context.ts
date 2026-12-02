@@ -1,38 +1,39 @@
 import { createInjectionState } from '@vueuse/core';
 import type { Participant } from 'livekit-client';
 import { shallowRef, type ShallowRef } from 'vue';
+
 import { NoContextDataProvidedError } from './error';
 
 export type ParticipantContext = ShallowRef<Participant>;
 
 const [useProvideParticipantContext, useParticipantContextRaw] = createInjectionState(
-  (initialValue: Participant): ParticipantContext => {
-    return shallowRef(initialValue);
-  },
+	(initialValue: Participant): ParticipantContext => {
+		return shallowRef(initialValue);
+	},
 );
 
 export { useParticipantContextRaw, useProvideParticipantContext };
 
 export function useMaybeParticipantContext(): ParticipantContext | undefined {
-  return useParticipantContextRaw();
+	return useParticipantContextRaw();
 }
 
 export function useParticipantContext(): ParticipantContext {
-  const context = useMaybeParticipantContext();
+	const context = useMaybeParticipantContext();
 
-  if (!context) {
-    throw new NoContextDataProvidedError(
-      'Please call `useProvideParticipantContext` on the appropriate parent component',
-    );
-  }
+	if (!context) {
+		throw new NoContextDataProvidedError(
+			'Please call `useProvideParticipantContext` on the appropriate parent component',
+		);
+	}
 
-  return context;
+	return context;
 }
 
 export function useEnsureParticipant(participant?: Participant): ParticipantContext {
-  if (participant) {
-    return shallowRef(participant);
-  }
+	if (participant) {
+		return shallowRef(participant);
+	}
 
-  return useParticipantContext();
+	return useParticipantContext();
 }

@@ -1,14 +1,15 @@
 import type { Observable } from 'rxjs';
 import {
-  getCurrentScope,
-  onScopeDispose,
-  readonly,
-  shallowRef,
-  toValue,
-  watch,
-  type MaybeRefOrGetter,
-  type ShallowRef,
+	getCurrentScope,
+	onScopeDispose,
+	readonly,
+	shallowRef,
+	toValue,
+	watch,
+	type MaybeRefOrGetter,
+	type ShallowRef,
 } from 'vue';
+
 import { isBrowser } from './refs';
 
 /**
@@ -25,39 +26,39 @@ import { isBrowser } from './refs';
  * @internal
  */
 export function useObservableState<T>(
-  source: MaybeRefOrGetter<Observable<T> | undefined>,
-  startWith: T,
-  resetWhenObservableChanges = true,
+	source: MaybeRefOrGetter<Observable<T> | undefined>,
+	startWith: T,
+	resetWhenObservableChanges = true,
 ): Readonly<ShallowRef<T>> {
-  const state = shallowRef<T>(startWith) as ShallowRef<T>;
+	const state = shallowRef<T>(startWith) as ShallowRef<T>;
 
-  if (!isBrowser()) {
-    return readonly(state) as Readonly<ShallowRef<T>>;
-  }
+	if (!isBrowser()) {
+		return readonly(state) as Readonly<ShallowRef<T>>;
+	}
 
-  const stop = watch(
-    () => toValue(source),
-    (observable, _previous, onCleanup) => {
-      if (resetWhenObservableChanges) {
-        state.value = startWith;
-      }
+	const stop = watch(
+		() => toValue(source),
+		(observable, _previous, onCleanup) => {
+			if (resetWhenObservableChanges) {
+				state.value = startWith;
+			}
 
-      if (!observable) {
-        return;
-      }
+			if (!observable) {
+				return;
+			}
 
-      const subscription = observable.subscribe((value) => {
-        state.value = value;
-      });
+			const subscription = observable.subscribe((value) => {
+				state.value = value;
+			});
 
-      onCleanup(() => subscription.unsubscribe());
-    },
-    { immediate: true },
-  );
+			onCleanup(() => subscription.unsubscribe());
+		},
+		{ immediate: true },
+	);
 
-  if (getCurrentScope()) {
-    onScopeDispose(stop);
-  }
+	if (getCurrentScope()) {
+		onScopeDispose(stop);
+	}
 
-  return readonly(state) as Readonly<ShallowRef<T>>;
+	return readonly(state) as Readonly<ShallowRef<T>>;
 }

@@ -1,0 +1,169 @@
+import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import { mount } from '@vue/test-utils';
+import { Participant, Room, Track } from 'livekit-client';
+import { describe, expect, it } from 'vitest';
+import { effectScope, h, type Component } from 'vue';
+
+import {
+	BarVisualizer,
+	ConnectionQualityIndicator,
+	FocusToggle,
+	ParticipantAudioTile,
+	ParticipantContextProvider,
+	ParticipantName,
+	ParticipantTile,
+	RoomContextProvider,
+	TrackMutedIndicator,
+} from '@/components';
+import { useBarAnimator } from '@/composables/useBarAnimator';
+
+function participant(identity: string, name?: string): Participant {
+	return new Participant(`PA_${identity}`, identity, name);
+}
+
+function camera(p: Participant): TrackReferenceOrPlaceholder {
+	return { participant: p, source: Track.Source.Camera };
+}
+
+function inRoom(component: Component, props: Record<string, unknown>) {
+	return mount(RoomContextProvider, {
+		props: { room: new Room() },
+		slots: { default: () => h(component, props) },
+	});
+}
+
+describe('ParticipantTile', () => {
+	it('renders the placeholder, the name and the state attributes', () => {
+		const wrapper = inRoom(ParticipantTile, { trackRef: camera(participant('ada', 'Ada')) });
+		const tile = wrapper.get('.lk-participant-tile');
+
+		expect(tile.attributes('data-lk-source')).toBe('camera');
+		expect(tile.attributes('data-lk-speaking')).toBe('false');
+		expect(wrapper.find('.lk-participant-placeholder').exists()).toBe(true);
+		expect(wrapper.get('.lk-participant-name').text()).toBe('Ada');
+		expect(wrapper.find('.lk-focus-toggle').exists()).toBe(true);
+		expect(wrapper.find('video').exists()).toBe(false);
+	});
+
+	it('names a screen share after its owner', () => {
+		const wrapper = inRoom(ParticipantTile, {
+			trackRef: { participant: participant('ada', 'Ada'), source: Track.Source.ScreenShare },
+		});
+		expect(wrapper.get('.lk-participant-name').text()).toBe("Ada's screen");
+	});
+
+	it('emits participantClick with the participant', async () => {
+		const p = participant('ada');
+		const wrapper = inRoom(ParticipantTile, { trackRef: camera(p) });
+		await wrapper.get('.lk-participant-tile').trigger('click');
+
+		const tile = wrapper.findComponent(ParticipantTile);
+		expect(tile.emitted('participantClick')?.[0]?.[0]).toMatchObject({ participant: p });
+	});
+
+	it('lets the default slot replace the contents', () => {
+		const wrapper = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: {
+				default: () =>
+					h(
+						ParticipantTile,
+						{ trackRef: camera(participant('ada')) },
+						{ default: () => h('p', { class: 'custom' }, 'custom') },
+					),
+			},
+		});
+		expect(wrapper.find('.custom').exists()).toBe(true);
+		expect(wrapper.find('.lk-participant-placeholder').exists()).toBe(false);
+	});
+});
+
+describe('ParticipantAudioTile', () => {
+	it('renders seven bars and the metadata', () => {
+		const wrapper = inRoom(ParticipantAudioTile, {
+			trackRef: { participant: participant('ada', 'Ada'), source: Track.Source.Microphone },
+		});
+		expect(wrapper.findAll('.lk-audio-bar')).toHaveLength(7);
+		expect(wrapper.get('.lk-participant-name').text()).toBe('Ada');
+	});
+});
+
+describe('participant indicators', () => {
+	it('ParticipantName falls back to the identity', () => {
+		const wrapper = mount(ParticipantName, { props: { participant: participant('ada') } });
+		expect(wrapper.text()).toBe('ada');
+	});
+
+	it('ParticipantName reads the participant from the context', () => {
+		const wrapper = mount(ParticipantContextProvider, {
+			props: { participant: participant('ada', 'Ada') },
+			slots: { default: () => h(ParticipantName) },
+		});
+		expect(wrapper.get('[data-lk-participant-name]').text()).toBe('Ada');
+	});
+
+	it('ConnectionQualityIndicator shows an unknown quality', () => {
+		const wrapper = mount(ConnectionQualityIndicator, {
+			props: { participant: participant('ada') },
+		});
+		expect(wrapper.attributes('data-lk-quality')).toBe('unknown');
+		expect(wrapper.find('svg').exists()).toBe(true);
+	});
+
+	it('TrackMutedIndicator treats an unpublished track as muted and hides by the show prop', () => {
+		const trackRef = { participant: participant('ada'), source: Track.Source.Microphone };
+		const always = mount(TrackMutedIndicator, { props: { trackRef } });
+		expect(always.attributes('data-lk-muted')).toBe('true');
+
+		const mutedOnly = mount(TrackMutedIndicator, { props: { trackRef, show: 'muted' } });
+		expect(mutedOnly.find('.lk-track-muted-indicator').exists()).toBe(true);
+
+		const unmutedOnly = mount(TrackMutedIndicator, { props: { trackRef, show: 'unmuted' } });
+		expect(unmutedOnly.find('.lk-track-muted-indicator').exists()).toBe(false);
+	});
+
+	it('FocusToggle labels its state', () => {
+		const wrapper = mount(FocusToggle, { props: { trackRef: camera(participant('ada')) } });
+		expect(wrapper.attributes('aria-pressed')).toBe('false');
+		expect(wrapper.attributes('aria-label')).toBe('Focus');
+	});
+});
+
+describe('BarVisualizer', () => {
+	it('renders one bar per count and passes the bar attributes to the slot', () => {
+		const wrapper = mount(BarVisualizer, {
+			props: { barCount: 5, state: 'speaking', track: undefined },
+			slots: {
+				default: (props: { attrs: Record<string, unknown> }) => h('i', props.attrs),
+			},
+		});
+		const bars = wrapper.findAll('i.lk-audio-bar');
+		expect(bars).toHaveLength(5);
+		expect(bars[0]?.attributes('data-lk-highlighted')).toBe('true');
+		expect(bars[0]?.attributes('style')).toContain('height: 20%');
+		expect(wrapper.attributes('data-lk-va-state')).toBe('speaking');
+	});
+});
+
+describe('useBarAnimator', () => {
+	function animator(state: Parameters<typeof useBarAnimator>[0]['state']) {
+		const scope = effectScope();
+		const result = scope.run(() => useBarAnimator({ state, columns: 5, interval: 1000 }))!;
+		scope.stop();
+		return result.highlightedIndices.value;
+	}
+
+	it('highlights every bar while speaking or without a state', () => {
+		expect(animator('speaking')).toEqual([0, 1, 2, 3, 4]);
+		expect(animator(undefined)).toEqual([0, 1, 2, 3, 4]);
+	});
+
+	it('starts listening on the middle bar and connecting from both ends', () => {
+		expect(animator('listening')).toEqual([2]);
+		expect(animator('connecting')).toEqual([0, 4]);
+	});
+
+	it('highlights nothing while idle', () => {
+		expect(animator('idle')).toEqual([]);
+	});
+});

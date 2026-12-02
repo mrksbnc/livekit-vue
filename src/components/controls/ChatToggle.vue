@@ -1,30 +1,34 @@
 <script setup lang="ts">
-import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-import { useChatToggle } from '@/composables/useChatToggle';
-import { computed } from 'vue';
+	import { computed } from 'vue';
 
-export type ChatToggleProps = LkStyleProps;
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useChatToggle } from '@/composables/useChatToggle';
 
-const props = defineProps<ChatToggleProps>();
+	export type ChatToggleProps = LkStyleProps;
 
-defineSlots<{ default?: (props: { isVisible: boolean; unreadCount: number }) => unknown }>();
+	const props = defineProps<ChatToggleProps>();
 
-const { isVisible, unreadCount, toggle } = useChatToggle();
+	defineSlots<{ default?: (props: { isVisible: boolean; unreadCount: number }) => unknown }>();
 
-const unreadLabel = computed<string>(() =>
-  unreadCount.value > 9 ? '9+' : String(unreadCount.value),
-);
-const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-chat-toggle']);
+	const { isVisible, unreadCount, toggle } = useChatToggle();
+
+	const unreadLabel = computed<string>(() =>
+		unreadCount.value > 9 ? '9+' : String(unreadCount.value),
+	);
+	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-chat-toggle']);
 </script>
 
 <template>
-  <button
-    type="button"
-    v-bind="styleAttrs"
-    :aria-pressed="isVisible"
-    :data-lk-unread-msgs="unreadLabel"
-    @click="toggle"
-  >
-    <slot :is-visible="isVisible" :unread-count="unreadCount" />
-  </button>
+	<button
+		type="button"
+		v-bind="styleAttrs"
+		:aria-pressed="isVisible"
+		:data-lk-unread-msgs="unreadLabel"
+		@click="toggle"
+	>
+		<slot
+			:is-visible="isVisible"
+			:unread-count="unreadCount"
+		/>
+	</button>
 </template>

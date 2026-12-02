@@ -12,33 +12,33 @@ type ConnectArgs = Parameters<Room['connect']>;
 type DisconnectArgs = Parameters<Room['disconnect']>;
 
 type QueueItem =
-  | {
-      type: 'connect';
-      room: Room;
-      args: ConnectArgs;
-      resolve: (value: void) => void;
-      reject: (error: unknown) => void;
-    }
-  | {
-      type: 'disconnect';
-      room: Room;
-      args: DisconnectArgs;
-      resolve: (value: void) => void;
-      reject: (error: unknown) => void;
-    };
+	| {
+			type: 'connect';
+			room: Room;
+			args: ConnectArgs;
+			resolve: (value: void) => void;
+			reject: (error: unknown) => void;
+	  }
+	| {
+			type: 'disconnect';
+			room: Room;
+			args: DisconnectArgs;
+			resolve: (value: void) => void;
+			reject: (error: unknown) => void;
+	  };
 
 export type UseSequentialRoomConnectDisconnect = {
-  /** Queues `room.connect`, which runs once every earlier call has settled. */
-  connect: (...args: ConnectArgs) => Promise<void>;
-  /** Queues `room.disconnect`, which runs once every earlier call has settled. */
-  disconnect: (...args: DisconnectArgs) => Promise<void>;
+	/** Queues `room.connect`, which runs once every earlier call has settled. */
+	connect: (...args: ConnectArgs) => Promise<void>;
+	/** Queues `room.disconnect`, which runs once every earlier call has settled. */
+	disconnect: (...args: DisconnectArgs) => Promise<void>;
 };
 
 /** Drops the times outside the window and returns how many are left. */
 function countWithin(times: Date[], now: Date, windowMs: number): number {
-  const kept = times.filter((time) => now.getTime() - time.getTime() < windowMs);
-  times.splice(0, times.length, ...kept);
-  return kept.length;
+	const kept = times.filter((time) => now.getTime() - time.getTime() < windowMs);
+	times.splice(0, times.length, ...kept);
+	return kept.length;
 }
 
 /**
@@ -55,74 +55,74 @@ function countWithin(times: Date[], now: Date, windowMs: number): number {
  * ```
  */
 export function useSequentialRoomConnectDisconnect(
-  room: MaybeRefOrGetter<Room | undefined>,
+	room: MaybeRefOrGetter<Room | undefined>,
 ): UseSequentialRoomConnectDisconnect {
-  let queue: QueueItem[] = [];
-  const lock = new Mutex();
+	let queue: QueueItem[] = [];
+	const lock = new Mutex();
 
-  async function processQueue(): Promise<void> {
-    const unlock = await lock.lock();
-    try {
-      // First in, first out: a disconnect queued after a connect runs after it.
-      for (let item = queue.shift(); item; item = queue.shift()) {
-        try {
-          if (item.type === 'connect') await item.room.connect(...item.args);
-          else await item.room.disconnect(...item.args);
-          item.resolve();
-        } catch (error) {
-          item.reject(error);
-        }
-      }
-    } finally {
-      unlock();
-    }
-  }
+	async function processQueue(): Promise<void> {
+		const unlock = await lock.lock();
+		try {
+			// First in, first out: a disconnect queued after a connect runs after it.
+			for (let item = queue.shift(); item; item = queue.shift()) {
+				try {
+					if (item.type === 'connect') await item.room.connect(...item.args);
+					else await item.room.disconnect(...item.args);
+					item.resolve();
+				} catch (error) {
+					item.reject(error);
+				}
+			}
+		} finally {
+			unlock();
+		}
+	}
 
-  const roomChangeTimes: Date[] = [];
-  watch(
-    () => toValue(room),
-    () => {
-      // Calls queued for the earlier room no longer apply.
-      queue = [];
-      const now = new Date();
-      roomChangeTimes.push(now);
-      if (
-        countWithin(roomChangeTimes, now, ROOM_CHANGE_WARNING_THRESHOLD_MS) >
-        ROOM_CHANGE_WARNING_THRESHOLD_QUANTITY
-      ) {
-        log.warn(
-          `useSequentialRoomConnectDisconnect: the room changed more than ${ROOM_CHANGE_WARNING_THRESHOLD_QUANTITY} times in ${ROOM_CHANGE_WARNING_THRESHOLD_MS}ms.`,
-        );
-      }
-    },
-  );
+	const roomChangeTimes: Date[] = [];
+	watch(
+		() => toValue(room),
+		() => {
+			// Calls queued for the earlier room no longer apply.
+			queue = [];
+			const now = new Date();
+			roomChangeTimes.push(now);
+			if (
+				countWithin(roomChangeTimes, now, ROOM_CHANGE_WARNING_THRESHOLD_MS) >
+				ROOM_CHANGE_WARNING_THRESHOLD_QUANTITY
+			) {
+				log.warn(
+					`useSequentialRoomConnectDisconnect: the room changed more than ${ROOM_CHANGE_WARNING_THRESHOLD_QUANTITY} times in ${ROOM_CHANGE_WARNING_THRESHOLD_MS}ms.`,
+				);
+			}
+		},
+	);
 
-  const enqueueTimes: Date[] = [];
-  function enqueue(item: Omit<QueueItem, 'room' | 'resolve' | 'reject'>): Promise<void> {
-    const current = toValue(room);
-    if (!current) {
-      return Promise.reject(new Error(`Called ${item.type}(), but the room is not set`));
-    }
+	const enqueueTimes: Date[] = [];
+	function enqueue(item: Omit<QueueItem, 'room' | 'resolve' | 'reject'>): Promise<void> {
+		const current = toValue(room);
+		if (!current) {
+			return Promise.reject(new Error(`Called ${item.type}(), but the room is not set`));
+		}
 
-    const now = new Date();
-    enqueueTimes.push(now);
-    if (
-      countWithin(enqueueTimes, now, CONNECT_DISCONNECT_WARNING_THRESHOLD_MS) >
-      CONNECT_DISCONNECT_WARNING_THRESHOLD_QUANTITY
-    ) {
-      log.warn(
-        `useSequentialRoomConnectDisconnect: more than ${CONNECT_DISCONNECT_WARNING_THRESHOLD_QUANTITY} connects or disconnects in ${CONNECT_DISCONNECT_WARNING_THRESHOLD_MS}ms. A watcher that fires on every change can cause this.`,
-      );
-    }
+		const now = new Date();
+		enqueueTimes.push(now);
+		if (
+			countWithin(enqueueTimes, now, CONNECT_DISCONNECT_WARNING_THRESHOLD_MS) >
+			CONNECT_DISCONNECT_WARNING_THRESHOLD_QUANTITY
+		) {
+			log.warn(
+				`useSequentialRoomConnectDisconnect: more than ${CONNECT_DISCONNECT_WARNING_THRESHOLD_QUANTITY} connects or disconnects in ${CONNECT_DISCONNECT_WARNING_THRESHOLD_MS}ms. A watcher that fires on every change can cause this.`,
+			);
+		}
 
-    return new Promise<void>((resolve, reject) => {
-      queue.push({ ...item, room: current, resolve, reject } as QueueItem);
-      void processQueue();
-    });
-  }
+		return new Promise<void>((resolve, reject) => {
+			queue.push({ ...item, room: current, resolve, reject } as QueueItem);
+			void processQueue();
+		});
+	}
 
-  return {
-    connect: (...args) => enqueue({ type: 'connect', args }),
-    disconnect: (...args) => enqueue({ type: 'disconnect', args }),
-  };
+	return {
+		connect: (...args) => enqueue({ type: 'connect', args }),
+		disconnect: (...args) => enqueue({ type: 'disconnect', args }),
+	};
 }

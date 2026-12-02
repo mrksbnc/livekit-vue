@@ -1,40 +1,41 @@
 <script setup lang="ts">
-import { useProvideLayoutContext, type LayoutContext } from '@/context/layout.context';
-import type { PinState, WidgetState } from '@livekit/components-core';
-import { watch } from 'vue';
+	import type { PinState, WidgetState } from '@livekit/components-core';
+	import { watch } from 'vue';
 
-export type LayoutContextProviderProps = {
-  /** A layout context to share. Defaults to a new one. */
-  value?: LayoutContext;
-};
+	import { useProvideLayoutContext, type LayoutContext } from '@/context/layout.context';
 
-const props = withDefaults(defineProps<LayoutContextProviderProps>(), { value: undefined });
+	export type LayoutContextProviderProps = {
+		/** A layout context to share. Defaults to a new one. */
+		value?: LayoutContext;
+	};
 
-const emit = defineEmits<{
-  pinChange: [state: PinState];
-  widgetChange: [state: WidgetState];
-}>();
+	const props = withDefaults(defineProps<LayoutContextProviderProps>(), { value: undefined });
 
-defineSlots<{ default?: (props: { layout: LayoutContext }) => unknown }>();
+	const emit = defineEmits<{
+		pinChange: [state: PinState];
+		widgetChange: [state: WidgetState];
+	}>();
 
-const context = useProvideLayoutContext(props.value);
-watch(
-  () => props.value,
-  (value) => {
-    if (value) context.value = value;
-  },
-);
+	defineSlots<{ default?: (props: { layout: LayoutContext }) => unknown }>();
 
-watch(
-  () => context.value.pin.state.value,
-  (state) => emit('pinChange', state),
-);
-watch(
-  () => context.value.widget.state.value,
-  (state) => emit('widgetChange', state),
-);
+	const context = useProvideLayoutContext(props.value);
+	watch(
+		() => props.value,
+		(value) => {
+			if (value) context.value = value;
+		},
+	);
+
+	watch(
+		() => context.value.pin.state.value,
+		(state) => emit('pinChange', state),
+	);
+	watch(
+		() => context.value.widget.state.value,
+		(state) => emit('widgetChange', state),
+	);
 </script>
 
 <template>
-  <slot :layout="context" />
+	<slot :layout="context" />
 </template>

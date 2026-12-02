@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint & Format
+    name: Lint and format
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -29,11 +29,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: ESLint
+      - name: Lint
         run: pnpm lint
 
-      - name: Prettier
-        run: pnpm format:check
+      - name: Format
+        run: pnpm fmt:check
 
       - name: Type Check
         run: pnpm type-check

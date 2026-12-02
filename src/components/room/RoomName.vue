@@ -1,26 +1,27 @@
 <script setup lang="ts">
-import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-import { useRoomInfo } from '@/composables/useRoomInfo';
-import type { Room } from 'livekit-client';
+	import type { Room } from 'livekit-client';
 
-export type RoomNameProps = LkStyleProps & {
-  /** The room to name. Defaults to the room from the context. */
-  room?: Room;
-  /** Where the default slot renders, relative to the name. */
-  childrenPosition?: 'before' | 'after';
-};
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useRoomInfo } from '@/composables/useRoomInfo';
 
-const props = withDefaults(defineProps<RoomNameProps>(), { childrenPosition: 'before' });
+	export type RoomNameProps = LkStyleProps & {
+		/** The room to name. Defaults to the room from the context. */
+		room?: Room;
+		/** Where the default slot renders, relative to the name. */
+		childrenPosition?: 'before' | 'after';
+	};
 
-defineSlots<{ default?: () => unknown }>();
+	const props = withDefaults(defineProps<RoomNameProps>(), { childrenPosition: 'before' });
 
-const { info } = useRoomInfo({ room: props.room });
-const styleAttrs = useStyleAttrs(props, () => ['lk-room-name']);
+	defineSlots<{ default?: () => unknown }>();
+
+	const { info } = useRoomInfo({ room: props.room });
+	const styleAttrs = useStyleAttrs(props, () => ['lk-room-name']);
 </script>
 
 <template>
-  <span v-bind="styleAttrs">
-    <slot v-if="childrenPosition === 'before'" />{{ info.name
-    }}<slot v-if="childrenPosition === 'after'" />
-  </span>
+	<span v-bind="styleAttrs">
+		<slot v-if="childrenPosition === 'before'" />{{ info.name
+		}}<slot v-if="childrenPosition === 'after'" />
+	</span>
 </template>

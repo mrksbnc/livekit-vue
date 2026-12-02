@@ -1,43 +1,53 @@
 <script setup lang="ts">
-import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-import { useStartAudio } from '@/composables/useStartAudio';
-import { useStartVideo } from '@/composables/useStartVideo';
-import type { Room } from 'livekit-client';
-import { computed } from 'vue';
+	import type { Room } from 'livekit-client';
+	import { computed } from 'vue';
 
-export type StartMediaButtonProps = LkStyleProps & {
-  /** The button text. Defaults to "Start Audio" or "Start Video", whichever is blocked. */
-  label?: string;
-  /** The room to start. Defaults to the room from the context. */
-  room?: Room;
-};
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStartAudio } from '@/composables/useStartAudio';
+	import { useStartVideo } from '@/composables/useStartVideo';
 
-const props = withDefaults(defineProps<StartMediaButtonProps>(), {
-  label: undefined,
-  room: undefined,
-});
+	export type StartMediaButtonProps = LkStyleProps & {
+		/** The button text. Defaults to "Start Audio" or "Start Video", whichever is blocked. */
+		label?: string;
+		/** The room to start. Defaults to the room from the context. */
+		room?: Room;
+	};
 
-defineSlots<{ default?: (props: { canPlayAudio: boolean; canPlayVideo: boolean }) => unknown }>();
+	const props = withDefaults(defineProps<StartMediaButtonProps>(), {
+		label: undefined,
+		room: undefined,
+	});
 
-const audio = useStartAudio({ room: props.room });
-const video = useStartVideo({ room: props.room });
-const canPlayAudio = audio.canPlayAudio;
-const canPlayVideo = video.canPlayVideo;
+	defineSlots<{ default?: (props: { canPlayAudio: boolean; canPlayVideo: boolean }) => unknown }>();
 
-const text = computed<string>(
-  () => props.label ?? `Start ${canPlayAudio.value ? 'Video' : 'Audio'}`,
-);
+	const audio = useStartAudio({ room: props.room });
+	const video = useStartVideo({ room: props.room });
+	const canPlayAudio = audio.canPlayAudio;
+	const canPlayVideo = video.canPlayVideo;
 
-async function onClick(): Promise<void> {
-  await audio.onClick();
-  await video.onClick();
-}
+	const text = computed<string>(
+		() => props.label ?? `Start ${canPlayAudio.value ? 'Video' : 'Audio'}`,
+	);
 
-const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-media-button']);
+	async function onClick(): Promise<void> {
+		await audio.onClick();
+		await video.onClick();
+	}
+
+	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-media-button']);
 </script>
 
 <template>
-  <button v-if="!canPlayAudio || !canPlayVideo" type="button" v-bind="styleAttrs" @click="onClick">
-    <slot :can-play-audio="canPlayAudio" :can-play-video="canPlayVideo">{{ text }}</slot>
-  </button>
+	<button
+		v-if="!canPlayAudio || !canPlayVideo"
+		type="button"
+		v-bind="styleAttrs"
+		@click="onClick"
+	>
+		<slot
+			:can-play-audio="canPlayAudio"
+			:can-play-video="canPlayVideo"
+			>{{ text }}</slot
+		>
+	</button>
 </template>

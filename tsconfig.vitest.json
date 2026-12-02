@@ -9,5 +9,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/__tests__/**/*", "src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "env.d.ts"]
+  "include": ["test/**/*.ts", "src/**/*.ts", "src/**/*.vue", "env.d.ts"]
 }

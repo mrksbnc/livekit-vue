@@ -1,31 +1,33 @@
-import type { EventMap, TypedEmitter } from '@/internal/emitter';
 import type {
-  Participant,
-  ParticipantEventCallbacks,
-  Room,
-  RoomEventCallbacks,
+	Participant,
+	ParticipantEventCallbacks,
+	Room,
+	RoomEventCallbacks,
 } from 'livekit-client';
 import {
-  getCurrentScope,
-  onScopeDispose,
-  toValue,
-  watch,
-  type MaybeRefOrGetter,
-  type WatchStopHandle,
+	getCurrentScope,
+	onScopeDispose,
+	toValue,
+	watch,
+	type MaybeRefOrGetter,
+	type WatchStopHandle,
 } from 'vue';
+
+import type { EventMap, TypedEmitter } from '@/internal/emitter';
 
 /** An emitter of this library, or an object such as a session that keeps one under `internal`. */
 export type EmitterTarget<Events extends EventMap> =
-  TypedEmitter<Events> | { internal: { emitter: TypedEmitter<Events> } };
+	| TypedEmitter<Events>
+	| { internal: { emitter: TypedEmitter<Events> } };
 
 export type UseEvents = {
-  /** Stops listening before the scope ends. */
-  stop: WatchStopHandle;
+	/** Stops listening before the scope ends. */
+	stop: WatchStopHandle;
 };
 
 type Listening = {
-  on(event: string, listener: (...args: never[]) => void): unknown;
-  off(event: string, listener: (...args: never[]) => void): unknown;
+	on(event: string, listener: (...args: never[]) => void): unknown;
+	off(event: string, listener: (...args: never[]) => void): unknown;
 };
 
 /**
@@ -42,40 +44,40 @@ type Listening = {
  * ```
  */
 export function useEvents<E extends keyof RoomEventCallbacks>(
-  target: MaybeRefOrGetter<Room | null | undefined>,
-  event: E,
-  handler: RoomEventCallbacks[E],
+	target: MaybeRefOrGetter<Room | null | undefined>,
+	event: E,
+	handler: RoomEventCallbacks[E],
 ): UseEvents;
 export function useEvents<E extends keyof ParticipantEventCallbacks>(
-  target: MaybeRefOrGetter<Participant | null | undefined>,
-  event: E,
-  handler: ParticipantEventCallbacks[E],
+	target: MaybeRefOrGetter<Participant | null | undefined>,
+	event: E,
+	handler: ParticipantEventCallbacks[E],
 ): UseEvents;
 export function useEvents<Events extends EventMap, E extends keyof Events>(
-  target: MaybeRefOrGetter<EmitterTarget<Events> | null | undefined>,
-  event: E,
-  handler: Events[E],
+	target: MaybeRefOrGetter<EmitterTarget<Events> | null | undefined>,
+	event: E,
+	handler: Events[E],
 ): UseEvents;
 export function useEvents(
-  target: MaybeRefOrGetter<Listening | { internal: { emitter: Listening } } | null | undefined>,
-  event: string,
-  handler: (...args: never[]) => void,
+	target: MaybeRefOrGetter<Listening | { internal: { emitter: Listening } } | null | undefined>,
+	event: string,
+	handler: (...args: never[]) => void,
 ): UseEvents {
-  const stop = watch(
-    () => {
-      const value = toValue(target);
-      if (!value) return null;
-      return 'internal' in value ? value.internal.emitter : value;
-    },
-    (emitter, _previous, onCleanup) => {
-      if (!emitter) return;
-      emitter.on(event, handler);
-      onCleanup(() => emitter.off(event, handler));
-    },
-    { immediate: true },
-  );
+	const stop = watch(
+		() => {
+			const value = toValue(target);
+			if (!value) return null;
+			return 'internal' in value ? value.internal.emitter : value;
+		},
+		(emitter, _previous, onCleanup) => {
+			if (!emitter) return;
+			emitter.on(event, handler);
+			onCleanup(() => emitter.off(event, handler));
+		},
+		{ immediate: true },
+	);
 
-  if (getCurrentScope()) onScopeDispose(stop);
+	if (getCurrentScope()) onScopeDispose(stop);
 
-  return { stop };
+	return { stop };
 }

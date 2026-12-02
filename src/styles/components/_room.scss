@@ -1,75 +1,75 @@
 // Room-level components: the room container, toasts, chat entries.
 
 :where(.lk-room-container) {
-  position: relative;
-  inline-size: 100%;
-  block-size: 100%;
+	position: relative;
+	inline-size: 100%;
+	block-size: 100%;
 }
 
 :where(.lk-toast) {
-  position: fixed;
-  inset-block-start: 0.75rem;
-  inset-inline-start: 50%;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: var(--lk-gap);
-  padding: var(--lk-padding) calc(var(--lk-padding) * 1.5);
-  font-size: var(--lk-font-size);
-  color: var(--lk-fg);
-  background-color: var(--lk-bg);
-  border: 1px solid var(--lk-border-color);
-  border-radius: var(--lk-radius);
-  box-shadow: var(--lk-shadow);
-  transform: translateX(-50%);
+	position: fixed;
+	inset-block-start: 0.75rem;
+	inset-inline-start: 50%;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: var(--lk-gap);
+	padding: var(--lk-padding) calc(var(--lk-padding) * 1.5);
+	font-size: var(--lk-font-size);
+	color: var(--lk-fg);
+	background-color: var(--lk-bg);
+	border: 1px solid var(--lk-border-color);
+	border-radius: var(--lk-radius);
+	box-shadow: var(--lk-shadow);
+	transform: translateX(-50%);
 }
 
 :where(.lk-chat-entry) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-inline: 0.25rem;
-  list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin-inline: 0.25rem;
+	list-style: none;
 }
 
 :where(.lk-chat-entry .lk-meta-data) {
-  display: flex;
-  gap: var(--lk-gap);
-  padding-inline: 0.3rem;
-  font-size: var(--lk-font-size-sm);
-  color: var(--lk-fg-muted);
-  white-space: nowrap;
+	display: flex;
+	gap: var(--lk-gap);
+	padding-inline: 0.3rem;
+	font-size: var(--lk-font-size-sm);
+	color: var(--lk-fg-muted);
+	white-space: nowrap;
 }
 
 :where(.lk-chat-entry .lk-timestamp) {
-  align-self: flex-end;
-  margin-inline-start: auto;
+	align-self: flex-end;
+	margin-inline-start: auto;
 }
 
 :where(.lk-chat-entry .lk-message-body) {
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  padding: 0.25rem 0.75rem;
-  overflow-wrap: anywhere;
-  border-radius: calc(var(--lk-radius) * 2);
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	padding: 0.25rem 0.75rem;
+	overflow-wrap: anywhere;
+	border-radius: calc(var(--lk-radius) * 2);
 }
 
 :where(.lk-chat-entry[data-lk-message-origin='local'] .lk-message-body) {
-  background-color: var(--lk-bg-5);
+	background-color: var(--lk-bg-5);
 }
 
 :where(.lk-chat-entry[data-lk-message-origin='remote'] .lk-message-body) {
-  color: var(--lk-accent-fg);
-  background-color: var(--lk-accent-bg);
+	color: var(--lk-accent-fg);
+	background-color: var(--lk-accent-bg);
 }
 
 :where(.lk-chat-entry .lk-message-attachments img) {
-  max-inline-size: min(300px, 100%);
-  max-block-size: 300px;
-  border-radius: var(--lk-radius);
+	max-inline-size: min(300px, 100%);
+	max-block-size: 300px;
+	border-radius: var(--lk-radius);
 }
 
 :where(.lk-chat-link) {
-  color: inherit;
-  text-decoration: underline;
+	color: inherit;
+	text-decoration: underline;
 }

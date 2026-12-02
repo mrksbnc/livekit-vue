@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import { useProvideTrackRefContext } from '@/context/track_reference.context';
-import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { watch } from 'vue';
+	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+	import { watch } from 'vue';
 
-const props = defineProps<{
-  /** The track reference to provide to the components inside. */
-  trackRef: TrackReferenceOrPlaceholder;
-}>();
+	import { useProvideTrackRefContext } from '@/context/track_reference.context';
 
-defineSlots<{ default?: () => unknown }>();
+	const props = defineProps<{
+		/** The track reference to provide to the components inside. */
+		trackRef: TrackReferenceOrPlaceholder;
+	}>();
 
-const context = useProvideTrackRefContext(props.trackRef);
-watch(
-  () => props.trackRef,
-  (trackRef) => {
-    context.value = trackRef;
-  },
-);
+	defineSlots<{ default?: () => unknown }>();
+
+	const context = useProvideTrackRefContext(props.trackRef);
+	watch(
+		() => props.trackRef,
+		(trackRef) => {
+			context.value = trackRef;
+		},
+	);
 </script>
 
 <template>
-  <slot />
+	<slot />
 </template>

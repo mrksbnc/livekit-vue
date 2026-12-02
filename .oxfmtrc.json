@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "storybook-static",
+    "pnpm-lock.yaml",
+    "CHANGELOG.md"
+  ],
+  "printWidth": 100,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "insertFinalNewline": true,
+  "vueIndentScriptAndStyle": true,
+  "singleAttributePerLine": true,
+  "sortPackageJson": true,
+  "sortImports": {
+    "newlinesBetween": true,
+    "internalPattern": ["@/"],
+    "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]]
+  }
+}

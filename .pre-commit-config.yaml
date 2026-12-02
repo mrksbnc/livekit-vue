@@ -11,6 +11,6 @@ repos:
       - id: format-check
         name: Check Formatting
         language: system
-        entry: pnpm format:check
+        entry: pnpm fmt:check
         stages: [commit-msg]
         pass_filenames: false

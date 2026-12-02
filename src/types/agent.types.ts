@@ -6,4 +6,8 @@ export type AgentSdkState = 'initializing' | 'idle' | 'listening' | 'thinking' |
  * of the connection to it.
  */
 export type AgentState =
-  'disconnected' | 'connecting' | 'pre-connect-buffering' | 'failed' | AgentSdkState;
+	| 'disconnected'
+	| 'connecting'
+	| 'pre-connect-buffering'
+	| 'failed'
+	| AgentSdkState;

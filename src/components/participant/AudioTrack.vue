@@ -1,81 +1,85 @@
 <script setup lang="ts">
-import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
-import { useMaybeTrackRefContext } from '@/context/track_reference.context';
-import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/components-core';
-import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client';
-import { computed, useTemplateRef, watch } from 'vue';
+	import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/components-core';
+	import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client';
+	import { computed, useTemplateRef, watch } from 'vue';
 
-export type AudioTrackProps = {
-  /** The track to play. Defaults to the track reference from the context. */
-  trackRef?: TrackReference;
-  /** The volume of a remote track, from `0` to `1`. */
-  volume?: number;
-  /**
-   * Mutes a remote track while true. The server then stops sending its data. Leave it unset to
-   * keep the subscription as it is.
-   */
-  muted?: boolean;
-};
+	import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
+	import { useMaybeTrackRefContext } from '@/context/track_reference.context';
 
-const props = withDefaults(defineProps<AudioTrackProps>(), {
-  trackRef: undefined,
-  volume: undefined,
-  muted: undefined,
-});
+	export type AudioTrackProps = {
+		/** The track to play. Defaults to the track reference from the context. */
+		trackRef?: TrackReference;
+		/** The volume of a remote track, from `0` to `1`. */
+		volume?: number;
+		/**
+		 * Mutes a remote track while true. The server then stops sending its data. Leave it unset to
+		 * keep the subscription as it is.
+		 */
+		muted?: boolean;
+	};
 
-const emit = defineEmits<{
-  subscriptionStatusChanged: [subscribed: boolean];
-}>();
+	const props = withDefaults(defineProps<AudioTrackProps>(), {
+		trackRef: undefined,
+		volume: undefined,
+		muted: undefined,
+	});
 
-const contextTrackRef = useMaybeTrackRefContext();
-const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
-  const trackRef = props.trackRef ?? contextTrackRef?.value;
-  if (!trackRef) {
-    throw new Error('AudioTrack needs a trackRef prop or a track reference context.');
-  }
-  return trackRef;
-});
+	const emit = defineEmits<{
+		subscriptionStatusChanged: [subscribed: boolean];
+	}>();
 
-const element = useTemplateRef<HTMLAudioElement>('element');
+	const contextTrackRef = useMaybeTrackRefContext();
+	const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
+		const trackRef = props.trackRef ?? contextTrackRef?.value;
+		if (!trackRef) {
+			throw new Error('AudioTrack needs a trackRef prop or a track reference context.');
+		}
+		return trackRef;
+	});
 
-const { isSubscribed, track, publication, attributes } = useMediaTrackBySourceOrName({
-  get observerOptions() {
-    return trackReference.value;
-  },
-  options: { element },
-});
+	const element = useTemplateRef<HTMLAudioElement>('element');
 
-watch(isSubscribed, (subscribed) => emit('subscriptionStatusChanged', subscribed), {
-  immediate: true,
-});
+	const { isSubscribed, track, publication, attributes } = useMediaTrackBySourceOrName({
+		get observerOptions() {
+			return trackReference.value;
+		},
+		options: { element },
+	});
 
-watch(
-  [track, () => props.volume],
-  ([currentTrack, volume]) => {
-    if (currentTrack === undefined || volume === undefined) return;
-    if (currentTrack instanceof RemoteAudioTrack) {
-      currentTrack.setVolume(volume);
-    } else {
-      console.warn('AudioTrack: the volume can only be set on a remote audio track.');
-    }
-  },
-  { immediate: true },
-);
+	watch(isSubscribed, (subscribed) => emit('subscriptionStatusChanged', subscribed), {
+		immediate: true,
+	});
 
-watch(
-  [publication, () => props.muted],
-  ([pub, muted]) => {
-    if (pub === undefined || muted === undefined) return;
-    if (pub instanceof RemoteTrackPublication) {
-      pub.setEnabled(!muted);
-    } else {
-      console.warn('AudioTrack: only a remote track can be muted.');
-    }
-  },
-  { immediate: true },
-);
+	watch(
+		[track, () => props.volume],
+		([currentTrack, volume]) => {
+			if (currentTrack === undefined || volume === undefined) return;
+			if (currentTrack instanceof RemoteAudioTrack) {
+				currentTrack.setVolume(volume);
+			} else {
+				console.warn('AudioTrack: the volume can only be set on a remote audio track.');
+			}
+		},
+		{ immediate: true },
+	);
+
+	watch(
+		[publication, () => props.muted],
+		([pub, muted]) => {
+			if (pub === undefined || muted === undefined) return;
+			if (pub instanceof RemoteTrackPublication) {
+				pub.setEnabled(!muted);
+			} else {
+				console.warn('AudioTrack: only a remote track can be muted.');
+			}
+		},
+		{ immediate: true },
+	);
 </script>
 
 <template>
-  <audio ref="element" v-bind="attributes" />
+	<audio
+		ref="element"
+		v-bind="attributes"
+	/>
 </template>

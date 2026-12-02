@@ -1,28 +1,34 @@
 <script setup lang="ts">
-import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-import { useStartAudio } from '@/composables/useStartAudio';
-import type { Room } from 'livekit-client';
+	import type { Room } from 'livekit-client';
 
-export type StartAudioProps = LkStyleProps & {
-  /** The button text. */
-  label?: string;
-  /** The room to start. Defaults to the room from the context. */
-  room?: Room;
-};
+	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStartAudio } from '@/composables/useStartAudio';
 
-const props = withDefaults(defineProps<StartAudioProps>(), {
-  label: 'Allow Audio',
-  room: undefined,
-});
+	export type StartAudioProps = LkStyleProps & {
+		/** The button text. */
+		label?: string;
+		/** The room to start. Defaults to the room from the context. */
+		room?: Room;
+	};
 
-defineSlots<{ default?: () => unknown }>();
+	const props = withDefaults(defineProps<StartAudioProps>(), {
+		label: 'Allow Audio',
+		room: undefined,
+	});
 
-const { canPlayAudio, onClick } = useStartAudio({ room: props.room });
-const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-audio-button']);
+	defineSlots<{ default?: () => unknown }>();
+
+	const { canPlayAudio, onClick } = useStartAudio({ room: props.room });
+	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-audio-button']);
 </script>
 
 <template>
-  <button v-if="!canPlayAudio" type="button" v-bind="styleAttrs" @click="onClick">
-    <slot>{{ label }}</slot>
-  </button>
+	<button
+		v-if="!canPlayAudio"
+		type="button"
+		v-bind="styleAttrs"
+		@click="onClick"
+	>
+		<slot>{{ label }}</slot>
+	</button>
 </template>

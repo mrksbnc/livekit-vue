@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import { useProvideParticipantContext } from '@/context/participant.context';
-import type { Participant } from 'livekit-client';
-import { watch } from 'vue';
+	import type { Participant } from 'livekit-client';
+	import { watch } from 'vue';
 
-const props = defineProps<{
-  /** The participant to provide to the components inside. */
-  participant: Participant;
-}>();
+	import { useProvideParticipantContext } from '@/context/participant.context';
 
-defineSlots<{ default?: () => unknown }>();
+	const props = defineProps<{
+		/** The participant to provide to the components inside. */
+		participant: Participant;
+	}>();
 
-const context = useProvideParticipantContext(props.participant);
-watch(
-  () => props.participant,
-  (participant) => {
-    context.value = participant;
-  },
-);
+	defineSlots<{ default?: () => unknown }>();
+
+	const context = useProvideParticipantContext(props.participant);
+	watch(
+		() => props.participant,
+		(participant) => {
+			context.value = participant;
+		},
+	);
 </script>
 
 <template>
-  <slot />
+	<slot />
 </template>
