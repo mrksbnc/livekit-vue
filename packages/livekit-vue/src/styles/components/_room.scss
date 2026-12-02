@@ -123,6 +123,11 @@
 		calc(var(--vlk-radius) / 2);
 }
 
+:where(.lk-chat-entry[data-lk-message-origin='external'] .lk-message-body) {
+	background-color: transparent;
+	box-shadow: inset 0 0 0 1px var(--vlk-border-strong);
+}
+
 :where(.lk-chat-entry .lk-message-attachments img) {
 	max-inline-size: min(300px, 100%);
 	max-block-size: 300px;

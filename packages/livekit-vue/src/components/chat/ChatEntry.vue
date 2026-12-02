@@ -2,7 +2,7 @@
 	<li
 		v-bind="styleAttrs"
 		:title="time.toLocaleTimeString(locale, { timeStyle: 'full' })"
-		:data-lk-message-origin="entry.from?.isLocal ? 'local' : 'remote'"
+		:data-lk-message-origin="origin"
 	>
 		<span
 			v-if="!hideTimestamp || !hideName || hasBeenEdited"
@@ -12,6 +12,11 @@
 				v-if="!hideName"
 				class="lk-participant-name"
 				>{{ name }}</strong
+			>
+			<span
+				v-if="!hideName && source !== undefined"
+				class="lk-chat-entry-source"
+				>{{ source }}</span
 			>
 			<span
 				v-if="!hideTimestamp || hasBeenEdited"
@@ -41,6 +46,7 @@
 	import { computed, shallowRef, watch, type VNodeChild } from 'vue';
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { isExternalChatMessage } from '@/composables/useChat';
 
 	import type { MessageFormatter } from './chat.utils';
 	import { RenderNode } from './render-node';
@@ -83,7 +89,23 @@
 		return new Date(props.entry.timestamp);
 	});
 
+	const origin = computed<'local' | 'remote' | 'external'>(() => {
+		if (isExternalChatMessage(props.entry)) {
+			return 'external';
+		}
+
+		return props.entry.from?.isLocal === true ? 'local' : 'remote';
+	});
+
+	const source = computed<string | undefined>(() => {
+		return isExternalChatMessage(props.entry) ? props.entry.source : undefined;
+	});
+
 	const name = computed<string | undefined>(() => {
+		if (isExternalChatMessage(props.entry)) {
+			return props.entry.author.name;
+		}
+
 		const participantName = props.entry.from?.name;
 
 		if (participantName !== undefined && participantName !== '') {

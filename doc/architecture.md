@@ -195,6 +195,35 @@ Outside the prefabs, `RoomHeader` renders the same header, and `ParticipantCount
 alone. The count includes you. `RoomHeader` takes a `name` to show instead of the name of the room,
 and its `title` slot replaces the name.
 
+## Connect the chat to another chat
+
+The chat can show messages from outside the room, such as a Slack channel, and hand what you type to
+your app. An external message has an `author` instead of a `from` participant, and an optional
+`source` that the chat shows beside the name:
+
+```ts
+const slack = ref<ExternalChatMessage[]>([
+    {
+        id: 'T1',
+        timestamp: Date.now(),
+        message: 'On my way',
+        author: { name: 'Kim' },
+        source: 'Slack',
+    },
+]);
+```
+
+```vue
+<VideoConference :chat-external-messages="slack" @chat-send="(text) => postToSlack(text)" />
+```
+
+The chat merges the external messages with the room messages by time. `chat-send` fires for every
+message you send. With `:chat-send-to-room="false"` the message goes only to your app, which adds it
+back to `chat-external-messages` once delivered. On `Chat` the same props are `external-messages`
+and `send-to-room`, the event is `send`, and `addMessage` on its template ref adds one message.
+`useChat` takes `externalMessages` and returns `addMessage`, and `isExternalChatMessage` tells the two
+kinds apart. A message added this way shows only in your chat: nobody else in the room receives it.
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                     |

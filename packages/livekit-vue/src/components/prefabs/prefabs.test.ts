@@ -14,6 +14,7 @@ import {
 	VideoConference,
 	VoiceAssistantControlBar,
 } from '@/components';
+import type * as UseChatModule from '@/composables/useChat';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
@@ -21,20 +22,40 @@ function remote(identity: string, name: string): RemoteParticipant {
 	return { identity, name } as unknown as RemoteParticipant;
 }
 
+function author(name: string): Record<string, unknown> {
+	return { author: { name }, source: 'Slack' };
+}
+
+interface ChatHandle {
+	readonly addMessage: (message: unknown) => void;
+}
+
 interface MountedInRoom {
 	readonly wrapper: VueWrapper;
 	readonly layout: () => LayoutContext;
 }
 
-const chat = vi.hoisted(() => ({ messages: undefined as unknown, send: undefined as unknown }));
+const chat = vi.hoisted(() => ({
+	messages: undefined as unknown,
+	send: undefined as unknown,
+	addMessage: undefined as unknown,
+}));
 
-vi.mock('@/composables/useChat', async () => {
+vi.mock('@/composables/useChat', async (importOriginal) => {
 	const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
+	const actual = await importOriginal<typeof UseChatModule>();
 	return {
+		...actual,
 		useChat: () => {
 			chat.messages = vueShallowRef<ReceivedChatMessage[]>([]);
 			chat.send = vi.fn().mockResolvedValue(undefined);
-			return { chatMessages: chat.messages, isSending: vueRef(false), send: chat.send };
+			chat.addMessage = vi.fn();
+			return {
+				chatMessages: chat.messages,
+				isSending: vueRef(false),
+				send: chat.send,
+				addMessage: chat.addMessage,
+			};
 		},
 	};
 });
@@ -157,6 +178,61 @@ describe('Chat', () => {
 
 		await wrapper.get('.lk-chat-form-input').setValue('hi');
 		expect(send.attributes('disabled')).toBeUndefined();
+	});
+
+	it('emits send after the room received the message', async () => {
+		const { wrapper } = inRoom(Chat);
+
+		await wrapper.get('.lk-chat-form-input').setValue('hello');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(chat.send).toHaveBeenCalledWith('hello');
+		expect(wrapper.findComponent(Chat).emitted('send')).toEqual([['hello']]);
+	});
+
+	it('only emits send without sendToRoom, and clears the draft', async () => {
+		const { wrapper } = inRoom(Chat, { sendToRoom: false });
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+
+		await input.setValue('to slack');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(chat.send).not.toHaveBeenCalled();
+		expect(wrapper.findComponent(Chat).emitted('send')).toEqual([['to slack']]);
+		expect(input.element.value).toBe('');
+	});
+
+	it('shows an external message with its author and source, grouped by author', async () => {
+		const { wrapper } = inRoom(Chat);
+		messages().value = [
+			{ ...message('1', undefined as never, 1000), from: undefined, ...author('Kim') },
+			{ ...message('2', undefined as never, 2000), from: undefined, ...author('Kim') },
+			{ ...message('3', undefined as never, 3000), from: undefined, ...author('Lee') },
+		] as ReceivedChatMessage[];
+		await nextTick();
+
+		const entries = wrapper.findAll('.lk-chat-entry');
+
+		expect(entries.map((entry) => entry.attributes('data-lk-message-origin'))).toEqual([
+			'external',
+			'external',
+			'external',
+		]);
+		expect(entries[0]!.get('.lk-participant-name').text()).toBe('Kim');
+		expect(entries[0]!.get('.lk-chat-entry-source').text()).toBe('Slack');
+		expect(entries[1]!.find('.lk-participant-name').exists()).toBe(false);
+		expect(entries[2]!.get('.lk-participant-name').text()).toBe('Lee');
+	});
+
+	it('adds a message through its exposed addMessage', () => {
+		const { wrapper } = inRoom(Chat);
+		const input = { message: 'hi', author: { name: 'Bot' } };
+
+		(wrapper.findComponent(Chat).vm as unknown as ChatHandle).addMessage(input);
+
+		expect(chat.addMessage).toHaveBeenCalledWith(input);
 	});
 
 	it('counts unread messages while the chat is hidden', async () => {

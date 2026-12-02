@@ -118,12 +118,29 @@
 	import ChatToggle from '@/components/controls/ChatToggle.vue';
 	import ChatCloseIcon from '@/components/icons/ChatCloseIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useChat } from '@/composables/useChat';
+	import {
+		isExternalChatMessage,
+		useChat,
+		type ExternalChatMessage,
+		type ExternalChatMessageInput,
+	} from '@/composables/useChat';
 	import { useMaybeLayoutContext } from '@/context/layout.context';
 
 	export interface ChatProps extends LkStyleProps, ChatOptions {
 		messageFormatter?: MessageFormatter;
 		placeholder?: string;
+		/** Messages from outside the room, such as a Slack channel, shown among the others by time. */
+		externalMessages?: readonly ExternalChatMessage[];
+		/**
+		 * Sends what you type to the room. With `false` the chat only emits `send`, for an app that
+		 * delivers the message itself and adds it back with `externalMessages` or `addMessage`.
+		 */
+		sendToRoom?: boolean;
+	}
+
+	export interface ChatExposed {
+		/** Adds a message from outside the room. Only this chat shows it. */
+		addMessage: (message: ExternalChatMessageInput) => ExternalChatMessage;
 	}
 
 	const props = withDefaults(defineProps<ChatProps>(), {
@@ -132,6 +149,8 @@
 		messageEncoder: undefined,
 		channelTopic: undefined,
 		placeholder: 'Enter a message...',
+		externalMessages: undefined,
+		sendToRoom: true,
 	});
 
 	defineSlots<{
@@ -146,6 +165,8 @@
 	}>();
 
 	const emit = defineEmits<{
+		/** You sent a message. With `sendToRoom` it fires after the room received it. */
+		send: [message: string];
 		sendError: [error: unknown];
 	}>();
 
@@ -156,23 +177,34 @@
 	const list = useTemplateRef<HTMLUListElement>('list');
 	const input = useTemplateRef<HTMLTextAreaElement>('input');
 	const form = useTemplateRef<HTMLFormElement>('form');
-	const { chatMessages, send, isSending } = useChat({
+	const { chatMessages, send, isSending, addMessage } = useChat({
 		options: {
 			messageDecoder: props.messageDecoder,
 			messageEncoder: props.messageEncoder,
 			channelTopic: props.channelTopic,
 		},
+		externalMessages: () => props.externalMessages,
 	});
 	const layout = useMaybeLayoutContext();
 	const styleAttrs = useStyleAttrs(props, () => ['lk-chat']);
 
 	const draft = ref<string>('');
 
+	function authorKey(entry: ReceivedChatMessage): unknown {
+		if (isExternalChatMessage(entry)) {
+			return `${entry.source ?? ''}:${entry.author.identity ?? entry.author.name}`;
+		}
+
+		return entry.from;
+	}
+
 	function hideName(index: number): boolean {
 		const previous = chatMessages.value[index - 1];
 		const current = chatMessages.value[index];
 
-		return previous !== undefined && current !== undefined && previous.from === current.from;
+		return (
+			previous !== undefined && current !== undefined && authorKey(previous) === authorKey(current)
+		);
 	}
 
 	function hideTimestamp(index: number): boolean {
@@ -193,13 +225,16 @@
 			return;
 		}
 
-		try {
-			await send(message);
-		} catch (error) {
-			emit('sendError', error);
-			return;
+		if (props.sendToRoom) {
+			try {
+				await send(message);
+			} catch (error) {
+				emit('sendError', error);
+				return;
+			}
 		}
 
+		emit('send', message);
 		draft.value = '';
 		await nextTick();
 		input.value?.focus();
@@ -229,6 +264,12 @@
 	}
 
 	watch(draft, fitDraft, { flush: 'post' });
+
+	const exposed: ChatExposed = {
+		addMessage: (message) => addMessage(message),
+	};
+
+	defineExpose(exposed);
 
 	watch(
 		chatMessages,
