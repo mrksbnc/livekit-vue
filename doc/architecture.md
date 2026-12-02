@@ -177,6 +177,24 @@ prefabs, `ParticipantNotices` renders the same list, and `useParticipantNotices`
 notices without markup. A notice goes away after 4 seconds (`duration`), and at most 3 show at a
 time (`max`). The local participant never gets one, and leaving the room clears them.
 
+## Room header
+
+`VideoConference` and `AudioConference` show a header above the stage, with the name of the room
+and how many people are in the call. `:room-header="false"` hides it, and the `room-header` slot
+adds items at its end, such as a timer or an invite button.
+
+```vue
+<VideoConference>
+    <template #room-header>
+        <button class="lk-button" @click="invite">Invite</button>
+    </template>
+</VideoConference>
+```
+
+Outside the prefabs, `RoomHeader` renders the same header, and `ParticipantCount` renders the count
+alone. The count includes you. `RoomHeader` takes a `name` to show instead of the name of the room,
+and its `title` slot replaces the name.
+
 ## Dependencies
 
 | Package                       | Kind                    | Use                                                     |
@@ -211,9 +229,9 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 37 kB  |
-| CommonJS   | 35 kB  |
-| UMD        | 56 kB  |
+| ESM        | 39 kB  |
+| CommonJS   | 37 kB  |
+| UMD        | 58 kB  |
 | Krisp      | 1 kB   |
 | Background | 3.5 kB |
-| Styles     | 5.5 kB |
+| Styles     | 6 kB   |

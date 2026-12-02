@@ -407,8 +407,9 @@
 	position: relative;
 	display: flex;
 	justify-content: center;
+	flex: 1;
 	inline-size: 100%;
-	block-size: calc(100% - var(--vlk-control-bar-height, 69px));
+	min-block-size: 0;
 }
 
 :where(.lk-grid-layout-wrapper) {

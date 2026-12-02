@@ -6,6 +6,14 @@
 			@widget-change="(state) => (widgetState = state)"
 		>
 			<div class="lk-video-conference-inner">
+				<RoomHeader v-if="roomHeader">
+					<template
+						v-if="slots['room-header'] !== undefined"
+						#default
+					>
+						<slot name="room-header" />
+					</template>
+				</RoomHeader>
 				<div
 					v-if="focusTrack === undefined"
 					class="lk-grid-layout-wrapper"
@@ -92,6 +100,7 @@
 	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
 	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
 	import RoomAudioRenderer from '@/components/room/RoomAudioRenderer.vue';
+	import RoomHeader from '@/components/room/RoomHeader.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
 	import { usePinnedTracks } from '@/composables/usePinnedTracks';
@@ -110,6 +119,8 @@
 		chatMessageDecoder?: MessageDecoder;
 		/** Shows a notice when someone joins or leaves. */
 		participantNotices?: boolean;
+		/** Shows the name of the room and how many people are in the call above the stage. */
+		roomHeader?: boolean;
 	}
 
 	const props = withDefaults(defineProps<VideoConferenceProps>(), {
@@ -117,6 +128,7 @@
 		chatMessageEncoder: undefined,
 		chatMessageDecoder: undefined,
 		participantNotices: true,
+		roomHeader: true,
 	});
 
 	const emits = defineEmits<{
@@ -127,6 +139,8 @@
 	const slots = defineSlots<{
 		settings?: () => unknown;
 		controls?: () => unknown;
+		/** Items at the end of the room header. */
+		'room-header'?: () => unknown;
 		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
 		'camera-menu'?: (props: CameraMenuSlotProps) => unknown;
 	}>();

@@ -133,3 +133,38 @@
 	color: inherit;
 	text-decoration: underline;
 }
+
+:where(.lk-room-header) {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	min-inline-size: 0;
+	padding: 0.75rem 0.75rem 0;
+	font-size: var(--vlk-font-size);
+	line-height: 1.25rem;
+	color: var(--vlk-fg);
+}
+
+:where(.lk-room-header-name) {
+	min-inline-size: 0;
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:where(.lk-room-header-end) {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin-inline-start: auto;
+}
+
+:where(.lk-participant-count) {
+	display: inline-flex;
+	flex-shrink: 0;
+	gap: 0.375rem;
+	align-items: center;
+	color: var(--vlk-fg-muted);
+	font-variant-numeric: tabular-nums;
+}

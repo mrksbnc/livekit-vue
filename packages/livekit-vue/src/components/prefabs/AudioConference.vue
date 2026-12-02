@@ -2,6 +2,14 @@
 	<div v-bind="styleAttrs">
 		<LayoutContextProvider @widget-change="(state) => (widgetState = state)">
 			<div class="lk-audio-conference-inner">
+				<RoomHeader v-if="roomHeader">
+					<template
+						v-if="slots['room-header'] !== undefined"
+						#default
+					>
+						<slot name="room-header" />
+					</template>
+				</RoomHeader>
 				<div class="lk-audio-conference-stage">
 					<TrackLoop :tracks="audioTracks">
 						<ParticipantAudioTile />
@@ -45,6 +53,7 @@
 	import ParticipantAudioTile from '@/components/participant/ParticipantAudioTile.vue';
 	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
 	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
+	import RoomHeader from '@/components/room/RoomHeader.vue';
 	import TrackLoop from '@/components/room/TrackLoop.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
@@ -59,6 +68,8 @@
 		chatMessageDecoder?: MessageDecoder;
 		/** Shows a notice when someone joins or leaves. */
 		participantNotices?: boolean;
+		/** Shows the name of the room and how many people are in the call above the stage. */
+		roomHeader?: boolean;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
@@ -66,6 +77,7 @@
 		chatMessageEncoder: undefined,
 		chatMessageDecoder: undefined,
 		participantNotices: true,
+		roomHeader: true,
 	});
 
 	const emits = defineEmits<{
@@ -75,6 +87,8 @@
 
 	const slots = defineSlots<{
 		controls?: () => unknown;
+		/** Items at the end of the room header. */
+		'room-header'?: () => unknown;
 		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
 	}>();
 

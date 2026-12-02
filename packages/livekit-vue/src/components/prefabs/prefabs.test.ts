@@ -574,3 +574,29 @@ describe.each([
 		expect(onParticipantNotice).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('%s room header', (_name, component) => {
+	it('shows the room header with the participant count', () => {
+		const { wrapper } = inRoom(component);
+
+		expect(wrapper.get('.lk-room-header .lk-participant-count').text()).toContain('1');
+		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
+	});
+
+	it('hides the room header without roomHeader', () => {
+		const { wrapper } = inRoom(component, { roomHeader: false });
+
+		expect(wrapper.find('.lk-room-header').exists()).toBe(false);
+	});
+
+	it('renders the room-header slot at the end of the header', () => {
+		const { wrapper } = mountInRoom(() =>
+			h(component, null, { 'room-header': () => h('button', { class: 'invite' }, 'Invite') }),
+		);
+
+		expect(wrapper.find('.lk-room-header-end .invite').exists()).toBe(true);
+	});
+});
