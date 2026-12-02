@@ -24,10 +24,10 @@
 		<main class="playground-stage">
 			<component
 				:is="activeDemo.component"
-				v-if="isJoined"
+				v-if="joined !== undefined"
 				:key="joinCount"
-				:server-url="serverUrl"
-				:token="token"
+				:server-url="joined.serverUrl"
+				:token="joined.token"
 				@leave="leave"
 				@error="onError"
 			/>
@@ -56,20 +56,32 @@
 					</label>
 					<label class="playground-field">
 						<span>Access token</span>
-						<textarea
+						<input
 							v-model.trim="token"
-							rows="3"
+							type="password"
+							autocomplete="off"
 							spellcheck="false"
 							required
 						/>
 					</label>
-					<button
-						type="submit"
-						class="site-button site-button-primary"
-						:disabled="!isComplete"
-					>
-						Join the room
-					</button>
+					<div class="playground-actions">
+						<button
+							type="submit"
+							class="site-button site-button-primary"
+							:disabled="!isComplete || isRequestingToken"
+						>
+							Join the room
+						</button>
+						<button
+							v-if="canRequestToken"
+							type="button"
+							class="site-button"
+							:disabled="isRequestingToken"
+							@click="generateToken"
+						>
+							Generate a token
+						</button>
+					</div>
 				</form>
 
 				<p
@@ -78,11 +90,6 @@
 					role="alert"
 				>
 					{{ lastError }}
-				</p>
-				<p class="playground-hint">
-					To fill in these fields when the playground starts, set
-					<code>VITE_LIVEKIT_URL</code> and <code>VITE_LIVEKIT_TOKEN</code> in a
-					<code>.env.local</code> file at the root of the repository.
 				</p>
 			</section>
 		</main>
@@ -101,9 +108,15 @@
 		demoId?: string;
 	}>();
 
-	const { serverUrl, token, isComplete } = usePlaygroundConnection();
+	const { serverUrl, token, isComplete, canRequestToken, isRequestingToken, requestToken } =
+		usePlaygroundConnection();
 
-	const isJoined = ref<boolean>(false);
+	interface JoinedConnection {
+		readonly serverUrl: string;
+		readonly token: string;
+	}
+
+	const joined = ref<JoinedConnection | undefined>();
 	const joinCount = ref<number>(0);
 	const lastError = ref<string | undefined>();
 
@@ -117,7 +130,7 @@
 
 	watch(activeDemo, () => {
 		lastError.value = undefined;
-		isJoined.value = false;
+		joined.value = undefined;
 	});
 
 	function number(index: number): string {
@@ -127,16 +140,26 @@
 	function join(): void {
 		lastError.value = undefined;
 		joinCount.value += 1;
-		isJoined.value = true;
+		joined.value = { serverUrl: serverUrl.value, token: token.value };
+	}
+
+	async function generateToken(): Promise<void> {
+		lastError.value = undefined;
+
+		try {
+			await requestToken();
+		} catch (error: unknown) {
+			lastError.value = error instanceof Error ? error.message : String(error);
+		}
 	}
 
 	function leave(): void {
-		isJoined.value = false;
+		joined.value = undefined;
 	}
 
 	function onError(error: Error): void {
 		lastError.value = error.message;
-		isJoined.value = false;
+		joined.value = undefined;
 	}
 </script>
 
@@ -213,8 +236,10 @@
 		border-top: 1px solid var(--site-line);
 	}
 
-	.playground-form .site-button {
-		align-self: flex-start;
+	.playground-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
 	}
 
 	.playground-field {
@@ -225,8 +250,7 @@
 		font-size: 0.8125rem;
 	}
 
-	.playground-field input,
-	.playground-field textarea {
+	.playground-field input {
 		padding: 0.625rem 0.75rem;
 		border: 1px solid var(--site-line-strong);
 		border-radius: var(--site-radius);
@@ -236,15 +260,7 @@
 		font-size: 0.875rem;
 	}
 
-	.playground-field textarea {
-		resize: vertical;
-		font-family: var(--site-mono);
-		font-size: 0.75rem;
-		line-height: 1.6;
-	}
-
-	.playground-field input:focus-visible,
-	.playground-field textarea:focus-visible {
+	.playground-field input:focus-visible {
 		border-color: var(--site-fg);
 		outline: none;
 	}
@@ -253,18 +269,6 @@
 		margin: 1.5rem 0 0;
 		color: var(--lk-danger-bg);
 		font-size: 0.875rem;
-	}
-
-	.playground-hint {
-		margin: 2rem 0 0;
-		color: var(--site-subtle);
-		font-size: 0.8125rem;
-		line-height: 1.6;
-	}
-
-	.playground-hint code {
-		color: var(--site-muted);
-		font-family: var(--site-mono);
 	}
 
 	@media (width < 48rem) {

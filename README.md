@@ -54,14 +54,22 @@ from `@mrksbnc/livekit-vue/krisp`.
 The playground is the documentation site of the library. It has a getting started page and a demo
 for each prefab.
 
-1. Create `.env.local` with your server URL and token:
+1. Copy `.env.example` to `.env.local`, and set the URL, API key and API secret of your LiveKit
+   project:
 
     ```bash
-    VITE_LIVEKIT_URL=wss://your-project.livekit.cloud
-    VITE_LIVEKIT_TOKEN=your-participant-token
+    LIVEKIT_URL=wss://your-project.livekit.cloud
+    LIVEKIT_API_KEY=your-api-key
+    LIVEKIT_API_SECRET=your-api-secret
     ```
 
+    The playground's dev server uses the key and secret to sign a participant token. They do not
+    reach the browser. If you already have a token, set `VITE_LIVEKIT_URL` and `VITE_LIVEKIT_TOKEN`
+    instead, to prefill the connection form.
+
 2. Start the playground with `pnpm dev`, or Storybook with `pnpm storybook`.
+3. In the playground, select **Generate a token**, and then **Join the room**. Each token joins the
+   `livekit-vue-playground` room with a new identity, so you can join from two tabs.
 
 ## Project structure
 

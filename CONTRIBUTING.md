@@ -11,8 +11,9 @@
     pnpm install
     ```
 
-3. To try a change in a real room, create `.env.local` with `VITE_LIVEKIT_URL` and
-   `VITE_LIVEKIT_TOKEN`, and run `pnpm dev`.
+3. To try a change in a real room, copy `.env.example` to `.env.local`, set `LIVEKIT_URL`,
+   `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`, and run `pnpm dev`. The dev server signs a
+   participant token when you select **Generate a token** in the playground.
 
 ## Branches
 
