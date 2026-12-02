@@ -15,7 +15,8 @@ vi.mock('@/context/room.context', () => ({
 }));
 
 vi.mock('@/context/connection_state.context', () => ({
-  useConnectionStateContext: vi.fn(),
+  useMaybeConnectionStateContext: vi.fn(),
+  createConnectionStateContext: vi.fn(),
 }));
 
 vi.mock('livekit-client', async () => {
@@ -83,9 +84,9 @@ describe('useConnectionState', () => {
     vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(
       shallowRef(mockRoom) as ActualRoomContext,
     );
-    vi.spyOn(connectionStateContext, 'useConnectionStateContext').mockReturnValue(
+    vi.spyOn(connectionStateContext, 'useMaybeConnectionStateContext').mockReturnValue(
       mockConnectionStateContext as ReturnType<
-        typeof connectionStateContext.useConnectionStateContext
+        typeof connectionStateContext.useMaybeConnectionStateContext
       >,
     );
 

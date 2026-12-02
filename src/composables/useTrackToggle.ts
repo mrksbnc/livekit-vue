@@ -1,15 +1,28 @@
-import type { TrackToggleProps } from '@/components/controls/track_toggle';
 import { useMaybeRoomContext } from '@/context/room.context';
-import { setupManualToggle, setupMediaToggle, type ToggleSource } from '@livekit/components-core';
+import {
+  setupManualToggle,
+  setupMediaToggle,
+  type CaptureOptionsBySource,
+  type ToggleSource,
+} from '@livekit/components-core';
 import type {
   AudioCaptureOptions,
   LocalTrackPublication,
   ScreenShareCaptureOptions,
+  TrackPublishOptions,
   VideoCaptureOptions,
 } from 'livekit-client';
 import { computed, ref, watchEffect, type ComputedRef, type Ref } from 'vue';
 
-export type UseTrackToggleProps = Omit<TrackToggleProps, 'showIcon'>;
+export type UseTrackToggleProps = {
+  source: ToggleSource;
+  initialState?: boolean;
+  captureOptions?: CaptureOptionsBySource<ToggleSource>;
+  publishOptions?: TrackPublishOptions;
+  onChange?: (enabled: boolean, isUserInitiated: boolean) => void;
+  onDeviceError?: (error: Error | unknown) => void;
+  customOnClickHandler?: (evt: MouseEvent) => void;
+};
 
 export type ToggleButtonAttributes = {
   'aria-pressed': boolean;

@@ -46,7 +46,9 @@ describe('useLiveKitRoom', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockRoom.state = ConnectionState.Disconnected;
-    (Room as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => mockRoom);
+    (Room as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return mockRoom;
+    });
     mockRoom.disconnect.mockImplementation(() => Promise.resolve(undefined));
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

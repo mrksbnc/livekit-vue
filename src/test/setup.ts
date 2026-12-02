@@ -2,14 +2,14 @@ import { config } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
 beforeAll(() => {
-  global.IntersectionObserver = vi.fn().mockImplementation(() => ({
+  globalThis.IntersectionObserver = vi.fn().mockImplementation(() => ({
     disconnect: vi.fn(),
     observe: vi.fn(),
     takeRecords: vi.fn(),
     unobserve: vi.fn(),
   }));
 
-  global.ResizeObserver = vi.fn().mockImplementation(() => ({
+  globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
     disconnect: vi.fn(),
     observe: vi.fn(),
     unobserve: vi.fn(),

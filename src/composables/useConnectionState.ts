@@ -1,4 +1,7 @@
-import { useConnectionStateContext } from '@/context/connection_state.context';
+import {
+  createConnectionStateContext,
+  useMaybeConnectionStateContext,
+} from '@/context/connection_state.context';
 import { useEnsureRoomContext } from '@/context/room.context';
 import { connectionStateObserver } from '@livekit/components-core';
 import { ConnectionState, type Room } from 'livekit-client';
@@ -18,7 +21,8 @@ export type UseConnectionState = {
 
 export function useConnectionState(props: ConnectionStateProps = {}): UseConnectionState {
   const roomEnsured = useEnsureRoomContext(props.room);
-  const connectionStateContext = useConnectionStateContext();
+  // Without a provider, each caller keeps its own state.
+  const connectionStateContext = useMaybeConnectionStateContext() ?? createConnectionStateContext();
 
   const observable = computed<ReturnType<typeof connectionStateObserver>>(() =>
     connectionStateObserver(roomEnsured.value),

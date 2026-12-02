@@ -1,4 +1,4 @@
-import { useCreateLayoutContext } from '@/context/layout.context';
+import { useEnsureLayoutContext } from '@/context/layout.context';
 import { computed, type ComputedRef } from 'vue';
 
 export type SettingsToggleAttributes = {
@@ -12,15 +12,15 @@ export type UseSettingsToggle = {
 };
 
 export function useSettingsToggle(): UseSettingsToggle {
-  const layoutContext = useCreateLayoutContext();
+  const layoutContext = useEnsureLayoutContext();
 
   const isVisible = computed<boolean>(() => {
-    const widgetState = layoutContext.widget.state.value;
+    const widgetState = layoutContext.value.widget.state.value;
     return !!widgetState.showSettings;
   });
 
   const toggle = (): void => {
-    layoutContext.widget.dispatch({ msg: 'toggle_settings' });
+    layoutContext.value.widget.dispatch({ msg: 'toggle_settings' });
   };
 
   const attributes = computed<SettingsToggleAttributes>(() => {

@@ -39,20 +39,20 @@ const defaultState: WidgetState = {
   unreadMessages: 0,
 };
 
-const [useProvideWidgetContext, useWidgetContextRaw] = createInjectionState(
-  (initialValue?: WidgetState): WidgetContext => {
-    const state = shallowRef<WidgetState>(initialValue ?? defaultState);
+export function createWidgetContext(initialValue?: WidgetState): WidgetContext {
+  const state = shallowRef<WidgetState>(initialValue ?? defaultState);
 
-    function dispatch(action: WidgetContextAction): void {
-      state.value = widgetReducer(state.value, action);
-    }
+  function dispatch(action: WidgetContextAction): void {
+    state.value = widgetReducer(state.value, action);
+  }
 
-    return {
-      state,
-      dispatch,
-    };
-  },
-);
+  return {
+    state,
+    dispatch,
+  };
+}
+
+const [useProvideWidgetContext, useWidgetContextRaw] = createInjectionState(createWidgetContext);
 
 export function useWidgetContext(): WidgetContext {
   const context = useWidgetContextRaw();
