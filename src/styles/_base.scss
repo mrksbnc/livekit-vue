@@ -1,0 +1,51 @@
+// Base rules shared by every component.
+
+:where(.lk-root) {
+  font-family: var(--lk-font-family);
+  font-size: var(--lk-font-size);
+  line-height: var(--lk-line-height);
+  color: var(--lk-fg);
+  background-color: var(--lk-bg);
+}
+
+:where([class^='lk-'], [class*=' lk-']) {
+  box-sizing: border-box;
+}
+
+:where([class^='lk-'], [class*=' lk-']) :where(*, *::before, *::after) {
+  box-sizing: inherit;
+}
+
+:where(.lk-icon) {
+  inline-size: var(--lk-icon-size);
+  block-size: var(--lk-icon-size);
+  flex-shrink: 0;
+}
+
+:where(.lk-spinner) {
+  animation: lk-rotate 1s steps(12) infinite;
+}
+
+:where(.lk-sr-only) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes lk-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.lk-spinner) {
+    animation-duration: 3s;
+  }
+}

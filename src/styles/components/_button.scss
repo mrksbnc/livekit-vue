@@ -1,0 +1,84 @@
+// Buttons: every control renders `.lk-button`, plus a modifier for its variant.
+
+:where(.lk-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lk-gap);
+  min-block-size: var(--lk-control-height);
+  padding-inline: var(--lk-control-padding-x);
+  font: inherit;
+  font-size: var(--lk-font-size);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--lk-control-fg);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: var(--lk-control-bg);
+  border: 0;
+  border-radius: var(--lk-radius);
+  transition: background-color var(--lk-transition);
+}
+
+:where(.lk-button:not(:disabled):hover) {
+  background-color: var(--lk-control-hover-bg);
+}
+
+:where(.lk-button:focus-visible) {
+  outline: 2px solid var(--lk-focus-ring);
+  outline-offset: 2px;
+}
+
+:where(.lk-button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:where(.lk-button[aria-pressed='true'], .lk-button[data-lk-enabled='true']) {
+  background-color: var(--lk-control-active-bg);
+}
+
+:where(.lk-button[aria-pressed='true']:not(:disabled):hover) {
+  background-color: var(--lk-control-active-hover-bg);
+}
+
+:where(.lk-button--icon) {
+  padding-inline: 0;
+  aspect-ratio: 1;
+}
+
+:where(.lk-button--accent) {
+  color: var(--lk-accent-fg);
+  background-color: var(--lk-accent-bg);
+}
+
+:where(.lk-button--accent:not(:disabled):hover) {
+  background-color: var(--lk-accent-hover-bg);
+}
+
+:where(.lk-button--danger) {
+  color: var(--lk-danger-fg);
+  background-color: var(--lk-danger-bg);
+}
+
+:where(.lk-button--danger:not(:disabled):hover) {
+  background-color: var(--lk-danger-hover-bg);
+}
+
+:where(.lk-button-group) {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+:where(.lk-button-group > .lk-button:first-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+:where(
+  .lk-button-group > :last-child:not(:first-child),
+  .lk-button-group > :last-child .lk-button
+) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
