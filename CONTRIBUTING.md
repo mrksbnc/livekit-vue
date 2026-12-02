@@ -55,7 +55,8 @@ It runs [semantic-release](https://semantic-release.gitbook.io) with `.releaserc
 1. Reads the commits since the last `v<version>` tag, and picks the version from their types.
 2. Adds the release notes to `packages/livekit-vue/CHANGELOG.md`.
 3. Publishes `@mrksbnc/livekit-vue` to npm with provenance. It authenticates with npm trusted
-   publishing, or with the `NPM_TOKEN` secret when npm has no trusted publisher for the workflow.
+   publishing: the trusted publisher of the package on npmjs.com names the repository
+   `mrksbnc/livekit-vue` and the workflow `release.yml`. The workflow passes no npm token.
 4. Commits the changelog and the version as `chore(release): <version> [skip ci]`, tags that
    commit, and creates the GitHub release.
 
