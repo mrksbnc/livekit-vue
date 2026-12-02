@@ -48,7 +48,10 @@
 	object-fit: contain;
 }
 
-:where(.lk-participant-tile[data-lk-local-participant='true'][data-lk-facing-mode='user'] video) {
+:where(
+	.lk-participant-tile[data-lk-local-participant='true'][data-lk-source='camera'][data-lk-facing-mode='user']
+		video
+) {
 	transform: rotateY(180deg);
 }
 
