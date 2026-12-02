@@ -1,4 +1,5 @@
 import { useMaybeRoomContext } from '@/context';
+import type { SetMediaDeviceOptions } from '@livekit/components-core';
 import { createMediaDeviceObserver, setupDeviceSelector } from '@livekit/components-core';
 import { Room, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
@@ -23,7 +24,8 @@ export type UseMediaDeviceSelectProps = {
 export type UseMediaDeviceSelect = {
   devices: Ref<MediaDeviceInfo[]>;
   activeDeviceId: Ref<string | undefined>;
-  setActiveMediaDevice: (deviceId: string) => void;
+  /** Switches the device. Rejects when the device cannot be used. */
+  setActiveMediaDevice: (deviceId: string, options?: SetMediaDeviceOptions) => Promise<void>;
 };
 
 export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMediaDeviceSelect {
@@ -40,13 +42,12 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
     setupDeviceSelector(kind, room.value, track),
   );
 
-  const setActiveMediaDevice = (deviceId: string): void => {
-    try {
-      deviceSelector.value.setActiveMediaDevice(deviceId);
-    } catch (e) {
-      onError?.(e instanceof Error ? e : new Error(String(e)));
-    }
-  };
+  async function setActiveMediaDevice(
+    deviceId: string,
+    options?: SetMediaDeviceOptions,
+  ): Promise<void> {
+    await deviceSelector.value.setActiveMediaDevice(deviceId, options);
+  }
 
   watchEffect((onCleanup) => {
     const observer = createMediaDeviceObserver(kind, onError, requestPermissions);

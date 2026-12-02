@@ -146,8 +146,6 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
       return;
     }
 
-    console.debug('Forcing initial toggle state:', props.source, props.initialState);
-
     try {
       mediaToggle.value.toggle(props.initialState).catch((error) => {
         console.error('Failed to set initial state:', error);

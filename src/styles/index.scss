@@ -10,4 +10,5 @@
   @include meta.load-css('components/button');
   @include meta.load-css('components/room');
   @include meta.load-css('components/participant');
+  @include meta.load-css('components/controls');
 }
