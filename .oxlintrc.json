@@ -202,7 +202,7 @@
       }
     },
     {
-      "files": ["test/**"],
+      "files": ["test/**", "src/**/*.test.ts"],
       "rules": {
         "typescript/consistent-type-assertions": "off",
         "typescript/no-unsafe-type-assertion": "off",
