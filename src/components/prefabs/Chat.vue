@@ -52,9 +52,25 @@
 			<button
 				type="submit"
 				class="lk-button lk-chat-form-button"
-				:disabled="isSending"
+				aria-label="Send"
+				title="Send"
+				:disabled="isSending || draft.trim() === ''"
 			>
-				Send
+				<svg
+					class="lk-icon"
+					aria-hidden="true"
+					focusable="false"
+					viewBox="0 0 16 16"
+					width="16"
+					height="16"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.75"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+				</svg>
 			</button>
 		</form>
 	</div>

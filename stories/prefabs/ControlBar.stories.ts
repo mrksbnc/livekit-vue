@@ -11,7 +11,7 @@ const meta = {
 		variation: { control: 'inline-radio', options: ['minimal', 'verbose', 'textOnly'] },
 	},
 	args: {
-		variation: 'verbose',
+		variation: 'minimal',
 		saveUserChoices: false,
 		controls: {
 			microphone: true,
@@ -28,10 +28,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Verbose: Story = {};
+export const Minimal: Story = {};
 
-export const Minimal: Story = {
-	args: { variation: 'minimal' },
+export const Verbose: Story = {
+	args: { variation: 'verbose' },
 };
 
 export const TextOnly: Story = {
