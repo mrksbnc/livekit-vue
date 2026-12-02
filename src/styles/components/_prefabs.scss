@@ -49,30 +49,80 @@
 
 :where(.lk-control-bar) {
 	display: flex;
-	gap: 0.75rem;
+	gap: 0.5rem;
 	align-items: center;
 	justify-content: center;
 	max-block-size: var(--lk-control-bar-height, 69px);
 	padding: var(--lk-padding);
 }
 
-:where(.lk-control-bar > .lk-button, .lk-control-bar > .lk-button-group > .lk-button) {
+:where(.lk-control-bar > .lk-button, .lk-control-bar > .lk-button-group) {
 	--lk-icon-size: 1.25rem;
 
-	min-inline-size: 3rem;
-	min-block-size: 3rem;
+	block-size: 2.75rem;
+	min-block-size: 0;
+	color: var(--lk-control-fg);
 	background-color: var(--lk-bg-3);
-	border-radius: var(--lk-control-bar-radius, 0.875rem);
+	border-radius: var(--lk-control-bar-radius, 0.75rem);
 	transition:
 		background-color var(--lk-transition),
 		box-shadow var(--lk-transition);
 }
 
-:where(
-	.lk-control-bar > .lk-button:not(:disabled):hover,
-	.lk-control-bar > .lk-button-group > .lk-button:not(:disabled):hover
-) {
+:where(.lk-control-bar > .lk-button) {
+	min-inline-size: 2.75rem;
+	padding-inline: 0.75rem;
+}
+
+:where(.lk-control-bar > .lk-button:not(:disabled):hover) {
 	background-color: var(--lk-bg-4);
+}
+
+:where(
+	.lk-control-bar .lk-button-group > .lk-button,
+	.lk-control-bar .lk-button-group-menu > .lk-button
+) {
+	min-block-size: 0;
+	block-size: 100%;
+	color: inherit;
+	background-color: transparent;
+}
+
+:where(.lk-control-bar .lk-button-group > .lk-button) {
+	min-inline-size: 2.75rem;
+	padding-inline: 0.75rem;
+	border-radius: var(--lk-control-bar-radius, 0.75rem) 0 0 var(--lk-control-bar-radius, 0.75rem);
+}
+
+:where(.lk-control-bar .lk-button-group-menu) {
+	position: relative;
+	display: flex;
+}
+
+:where(.lk-control-bar .lk-button-group-menu)::before {
+	position: absolute;
+	inset-block: 0.75rem;
+	inset-inline-start: 0;
+	inline-size: 1px;
+	content: '';
+	background-color: currentcolor;
+	opacity: 0.2;
+}
+
+:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
+	--lk-icon-size: 0.875rem;
+
+	min-inline-size: 1.75rem;
+	padding-inline: 0.5rem;
+	border-radius: 0 var(--lk-control-bar-radius, 0.75rem) var(--lk-control-bar-radius, 0.75rem) 0;
+}
+
+:where(
+	.lk-control-bar .lk-button-group > .lk-button:not(:disabled):hover,
+	.lk-control-bar .lk-button-group-menu > .lk-button:not(:disabled):hover,
+	.lk-control-bar .lk-button-group-menu > .lk-button[aria-pressed='true']
+) {
+	background-color: color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 :where(
@@ -94,25 +144,19 @@
 	background-color: var(--lk-accent-hover-bg);
 }
 
-:where(.lk-control-bar .lk-button-group) {
-	background-color: var(--lk-bg-2);
-	border-radius: var(--lk-control-bar-radius, 0.875rem);
-}
-
-:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
-	min-inline-size: 2.25rem;
-	padding-inline: 0.75rem 0.875rem;
-	background-color: transparent;
-	border-radius: 0 var(--lk-control-bar-radius, 0.875rem) var(--lk-control-bar-radius, 0.875rem) 0;
-}
-
-:where(.lk-control-bar .lk-button-group-menu > .lk-button:hover) {
-	background-color: var(--lk-bg-4);
-}
-
 :where(
-	.lk-control-bar .lk-track-toggle[data-lk-source='microphone'][data-lk-enabled='false'],
-	.lk-control-bar .lk-track-toggle[data-lk-source='camera'][data-lk-enabled='false']
+	.lk-control-bar
+		> .lk-button-group:has(
+			> .lk-track-toggle:is(
+					[data-lk-source='microphone'],
+					[data-lk-source='camera']
+				)[data-lk-enabled='false']
+		),
+	.lk-control-bar
+		> .lk-track-toggle:is(
+			[data-lk-source='microphone'],
+			[data-lk-source='camera']
+		)[data-lk-enabled='false']
 ) {
 	color: #fff;
 	background-color: rgb(249 31 49 / 0.42);
@@ -124,10 +168,41 @@
 }
 
 :where(
-	.lk-control-bar .lk-track-toggle[data-lk-source='microphone'][data-lk-enabled='false']:hover,
-	.lk-control-bar .lk-track-toggle[data-lk-source='camera'][data-lk-enabled='false']:hover
+	.lk-control-bar
+		> .lk-track-toggle:is(
+			[data-lk-source='microphone'],
+			[data-lk-source='camera']
+		)[data-lk-enabled='false']:hover
 ) {
 	background-color: rgb(249 31 49 / 0.58);
+}
+
+:where(
+	:is([data-lk-theme='light'] .lk-control-bar, .lk-control-bar[data-lk-theme='light'])
+		> :is(
+			.lk-button-group:has(> .lk-track-toggle[data-lk-enabled='false']),
+			.lk-track-toggle[data-lk-enabled='false']
+		):is(
+			:has([data-lk-source='microphone']),
+			:has([data-lk-source='camera']),
+			[data-lk-source='microphone'],
+			[data-lk-source='camera']
+		)
+) {
+	color: var(--lk-danger-bg);
+	background-color: rgb(249 31 49 / 0.12);
+	background-image: none;
+	box-shadow: inset 0 0 0 1px rgb(249 31 49 / 0.35);
+}
+
+:where(
+	:is([data-lk-theme='light'] .lk-control-bar, .lk-control-bar[data-lk-theme='light'])
+		> .lk-track-toggle:is(
+			[data-lk-source='microphone'],
+			[data-lk-source='camera']
+		)[data-lk-enabled='false']:hover
+) {
+	background-color: rgb(249 31 49 / 0.2);
 }
 
 :where(.lk-control-bar .lk-disconnect-button) {

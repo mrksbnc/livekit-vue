@@ -29,12 +29,6 @@ $warning: #f9b11f;
 	--lk-success: #{$success};
 	--lk-warning: #{$warning};
 
-	--lk-control-bg: var(--lk-bg-2);
-	--lk-control-fg: var(--lk-fg);
-	--lk-control-hover-bg: var(--lk-bg-3);
-	--lk-control-active-bg: var(--lk-bg-4);
-	--lk-control-active-hover-bg: var(--lk-bg-5);
-
 	--lk-connection-excellent: #06db4d;
 	--lk-connection-good: #{$warning};
 	--lk-connection-poor: #{$danger};
@@ -62,6 +56,15 @@ $warning: #f9b11f;
 	--lk-border-color: rgb(0 0 0 / 0.1);
 	--lk-overlay-bg: rgb(255 255 255 / 0.6);
 	--lk-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.08);
+}
+
+:where(:root),
+:where([data-lk-theme]) {
+	--lk-control-bg: var(--lk-bg-2);
+	--lk-control-fg: var(--lk-fg);
+	--lk-control-hover-bg: var(--lk-bg-3);
+	--lk-control-active-bg: var(--lk-bg-4);
+	--lk-control-active-hover-bg: var(--lk-bg-5);
 }
 
 :where(:root),
