@@ -8,7 +8,8 @@ The app has three steps:
 
 1. **Start a call.** Pick **Video call** or **Audio call** in the sidebar, and name a room.
 2. **Check your devices.** The pre-join page previews your camera and microphone, lists the people
-   who are already in the room, and asks for your name.
+   who are already in the room, and asks for your name. For an audio call, it shows the microphone
+   only.
 3. **Join.** The call page shows the room with `VideoConference` or `AudioConference`, and the time
    since you joined.
 

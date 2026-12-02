@@ -157,6 +157,15 @@
 		grid-area: form;
 	}
 
+	/* An audio call has no camera, so its pre-join page drops the preview and the camera button. */
+	.prejoin[data-call-kind='audio'] {
+		grid-template-areas: 'title' 'people' 'controls' 'form' 'error';
+		grid-template-rows: none;
+		grid-template-columns: minmax(0, 22rem);
+		gap: 1.5rem;
+	}
+
+	.prejoin[data-call-kind='audio'] :deep(.lk-video-container),
 	.prejoin[data-call-kind='audio'] :deep(.lk-button-group[data-lk-kind='video']) {
 		display: none;
 	}
