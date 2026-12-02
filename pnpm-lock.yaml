@@ -201,6 +201,9 @@ importers:
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.1.0
+      '@livekit/krisp-noise-filter':
+        specifier: ^0.4.6
+        version: 0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))
       '@tsconfig/node22':
         specifier: ^22.0.7
         version: 22.0.7
@@ -526,6 +529,11 @@ packages:
     peerDependencies:
       livekit-client: ^2.20.1
       tslib: ^2.6.2
+
+  '@livekit/krisp-noise-filter@0.4.6':
+    resolution: {integrity: sha512-NbmbeUff7m8rfQUP/VKpzqV/X0bgC+So5u1NFiPVrjkAUTvq9fS8E/WJTdpk8m2LkKkqO7CkmkfvAmNY8nZxUw==}
+    peerDependencies:
+      livekit-client: ^2.18.7
 
   '@livekit/mutex@1.1.1':
     resolution: {integrity: sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==}
@@ -2732,6 +2740,12 @@ snapshots:
       loglevel: 1.9.2
       rxjs: 7.8.2
       tslib: 2.9.1
+
+  '@livekit/krisp-noise-filter@0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))':
+    dependencies:
+      '@livekit/mutex': 1.1.1
+      '@livekit/protocol': 1.55.0
+      livekit-client: 2.26.2(@types/dom-mediacapture-record@1.0.22)
 
   '@livekit/mutex@1.1.1': {}
 

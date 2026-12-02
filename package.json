@@ -32,6 +32,16 @@
         "default": "./dist/livekit-vue.cjs"
       }
     },
+    "./krisp": {
+      "import": {
+        "types": "./dist/krisp/index.d.ts",
+        "default": "./dist/krisp.js"
+      },
+      "require": {
+        "types": "./dist/krisp/index.d.ts",
+        "default": "./dist/krisp.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -59,6 +69,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
+    "@livekit/krisp-noise-filter": "^0.4.6",
     "@tsconfig/node22": "^22.0.7",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
@@ -82,8 +93,14 @@
     "vue-tsc": "^3.3.14"
   },
   "peerDependencies": {
+    "@livekit/krisp-noise-filter": "^0.4.6",
     "livekit-client": "^2.26.0",
     "vue": "^3.5.46"
+  },
+  "peerDependenciesMeta": {
+    "@livekit/krisp-noise-filter": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22.12"
