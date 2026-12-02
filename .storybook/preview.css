@@ -1,0 +1,40 @@
+html,
+body {
+	background: var(--lk-bg);
+	color: var(--lk-fg);
+	font-family: var(--lk-font-family, system-ui, sans-serif);
+}
+
+.sb-stage {
+	box-sizing: border-box;
+	width: 100vw;
+	height: 100vh;
+}
+
+.sb-icon-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: 1rem;
+	width: min(48rem, 90vw);
+	padding: 0;
+	list-style: none;
+}
+
+.sb-icon-cell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 1rem;
+	border-radius: var(--lk-radius);
+	background: var(--lk-bg-2);
+}
+
+.sb-icon-cell svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.sb-icon-cell code {
+	font-size: 0.75rem;
+}

@@ -90,3 +90,64 @@
 :where(.lk-pagination-indicator > span[data-lk-active]) {
 	opacity: 0.9;
 }
+
+:where(.lk-background-effect-select) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+:where(.lk-background-effect-select[data-lk-pending='true']) {
+	cursor: progress;
+}
+
+:where(.lk-background-effect-options) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+	gap: 0.5rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+:where(.lk-background-effect-option) {
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	aspect-ratio: 4 / 3;
+	padding: 0;
+	color: var(--lk-fg);
+	cursor: pointer;
+	background-color: var(--lk-control-bg);
+	background-position: center;
+	background-size: cover;
+	border: 2px solid transparent;
+	border-radius: var(--lk-radius);
+	transition:
+		border-color var(--lk-transition),
+		transform var(--lk-transition);
+}
+
+:where(.lk-background-effect-option:hover:not(:disabled)) {
+	transform: scale(1.04);
+}
+
+:where(.lk-background-effect-option:focus-visible) {
+	outline: 2px solid var(--lk-accent-bg);
+	outline-offset: 2px;
+}
+
+:where(.lk-background-effect-option:disabled) {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+:where([data-lk-active='true'] > .lk-background-effect-option) {
+	border-color: var(--lk-accent-bg);
+}
+
+:where(.lk-background-effect-unsupported) {
+	margin: 0;
+	font-size: 0.875em;
+	color: var(--lk-fg-muted);
+}

@@ -1,0 +1,14 @@
+logos:vue
+mdi:api
+mdi:cube-outline
+mdi:file-tree
+mdi:function-variant
+mdi:key-chain
+mdi:laptop
+mdi:palette
+mdi:puzzle
+mdi:robot
+mdi:server-network
+mdi:video
+mdi:view-dashboard
+mdi:cloud

@@ -6,6 +6,7 @@ import dts from 'vite-plugin-dts';
 
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
 const krispEntry = fileURLToPath(new URL('./src/krisp/index.ts', import.meta.url));
+const backgroundEntry = fileURLToPath(new URL('./src/background/index.ts', import.meta.url));
 
 const peers = ['vue', 'livekit-client'];
 
@@ -62,7 +63,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 			target: 'es2022',
 			sourcemap: true,
 			lib: {
-				entry: { 'livekit-vue': entry, krisp: krispEntry },
+				entry: { 'livekit-vue': entry, krisp: krispEntry, background: backgroundEntry },
 				formats: ['es', 'cjs'],
 				fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
 				cssFileName: 'styles',
@@ -74,6 +75,7 @@ export default defineConfig(({ command, mode }): UserConfig => {
 					'@livekit/components-core',
 					'@livekit/protocol',
 					'@livekit/krisp-noise-filter',
+					'@livekit/track-processors',
 					'@vueuse/core',
 				].map(packagePattern),
 				output: { exports: 'named' },

@@ -20,7 +20,18 @@
 					kind="audioinput"
 					aria-label="Choose a microphone"
 					@active-device-change="(_kind, deviceId) => saveAudioInputDeviceId(deviceId ?? 'default')"
-				/>
+				>
+					<template
+						v-if="slots['microphone-menu'] !== undefined"
+						#append="{ close }"
+					>
+						<slot
+							name="microphone-menu"
+							:track="localMicrophoneTrack"
+							:close="close"
+						/>
+					</template>
+				</MediaDeviceMenu>
 			</div>
 		</div>
 		<div
@@ -40,7 +51,18 @@
 					kind="videoinput"
 					aria-label="Choose a camera"
 					@active-device-change="(_kind, deviceId) => saveVideoInputDeviceId(deviceId ?? 'default')"
-				/>
+				>
+					<template
+						v-if="slots['camera-menu'] !== undefined"
+						#append="{ close }"
+					>
+						<slot
+							name="camera-menu"
+							:track="localCameraTrack"
+							:close="close"
+						/>
+					</template>
+				</MediaDeviceMenu>
 			</div>
 		</div>
 		<TrackToggle
@@ -75,7 +97,7 @@
 <script setup lang="ts">
 	import { supportsScreenSharing } from '@livekit/components-core';
 	import { useMediaQuery } from '@vueuse/core';
-	import { Track } from 'livekit-client';
+	import { LocalAudioTrack, LocalVideoTrack, Track } from 'livekit-client';
 	import { computed, ref } from 'vue';
 
 	import ChatToggle from '@/components/controls/ChatToggle.vue';
@@ -87,6 +109,7 @@
 	import GearIcon from '@/components/icons/GearIcon.vue';
 	import LeaveIcon from '@/components/icons/LeaveIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useLocalParticipant } from '@/composables/useLocalParticipant';
 	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
 	import { useMaybeLayoutContext } from '@/context/layout.context';
@@ -100,6 +123,16 @@
 		screenShare?: boolean;
 		leave?: boolean;
 		settings?: boolean;
+	}
+
+	export interface CameraMenuSlotProps {
+		track: LocalVideoTrack | undefined;
+		close: () => void;
+	}
+
+	export interface MicrophoneMenuSlotProps {
+		track: LocalAudioTrack | undefined;
+		close: () => void;
 	}
 
 	export type ControlBarVariation = 'minimal' | 'verbose' | 'textOnly';
@@ -118,14 +151,17 @@
 
 	const emits = defineEmits<{ deviceError: [payload: { source: Track.Source; error: unknown }] }>();
 
-	defineSlots<{
+	const slots = defineSlots<{
 		default?: () => unknown;
+		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
+		'camera-menu'?: (props: CameraMenuSlotProps) => unknown;
 	}>();
 
 	const browserSupportsScreenSharing = supportsScreenSharing();
 
 	const layout = useMaybeLayoutContext();
 	const { permissions } = useLocalParticipantPermissions({ options: {} });
+	const { microphoneTrack, cameraTrack } = useLocalParticipant();
 	const {
 		saveAudioInputEnabled,
 		saveVideoInputEnabled,
@@ -135,6 +171,18 @@
 	const styleAttrs = useStyleAttrs(props, () => ['lk-control-bar']);
 
 	const isScreenShareEnabled = ref<boolean>(false);
+
+	const localMicrophoneTrack = computed<LocalAudioTrack | undefined>(() => {
+		const track = microphoneTrack.value?.track;
+
+		return track instanceof LocalAudioTrack ? track : undefined;
+	});
+
+	const localCameraTrack = computed<LocalVideoTrack | undefined>(() => {
+		const track = cameraTrack.value?.track;
+
+		return track instanceof LocalVideoTrack ? track : undefined;
+	});
 
 	const isChatOpen = computed<boolean>(() => {
 		return layout?.value.widget.state.value.showChat === true;

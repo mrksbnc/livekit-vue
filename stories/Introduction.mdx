@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# LiveKit Vue components
+
+`@mrksbnc/livekit-vue` is a Vue 3 port of the LiveKit React components. It gives you
+composables, components and prefabs for building video, audio and voice-agent apps on
+[LiveKit](https://livekit.io).
+
+## How the stories work
+
+The stories do not connect to a LiveKit server. A decorator creates a `Room` and calls
+`room.simulateParticipants`. The local participant gets a generated camera and a silent
+microphone. Remote participants show a placeholder, because current browsers no longer let
+the simulation create remote media receivers. Nothing asks for camera or microphone access.
+
+Use the toolbar to change:
+
+- **Participants**: the number of simulated participants in a room story.
+- **Theme**: the `data-lk-theme` attribute, `dark` or `light`.
+
+## Use the components
+
+Import the styles once, then wrap your UI in `LiveKitRoom`:
+
+```ts
+import '@mrksbnc/livekit-vue/styles.css';
+```
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+    connect
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { LiveKitRoom, VideoConference } from '@mrksbnc/livekit-vue';
+
+  const serverUrl = 'wss://your-project.livekit.cloud';
+  const token = '<access token>';
+</script>
+```
+
+Every component takes `size` (`sm`, `md` or `lg`) and `unstyled`. Set `unstyled` to drop
+the `lk-*` classes and style the element yourself.

@@ -21,7 +21,27 @@
 						<FocusLayout :track-ref="focusTrack" />
 					</FocusLayoutContainer>
 				</div>
-				<ControlBar :controls="{ chat: true, settings: slots.settings !== undefined }" />
+				<ControlBar :controls="{ chat: true, settings: slots.settings !== undefined }">
+					<template
+						v-if="slots['microphone-menu'] !== undefined"
+						#microphone-menu="menu"
+					>
+						<slot
+							name="microphone-menu"
+							v-bind="menu"
+						/>
+					</template>
+					<template
+						v-if="slots['camera-menu'] !== undefined"
+						#camera-menu="menu"
+					>
+						<slot
+							name="camera-menu"
+							v-bind="menu"
+						/>
+					</template>
+					<slot name="controls" />
+				</ControlBar>
 			</div>
 			<Chat
 				:style="{ display: widgetState.showChat ? 'grid' : 'none' }"
@@ -70,7 +90,10 @@
 	import { createLayoutContext } from '@/context/layout.context';
 
 	import Chat from './Chat.vue';
-	import ControlBar from './ControlBar.vue';
+	import ControlBar, {
+		type CameraMenuSlotProps,
+		type MicrophoneMenuSlotProps,
+	} from './ControlBar.vue';
 
 	export interface VideoConferenceProps extends LkStyleProps {
 		chatMessageFormatter?: MessageFormatter;
@@ -86,6 +109,9 @@
 
 	const slots = defineSlots<{
 		settings?: () => unknown;
+		controls?: () => unknown;
+		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
+		'camera-menu'?: (props: CameraMenuSlotProps) => unknown;
 	}>();
 
 	const web = isWeb();

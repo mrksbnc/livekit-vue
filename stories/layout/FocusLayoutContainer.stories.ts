@@ -1,0 +1,38 @@
+import { withLayout, withRoom, withStage } from '#stories/support/decorators';
+import { useCameraTracks } from '#stories/support/tracks';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { computed, h } from 'vue';
+
+import { CarouselLayout, FocusLayout, FocusLayoutContainer } from '@/components';
+
+const meta = {
+	title: 'Layout/FocusLayoutContainer',
+	component: FocusLayoutContainer,
+	decorators: [withStage, withLayout, withRoom],
+	parameters: { layout: 'fullscreen' },
+	render: (args) => ({
+		setup() {
+			const tracks = useCameraTracks();
+			const focused = computed(() => {
+				return tracks.value[0];
+			});
+			const others = computed(() => {
+				return tracks.value.slice(1);
+			});
+
+			return () =>
+				h(FocusLayoutContainer, args, {
+					default: () => [
+						h(CarouselLayout, { tracks: others.value }),
+						focused.value === undefined ? null : h(FocusLayout, { trackRef: focused.value }),
+					],
+				});
+		},
+	}),
+} satisfies Meta<typeof FocusLayoutContainer>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};

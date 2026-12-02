@@ -1,0 +1,35 @@
+from diagram import Sequence
+
+Sequence(
+    "flow-room-connection",
+    "Connect to a room with LiveKitRoom",
+    [
+        ("app", "Your app", "app"),
+        ("room", "LiveKitRoom", "component"),
+        ("hook", "useLiveKitRoom", "composable"),
+        ("client", "Room", "livekit-client"),
+        ("server", "LiveKit server", "livekit-server"),
+    ],
+    [
+        ("msg", "app", "room", "mount, serverUrl and token"),
+        ("msg", "room", "hook", "useLiveKitRoom(props)"),
+        ("self", "hook", "room prop, room context, or new Room(options)"),
+        ("group", "alt [no token]"),
+        ("note", "hook", "connectionState: disconnected"),
+        ("else", "no serverUrl"),
+        ("reply", "room", "app", "error, no livekit url provided"),
+        ("else", "token and serverUrl"),
+        ("msg", "hook", "client", "connect(serverUrl, token)"),
+        ("msg", "client", "server", "join"),
+        ("reply", "client", "hook", "SignalConnected"),
+        ("msg", "hook", "client", "enable microphone, camera, screen"),
+        ("reply", "client", "hook", "Connected"),
+        ("reply", "room", "app", "connected"),
+        ("end",),
+        ("note", "room", "the slot gets the room context"),
+        ("msg", "app", "room", "connect: false, or unmount"),
+        ("msg", "hook", "client", "disconnect()"),
+        ("reply", "room", "app", "disconnected"),
+    ],
+    "The audio, video and screen props set the tracks to publish",
+).save()

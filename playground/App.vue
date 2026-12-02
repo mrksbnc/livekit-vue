@@ -1,25 +1,28 @@
 <template>
-	<main class="playground">
-		<p>Connection state: {{ connectionState }}</p>
-	</main>
+	<SiteHeader :page="page" />
+	<HomePage v-if="page === PAGE.home" />
+	<GettingStartedPage
+		v-else-if="page === PAGE.gettingStarted"
+		:section="section"
+	/>
+	<PlaygroundPage
+		v-else
+		:demo-id="section"
+	/>
 </template>
 
 <script setup lang="ts">
-	import { ConnectionState, Room } from 'livekit-client';
-	import { shallowRef } from 'vue';
+	import { watch } from 'vue';
 
-	import { useProvideRoomContext } from '@/index';
+	import SiteHeader from './components/SiteHeader.vue';
+	import GettingStartedPage from './pages/GettingStartedPage.vue';
+	import HomePage from './pages/HomePage.vue';
+	import PlaygroundPage from './pages/PlaygroundPage.vue';
+	import { PAGE, useSiteRoute } from './router';
 
-	useProvideRoomContext(new Room({ adaptiveStream: true }));
+	const { page, section } = useSiteRoute();
 
-	const connectionState = shallowRef<ConnectionState>(ConnectionState.Disconnected);
+	watch(page, () => {
+		window.scrollTo({ top: 0 });
+	});
 </script>
-
-<style scoped>
-	.playground {
-		display: flex;
-		height: 100%;
-		align-items: center;
-		justify-content: center;
-	}
-</style>

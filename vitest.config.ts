@@ -13,11 +13,14 @@ export default defineConfig((env) =>
 				passWithNoTests: true,
 				exclude: [...configDefaults.exclude, 'e2e/**'],
 				root: fileURLToPath(new URL('./', import.meta.url)),
-				include: ['src/**/*.test.ts'],
+				include: ['src/**/*.test.ts', 'vite/**/*.test.ts'],
 				setupFiles: ['./test/setup.ts'],
 				coverage: {
 					provider: 'v8',
 					reporter: ['text', 'json-summary', 'json'],
+					reportOnFailure: true,
+					include: ['src/**/*.{ts,vue}'],
+					exclude: ['src/**/*.test.ts', 'src/**/*.stories.ts', 'src/**/index.ts'],
 				},
 			},
 			resolve: {

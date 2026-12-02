@@ -1,7 +1,16 @@
 allowBuilds:
   # Ships prebuilt binaries; its install script only compiles a fallback.
   '@parcel/watcher': false
+  # Ships its binary in a platform package; its install script only checks it.
+  esbuild: false
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-vue@6.1.1'
   - livekit-client@2.26.2
   - vite@8.4.1
+  - '@storybook/addon-a11y@11.0.1'
+  - '@storybook/addon-docs@11.0.1'
+  - '@storybook/addon-themes@11.0.1'
+  - '@storybook/builder-vite@11.0.1'
+  - '@storybook/vue3-vite@11.0.1'
+  - '@storybook/vue3@11.0.1'
+  - storybook@11.0.1
