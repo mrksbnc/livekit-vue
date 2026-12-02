@@ -1,7 +1,7 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room } from 'livekit-client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
 import {
@@ -34,6 +34,10 @@ vi.mock('@/composables/useChat', async () => {
 		},
 	};
 });
+
+function sendMock(): Mock<(message: string) => Promise<void>> {
+	return chat.send as Mock<(message: string) => Promise<void>>;
+}
 
 function messages(): ShallowRef<ReceivedChatMessage[]> {
 	return chat.messages as ShallowRef<ReceivedChatMessage[]>;
@@ -92,13 +96,53 @@ describe('Chat', () => {
 
 	it('sends the trimmed draft and clears it', async () => {
 		const { wrapper } = inRoom(Chat);
-		const input = wrapper.get<HTMLInputElement>('.lk-chat-form-input');
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
 		await input.setValue('  hello  ');
 		await wrapper.get('form').trigger('submit');
 		await flushPromises();
 
 		expect(chat.send).toHaveBeenCalledWith('hello');
 		expect(input.element.value).toBe('');
+	});
+
+	it('sends on Enter and keeps a new line on Shift+Enter', async () => {
+		const { wrapper } = inRoom(Chat);
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+		expect(input.element.tagName).toBe('TEXTAREA');
+
+		await input.setValue('first');
+		await input.trigger('keydown', { key: 'Enter', shiftKey: true });
+		await flushPromises();
+		expect(chat.send).not.toHaveBeenCalled();
+
+		await input.trigger('keydown', { key: 'Enter' });
+		await flushPromises();
+		expect(chat.send).toHaveBeenCalledWith('first');
+	});
+
+	it('keeps the draft and emits sendError when the message fails to send', async () => {
+		const { wrapper } = inRoom(Chat);
+		const failure = new Error('closed');
+		sendMock().mockRejectedValueOnce(failure);
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+
+		await input.setValue('lost');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(input.element.value).toBe('lost');
+		expect(wrapper.findComponent(Chat).emitted('sendError')).toEqual([[failure]]);
+	});
+
+	it('shows the empty state until the first message', async () => {
+		const { wrapper } = inRoom(Chat);
+		expect(wrapper.find('.lk-chat-empty').text()).toContain('No messages yet');
+		expect(wrapper.find('.lk-chat-messages').exists()).toBe(false);
+
+		messages().value = [message('1', new Participant('PA_ada', 'ada'), 1000)];
+		await nextTick();
+		expect(wrapper.find('.lk-chat-empty').exists()).toBe(false);
+		expect(wrapper.findAll('.lk-chat-entry')).toHaveLength(1);
 	});
 
 	it('labels the icon send button and enables it once the draft has text', async () => {
@@ -347,7 +391,7 @@ describe('VideoConference', () => {
 		const { wrapper } = inRoom(VideoConference);
 		expect(wrapper.find('.lk-video-conference .lk-grid-layout').exists()).toBe(true);
 		expect(wrapper.find('.lk-control-bar').exists()).toBe(true);
-		expect(wrapper.get('.lk-chat').attributes('style')).toContain('display: none');
+		expect(wrapper.get('.lk-chat').attributes('data-lk-open')).toBe('false');
 	});
 
 	it('renders the settings slot in a modal', () => {

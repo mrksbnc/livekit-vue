@@ -44,7 +44,7 @@
 				</ControlBar>
 			</div>
 			<Chat
-				:style="{ display: widgetState.showChat ? 'grid' : 'none' }"
+				:data-lk-open="widgetState.showChat"
 				:message-formatter="chatMessageFormatter"
 				:message-encoder="chatMessageEncoder"
 				:message-decoder="chatMessageDecoder"

@@ -11,6 +11,7 @@
 			</ChatToggle>
 		</div>
 		<ul
+			v-if="chatMessages.length > 0"
 			ref="list"
 			class="lk-list lk-chat-messages"
 		>
@@ -33,19 +34,51 @@
 				</slot>
 			</template>
 		</ul>
+		<div
+			v-else
+			class="lk-chat-empty"
+		>
+			<slot name="empty">
+				<span class="lk-chat-empty-icon">
+					<svg
+						class="lk-icon"
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+						width="24"
+						height="24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path
+							d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"
+						/>
+						<path d="M8 8.5h8M8 12h5" />
+					</svg>
+				</span>
+				<p class="lk-chat-empty-title">No messages yet</p>
+				<p class="lk-chat-empty-hint">
+					Everyone in the room sees what you send. Press Enter to send, Shift+Enter for a new line.
+				</p>
+			</slot>
+		</div>
 		<form
+			ref="form"
 			class="lk-chat-form"
 			@submit.prevent="handleSubmit"
 		>
-			<input
+			<textarea
 				ref="input"
 				v-model="draft"
 				class="lk-form-control lk-chat-form-input"
-				type="text"
+				rows="1"
 				aria-label="Message"
 				:placeholder="placeholder"
 				:disabled="isSending"
-				@keydown.stop
+				@keydown="onKeydown"
 				@keyup.stop
 				@input.stop
 			/>
@@ -109,6 +142,11 @@
 			hideTimestamp: boolean;
 		}) => unknown;
 		header?: () => unknown;
+		empty?: () => unknown;
+	}>();
+
+	const emit = defineEmits<{
+		sendError: [error: unknown];
 	}>();
 
 	defineOptions({ name: 'LkChat' });
@@ -116,7 +154,8 @@
 	let lastReadAt: number = 0;
 
 	const list = useTemplateRef<HTMLUListElement>('list');
-	const input = useTemplateRef<HTMLInputElement>('input');
+	const input = useTemplateRef<HTMLTextAreaElement>('input');
+	const form = useTemplateRef<HTMLFormElement>('form');
 	const { chatMessages, send, isSending } = useChat({
 		options: {
 			messageDecoder: props.messageDecoder,
@@ -154,11 +193,42 @@
 			return;
 		}
 
-		await send(message);
+		try {
+			await send(message);
+		} catch (error) {
+			emit('sendError', error);
+			return;
+		}
+
 		draft.value = '';
 		await nextTick();
 		input.value?.focus();
 	}
+
+	function onKeydown(event: KeyboardEvent): void {
+		event.stopPropagation();
+
+		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) {
+			return;
+		}
+
+		event.preventDefault();
+		form.value?.requestSubmit();
+	}
+
+	function fitDraft(): void {
+		const element = input.value;
+
+		if (element === null) {
+			return;
+		}
+
+		element.style.blockSize = 'auto';
+		element.style.blockSize = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
+		element.style.overflowY = element.scrollHeight > element.clientHeight ? 'auto' : 'hidden';
+	}
+
+	watch(draft, fitDraft, { flush: 'post' });
 
 	watch(
 		chatMessages,
