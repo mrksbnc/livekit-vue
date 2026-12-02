@@ -10,7 +10,7 @@ interface Prism {
 
 function embedded(tag: string, grammar: unknown, language: string): Record<string, unknown> {
 	return {
-		pattern: new RegExp(`(<${tag}\\b[^>]*>)[\\s\\S]*?(?=<\\/${tag}>)`, 'i'),
+		pattern: new RegExp(`(<${tag}\\b[^>]*>)[\\s\\S]*?(?=<\\/${tag}>)`, 'iu'),
 		lookbehind: true,
 		greedy: true,
 		inside: grammar,
@@ -29,4 +29,6 @@ export function vue(prism: Prism): void {
 }
 
 vue.displayName = 'vue';
-vue.aliases = [] as string[];
+const aliases: string[] = [];
+
+vue.aliases = aliases;
