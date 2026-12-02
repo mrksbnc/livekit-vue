@@ -1,9 +1,7 @@
 import { createInjectionState } from '@vueuse/core';
 import { computed, shallowRef, type ShallowRef } from 'vue';
-import type { PinContext } from './pin.context';
-import { usePinContext } from './pin.context';
-import type { WidgetContext } from './widget.context';
-import { useWidgetContext } from './widget.context';
+import { createPinContext, type PinContext } from './pin.context';
+import { createWidgetContext, type WidgetContext } from './widget.context';
 
 export type LayoutContext = {
   pin: PinContext;
@@ -42,8 +40,8 @@ export function useEnsureLayoutContext(layoutContext?: LayoutContext): ShallowRe
 
 export function createLayoutContext(): LayoutContext {
   return {
-    pin: usePinContext(),
-    widget: useWidgetContext(),
+    pin: createPinContext(),
+    widget: createWidgetContext(),
   };
 }
 

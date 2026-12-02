@@ -24,20 +24,20 @@ export function pinReducer(state: PinState, action: PinContextAction): PinState 
   }
 }
 
-const [useProvidePinContext, usePinContextRaw] = createInjectionState(
-  (initialValue?: PinState): PinContext => {
-    const state = shallowRef<PinState>(initialValue ?? []);
+export function createPinContext(initialValue?: PinState): PinContext {
+  const state = shallowRef<PinState>(initialValue ?? []);
 
-    function dispatch(action: PinContextAction): void {
-      state.value = pinReducer(state.value, action);
-    }
+  function dispatch(action: PinContextAction): void {
+    state.value = pinReducer(state.value, action);
+  }
 
-    return {
-      state,
-      dispatch,
-    };
-  },
-);
+  return {
+    state,
+    dispatch,
+  };
+}
+
+const [useProvidePinContext, usePinContextRaw] = createInjectionState(createPinContext);
 
 export { usePinContextRaw, useProvidePinContext };
 
