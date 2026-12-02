@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
 import {
+	AudioOutputToggle,
 	ChatToggle,
 	ClearPinButton,
 	DisconnectButton,
@@ -18,6 +19,7 @@ import {
 	TrackToggle,
 	VideoQualitySelect,
 } from '@/components';
+import { getAudioOutputState } from '@/composables/useAudioOutput';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
@@ -111,6 +113,47 @@ describe('TrackToggle', () => {
 
 		expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
 		expect(onChange).toHaveBeenLastCalledWith(true, true);
+	});
+});
+
+describe('AudioOutputToggle', () => {
+	it('mutes and unmutes the output of the room', async () => {
+		const room = new Room();
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(AudioOutputToggle) },
+		});
+		const button = wrapper.get('.lk-audio-output-toggle');
+
+		expect(button.attributes('aria-pressed')).toBe('true');
+		expect(button.find('svg').exists()).toBe(true);
+
+		await button.trigger('click');
+
+		expect(getAudioOutputState(room).value).toBe(false);
+		expect(button.attributes('aria-pressed')).toBe('false');
+		expect(button.attributes('data-lk-enabled')).toBe('false');
+	});
+
+	it('follows and updates its enabled model', async () => {
+		const wrapper = mount(AudioOutputToggle, {
+			props: { enabled: false, showIcon: false },
+			slots: { default: 'Speaker' },
+		});
+		const button = wrapper.get('button');
+
+		expect(button.attributes('aria-pressed')).toBe('false');
+		expect(button.find('svg').exists()).toBe(false);
+
+		await button.trigger('click');
+
+		expect(wrapper.emitted('update:enabled')).toEqual([[true]]);
+		expect(wrapper.emitted('change')).toEqual([[true]]);
+
+		await wrapper.setProps({ enabled: true });
+		await wrapper.setProps({ enabled: false });
+
+		expect(button.attributes('aria-pressed')).toBe('false');
 	});
 });
 

@@ -11,6 +11,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, reactive, shallowRef } from 'vue';
 
+import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
 import * as roomContext from '@/context/room.context';
 
@@ -44,6 +45,7 @@ describe('useLiveKitRoom', () => {
 			on: vi.fn().mockReturnThis(),
 			off: vi.fn().mockReturnThis(),
 		},
+		switchActiveDevice: vi.fn().mockResolvedValue(true),
 		state: ROOM_CONNECTION_STATE.DISCONNECTED,
 	};
 
@@ -109,6 +111,29 @@ describe('useLiveKitRoom', () => {
 		});
 
 		expect(Room).toHaveBeenCalledTimes(1);
+	});
+
+	it('applies the audio output to the room', async () => {
+		const props = reactive<{ audioOutput: { deviceId: string } | boolean }>({
+			audioOutput: false,
+		});
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get audioOutput() {
+				return props.audioOutput;
+			},
+		});
+		const output = getAudioOutputState(mockRoom as unknown as Room);
+
+		expect(output.value).toBe(false);
+		expect(mockRoom.switchActiveDevice).not.toHaveBeenCalled();
+
+		props.audioOutput = { deviceId: 'headset' };
+		await nextTick();
+
+		expect(output.value).toBe(true);
+		expect(mockRoom.switchActiveDevice).toHaveBeenCalledWith('audiooutput', 'headset');
 	});
 
 	it('should use passed room if provided', () => {

@@ -1,3 +1,5 @@
+export { default as AudioOutputToggle } from './AudioOutputToggle.vue';
+export type { AudioOutputToggleProps } from './AudioOutputToggle.vue';
 export { default as ChatToggle } from './ChatToggle.vue';
 export type { ChatToggleProps } from './ChatToggle.vue';
 export { default as ClearPinButton } from './ClearPinButton.vue';

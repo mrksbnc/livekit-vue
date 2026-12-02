@@ -20,6 +20,8 @@ import {
 	QualityUnknownIcon,
 	ScreenShareIcon,
 	ScreenShareStopIcon,
+	SpeakerDisabledIcon,
+	SpeakerIcon,
 	SpinnerIcon,
 	UnfocusToggleIcon,
 } from '@mrksbnc/livekit-vue';
@@ -43,6 +45,8 @@ const ICONS: Record<string, Component> = {
 	QualityUnknownIcon,
 	ScreenShareIcon,
 	ScreenShareStopIcon,
+	SpeakerDisabledIcon,
+	SpeakerIcon,
 	SpinnerIcon,
 	UnfocusToggleIcon,
 };

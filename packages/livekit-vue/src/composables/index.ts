@@ -24,6 +24,7 @@ export {
 	type UseAgentExpression,
 	type UseAgentExpressionProps,
 } from './useAgentExpression';
+export { useAudioOutput, type UseAudioOutput, type UseAudioOutputProps } from './useAudioOutput';
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
 export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
 export { useChat, type UseChat, type UseChatProps } from './useChat';

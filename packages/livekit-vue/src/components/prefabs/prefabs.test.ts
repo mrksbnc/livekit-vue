@@ -217,6 +217,28 @@ describe('ControlBar', () => {
 		expect(menus[1]!.attributes('data-lk-open')).toBe('false');
 	});
 
+	it('shows the speaker toggle, and its menu where the browser can pick a speaker', () => {
+		const withoutMenu = inRoom(ControlBar).wrapper;
+		expect(withoutMenu.get('.lk-audio-output-toggle').attributes('aria-label')).toBe('Speaker');
+		expect(withoutMenu.find('.lk-device-menu').exists()).toBe(false);
+
+		Object.defineProperty(HTMLAudioElement.prototype, 'setSinkId', {
+			configurable: true,
+			value: () => Promise.resolve(),
+		});
+		const withMenu = inRoom(ControlBar).wrapper;
+		Reflect.deleteProperty(HTMLAudioElement.prototype, 'setSinkId');
+
+		const group = withMenu.get('.lk-audio-output-toggle').element.parentElement;
+		expect(group?.classList.contains('lk-button-group')).toBe(true);
+		expect(withMenu.find('.lk-button-menu[aria-label="Choose a speaker"]').exists()).toBe(true);
+	});
+
+	it('hides the speaker on request', () => {
+		const { wrapper } = inRoom(ControlBar, { controls: { speaker: false } });
+		expect(wrapper.find('.lk-audio-output-toggle').exists()).toBe(false);
+	});
+
 	it('renders icon-only buttons with accessible labels by default', () => {
 		const room = new Room();
 		Object.assign(room.localParticipant, {
@@ -368,6 +390,58 @@ describe('PreJoin', () => {
 			videoEnabled: false,
 			audioEnabled: false,
 		});
+	});
+
+	it('submits the speaker choices', async () => {
+		const wrapper = mount(PreJoin, {
+			props: {
+				persistUserChoices: false,
+				defaults: {
+					username: 'ada',
+					videoEnabled: false,
+					audioEnabled: false,
+					audioOutputDeviceId: 'headset',
+				},
+			},
+		});
+
+		await wrapper.get('.lk-audio-output-toggle').trigger('click');
+		await wrapper.get('form').trigger('submit');
+
+		expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+			audioOutputEnabled: false,
+			audioOutputDeviceId: 'headset',
+		});
+	});
+
+	it('names each device, and falls back to the labels', async () => {
+		const devices = [
+			{ deviceId: 'default', kind: 'audiooutput', label: 'Default - Desk Speakers', groupId: '' },
+			{ deviceId: 'cam', kind: 'videoinput', label: 'Studio Camera', groupId: '' },
+		];
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: {
+				enumerateDevices: vi.fn().mockResolvedValue(devices),
+				addEventListener: vi.fn(),
+				removeEventListener: vi.fn(),
+			},
+		});
+		const wrapper = mount(PreJoin, {
+			props: {
+				persistUserChoices: false,
+				micLabel: 'Mic',
+				defaults: { videoEnabled: false, audioEnabled: false, videoDeviceId: 'cam' },
+			},
+		});
+		await flushPromises();
+		Reflect.deleteProperty(navigator, 'mediaDevices');
+
+		const names = wrapper.findAll('.lk-device-label').map((label) => label.text());
+		expect(names).toEqual(['Mic', 'Studio Camera', 'Desk Speakers']);
+		expect(wrapper.get('[data-lk-kind="video"] .lk-track-toggle').attributes('title')).toBe(
+			'Studio Camera',
+		);
 	});
 
 	it('takes a custom validation', () => {

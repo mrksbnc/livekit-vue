@@ -11,7 +11,7 @@
 				:source="Track.Source.Microphone"
 				:show-icon="showIcon"
 				:aria-label="iconLabel('Microphone')"
-				:title="iconLabel('Microphone')"
+				:title="deviceTitle('Microphone', microphoneName)"
 				@change="onMicrophoneChange"
 				@device-error="emits('deviceError', { source: Track.Source.Microphone, error: $event })"
 			>
@@ -44,7 +44,7 @@
 				:source="Track.Source.Camera"
 				:show-icon="showIcon"
 				:aria-label="iconLabel('Camera')"
-				:title="iconLabel('Camera')"
+				:title="deviceTitle('Camera', cameraName)"
 				@change="onCameraChange"
 				@device-error="emits('deviceError', { source: Track.Source.Camera, error: $event })"
 			>
@@ -69,6 +69,32 @@
 				</MediaDeviceMenu>
 			</div>
 		</div>
+		<div
+			v-if="visibleControls.speaker && canSelectAudioOutput"
+			class="lk-button-group"
+		>
+			<AudioOutputToggle
+				:show-icon="showIcon"
+				:aria-label="iconLabel('Speaker')"
+				:title="deviceTitle('Speaker', speakerName)"
+			>
+				<template v-if="showText">Speaker</template>
+			</AudioOutputToggle>
+			<div class="lk-button-group-menu">
+				<MediaDeviceMenu
+					kind="audiooutput"
+					aria-label="Choose a speaker"
+				/>
+			</div>
+		</div>
+		<AudioOutputToggle
+			v-else-if="visibleControls.speaker"
+			:show-icon="showIcon"
+			:aria-label="iconLabel('Speaker')"
+			:title="iconLabel('Speaker')"
+		>
+			<template v-if="showText">Speaker</template>
+		</AudioOutputToggle>
 		<TrackToggle
 			v-if="visibleControls.screenShare && browserSupportsScreenSharing"
 			:source="Track.Source.ScreenShare"
@@ -115,6 +141,7 @@
 	import { LocalAudioTrack, LocalVideoTrack, Track } from 'livekit-client';
 	import { computed, ref } from 'vue';
 
+	import AudioOutputToggle from '@/components/controls/AudioOutputToggle.vue';
 	import ChatToggle from '@/components/controls/ChatToggle.vue';
 	import DisconnectButton from '@/components/controls/DisconnectButton.vue';
 	import SettingsMenuToggle from '@/components/controls/SettingsMenuToggle.vue';
@@ -124,9 +151,12 @@
 	import GearIcon from '@/components/icons/GearIcon.vue';
 	import LeaveIcon from '@/components/icons/LeaveIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { supportsAudioOutputSelection } from '@/composables/useAudioOutput';
 	import { useLocalParticipant } from '@/composables/useLocalParticipant';
 	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
+	import { useMediaDeviceSelect } from '@/composables/useMediaDeviceSelect';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
+	import { deviceNameById } from '@/utils/device.utils';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 
@@ -137,6 +167,8 @@
 		screenShare?: boolean;
 		leave?: boolean;
 		settings?: boolean;
+		/** The speaker: an output mute toggle and, where the browser can pick one, a speaker menu. */
+		speaker?: boolean;
 	}
 
 	export interface CameraMenuSlotProps {
@@ -172,6 +204,7 @@
 	}>();
 
 	const browserSupportsScreenSharing = supportsScreenSharing();
+	const canSelectAudioOutput = supportsAudioOutputSelection();
 
 	const { permissions } = useLocalParticipantPermissions({ options: {} });
 	const { microphoneTrack, cameraTrack } = useLocalParticipant();
@@ -182,6 +215,9 @@
 		saveVideoInputDeviceId,
 	} = usePersistentUserChoices({ preventSave: !props.saveUserChoices });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-control-bar']);
+	const microphone = useMediaDeviceSelect({ kind: 'audioinput' });
+	const camera = useMediaDeviceSelect({ kind: 'videoinput' });
+	const speaker = useMediaDeviceSelect({ kind: 'audiooutput' });
 
 	const isScreenShareEnabled = ref<boolean>(false);
 
@@ -209,12 +245,28 @@
 		return isScreenShareEnabled.value ? 'Stop screen share' : 'Share screen';
 	});
 
+	const microphoneName = computed<string | undefined>(() => {
+		return deviceNameById(microphone.devices.value, microphone.activeDeviceId.value);
+	});
+
+	const cameraName = computed<string | undefined>(() => {
+		return deviceNameById(camera.devices.value, camera.activeDeviceId.value);
+	});
+
+	const speakerName = computed<string | undefined>(() => {
+		return deviceNameById(speaker.devices.value, speaker.activeDeviceId.value);
+	});
+
 	function iconLabel(label: string): string | undefined {
 		return showText.value ? undefined : label;
 	}
 
+	function deviceTitle(label: string, name: string | undefined): string | undefined {
+		return name === undefined ? iconLabel(label) : `${label}: ${name}`;
+	}
+
 	const visibleControls = computed<ControlBarControls>(() => {
-		const visible: ControlBarControls = { leave: true, ...props.controls };
+		const visible: ControlBarControls = { leave: true, speaker: true, ...props.controls };
 		const local = permissions.value;
 
 		if (local === undefined) {
