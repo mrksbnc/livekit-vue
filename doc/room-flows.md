@@ -15,6 +15,7 @@ and starting an agent session.
    message `no livekit url provided`.
 4. With both, the room connects. After the signal connection, the local participant enables the
    microphone, camera and screen share that the `audio`, `video` and `screen` props ask for.
+   The `audioOutput` prop mutes the audio of the room, or plays it on the speaker that it names.
 5. `LiveKitRoom` emits `connected`, and its default slot receives `{ room }`. Every descendant can
    read the room with `useRoomContext`.
 6. When `connect` becomes `false`, or the component unmounts, the room disconnects, and
@@ -36,6 +37,9 @@ layout.
 4. `TrackLoop` renders one `ParticipantTile` per track reference, and provides the track reference
    context to it.
 5. `VideoTrack` or `AudioTrack` attaches the track to its media element.
+
+`AudioTrack` follows the output of the room: while `useAudioOutput` or `AudioOutputToggle` mutes it,
+every remote audio track plays at volume `0` and stays subscribed.
 
 ## Start an agent session
 

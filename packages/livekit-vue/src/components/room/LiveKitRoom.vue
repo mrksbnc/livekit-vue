@@ -15,6 +15,7 @@
 <script setup lang="ts">
 	import type {
 		AudioCaptureOptions,
+		AudioOutputOptions,
 		DisconnectReason,
 		MediaDeviceFailure,
 		Room,
@@ -34,6 +35,7 @@
 		audio?: AudioCaptureOptions | boolean;
 		video?: VideoCaptureOptions | boolean;
 		screen?: ScreenShareCaptureOptions | boolean;
+		audioOutput?: AudioOutputOptions | boolean;
 		persistUserChoices?: boolean;
 		connect?: boolean;
 		options?: RoomOptions;
@@ -46,6 +48,7 @@
 		audio: false,
 		video: false,
 		screen: false,
+		audioOutput: undefined,
 		persistUserChoices: true,
 		connect: true,
 	});
@@ -75,6 +78,9 @@
 		},
 		get screen() {
 			return props.screen;
+		},
+		get audioOutput() {
+			return props.audioOutput;
 		},
 		get persistUserChoices() {
 			return props.persistUserChoices;

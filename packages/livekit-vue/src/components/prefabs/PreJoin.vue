@@ -27,9 +27,10 @@
 				<TrackToggle
 					:source="Track.Source.Microphone"
 					:initial-state="audioEnabled"
+					:title="microphoneName"
 					@change="(enabled: boolean) => (audioEnabled = enabled)"
 				>
-					{{ micLabel }}
+					<span class="lk-device-label">{{ microphoneName }}</span>
 				</TrackToggle>
 				<div class="lk-button-group-menu">
 					<MediaDeviceMenu
@@ -60,9 +61,10 @@
 				<TrackToggle
 					:source="Track.Source.Camera"
 					:initial-state="videoEnabled"
+					:title="cameraName"
 					@change="(enabled: boolean) => (videoEnabled = enabled)"
 				>
-					{{ camLabel }}
+					<span class="lk-device-label">{{ cameraName }}</span>
 				</TrackToggle>
 				<div class="lk-button-group-menu">
 					<MediaDeviceMenu
@@ -84,6 +86,28 @@
 							/>
 						</template>
 					</MediaDeviceMenu>
+				</div>
+			</div>
+			<div
+				class="lk-button-group"
+				data-lk-kind="audio-output"
+			>
+				<AudioOutputToggle
+					v-model:enabled="audioOutputEnabled"
+					:title="speakerName"
+				>
+					<span class="lk-device-label">{{ speakerName }}</span>
+				</AudioOutputToggle>
+				<div
+					v-if="canSelectAudioOutput"
+					class="lk-button-group-menu"
+				>
+					<MediaDeviceMenu
+						kind="audiooutput"
+						aria-label="Choose a speaker"
+						:initial-selection="audioOutputDeviceId"
+						@active-device-change="(_kind, id) => (audioOutputDeviceId = id)"
+					/>
 				</div>
 			</div>
 		</div>
@@ -116,6 +140,8 @@
 				<li>Audio Enabled: {{ userChoices.audioEnabled }}</li>
 				<li>Video Device: {{ userChoices.videoDeviceId }}</li>
 				<li>Audio Device: {{ userChoices.audioDeviceId }}</li>
+				<li>Audio Output Enabled: {{ userChoices.audioOutputEnabled }}</li>
+				<li>Audio Output Device: {{ userChoices.audioOutputDeviceId }}</li>
 			</ul>
 		</template>
 	</div>
@@ -123,25 +149,38 @@
 
 <script setup lang="ts">
 	import type { LocalUserChoices } from '@livekit/components-core';
+	import { useEventListener } from '@vueuse/core';
 	import { facingModeFromLocalTrack, Track, type TrackProcessor } from 'livekit-client';
-	import { computed, ref, useTemplateRef, watch } from 'vue';
+	import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+	import AudioOutputToggle from '@/components/controls/AudioOutputToggle.vue';
 	import TrackToggle from '@/components/controls/TrackToggle.vue';
 	import ParticipantAvatar from '@/components/participant/ParticipantAvatar.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { supportsAudioOutputSelection } from '@/composables/useAudioOutput';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
 	import { usePreviewTracks } from '@/composables/usePreviewTracks';
+	import { deviceName, deviceNameById } from '@/utils/device.utils';
 
 	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 
+	/** The choices of `PreJoin`: the user choices and the speaker. */
+	export interface PreJoinChoices extends LocalUserChoices {
+		/** Whether the call plays the audio of the others. */
+		audioOutputEnabled: boolean;
+		/** The speaker, `default` for the speaker of the system. */
+		audioOutputDeviceId: string;
+	}
+
 	export interface PreJoinProps extends LkStyleProps {
-		defaults?: Partial<LocalUserChoices>;
-		validate?: (values: LocalUserChoices) => boolean;
+		defaults?: Partial<PreJoinChoices>;
+		validate?: (values: PreJoinChoices) => boolean;
 		debug?: boolean;
 		joinLabel?: string;
 		micLabel?: string;
 		camLabel?: string;
+		speakerLabel?: string;
 		userLabel?: string;
 		persistUserChoices?: boolean;
 		videoProcessor?: TrackProcessor<Track.Kind.Video>;
@@ -154,13 +193,14 @@
 		joinLabel: 'Join Room',
 		micLabel: 'Microphone',
 		camLabel: 'Camera',
+		speakerLabel: 'Speaker',
 		userLabel: 'Username',
 		persistUserChoices: true,
 		videoProcessor: undefined,
 	});
 
 	const emits = defineEmits<{
-		submit: [values: LocalUserChoices];
+		submit: [values: PreJoinChoices];
 		error: [error: Error];
 	}>();
 
@@ -191,6 +231,10 @@
 	const audioDeviceId = ref<string>(initial.audioDeviceId);
 	const videoDeviceId = ref<string>(initial.videoDeviceId);
 	const username = ref<string>(initial.username);
+	const audioOutputEnabled = ref<boolean>(props.defaults.audioOutputEnabled ?? true);
+	const audioOutputDeviceId = ref<string>(props.defaults.audioOutputDeviceId ?? 'default');
+	const devices = shallowRef<MediaDeviceInfo[]>([]);
+	const canSelectAudioOutput = supportsAudioOutputSelection();
 
 	const { audioTrack, videoTrack } = usePreviewTracks({
 		get audio() {
@@ -210,15 +254,55 @@
 			: facingModeFromLocalTrack(videoTrack.value).facingMode;
 	});
 
-	const userChoices = computed<LocalUserChoices>(() => {
+	const userChoices = computed<PreJoinChoices>(() => {
 		return {
 			username: username.value,
 			videoEnabled: videoEnabled.value,
 			videoDeviceId: videoDeviceId.value,
 			audioEnabled: audioEnabled.value,
 			audioDeviceId: audioDeviceId.value,
+			audioOutputEnabled: audioOutputEnabled.value,
+			audioOutputDeviceId: audioOutputDeviceId.value,
 		};
 	});
+
+	// A device id changes once its track runs on the new device, so the label of the track names it.
+	const microphoneName = computed<string>(() => {
+		const listed = deviceNameById(kindOf('audioinput'), audioDeviceId.value);
+
+		return deviceName(audioTrack.value?.mediaStreamTrack.label) ?? listed ?? props.micLabel;
+	});
+
+	const cameraName = computed<string>(() => {
+		const listed = deviceNameById(kindOf('videoinput'), videoDeviceId.value);
+
+		return deviceName(videoTrack.value?.mediaStreamTrack.label) ?? listed ?? props.camLabel;
+	});
+
+	const speakerName = computed<string>(() => {
+		return deviceNameById(kindOf('audiooutput'), audioOutputDeviceId.value) ?? props.speakerLabel;
+	});
+
+	function kindOf(kind: MediaDeviceKind): MediaDeviceInfo[] {
+		return devices.value.filter((device) => device.kind === kind);
+	}
+
+	// The browser names its devices once it may use one, so the list is read again after a preview
+	// track starts.
+	function refreshDevices(): void {
+		if (typeof navigator === 'undefined' || navigator.mediaDevices === undefined) {
+			return;
+		}
+
+		navigator.mediaDevices.enumerateDevices().then(
+			(list) => {
+				devices.value = list;
+			},
+			(error: unknown) => {
+				emits('error', error instanceof Error ? error : new Error(String(error)));
+			},
+		);
+	}
 
 	const isValid = computed<boolean>(() => {
 		return props.validate === undefined
@@ -241,6 +325,16 @@
 	watch(videoDeviceId, saveVideoInputDeviceId);
 
 	watch(username, saveUsername);
+
+	watch([audioTrack, videoTrack, audioDeviceId, videoDeviceId], refreshDevices, {
+		immediate: true,
+	});
+
+	useEventListener(
+		() => (typeof navigator === 'undefined' ? undefined : navigator.mediaDevices),
+		'devicechange',
+		refreshDevices,
+	);
 
 	watch(
 		[videoTrack, video],

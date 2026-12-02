@@ -14,6 +14,7 @@
 	import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client';
 	import { computed, useTemplateRef, watch } from 'vue';
 
+	import { useAudioOutput } from '@/composables/useAudioOutput';
 	import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
 	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
 
@@ -34,6 +35,7 @@
 	}>();
 
 	const contextTrackRef = useMaybeTrackRefContext();
+	const { enabled: outputEnabled } = useAudioOutput();
 	const element = useTemplateRef<HTMLAudioElement>('element');
 
 	const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
@@ -57,17 +59,25 @@
 		immediate: true,
 	});
 
+	// The output of the room mutes the track through its volume, so it stays subscribed and plays
+	// again at once.
 	watch(
-		[track, () => props.volume],
-		([currentTrack, volume]) => {
-			if (currentTrack === undefined || volume === undefined) {
+		[track, () => props.volume, outputEnabled],
+		([currentTrack, volume, playing], previous) => {
+			if (!(currentTrack instanceof RemoteAudioTrack)) {
+				if (currentTrack !== undefined && volume !== undefined) {
+					log.warn('AudioTrack: the volume can only be set on a remote audio track.');
+				}
+
 				return;
 			}
 
-			if (currentTrack instanceof RemoteAudioTrack) {
+			if (!playing) {
+				currentTrack.setVolume(0);
+			} else if (volume !== undefined) {
 				currentTrack.setVolume(volume);
-			} else {
-				log.warn('AudioTrack: the volume can only be set on a remote audio track.');
+			} else if (previous?.[2] === false) {
+				currentTrack.setVolume(1);
 			}
 		},
 		{ immediate: true },

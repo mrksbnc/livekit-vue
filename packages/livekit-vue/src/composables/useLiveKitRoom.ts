@@ -5,6 +5,7 @@ import {
 	Room,
 	RoomEvent,
 	type AudioCaptureOptions,
+	type AudioOutputOptions,
 	type DisconnectReason,
 	type ScreenShareCaptureOptions,
 	type TrackPublication,
@@ -21,6 +22,7 @@ import {
 	type ShallowRef,
 } from 'vue';
 
+import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { useMaybeRoomContext } from '@/context/room.context';
 import type { LiveKitRoomProps } from '@/types/livekit-room.types';
 import {
@@ -57,6 +59,10 @@ function captureOptions<
 	T extends AudioCaptureOptions | VideoCaptureOptions | ScreenShareCaptureOptions,
 >(value: T | boolean): T | undefined {
 	return typeof value === 'boolean' ? undefined : value;
+}
+
+function outputDeviceId(output: AudioOutputOptions | boolean | undefined): string | undefined {
+	return typeof output === 'object' && isNonEmpty(output.deviceId) ? output.deviceId : undefined;
 }
 
 const NOTHING_REMEMBERED: RememberedMediaState = { audioEnabled: true, videoEnabled: true };
@@ -222,6 +228,30 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 
 		onCleanup(setupEventHandlers(room.value));
 	});
+
+	watch(
+		() => [room.value, props.audioOutput !== false] as const,
+		([currentRoom, enabled]) => {
+			if (currentRoom !== undefined && props.audioOutput !== undefined) {
+				getAudioOutputState(currentRoom).value = enabled;
+			}
+		},
+		{ immediate: true },
+	);
+
+	watch(
+		() => [room.value, outputDeviceId(props.audioOutput)] as const,
+		([currentRoom, deviceId]) => {
+			if (currentRoom === undefined || deviceId === undefined) {
+				return;
+			}
+
+			currentRoom.switchActiveDevice('audiooutput', deviceId).catch((e: unknown) => {
+				log.warn('Failed to switch the audio output:', e);
+			});
+		},
+		{ immediate: true },
+	);
 
 	watchEffect((onCleanup) => {
 		const currentRoom = room.value;

@@ -60,6 +60,17 @@ Import `@mrksbnc/livekit-vue/styles.css` once. The stylesheet defines the `lk-*`
 - Override a `--vlk-*` token in your own CSS to change one value. The tokens use `:where()`, so any
   selector of yours wins.
 
+## Room audio output
+
+`useAudioOutput` keeps one switch per room for the audio that the room plays. `AudioOutputToggle`,
+the speaker control of `ControlBar` and the `audioOutput` prop of `LiveKitRoom` all change it. While
+it is off, `AudioTrack` plays every remote audio track at volume `0`, so the tracks stay
+subscribed.
+
+`ControlBar` and `PreJoin` add a speaker menu where the browser can pick the output device, which
+needs `HTMLAudioElement.setSinkId`. `PreJoin` emits the speaker choices in `PreJoinChoices`, as
+`audioOutputEnabled` and `audioOutputDeviceId`, and does not save them to `localStorage`.
+
 ## Extend the device menus
 
 The device menus take extra items through slots. Each slot receives `close`, which closes the

@@ -6,14 +6,17 @@ import {
 	LocalTrackPublication,
 	RemoteAudioTrack,
 	RemoteTrackPublication,
+	Room,
 	Track,
 	type TrackPublication,
 } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, ref, shallowRef } from 'vue';
 
+import RoomContextProvider from '@/components/context/RoomContextProvider.vue';
 import AudioTrack from '@/components/participant/AudioTrack.vue';
 import VideoTrack from '@/components/participant/VideoTrack.vue';
+import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
 import { useMaybeTrackRefContext } from '@/context/track-reference.context';
 
@@ -108,6 +111,48 @@ describe('AudioTrack and VideoTrack', () => {
 			mount(AudioTrack, { props: { trackRef, volume: 0.5 } });
 
 			expect(audioTrack.setVolume).toHaveBeenCalledWith(0.5);
+		});
+
+		it('silences a remote track while the output of the room is off', async () => {
+			const room = new Room();
+			const audioTrack = remoteAudioTrack();
+
+			track.value = audioTrack;
+			mount(RoomContextProvider, {
+				props: { room },
+				slots: { default: () => h(AudioTrack, { trackRef }) },
+			});
+
+			expect(audioTrack.setVolume).not.toHaveBeenCalled();
+
+			getAudioOutputState(room).value = false;
+			await nextTick();
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(0);
+
+			getAudioOutputState(room).value = true;
+			await nextTick();
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(1);
+		});
+
+		it('restores the volume of its prop when the output comes back', async () => {
+			const room = new Room();
+			const audioTrack = remoteAudioTrack();
+
+			getAudioOutputState(room).value = false;
+			track.value = audioTrack;
+			mount(RoomContextProvider, {
+				props: { room },
+				slots: { default: () => h(AudioTrack, { trackRef, volume: 0.4 }) },
+			});
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(0);
+
+			getAudioOutputState(room).value = true;
+			await nextTick();
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(0.4);
 		});
 
 		it('warns when the volume is set on a local track', () => {

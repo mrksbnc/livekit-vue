@@ -31,6 +31,7 @@
 		:token="token"
 		:audio="audio"
 		:video="video"
+		:audio-output="audioOutput"
 		@connected="room.onConnected"
 		@disconnected="room.onDisconnected"
 		@error="room.onError"
@@ -48,11 +49,14 @@
 </template>
 
 <script setup lang="ts">
-	import type { LocalUserChoices } from '@livekit/components-core';
-	import type { AudioCaptureOptions, VideoCaptureOptions } from 'livekit-client';
+	import type {
+		AudioCaptureOptions,
+		AudioOutputOptions,
+		VideoCaptureOptions,
+	} from 'livekit-client';
 	import { computed, ref, shallowRef } from 'vue';
 
-	import { LiveKitRoom, PreJoin, VideoConference } from '@mrksbnc/livekit-vue';
+	import { LiveKitRoom, PreJoin, VideoConference, type PreJoinChoices } from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import { BACKGROUND_IMAGES } from '../backgrounds';
@@ -65,7 +69,7 @@
 
 	const room = useDemoRoomEvents(emits);
 
-	const choices = shallowRef<LocalUserChoices | undefined>();
+	const choices = shallowRef<PreJoinChoices | undefined>();
 	const error = shallowRef<Error | undefined>();
 	const effect = ref<BackgroundEffect>({ mode: 'none' });
 
@@ -81,7 +85,15 @@
 		return current?.videoEnabled === true ? { deviceId: current.videoDeviceId } : false;
 	});
 
-	function onSubmit(values: LocalUserChoices): void {
+	const audioOutput = computed<AudioOutputOptions | false>(() => {
+		const current = choices.value;
+
+		return current?.audioOutputEnabled === false
+			? false
+			: { deviceId: current?.audioOutputDeviceId };
+	});
+
+	function onSubmit(values: PreJoinChoices): void {
 		choices.value = values;
 	}
 

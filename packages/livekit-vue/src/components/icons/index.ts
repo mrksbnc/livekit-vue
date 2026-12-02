@@ -16,6 +16,8 @@ export { default as QualityPoorIcon } from './QualityPoorIcon.vue';
 export { default as QualityUnknownIcon } from './QualityUnknownIcon.vue';
 export { default as ScreenShareIcon } from './ScreenShareIcon.vue';
 export { default as ScreenShareStopIcon } from './ScreenShareStopIcon.vue';
+export { default as SpeakerDisabledIcon } from './SpeakerDisabledIcon.vue';
+export { default as SpeakerIcon } from './SpeakerIcon.vue';
 export { default as SpinnerIcon } from './SpinnerIcon.vue';
 export { default as UnfocusToggleIcon } from './UnfocusToggleIcon.vue';
 export { getConnectionQualityIcon, getSourceIcon } from './utils';
