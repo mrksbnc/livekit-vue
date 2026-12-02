@@ -396,11 +396,16 @@
 	display: grid;
 	place-items: center;
 	background-color: #000;
+	container-type: size;
 }
 
 :where(.lk-prejoin .lk-camera-off-note > *) {
 	max-inline-size: 100%;
 	block-size: 70%;
+}
+
+:where(.lk-prejoin .lk-camera-off-note > .lk-participant-avatar) {
+	block-size: auto;
 }
 
 :where(.lk-prejoin .lk-button-group-container) {

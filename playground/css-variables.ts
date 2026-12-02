@@ -365,6 +365,18 @@ const LAYOUT: CssVariableGroup = {
 			description: 'Corner radius of participant tiles, their video and their placeholder.',
 		},
 		{
+			name: '--lk-avatar-size',
+			value: 'clamp(2.5rem, 40cqmin, 8rem)',
+			description:
+				'Width and height of the avatar on a tile without video. The default takes 40% of the shorter side of the tile.',
+		},
+		{
+			name: '--lk-avatar-bg',
+			value: 'hsl(var(--lk-avatar-hue, 210) 45% 40%)',
+			color: true,
+			description: 'Background of the initials. The default gives each participant its own color.',
+		},
+		{
 			name: '--lk-speaking-indicator-width',
 			value: '2.5px',
 			description:
@@ -426,6 +438,12 @@ const RUNTIME: CssVariableGroup = {
 			name: '--lk-row-count',
 			value: '1',
 			description: 'Row count of the grid layout.',
+		},
+		{
+			name: '--lk-avatar-hue',
+			value: 'set by ParticipantAvatar',
+			description:
+				'A hue from 0 to 359, derived from the identity of the participant, so that a participant keeps one color.',
 		},
 		{
 			name: '--lk-max-visible-tiles',

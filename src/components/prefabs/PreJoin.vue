@@ -15,7 +15,7 @@
 				class="lk-camera-off-note"
 			>
 				<slot name="placeholder">
-					<ParticipantPlaceholder />
+					<ParticipantAvatar :name="username" />
 				</slot>
 			</div>
 		</div>
@@ -127,7 +127,7 @@
 	import { computed, ref, useTemplateRef, watch } from 'vue';
 
 	import TrackToggle from '@/components/controls/TrackToggle.vue';
-	import ParticipantPlaceholder from '@/components/icons/ParticipantPlaceholder.vue';
+	import ParticipantAvatar from '@/components/participant/ParticipantAvatar.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
 	import { usePreviewTracks } from '@/composables/usePreviewTracks';

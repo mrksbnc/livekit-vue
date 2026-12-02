@@ -11,6 +11,8 @@ export type {
 export { default as ConnectionQualityIndicator } from './ConnectionQualityIndicator.vue';
 export type { ConnectionQualityIndicatorComponentProps } from './ConnectionQualityIndicator.vue';
 export { default as ParticipantAudioTile } from './ParticipantAudioTile.vue';
+export { default as ParticipantAvatar } from './ParticipantAvatar.vue';
+export type { ParticipantAvatarProps } from './ParticipantAvatar.vue';
 export { default as ParticipantName } from './ParticipantName.vue';
 export type { ParticipantNameProps } from './ParticipantName.vue';
 export { default as ParticipantTile } from './ParticipantTile.vue';

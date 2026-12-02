@@ -134,6 +134,26 @@
 				/>
 			</section>
 
+			<section :id="SECTION.avatar">
+				<h2><span class="guide-step">7</span>Show an avatar</h2>
+				<p>
+					A tile without video shows the participant's picture. <code>ParticipantAvatar</code> reads
+					the URL from the <code>avatar</code>, <code>avatarUrl</code>, <code>avatar_url</code> or
+					<code>picture</code> attribute, and then from the same keys in JSON metadata. Without a
+					picture, or when it fails to load, it shows the initials of the name on a color of its
+					own.
+				</p>
+				<p>
+					Set the attribute in the access token, or from the client when the participant may update
+					its own metadata:
+				</p>
+				<CodeBlock
+					label="src/components/AvatarPicker.vue"
+					:lang="CODE_LANGUAGE.VUE"
+					:code="AVATAR_SNIPPET"
+				/>
+			</section>
+
 			<section :id="SECTION.next">
 				<h2>What's next</h2>
 				<ul class="guide-next">
@@ -196,6 +216,7 @@
 	import { href, PAGE } from '../router';
 	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
 	import {
+		AVATAR_SNIPPET,
 		BACKGROUND_PACKAGES,
 		BACKGROUND_SNIPPET,
 		LIBRARY_PACKAGES,
@@ -224,6 +245,7 @@
 		layout: 'custom-layout',
 		theme: 'theme-and-size',
 		background: 'background-effects',
+		avatar: 'avatar',
 		next: 'whats-next',
 	} as const;
 
@@ -235,6 +257,7 @@
 		{ id: SECTION.layout, title: 'Build a custom layout' },
 		{ id: SECTION.theme, title: 'Change the theme and size' },
 		{ id: SECTION.background, title: 'Blur or replace the background' },
+		{ id: SECTION.avatar, title: 'Show an avatar' },
 		{ id: SECTION.next, title: "What's next" },
 	];
 

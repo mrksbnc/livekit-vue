@@ -115,3 +115,13 @@ export const CSS_VARIABLES_SNIPPET = `/* Every room, in both themes */
 [data-lk-theme='light'] .lk-room-container {
 	--lk-bg: #fafaf9;
 }`;
+
+export const AVATAR_SNIPPET = `<script setup lang="ts">
+	import { useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+	const { localParticipant } = useLocalParticipant();
+
+	async function setAvatar(url: string): Promise<void> {
+		await localParticipant.value?.setAttributes({ avatar: url });
+	}
+</script>`;
