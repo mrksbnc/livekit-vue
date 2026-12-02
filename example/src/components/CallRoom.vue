@@ -24,7 +24,15 @@
 		@disconnected="emits('leave')"
 		@error="(cause: Error) => emits('error', cause.message)"
 	>
-		<VideoConference v-if="kind === 'video'" />
+		<VideoConference v-if="kind === 'video'">
+			<template #camera-menu="{ track }">
+				<BackgroundEffectSelect
+					v-model:effect="effect"
+					:track="track"
+					:images="BACKGROUND_IMAGES"
+				/>
+			</template>
+		</VideoConference>
 		<AudioConference v-else />
 	</LiveKitRoom>
 </template>
@@ -39,8 +47,10 @@
 		VideoConference,
 		type LocalUserChoices,
 	} from '@mrksbnc/livekit-vue';
+	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import type { ConnectionDetails } from '../lib/api';
+	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
 	import type { CallKind } from '../lib/calls';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
@@ -53,6 +63,8 @@
 	}>();
 
 	const emits = defineEmits<{ leave: []; error: [message: string] }>();
+
+	const effect = defineModel<BackgroundEffect>('effect', { required: true });
 
 	const startedAt = ref<number>();
 	const now = ref<number>(Date.now());

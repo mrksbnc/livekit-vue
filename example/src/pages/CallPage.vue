@@ -9,6 +9,7 @@
 		:kind="kind"
 		:room="room"
 		:connection="connection"
+		v-model:effect="effect"
 		:choices="choices"
 		@leave="leave"
 		@error="(message: string) => fail(message)"
@@ -19,6 +20,7 @@
 		:room="room"
 		:joining="joining"
 		:error="error"
+		v-model:effect="effect"
 		:username="username"
 		@join="join"
 	/>
@@ -29,6 +31,7 @@
 	import { useRouter } from 'vue-router';
 
 	import type { LocalUserChoices } from '@mrksbnc/livekit-vue';
+	import type { BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import CallPreJoin from '../components/CallPreJoin.vue';
 	import CallRoom from '../components/CallRoom.vue';
@@ -45,6 +48,8 @@
 
 	const connection = shallowRef<ConnectionDetails>();
 	const choices = shallowRef<LocalUserChoices>();
+	// The pre-join page and the call share the background, so the camera keeps it when you join.
+	const effect = ref<BackgroundEffect>({ mode: 'none' });
 	const joining = ref<boolean>(false);
 	const error = ref<string>();
 	const username = ref<string>(localStorage.getItem(USERNAME_KEY) ?? '');

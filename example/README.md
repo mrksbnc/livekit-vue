@@ -8,8 +8,9 @@ The app has three steps:
 
 1. **Start a call.** Pick **Video call** or **Audio call** in the sidebar, and name a room.
 2. **Check your devices.** The pre-join page previews your camera and microphone, lists the people
-   who are already in the room, and asks for your name. For an audio call, it shows the microphone
-   only.
+   who are already in the room, and asks for your name. The camera menu blurs your background or
+   replaces it with an image, and the call keeps that choice. For an audio call, the page shows the
+   microphone only.
 3. **Join.** The call page shows the room with `VideoConference` or `AudioConference`, and the time
    since you joined.
 
@@ -85,6 +86,7 @@ in `src/lib/api.ts` then only needs a new URL.
 | `src/components/CallPreJoin.vue` | `PreJoin` in a two-column layout, with the people in the room      |
 | `src/components/CallRoom.vue`    | `LiveKitRoom` with `VideoConference` or `AudioConference`          |
 | `src/components/TokenBanner.vue` | The banner on the start and pre-join pages that explains the token |
+| `src/lib/backgrounds.ts`         | The images that the camera menu offers as a background             |
 | `src/styles/call-controls.css`   | The theme of the call buttons                                      |
 
 ## Theme the call buttons

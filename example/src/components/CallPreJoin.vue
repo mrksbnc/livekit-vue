@@ -19,7 +19,15 @@
 			user-label="Your name"
 			@submit="(choices: LocalUserChoices) => emits('join', choices)"
 			@error="(cause: Error) => (deviceError = cause.message)"
-		/>
+		>
+			<template #camera-menu="{ track }">
+				<BackgroundEffectSelect
+					v-model:effect="effect"
+					:track="track"
+					:images="BACKGROUND_IMAGES"
+				/>
+			</template>
+		</PreJoin>
 
 		<h1 class="prejoin-title">Ready to join {{ room }}?</h1>
 
@@ -52,8 +60,10 @@
 	import { computed, onMounted, ref } from 'vue';
 
 	import { ParticipantAvatar, PreJoin, type LocalUserChoices } from '@mrksbnc/livekit-vue';
+	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import { fetchParticipants } from '../lib/api';
+	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
 	import type { CallKind } from '../lib/calls';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
@@ -68,6 +78,8 @@
 	}>();
 
 	const emits = defineEmits<{ join: [choices: LocalUserChoices] }>();
+
+	const effect = defineModel<BackgroundEffect>('effect', { required: true });
 
 	const participants = ref<string[]>([]);
 	const deviceError = ref<string>();
