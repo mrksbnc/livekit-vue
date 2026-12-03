@@ -93,9 +93,32 @@ function introduce(room: Room): void {
 	}
 }
 
-async function simulate(room: Room, count: number): Promise<void> {
+let connection: RTCPeerConnection | undefined;
+
+/**
+ * The client constructs the receiver of a simulated microphone, which browsers do not allow. Takes
+ * it from a connection instead.
+ */
+function allowReceivers(): void {
+	if (connection !== undefined) {
+		return;
+	}
+
+	const source = new RTCPeerConnection();
+
+	connection = source;
+	globalThis.RTCRtpReceiver = new Proxy(RTCRtpReceiver, {
+		construct: () => source.addTransceiver('audio').receiver,
+	});
+}
+
+async function simulate(room: Room, count: number, audio: boolean): Promise<void> {
+	if (audio) {
+		allowReceivers();
+	}
+
 	await room.simulateParticipants({
-		participants: { count, video: false, audio: false },
+		participants: { count, video: false, audio },
 		publish: { audio: true, video: true, useRealTracks: false },
 	});
 	introduce(room);
@@ -104,11 +127,14 @@ async function simulate(room: Room, count: number): Promise<void> {
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
 }
 
-/** A room with `count` simulated participants, which leaves them when the story unmounts. */
-export function useSimulatedRoom(count: number): Room {
+/**
+ * A room with `count` simulated participants, which leaves them when the story unmounts. With
+ * `audio`, they publish a microphone.
+ */
+export function useSimulatedRoom(count: number, audio = false): Room {
 	const room = new Room();
 
-	simulate(room, count).catch((error: unknown) => {
+	simulate(room, count, audio).catch((error: unknown) => {
 		log.error('Failed to simulate the room', error);
 	});
 
@@ -125,7 +151,7 @@ export const withRoom: Decorator = (story, context) => {
 	return defineComponent({
 		name: 'SimulatedRoom',
 		setup() {
-			const room = useSimulatedRoom(count);
+			const room = useSimulatedRoom(count, context.parameters.participantAudio === true);
 
 			return () => h(RoomContextProvider, { room }, { default: () => h(story()) });
 		},

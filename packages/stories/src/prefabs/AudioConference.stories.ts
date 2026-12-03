@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { eventArgTypes } from '#stories/support/arg-types';
 import { withRoom, withStage } from '#stories/support/decorators';
@@ -9,7 +9,7 @@ const meta = {
 	title: 'Prefabs/AudioConference',
 	component: AudioConference,
 	decorators: [withStage, withRoom],
-	parameters: { layout: 'fullscreen' },
+	parameters: { layout: 'fullscreen', participantAudio: true },
 	argTypes: {
 		chatMessageFormatter: {
 			description: 'Turns the text of each chat message into what the chat renders.',
@@ -93,4 +93,36 @@ export const Default: Story = {};
 /** Links in chat messages render as anchors. */
 export const WithLinkFormatter: Story = {
 	args: { chatMessageFormatter: formatChatMessageLinks },
+};
+
+/** On a phone, the tiles keep their size, and the stage scrolls to the ones that do not fit. */
+export const Phone: Story = {
+	globals: { participantCount: '8' },
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 35rem; inline-size: 20rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvasElement }) => {
+		const tiles = await waitFor(() => {
+			const elements = [...canvasElement.getElementsByClassName('lk-participant-audio-tile')];
+
+			if (elements.length < 8) {
+				throw new Error('The story has fewer than eight tiles.');
+			}
+
+			return elements.map((element) => element.getBoundingClientRect());
+		});
+		const [stage] = canvasElement.getElementsByClassName('lk-audio-conference-stage');
+		const overlaps = tiles.some((tile, index) => {
+			const next = tiles[index + 1];
+
+			return next !== undefined && next.left === tile.left && next.top < tile.bottom;
+		});
+
+		await expect(overlaps).toBe(false);
+		// Nothing is above the start of the scroll area.
+		await expect(tiles[0]?.top).toBeGreaterThanOrEqual(stage?.getBoundingClientRect().top ?? 0);
+	},
 };

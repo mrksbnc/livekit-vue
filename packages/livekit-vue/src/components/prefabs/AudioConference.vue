@@ -14,7 +14,10 @@
 						<slot name="room-header" />
 					</template>
 				</RoomHeader>
-				<div class="lk-audio-conference-stage">
+				<div
+					class="lk-audio-conference-stage"
+					tabindex="0"
+				>
 					<TrackLoop :tracks="audioTracks">
 						<ParticipantAudioTile />
 					</TrackLoop>

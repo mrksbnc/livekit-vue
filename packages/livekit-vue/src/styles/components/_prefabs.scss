@@ -567,11 +567,17 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	display: grid;
 	flex: 1;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 15rem));
+	grid-auto-rows: max-content;
 	gap: var(--vlk-grid-gap, var(--vlk-gap));
-	place-content: center;
+	place-content: safe center;
 	min-block-size: 0;
 	padding: var(--vlk-grid-gap, var(--vlk-gap));
 	overflow-y: auto;
+}
+
+:where(.lk-audio-conference-stage:focus-visible) {
+	outline: 2px solid var(--vlk-focus-ring);
+	outline-offset: -2px;
 }
 
 :where(.lk-audio-conference .lk-participant-audio-tile) {
