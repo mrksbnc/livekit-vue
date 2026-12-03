@@ -347,6 +347,9 @@ importers:
       '@livekit/track-processors':
         specifier: ^0.9.0
         version: 0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))
+      '@mrksbnc/livekit-vue-styles':
+        specifier: workspace:*
+        version: link:../styles
       '@size-limit/file':
         specifier: ^14.3.0
         version: 14.3.0(size-limit@14.3.0)
@@ -462,6 +465,8 @@ importers:
       vue-tsc:
         specifier: ^3.3.14
         version: 3.3.14(typescript@6.0.3)
+
+  packages/styles: {}
 
 packages:
 

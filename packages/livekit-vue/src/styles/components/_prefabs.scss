@@ -1,5 +1,5 @@
-@use '../responsive';
-@use '../text';
+@use '@mrksbnc/livekit-vue-styles/responsive';
+@use '@mrksbnc/livekit-vue-styles/text';
 
 :where(.lk-form-control) {
 	min-block-size: var(--vlk-control-height);

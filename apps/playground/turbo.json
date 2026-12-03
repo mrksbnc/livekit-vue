@@ -6,6 +6,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/livekit-vue/src/**",
         "$TURBO_ROOT$/packages/livekit-vue/source-aliases.ts",
+        "$TURBO_ROOT$/packages/styles/src/**",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/.env*"
       ]
@@ -15,6 +16,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/packages/livekit-vue/src/**",
         "$TURBO_ROOT$/packages/livekit-vue/source-aliases.ts",
+        "$TURBO_ROOT$/packages/styles/src/**",
         "$TURBO_ROOT$/tsconfig.base.json"
       ]
     },

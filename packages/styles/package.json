@@ -1,0 +1,9 @@
+{
+  "name": "@mrksbnc/livekit-vue-styles",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The global styles of @mrksbnc/livekit-vue, which bundles them into its styles.css.",
+  "exports": {
+    "./*": "./src/_*.scss"
+  }
+}

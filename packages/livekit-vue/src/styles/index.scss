@@ -1,7 +1,7 @@
 @use 'sass:meta';
 @layer lk {
-	@include meta.load-css('tokens');
-	@include meta.load-css('base');
+	@include meta.load-css('@mrksbnc/livekit-vue-styles/tokens');
+	@include meta.load-css('@mrksbnc/livekit-vue-styles/base');
 	@include meta.load-css('components/button');
 	@include meta.load-css('components/room');
 	@include meta.load-css('components/participant');
