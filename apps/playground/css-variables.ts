@@ -508,7 +508,7 @@ const RUNTIME: CssVariableGroup = {
 			name: '--vlk-avatar-hue',
 			value: 'set by ParticipantAvatar',
 			description:
-				'A hue from 0 to 359, derived from the identity of the participant, so that a participant keeps one color.',
+				'A hue from 0 to 359, derived from the name of the participant, so that a name keeps one color.',
 		},
 		{
 			name: '--vlk-max-visible-tiles',

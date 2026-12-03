@@ -82,14 +82,25 @@ export function getInitials(name: string): string {
 	return `${firstLetter(words.at(0))}${firstLetter(last)}`.toLocaleUpperCase();
 }
 
-export function avatarHue(identity: string): number {
+/** Spreads the hash over all its bits, so that names such as "user-1" and "user-2" differ a lot. */
+function mix(hash: number): number {
+	let mixed = hash;
+
+	mixed = Math.imul(mixed ^ (mixed >>> 16), 0x85_eb_ca_6b);
+	mixed = Math.imul(mixed ^ (mixed >>> 13), 0xc2_b2_ae_35);
+
+	return (mixed ^ (mixed >>> 16)) >>> 0;
+}
+
+/** The hue of the avatar, from 0 to 359. A name always gets the same one. */
+export function avatarHue(name: string): number {
 	let hash = FNV_OFFSET;
 
-	for (const char of identity) {
+	for (const char of name.trim().toLowerCase()) {
 		hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), FNV_PRIME);
 	}
 
-	return (hash >>> 0) % HUE_STEPS;
+	return mix(hash) % HUE_STEPS;
 }
 
 export function useParticipantAvatar(props: UseParticipantAvatarProps = {}): UseParticipantAvatar {
@@ -112,7 +123,7 @@ export function useParticipantAvatar(props: UseParticipantAvatarProps = {}): Use
 
 	const initials = computed<string>(() => getInitials(displayName.value));
 
-	const hue = computed<number>(() => avatarHue(info.value?.identity ?? displayName.value));
+	const hue = computed<number>(() => avatarHue(displayName.value));
 
 	const isPending = computed<boolean>(() => {
 		return props.name === undefined && info.value !== undefined && info.value.identity === '';
