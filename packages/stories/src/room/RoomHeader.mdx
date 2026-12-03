@@ -1,0 +1,40 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RoomHeaderStories from './RoomHeader.stories';
+
+<Meta of={RoomHeaderStories} />
+
+# RoomHeader
+
+`RoomHeader` shows the name of the room, the number of participants and the duration of the call.
+
+<Canvas of={RoomHeaderStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. The default slot adds items at the end of the
+header.
+
+```vue
+<template>
+  <RoomHeader name="Weekly standup">
+    <button type="button">Invite</button>
+  </RoomHeader>
+</template>
+
+<script setup lang="ts">
+  import { RoomHeader } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The duration counts from the time you joined. To count from the start of the call, pass
+`callStartedAt`. To hide the duration, set `callDuration` to `false`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

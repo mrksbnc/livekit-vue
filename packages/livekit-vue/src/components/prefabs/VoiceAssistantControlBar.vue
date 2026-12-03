@@ -7,6 +7,7 @@
 			<TrackToggle
 				:source="Track.Source.Microphone"
 				:show-icon="false"
+				aria-label="Microphone"
 				@change="onMicrophoneChange"
 				@device-error="emits('deviceError', { source: Track.Source.Microphone, error: $event })"
 			>

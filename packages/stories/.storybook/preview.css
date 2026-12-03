@@ -5,6 +5,12 @@ body {
 	font-family: var(--vlk-font-family, system-ui, sans-serif);
 }
 
+/* A docs page is light, but each story on it renders in the theme of the toolbar. */
+.sbdocs .docs-story {
+	background: var(--vlk-bg);
+	color: var(--vlk-fg);
+}
+
 .sb-stage {
 	box-sizing: border-box;
 	width: 100vw;

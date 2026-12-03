@@ -170,9 +170,9 @@
 		)
 ) {
 	position: relative;
-	color: var(--vlk-danger-bg);
-	background-color: color-mix(in srgb, var(--vlk-danger-bg) 10%, transparent);
-	border-color: color-mix(in srgb, var(--vlk-danger-bg) 45%, transparent);
+	color: var(--vlk-danger-text);
+	background-color: color-mix(in srgb, var(--vlk-danger-text) 10%, transparent);
+	border-color: color-mix(in srgb, var(--vlk-danger-text) 45%, transparent);
 }
 
 :where(
@@ -194,8 +194,8 @@
 		):not(:disabled):hover
 ) {
 	z-index: 1;
-	background-color: color-mix(in srgb, var(--vlk-danger-bg) 16%, transparent);
-	border-color: var(--vlk-danger-bg);
+	background-color: color-mix(in srgb, var(--vlk-danger-text) 16%, transparent);
+	border-color: var(--vlk-danger-text);
 }
 
 :where(.lk-control-bar .lk-button:not(.lk-device-menu *, :disabled):hover) {

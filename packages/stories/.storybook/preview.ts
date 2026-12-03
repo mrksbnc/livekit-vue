@@ -10,11 +10,14 @@ import { vue } from './vue-syntax';
 SyntaxHighlighter.registerLanguage('vue', vue);
 
 const preview: Preview = {
-	tags: ['autodocs'],
 	parameters: {
 		layout: 'centered',
-		controls: { expanded: true },
+		// The `on*` args only attach actions. Docgen lists the events themselves, with their payload.
+		controls: { expanded: true, exclude: /^on[A-Z]/u },
 		a11y: { test: 'error' },
+		options: {
+			storySort: { method: 'alphabetical', order: ['Introduction', '*'] },
+		},
 	},
 	globalTypes: {
 		participantCount: {
@@ -22,7 +25,7 @@ const preview: Preview = {
 			toolbar: {
 				title: 'Participants',
 				icon: 'users',
-				items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '16', '20'],
+				items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '16', '20', '37'],
 				dynamicTitle: true,
 			},
 		},

@@ -1,12 +1,14 @@
 import { log } from '@livekit/components-core';
 import type { Decorator } from '@storybook/vue3-vite';
-import { Participant, ParticipantEvent, Room, Track } from 'livekit-client';
-import { defineComponent, h, onBeforeUnmount } from 'vue';
+import { Participant, ParticipantEvent, Room, RoomEvent, Track } from 'livekit-client';
+import { defineComponent, h, onBeforeUnmount, onMounted } from 'vue';
 
+import { person } from '#stories/support/people';
 import {
 	LayoutContextProvider,
 	ParticipantContextProvider,
 	RoomContextProvider,
+	useRoomContext,
 } from '@mrksbnc/livekit-vue';
 
 export const MOCK_PARTICIPANT = {
@@ -74,11 +76,29 @@ function paintCamera(room: Room): void {
 	ctx.fill();
 }
 
+/** Gives each simulated participant a name, and some of them an avatar in their metadata. */
+function introduce(room: Room): void {
+	let index = 0;
+
+	for (const participant of room.remoteParticipants.values()) {
+		const { name, avatar } = person(index);
+
+		index += 1;
+		Object.assign(participant, {
+			name,
+			metadata: avatar === undefined ? '' : JSON.stringify({ avatar }),
+		});
+		participant.emit(ParticipantEvent.ParticipantNameChanged, name);
+		participant.emit(ParticipantEvent.ParticipantMetadataChanged, undefined);
+	}
+}
+
 async function simulate(room: Room, count: number): Promise<void> {
 	await room.simulateParticipants({
 		participants: { count, video: false, audio: false },
 		publish: { audio: true, video: true, useRealTracks: false },
 	});
+	introduce(room);
 	paintCamera(room);
 	Object.assign(room.localParticipant, { permissions: FULL_PERMISSIONS });
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
@@ -101,6 +121,39 @@ export const withRoom: Decorator = (story, context) => {
 			});
 
 			return () => h(RoomContextProvider, { room }, { default: () => h(story()) });
+		},
+	});
+};
+
+const SPEAK_DELAY = 1000;
+
+/** Makes the participant who joined last speak, a moment after the story renders. */
+export const withLastParticipantSpeaking: Decorator = (story) => {
+	return defineComponent({
+		name: 'LastParticipantSpeaking',
+		setup() {
+			const room = useRoomContext();
+			let timer: ReturnType<typeof setTimeout> | undefined;
+
+			function speak(): void {
+				const speaker = [...room.value.remoteParticipants.values()].at(-1);
+
+				if (speaker !== undefined) {
+					speaker.audioLevel = 1;
+					speaker.setIsSpeaking(true);
+					room.value.emit(RoomEvent.ActiveSpeakersChanged, [speaker]);
+				}
+			}
+
+			onMounted(() => {
+				timer = setTimeout(speak, SPEAK_DELAY);
+			});
+
+			onBeforeUnmount(() => {
+				clearTimeout(timer);
+			});
+
+			return () => h(story());
 		},
 	});
 };

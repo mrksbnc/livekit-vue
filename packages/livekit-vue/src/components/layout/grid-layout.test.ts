@@ -1,10 +1,12 @@
-import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import { GRID_LAYOUTS, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef, type ShallowRef } from 'vue';
 
 import { GridLayout, RoomContextProvider } from '@/components';
+
+import { createParticipant } from '../../../test/participant';
 
 const size = vi.hoisted(() => ({ width: 1280, height: 720 }));
 
@@ -33,8 +35,8 @@ const LANDSCAPE_GRIDS: readonly GridCase[] = [
 	{ count: 2, columns: 2, rows: 1 },
 	{ count: 3, columns: 2, rows: 2 },
 	{ count: 4, columns: 2, rows: 2 },
-	{ count: 5, columns: 3, rows: 3 },
-	{ count: 6, columns: 3, rows: 3 },
+	{ count: 5, columns: 3, rows: 2 },
+	{ count: 6, columns: 3, rows: 2 },
 	{ count: 7, columns: 3, rows: 3 },
 	{ count: 8, columns: 3, rows: 3 },
 	{ count: 9, columns: 3, rows: 3 },
@@ -42,7 +44,7 @@ const LANDSCAPE_GRIDS: readonly GridCase[] = [
 
 function tracks(count: number): TrackReferenceOrPlaceholder[] {
 	return Array.from({ length: count }, (_, i) => ({
-		participant: new Participant(`PA_${i}`, `user-${i}`),
+		participant: createParticipant(i),
 		source: Track.Source.Camera,
 	}));
 }
@@ -52,7 +54,10 @@ interface MountedGrid {
 	readonly trackRefs: ShallowRef<TrackReferenceOrPlaceholder[]>;
 }
 
-async function mountGrid(initial: TrackReferenceOrPlaceholder[]): Promise<MountedGrid> {
+async function mountGrid(
+	initial: TrackReferenceOrPlaceholder[],
+	props: Record<string, unknown> = {},
+): Promise<MountedGrid> {
 	const trackRefs = shallowRef(initial);
 	const wrapper = mount(RoomContextProvider, {
 		props: { room: new Room() },
@@ -60,7 +65,7 @@ async function mountGrid(initial: TrackReferenceOrPlaceholder[]): Promise<Mounte
 			default: () =>
 				h(
 					GridLayout,
-					{ tracks: trackRefs.value },
+					{ ...props, tracks: trackRefs.value },
 					{
 						default: ({ trackRef }: { trackRef: TrackReferenceOrPlaceholder }) =>
 							h('div', { class: 'tile' }, trackRef.participant.identity),
@@ -82,8 +87,8 @@ function names(from: number, to: number): string[] {
 	return Array.from({ length: to - from }, (_, i) => `user-${from + i}`);
 }
 
-async function page(wrapper: VueWrapper, label: 'Next page' | 'Previous page'): Promise<void> {
-	await wrapper.get(`.lk-pagination-control [aria-label="${label}"]`).trigger('click');
+async function page(wrapper: VueWrapper, direction: 'prev' | 'next'): Promise<void> {
+	await wrapper.get(`.lk-pagination-${direction}`).trigger('click');
 	await nextTick();
 }
 
@@ -103,12 +108,57 @@ describe('GridLayout grids', () => {
 			expect(grid.attributes('data-lk-pagination')).toBe('false');
 			expect(grid.attributes('style')).toContain(`--vlk-col-count: ${columns}`);
 			expect(grid.attributes('style')).toContain(`--vlk-row-count: ${rows}`);
+			expect(grid.attributes('data-lk-columns')).toBe(`${columns}`);
 			expect(wrapper.find('.lk-pagination-control').exists()).toBe(false);
 		},
 	);
 
+	it('shows at most 9 participants on a page by default', async () => {
+		const { wrapper } = await mountGrid(tracks(37));
+
+		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 3');
+		expect(visible(wrapper)).toEqual(names(0, 9));
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (28)');
+		expect(wrapper.findAll('.lk-pagination-indicator > span')).toHaveLength(5);
+	});
+
+	it('sizes the columns for the tiles on the last page', async () => {
+		const { wrapper } = await mountGrid(tracks(10));
+		await page(wrapper, 'next');
+
+		expect(visible(wrapper)).toEqual(['user-9']);
+		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 1');
+
+		await page(wrapper, 'prev');
+
+		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 3');
+	});
+
+	it.each([
+		{ maxTilesPerPage: 4, columns: 2, shown: 4 },
+		{ maxTilesPerPage: 6, columns: 3, shown: 6 },
+		{ maxTilesPerPage: 12, columns: 4, shown: 12 },
+		{ maxTilesPerPage: 0, columns: 1, shown: 1 },
+	])(
+		'shows at most $shown participants on a page with maxTilesPerPage $maxTilesPerPage',
+		async ({ maxTilesPerPage, columns, shown }) => {
+			const { wrapper } = await mountGrid(tracks(20), { maxTilesPerPage });
+
+			expect(visible(wrapper)).toEqual(names(0, shown));
+			expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain(
+				`--vlk-col-count: ${columns}`,
+			);
+		},
+	);
+
+	it('fills the largest layout when layouts is set', async () => {
+		const { wrapper } = await mountGrid(tracks(20), { layouts: GRID_LAYOUTS });
+
+		expect(visible(wrapper)).toEqual(names(0, 20));
+	});
+
 	it('fits 20 participants in a 5 x 5 grid on one page', async () => {
-		const { wrapper } = await mountGrid(tracks(20));
+		const { wrapper } = await mountGrid(tracks(20), { maxTilesPerPage: 25 });
 
 		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 5');
 		expect(visible(wrapper)).toEqual(names(0, 20));
@@ -138,48 +188,49 @@ describe('GridLayout pages', () => {
 
 		expect(wrapper.get('.lk-grid-layout').attributes('data-lk-pagination')).toBe('true');
 		expect(visible(wrapper)).toEqual(names(0, 9));
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('1 of 2');
+		expect(wrapper.find('.lk-pagination-prev').exists()).toBe(false);
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (1)');
 		expect(wrapper.findAll('.lk-pagination-indicator > span')).toHaveLength(2);
 
-		await page(wrapper, 'Next page');
+		await page(wrapper, 'next');
 		expect(visible(wrapper)).toEqual(['user-9']);
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('2 of 2');
+		expect(wrapper.get('.lk-pagination-prev').text()).toBe('Other participants (9)');
+		expect(wrapper.find('.lk-pagination-next').exists()).toBe(false);
 		expect(wrapper.get('.lk-pagination-indicator > [data-lk-active]').element).toBe(
 			wrapper.findAll('.lk-pagination-indicator > span')[1]!.element,
 		);
 
-		await page(wrapper, 'Next page');
-		expect(visible(wrapper)).toEqual(['user-9']);
-
-		await page(wrapper, 'Previous page');
+		await page(wrapper, 'prev');
 		expect(visible(wrapper)).toEqual(names(0, 9));
 	});
 
 	it('walks three pages of a 3 x 3 grid', async () => {
 		const { wrapper } = await mountGrid(tracks(21));
 
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('1 of 3');
-		await page(wrapper, 'Next page');
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (12)');
+		await page(wrapper, 'next');
+		expect(wrapper.get('.lk-pagination-prev').text()).toBe('Other participants (9)');
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (3)');
 		expect(visible(wrapper)).toEqual(names(9, 18));
-		await page(wrapper, 'Next page');
+		await page(wrapper, 'next');
 		expect(visible(wrapper)).toEqual(names(18, 21));
 	});
 
 	it('pages a 4 x 4 grid when a 5 x 5 grid does not fit', async () => {
 		size.width = 1000;
 		size.height = 720;
-		const { wrapper } = await mountGrid(tracks(20));
+		const { wrapper } = await mountGrid(tracks(20), { maxTilesPerPage: 25 });
 
 		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 4');
 		expect(visible(wrapper)).toEqual(names(0, 16));
-		await page(wrapper, 'Next page');
+		await page(wrapper, 'next');
 		expect(visible(wrapper)).toEqual(names(16, 20));
 	});
 
 	it('returns to the last page left when participants leave', async () => {
 		const all = tracks(12);
 		const { wrapper, trackRefs } = await mountGrid(all);
-		await page(wrapper, 'Next page');
+		await page(wrapper, 'next');
 		expect(visible(wrapper)).toEqual(names(9, 12));
 
 		trackRefs.value = all.slice(0, 9);
@@ -193,12 +244,45 @@ describe('GridLayout pages', () => {
 	it('keeps the page when participants join', async () => {
 		const all = tracks(20);
 		const { wrapper, trackRefs } = await mountGrid(all.slice(0, 12));
-		await page(wrapper, 'Next page');
+		await page(wrapper, 'next');
 
 		trackRefs.value = all;
 		await nextTick();
 
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('2 of 3');
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (2)');
 		expect(visible(wrapper)).toEqual(names(9, 18));
+	});
+
+	it('keeps the page when a participant on another page speaks', async () => {
+		const all = tracks(27);
+		const { wrapper, trackRefs } = await mountGrid(all);
+		await page(wrapper, 'next');
+
+		const speaker = all[20]!.participant;
+		speaker.isSpeaking = true;
+		speaker.audioLevel = 1;
+		speaker.lastSpokeAt = new Date();
+		trackRefs.value = [...all];
+		await nextTick();
+
+		expect(visible(wrapper)).toEqual(names(9, 18));
+
+		await page(wrapper, 'prev');
+
+		expect(visible(wrapper)).toContain('user-20');
+	});
+
+	it('starts on the page of its model, and reports the page it moves to', async () => {
+		const pages: number[] = [];
+		const { wrapper } = await mountGrid(tracks(27), {
+			page: 2,
+			'onUpdate:page': (current: number) => pages.push(current),
+		});
+
+		expect(visible(wrapper)).toEqual(names(9, 18));
+
+		await page(wrapper, 'next');
+
+		expect(pages).toEqual([3]);
 	});
 });

@@ -3,12 +3,13 @@
 ## Set up
 
 1. Install Node.js 22.12 or later.
-2. Install the dependencies. The repository allows only pnpm, at the version in the
-   `packageManager` field of `package.json`:
+2. Install the dependencies, and the Chromium that the story tests run in. The repository allows
+   only pnpm, at the version in the `packageManager` field of `package.json`:
 
     ```bash
     corepack enable
     pnpm install
+    pnpm --filter stories exec playwright install --only-shell chromium
     ```
 
 3. To try a change in a real room, copy `.env.example` to `.env.local`, set `LIVEKIT_URL`,
@@ -71,6 +72,8 @@ Sign your commits.
   library stay in `packages/livekit-vue/test/`.
 - Tests run in Vitest with jsdom. `runInScope` in `packages/livekit-vue/test/scope.ts` runs a
   composable in an effect scope, and the setup stops every such scope after each test.
+- Each story is a test. Vitest renders it in headless Chromium, runs its `play` function, and checks
+  its accessibility. `pnpm --filter stories test` runs the story tests.
 - `pnpm test:coverage` fails when the coverage of the library drops below the thresholds in
   `packages/livekit-vue/vitest.config.ts`. CI runs it on each pull request.
 - Run the checks before you push:
@@ -84,9 +87,10 @@ Sign your commits.
     library with Are the Types Wrong. Turbo caches each task, so a second run
     repeats only the tasks whose inputs changed.
 
-CI runs the same checks, the tests on Node.js 22, 24 and 26, the bundle size check and the Storybook
-build. It comments the coverage and the bundle size on the pull request, and attaches the HTML
-coverage report to the run as the `coverage-report` artifact. The run summary links to it.
+CI runs the same checks, the unit tests on Node.js 22, 24 and 26, the story tests, the bundle size
+check and the Storybook build. It comments the coverage and the bundle size on the pull request, and
+attaches the HTML coverage report to the run as the `coverage-report` artifact. The run summary
+links to it.
 
 ## Code style
 

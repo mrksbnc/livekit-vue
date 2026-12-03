@@ -240,11 +240,31 @@ describe('MediaDeviceSelect', () => {
 
 		const items = wrapper.findAll('li');
 		expect(items.map((item) => item.text())).toEqual(['Mic A', 'Mic B']);
-		expect(items[0]?.attributes('aria-selected')).toBe('true');
+		expect(items[0]?.get('button').attributes('aria-current')).toBe('true');
+		expect(items[1]?.get('button').attributes('aria-current')).toBeUndefined();
 
 		await items[1]!.get('button').trigger('click');
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
+	});
+
+	it('names a device that has no label after its kind', async () => {
+		const devices = [
+			{ deviceId: '', kind: 'videoinput', label: '', groupId: '' },
+		] as MediaDeviceInfo[];
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(
+			new BehaviorSubject(devices),
+		);
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+
+		const wrapper = inRoom(MediaDeviceSelect, { kind: 'videoinput' }, new Room());
+		await flushPromises();
+
+		expect(wrapper.get('button').text()).toBe('Camera 1');
+		expect(wrapper.get('li').attributes('id')).toBeUndefined();
 	});
 
 	it('applies the initial selection without an exact match', async () => {
@@ -278,7 +298,7 @@ describe('VideoQualitySelect', () => {
 
 		await wrapper.findAll('button')[2]!.trigger('click');
 
-		expect(wrapper.findAll('li')[2]?.attributes('aria-selected')).toBe('true');
+		expect(wrapper.findAll('button')[2]?.attributes('aria-current')).toBe('true');
 	});
 
 	it('disables the send resolutions while the camera is off', () => {
@@ -318,13 +338,53 @@ describe('pagination', () => {
 		expect(dots[0]?.attributes('data-lk-active')).toBeUndefined();
 	});
 
-	it('PaginationControl shows the count and emits page changes', async () => {
-		const wrapper = mount(PaginationControl, { props: { totalPageCount: 3, currentPage: 1 } });
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('1 of 3');
-		const [prev, next] = wrapper.findAll('button');
-		await next!.trigger('click');
-		await prev!.trigger('click');
+	it('PaginationControl shows the counts and emits page changes', async () => {
+		const wrapper = mount(PaginationControl, {
+			props: { totalPageCount: 3, currentPage: 2, prevCount: 9, nextCount: 4 },
+		});
+		const prev = wrapper.get('.lk-pagination-prev');
+		const next = wrapper.get('.lk-pagination-next');
+
+		expect(prev.text()).toBe('Other participants (9)');
+		expect(prev.attributes('aria-label')).toBe('Previous page, Other participants (9)');
+		expect(next.text()).toBe('Other participants (4)');
+		expect(next.attributes('aria-label')).toBe('Next page, Other participants (4)');
+
+		await next.trigger('click');
+		await prev.trigger('click');
 		expect(wrapper.emitted('next')).toHaveLength(1);
 		expect(wrapper.emitted('prev')).toHaveLength(1);
+	});
+
+	it('PaginationControl shows only the label without counts', () => {
+		const wrapper = mount(PaginationControl, {
+			props: { totalPageCount: 2, currentPage: 1, label: 'More people' },
+		});
+
+		expect(wrapper.find('.lk-pagination-prev').exists()).toBe(false);
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('More people');
+	});
+
+	it('PaginationControl moves the focus to the button that is left', async () => {
+		const page = ref<number>(1);
+		const wrapper = mount(
+			() =>
+				h(PaginationControl, {
+					totalPageCount: 2,
+					currentPage: page.value,
+					onNext: () => (page.value = 2),
+					onPrev: () => (page.value = 1),
+				}),
+			{ attachTo: document.body },
+		);
+
+		await wrapper.get('.lk-pagination-next').trigger('click');
+		await nextTick();
+		expect(document.activeElement).toBe(wrapper.get('.lk-pagination-prev').element);
+
+		await wrapper.get('.lk-pagination-prev').trigger('click');
+		await nextTick();
+		expect(document.activeElement).toBe(wrapper.get('.lk-pagination-next').element);
+		wrapper.unmount();
 	});
 });

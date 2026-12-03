@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ChatStories from './Chat.stories';
+
+<Meta of={ChatStories} />
+
+# Chat
+
+`Chat` shows the messages of the room and a field to send one.
+
+<Canvas of={ChatStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. Enter sends the message, and Shift+Enter adds a line.
+
+```vue
+<template>
+  <Chat
+    :message-formatter="formatChatMessageLinks"
+    @send="onSend"
+  />
+</template>
+
+<script setup lang="ts">
+  import { Chat, formatChatMessageLinks } from '@mrksbnc/livekit-vue';
+
+  function onSend(message: string): void {
+    console.log(message);
+  }
+</script>
+```
+
+To show messages from outside the room, pass `externalMessages`, or call `addMessage(message)` on
+the component instance. With `sendToRoom` set to `false`, the chat only emits `send`, and your app
+delivers the message.
+
+Inside a layout context, the chat has a button that closes it.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

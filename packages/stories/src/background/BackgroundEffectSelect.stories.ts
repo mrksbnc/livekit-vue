@@ -1,8 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { createLocalVideoTrack, type LocalVideoTrack } from 'livekit-client';
+import { fn } from 'storybook/test';
 import { onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue';
 
-import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
+import { eventArgTypes } from '#stories/support/arg-types';
+import {
+	BackgroundEffectSelect,
+	DEFAULT_BLUR_RADIUS,
+	LIGHT_BLUR_RADIUS,
+	type BackgroundEffect,
+} from '@mrksbnc/livekit-vue/background';
 
 import dawn from '../../../../apps/playground/assets/backgrounds/dawn.jpg';
 import lagoon from '../../../../apps/playground/assets/backgrounds/lagoon.jpg';
@@ -17,9 +24,63 @@ const IMAGES = [
 const meta = {
 	title: 'Background/BackgroundEffectSelect',
 	component: BackgroundEffectSelect,
-	args: { images: IMAGES },
 	argTypes: {
-		size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+		track: {
+			description:
+				'The local camera track to apply the effect to. Without it, every option is disabled.',
+			control: false,
+			table: { type: { summary: 'LocalVideoTrack' } },
+		},
+		images: {
+			description:
+				'The background images. Each has a `url`, a `label` and an optional `thumbnailUrl`.',
+			control: 'object',
+		},
+		blurRadius: { description: 'The radius of the strong blur, in pixels.', control: 'number' },
+		lightBlurRadius: { description: 'The radius of the light blur, in pixels.', control: 'number' },
+		processorOptions: {
+			description: 'The segmenter options and asset paths of the background processor.',
+			control: 'object',
+		},
+		allowUpload: {
+			description: 'Shows a button that applies an image file from the device.',
+			control: 'boolean',
+		},
+		effect: {
+			description: 'The active effect. Bind it with `v-model:effect`.',
+			control: 'object',
+		},
+		size: { description: 'The size of the options.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		heading: { description: 'Replaces the heading, `Background`.', control: false },
+		unsupported: {
+			description: 'Replaces the text shown when the browser cannot apply an effect.',
+			control: false,
+		},
+		'group-heading': {
+			description: 'Replaces the heading of each group. Gets `group` and `label`.',
+			control: false,
+		},
+		option: {
+			description:
+				'Replaces the button of each option. Gets `effect`, `label`, `active` and `select`.',
+			control: false,
+		},
+		...eventArgTypes({
+			'update:effect': 'Emitted with the effect that you select.',
+			error: 'Emitted when the processor cannot apply the effect.',
+			upload:
+				'Emitted with the image file that you upload. The slot of the same name replaces the label of the upload button.',
+		}),
+	},
+	args: {
+		images: IMAGES,
+		blurRadius: DEFAULT_BLUR_RADIUS,
+		lightBlurRadius: LIGHT_BLUR_RADIUS,
+		allowUpload: true,
+		'onUpdate:effect': fn(),
+		onError: fn(),
+		onUpload: fn(),
 	},
 	decorators: [() => ({ template: '<div style="max-width: 20rem"><story /></div>' })],
 } satisfies Meta<typeof BackgroundEffectSelect>;
@@ -28,8 +89,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** Without a track, every option is disabled. */
 export const WithoutCamera: Story = {};
 
+/** Without the upload button. */
+export const WithoutUpload: Story = {
+	args: { allowUpload: false },
+};
+
+/** Applies the effect to your camera. Select the button to start it. */
 export const WithCamera: Story = {
 	render: (args) => ({
 		components: { BackgroundEffectSelect },
@@ -76,6 +144,7 @@ export const WithCamera: Story = {
 	}),
 };
 
+/** Replaces the heading and the option buttons through the slots. */
 export const CustomOptions: Story = {
 	render: (args) => ({
 		components: { BackgroundEffectSelect },

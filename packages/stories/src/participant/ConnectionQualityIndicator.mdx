@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ConnectionQualityIndicatorStories from './ConnectionQualityIndicator.stories';
+
+<Meta of={ConnectionQualityIndicatorStories} />
+
+# ConnectionQualityIndicator
+
+`ConnectionQualityIndicator` shows the connection quality of one participant as an icon.
+
+<Canvas of={ConnectionQualityIndicatorStories.Excellent} />
+
+## Usage
+
+Pass `participant`, or place it inside a `ParticipantContextProvider`. `ParticipantTile` provides
+the participant to its content.
+
+```vue
+<template>
+  <ConnectionQualityIndicator :participant="localParticipant" />
+</template>
+
+<script setup lang="ts">
+  import { ConnectionQualityIndicator, useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+  const { localParticipant } = useLocalParticipant();
+</script>
+```
+
+`data-lk-quality` and `title` hold the quality.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

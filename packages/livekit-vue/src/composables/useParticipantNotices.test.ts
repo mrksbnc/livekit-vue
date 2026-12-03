@@ -134,7 +134,7 @@ describe('ParticipantNotices', () => {
 
 		const items = wrapper.findAll('.lk-participant-notice');
 
-		expect(wrapper.get('.lk-participant-notices').attributes('role')).toBe('status');
+		expect(wrapper.get('.lk-participant-notices').attributes('aria-live')).toBe('polite');
 		expect(items.map((item) => item.attributes('data-lk-notice-kind'))).toEqual(['joined', 'left']);
 		expect(items.map((item) => item.text())).toEqual(['Ada joined', 'Alan left the call']);
 		expect(notices).toHaveLength(2);

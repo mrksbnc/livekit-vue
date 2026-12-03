@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as MediaDeviceSelectStories from './MediaDeviceSelect.stories';
+
+<Meta of={MediaDeviceSelectStories} />
+
+# MediaDeviceSelect
+
+`MediaDeviceSelect` lists the devices of one `kind` as buttons. Select a button to switch the
+room to that device. The button of the active device has `aria-current="true"`.
+
+<Canvas of={MediaDeviceSelectStories.Microphones} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. To switch one local track instead of the room, pass `track`.
+
+```vue
+<template>
+  <MediaDeviceSelect
+    v-model:active-device-id="microphoneId"
+    kind="audioinput"
+  />
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { MediaDeviceSelect } from '@mrksbnc/livekit-vue';
+
+  const microphoneId = ref<string>();
+</script>
+```
+
+A browser gives a device a label only after the page has the permission to use it. Until then,
+each button shows the kind and a number, such as `Microphone 1`. Set `request-permissions` to ask
+for the permission when the component mounts.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

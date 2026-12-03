@@ -1,6 +1,6 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Room, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, effectScope, h, nextTick, ref, type Component, type VNode } from 'vue';
 
@@ -16,9 +16,11 @@ import { usePagination } from '@/composables/usePagination';
 import { useMaybeFeatureContext } from '@/context/feature.context';
 import { useLayoutContext } from '@/context/layout.context';
 
+import { createParticipant } from '../../../test/participant';
+
 function tracks(count: number): TrackReferenceOrPlaceholder[] {
 	return Array.from({ length: count }, (_, i) => ({
-		participant: new Participant(`PA_${i}`, `user-${i}`),
+		participant: createParticipant(i),
 		source: Track.Source.Camera,
 	}));
 }

@@ -1,0 +1,45 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as VideoQualitySelectStories from './VideoQualitySelect.stories';
+
+<Meta of={VideoQualitySelectStories} />
+
+# VideoQualitySelect
+
+`VideoQualitySelect` lists the video quality of one `kind` as buttons. With `receive`, it sets the
+quality of the cameras that you receive. With `send`, it sets the resolution of your camera.
+
+<Canvas of={VideoQualitySelectStories.Receive} />
+
+## Usage
+
+Place it inside `LiveKitRoom`.
+
+```vue
+<template>
+  <VideoQualitySelect kind="send" />
+</template>
+
+<script setup lang="ts">
+  import { VideoQualitySelect } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The options of each kind:
+
+| `kind`    | Options                 | Effect                                                             |
+| --------- | ----------------------- | ------------------------------------------------------------------ |
+| `receive` | `High`, `Medium`, `Low` | Applies to the cameras of the remote participants, also later ones |
+| `send`    | `1080p`, `720p`, `360p` | Restarts the local camera at the resolution                        |
+
+The button of the active option has `aria-current="true"`. The `send` options are disabled while
+the camera is off.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

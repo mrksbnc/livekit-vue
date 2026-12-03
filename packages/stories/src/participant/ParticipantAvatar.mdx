@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantAvatarStories from './ParticipantAvatar.stories';
+
+<Meta of={ParticipantAvatarStories} />
+
+# ParticipantAvatar
+
+`ParticipantAvatar` shows the image of one participant. Without an image, it shows the initials of
+the name, and without a name an icon.
+
+<Canvas of={ParticipantAvatarStories.Initials} />
+
+## Usage
+
+Pass `participant`, or place it inside a `ParticipantContextProvider`. To show a person who is not
+in the room, pass `name` and `src`.
+
+```vue
+<template>
+  <ParticipantAvatar
+    name="Ada Lovelace"
+    src="/people/ada.jpg"
+  />
+</template>
+
+<script setup lang="ts">
+  import { ParticipantAvatar } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The component takes the image from the first of these places that has one:
+
+1. `src`.
+2. The attributes of the participant.
+3. The metadata of the participant, as JSON.
+
+In the attributes and the metadata, it reads the keys `avatar`, `avatarUrl`, `avatar_url` and
+`picture`. It accepts URLs that start with `http:`, `https:`, `/`, `data:image/` or `blob:`.
+
+`data-lk-avatar` is `image`, `initials`, `icon` or `pending`. `--vlk-avatar-hue` is the hue of the
+initials. The component derives it from the name, so a name always has the same color.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

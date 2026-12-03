@@ -1,0 +1,33 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as StartAudioStories from './StartAudio.stories';
+
+<Meta of={StartAudioStories} />
+
+# StartAudio
+
+`StartAudio` shows a button while the browser blocks the audio of the room. Select it to start the
+audio.
+
+<Canvas of={StartAudioStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. A browser plays audio only after the user interacts with the page,
+so a page that connects on load can need this button.
+
+```vue
+<template>
+  <StartAudio label="Allow audio" />
+</template>
+
+<script setup lang="ts">
+  import { StartAudio } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The component renders the button only while `room.canPlaybackAudio` is `false`.
+
+## API
+
+<Controls />

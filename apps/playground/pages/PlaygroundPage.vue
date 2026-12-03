@@ -270,7 +270,7 @@
 
 	.playground-error {
 		margin: 1.5rem 0 0;
-		color: var(--vlk-danger-bg);
+		color: var(--vlk-danger-text);
 		font-size: 0.875rem;
 	}
 

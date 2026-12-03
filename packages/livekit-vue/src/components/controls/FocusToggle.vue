@@ -3,21 +3,23 @@
 		type="button"
 		v-bind="{ ...styleAttrs, ...attributes }"
 		:aria-pressed="inFocus"
-		:aria-label="inFocus ? 'Leave focus' : 'Focus'"
+		:aria-label="label"
+		:title="label"
 		@click="onClick"
 	>
 		<slot :in-focus="inFocus">
-			<UnfocusToggleIcon v-if="inFocus" />
-			<FocusToggleIcon v-else />
+			<UnpinIcon v-if="inFocus" />
+			<PinIcon v-else />
 		</slot>
 	</button>
 </template>
 
 <script setup lang="ts">
 	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+	import { computed } from 'vue';
 
-	import FocusToggleIcon from '@/components/icons/FocusToggleIcon.vue';
-	import UnfocusToggleIcon from '@/components/icons/UnfocusToggleIcon.vue';
+	import PinIcon from '@/components/icons/PinIcon.vue';
+	import UnpinIcon from '@/components/icons/UnpinIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useFocusToggle } from '@/composables/useFocusToggle';
 
@@ -30,6 +32,11 @@
 	defineSlots<{ default?: (props: { inFocus: boolean }) => unknown }>();
 
 	const { inFocus, attributes, onClick } = useFocusToggle({ trackRef: props.trackRef });
+
+	const label = computed<string>(() => {
+		return inFocus.value ? 'Unpin' : 'Pin';
+	});
+
 	const styleAttrs = useStyleAttrs(props, () => [
 		'lk-button',
 		'lk-button--icon',

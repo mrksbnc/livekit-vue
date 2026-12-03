@@ -1,15 +1,10 @@
 <template>
-	<ul
-		v-bind="styleAttrs"
-		role="listbox"
-	>
+	<ul v-bind="styleAttrs">
 		<li
 			v-for="(device, index) in devices"
-			:id="device.deviceId"
+			:id="device.deviceId === '' ? undefined : device.deviceId"
 			:key="device.deviceId"
 			:data-lk-active="isActive(device.deviceId, index)"
-			:aria-selected="isActive(device.deviceId, index)"
-			role="option"
 		>
 			<slot
 				:device="device"
@@ -19,9 +14,10 @@
 				<button
 					type="button"
 					class="lk-button"
+					:aria-current="isActive(device.deviceId, index) ? 'true' : undefined"
 					@click="select(device.deviceId)"
 				>
-					{{ device.label }}
+					{{ deviceLabel(device, index) }}
 				</button>
 			</slot>
 		</li>
@@ -63,6 +59,13 @@
 		default?: (props: { device: MediaDeviceInfo; active: boolean; select: () => void }) => unknown;
 	}>();
 
+	// A browser gives a device a label only after the page has the permission to use it.
+	const KIND_LABELS: Record<MediaDeviceKind, string> = {
+		audioinput: 'Microphone',
+		videoinput: 'Camera',
+		audiooutput: 'Speaker',
+	};
+
 	const room = useMaybeRoomContext();
 	const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
 		kind: props.kind,
@@ -90,6 +93,10 @@
 		setActiveMediaDevice(deviceId, { exact }).catch((error: unknown) => {
 			emits('deviceSelectError', error instanceof Error ? error : new Error(String(error)));
 		});
+	}
+
+	function deviceLabel(device: MediaDeviceInfo, index: number): string {
+		return device.label === '' ? `${KIND_LABELS[props.kind]} ${index + 1}` : device.label;
 	}
 
 	function isActive(deviceId: string, index: number): boolean {

@@ -6,7 +6,11 @@
 			@widget-change="(state) => (widgetState = state)"
 		>
 			<div class="lk-video-conference-inner">
-				<RoomHeader v-if="roomHeader">
+				<RoomHeader
+					v-if="roomHeader"
+					:call-duration="callDuration"
+					:call-started-at="callStartedAt"
+				>
 					<template
 						v-if="slots['room-header'] !== undefined"
 						#default
@@ -18,7 +22,11 @@
 					v-if="focusTrack === undefined"
 					class="lk-grid-layout-wrapper"
 				>
-					<GridLayout :tracks="tracks" />
+					<GridLayout
+						v-model:page="gridPage"
+						:tracks="tracks"
+						:max-tiles-per-page="maxTilesPerPage"
+					/>
 				</div>
 				<div
 					v-else
@@ -129,6 +137,12 @@
 		participantNotices?: boolean;
 		/** Shows the name of the room and how many people are in the call above the stage. */
 		roomHeader?: boolean;
+		/** Shows how long the call lasts in the room header. */
+		callDuration?: boolean;
+		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
+		callStartedAt?: Date | number;
+		/** The most tiles on a page of the grid. A small grid shows fewer. Default: 9. */
+		maxTilesPerPage?: number;
 	}
 
 	const props = withDefaults(defineProps<VideoConferenceProps>(), {
@@ -139,6 +153,9 @@
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		callDuration: true,
+		callStartedAt: undefined,
+		maxTilesPerPage: undefined,
 	});
 
 	const emits = defineEmits<{
@@ -171,6 +188,8 @@
 	const styleAttrs = useStyleAttrs(props, () => ['lk-video-conference']);
 
 	const widgetState = ref<WidgetState>({ showChat: false, unreadMessages: 0, showSettings: false });
+	/** Kept here, because the grid unmounts while a track has the focus. */
+	const gridPage = ref<number>(1);
 	const lastAutoFocusedScreenShare = shallowRef<TrackReference | null>(null);
 
 	const focusTrack = computed<TrackReferenceOrPlaceholder | undefined>(() => {

@@ -90,8 +90,8 @@ const SURFACES: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-fg-subtle',
-			value: '#6e6e6e',
-			light: '#8a8a8a',
+			value: '#8a8a8a',
+			light: '#6e6e6e',
 			color: true,
 			description: 'Placeholders, menu headings and the chat header.',
 		},
@@ -149,11 +149,10 @@ const ACCENT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-danger-bg',
-			value: '#e5484d',
-			light: '#dc3e42',
+			value: '#d13438',
+			light: '#ce2c31',
 			color: true,
-			description:
-				'The leave button, the muted indicator and the muted microphone and camera controls.',
+			description: 'The background of the leave button.',
 		},
 		{
 			name: '--vlk-danger-fg',
@@ -163,10 +162,17 @@ const ACCENT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-danger-hover-bg',
-			value: '#f2555a',
-			light: '#ce2c31',
+			value: '#c62a2f',
+			light: '#b8262b',
 			color: true,
 			description: 'Hover state of the leave button.',
+		},
+		{
+			name: '--vlk-danger-text',
+			value: '#e5484d',
+			light: '#ce2c31',
+			color: true,
+			description: 'The muted indicator, and the muted microphone and camera controls.',
 		},
 		{
 			name: '--vlk-success',
@@ -196,7 +202,7 @@ const CONTROLS: CssVariableGroup = {
 			name: '--vlk-control-bg',
 			value: 'transparent',
 			color: true,
-			description: 'Background of buttons, pagination controls and background effect options.',
+			description: 'Background of buttons and background effect options.',
 		},
 		{
 			name: '--vlk-control-fg',
@@ -343,7 +349,7 @@ const SIZES: CssVariableGroup = {
 			name: '--vlk-font-size-sm',
 			value: '0.8125rem',
 			sizes: { sm: '0.75rem', md: '0.8125rem', lg: '0.875rem' },
-			description: 'Participant names, tile metadata and the pagination count.',
+			description: 'Participant names and tile metadata.',
 		},
 		{
 			name: '--vlk-control-height',
@@ -406,6 +412,11 @@ const LAYOUT: CssVariableGroup = {
 			name: '--vlk-grid-gap',
 			value: 'var(--vlk-gap)',
 			description: 'Space between and around the tiles of the grid and focus layouts.',
+		},
+		{
+			name: '--vlk-tile-aspect-ratio',
+			value: '16 / 9',
+			description: 'Aspect ratio of the tiles of the grid. A portrait grid uses 1.',
 		},
 		{
 			name: '--vlk-tile-radius',
@@ -497,7 +508,7 @@ const RUNTIME: CssVariableGroup = {
 			name: '--vlk-avatar-hue',
 			value: 'set by ParticipantAvatar',
 			description:
-				'A hue from 0 to 359, derived from the identity of the participant, so that a participant keeps one color.',
+				'A hue from 0 to 359, derived from the name of the participant, so that a name keeps one color.',
 		},
 		{
 			name: '--vlk-max-visible-tiles',

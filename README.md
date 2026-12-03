@@ -18,8 +18,11 @@ This repository is a pnpm workspace that [Turborepo](https://turborepo.com) runs
 ```bash
 corepack enable
 pnpm install
+pnpm --filter stories exec playwright install --only-shell chromium
 pnpm check
 ```
+
+The third command installs the Chromium that the story tests run in.
 
 `pnpm check` runs the format check and the linter on the whole repository, and then the type check,
 the tests and the build of each package.
@@ -76,7 +79,7 @@ resolve it to the library's source, so a change to the library reloads them with
 | `pnpm dev`           | Starts the playground and Storybook                                      |
 | `pnpm build`         | Builds the library, the playground and Storybook                         |
 | `pnpm build:site`    | Builds the playground with Storybook in `apps/playground/dist/storybook` |
-| `pnpm test`          | Runs the tests of each package                                           |
+| `pnpm test`          | Runs the unit tests and the story tests                                  |
 | `pnpm test:coverage` | Runs the tests with coverage                                             |
 | `pnpm type-check`    | Type checks each package and the CI scripts                              |
 | `pnpm size`          | Builds the library and checks the size of each entry                     |

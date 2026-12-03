@@ -1,15 +1,11 @@
 <template>
 	<ul
 		v-bind="styleAttrs"
-		role="listbox"
 		:aria-label="kind === VIDEO_QUALITY_KIND.SEND ? 'Send resolution' : 'Receive quality'"
 	>
 		<li
 			v-for="option in options"
 			:key="option.value"
-			role="option"
-			:aria-selected="option.value === activeValue"
-			:aria-disabled="disabled"
 			:data-lk-active="option.value === activeValue"
 		>
 			<slot
@@ -23,6 +19,7 @@
 					type="button"
 					class="lk-button"
 					:disabled="disabled"
+					:aria-current="option.value === activeValue ? 'true' : undefined"
 					@click="select(option.value)"
 				>
 					{{ option.label }}

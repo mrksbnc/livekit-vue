@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ControlBarStories from './ControlBar.stories';
+
+<Meta of={ControlBarStories} />
+
+# ControlBar
+
+`ControlBar` renders the controls of a call: the microphone, the camera, the speaker, the screen
+share, the chat, the settings and the button that leaves the room.
+
+<Canvas of={ControlBarStories.Minimal} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. The chat and the settings buttons need a layout context, which
+`VideoConference` and `LayoutContextProvider` provide.
+
+```vue
+<template>
+  <LayoutContextProvider>
+    <ControlBar :controls="{ chat: true, screenShare: false }" />
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { ControlBar, LayoutContextProvider } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The default of each key of `controls`:
+
+| Key                                   | Default                                                     |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `microphone`, `camera`, `screenShare` | Shows when the participant has the permission to publish it |
+| `leave`, `speaker`                    | Shows                                                       |
+| `chat`, `settings`                    | Does not show                                               |
+
+Until the permissions of the local participant are known, the microphone, the camera, the screen
+share and the chat do not show. The screen share shows only in a browser that supports it.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

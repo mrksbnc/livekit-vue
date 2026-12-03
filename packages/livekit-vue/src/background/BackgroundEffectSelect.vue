@@ -34,15 +34,12 @@
 				</div>
 				<ul
 					v-if="group.options.length > 0"
-					role="listbox"
 					:aria-labelledby="`${id}-${group.key}`"
 					:class="unstyled ? undefined : 'lk-background-effect-options'"
 				>
 					<li
 						v-for="option in group.options"
 						:key="option.key"
-						role="option"
-						:aria-selected="isActive(option.effect)"
 						:data-lk-active="isActive(option.effect)"
 					>
 						<slot
@@ -59,6 +56,7 @@
 								:data-lk-blur="option.blur"
 								:title="option.label"
 								:aria-label="option.label"
+								:aria-current="isActive(option.effect) ? 'true' : undefined"
 								:disabled="track === undefined"
 								:style="
 									option.thumbnail === undefined

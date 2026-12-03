@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantNameStories from './ParticipantName.stories';
+
+<Meta of={ParticipantNameStories} />
+
+# ParticipantName
+
+`ParticipantName` shows the name of one participant, or the identity when the name is empty.
+
+<Canvas of={ParticipantNameStories.Default} />
+
+## Usage
+
+Pass `participant`, or place it inside a `ParticipantContextProvider`.
+
+```vue
+<template>
+  <ParticipantName :participant="localParticipant"> (you)</ParticipantName>
+</template>
+
+<script setup lang="ts">
+  import { ParticipantName, useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+  const { localParticipant } = useLocalParticipant();
+</script>
+```
+
+The default slot goes after the name.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

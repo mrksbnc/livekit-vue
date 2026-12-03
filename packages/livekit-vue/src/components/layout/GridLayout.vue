@@ -11,7 +11,7 @@
 				</slot>
 			</template>
 		</TrackLoop>
-		<template v-if="props.tracks.length > layout.maxTiles">
+		<template v-if="totalPageCount > 1">
 			<PaginationIndicator
 				:total-page-count="totalPageCount"
 				:current-page="currentPage"
@@ -19,7 +19,8 @@
 			<PaginationControl
 				:total-page-count="totalPageCount"
 				:current-page="currentPage"
-				:pages-container="grid"
+				:prev-count="firstItemIndex"
+				:next-count="totalItems - lastItemIndex"
 				@next="nextPage"
 				@prev="prevPage"
 			/>
@@ -29,7 +30,7 @@
 
 <script setup lang="ts">
 	import type { GridLayoutDefinition, TrackReferenceOrPlaceholder } from '@livekit/components-core';
-	import { useTemplateRef, watch } from 'vue';
+	import { computed, useTemplateRef, watch } from 'vue';
 
 	import PaginationControl from '@/components/controls/PaginationControl.vue';
 	import PaginationIndicator from '@/components/controls/PaginationIndicator.vue';
@@ -44,11 +45,19 @@
 	export interface GridLayoutProps extends LkStyleProps {
 		tracks: TrackReferenceOrPlaceholder[];
 		layouts?: GridLayoutDefinition[];
+		/**
+		 * The most tiles on a page. A small grid shows fewer. Default: 9, or the size of the largest
+		 * layout when `layouts` is set.
+		 */
+		maxTilesPerPage?: number;
 		manageSubscription?: boolean;
 	}
 
+	const DEFAULT_MAX_TILES_PER_PAGE = 9;
+
 	const props = withDefaults(defineProps<GridLayoutProps>(), {
 		layouts: undefined,
+		maxTilesPerPage: undefined,
 		manageSubscription: false,
 	});
 
@@ -56,23 +65,54 @@
 		default?: (props: { trackRef: TrackReferenceOrPlaceholder }) => unknown;
 	}>();
 
+	/** The page that the grid shows, from 1. A speaker who moves to the first page does not change it. */
+	const page = defineModel<number>('page', { default: 1 });
+
 	const grid = useTemplateRef<HTMLDivElement>('grid');
+
+	const maxTiles = computed<number>(() => {
+		const fallback = props.layouts === undefined ? DEFAULT_MAX_TILES_PER_PAGE : Infinity;
+
+		return Math.max(1, Math.floor(props.maxTilesPerPage ?? fallback));
+	});
 
 	const { layout } = useGridLayout({
 		gridElement: grid,
-		trackCount: () => props.tracks.length,
+		trackCount: () => Math.min(props.tracks.length, maxTiles.value),
+		pageTileCount: () => lastItemIndex.value - firstItemIndex.value,
 		get layouts() {
 			return props.layouts;
 		},
 	});
-	const { tracks, totalPageCount, currentPage, nextPage, prevPage } = usePagination(
-		() => layout.value.maxTiles,
+	const {
+		tracks,
+		totalPageCount,
+		totalItems,
+		firstItemIndex,
+		lastItemIndex,
+		currentPage,
+		nextPage,
+		prevPage,
+		setPage,
+	} = usePagination(
+		() => Math.min(layout.value.maxTiles, maxTiles.value),
 		() => props.tracks,
+		{ initialPage: page.value },
 	);
 
 	useSwipe({ element: grid, options: { onLeftSwipe: nextPage, onRightSwipe: prevPage } });
 	const features = useProvideFeatureContext({ autoSubscription: props.manageSubscription });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-grid-layout']);
+
+	watch(currentPage, (current) => {
+		page.value = current;
+	});
+
+	watch(page, (next) => {
+		if (next !== currentPage.value) {
+			setPage(next);
+		}
+	});
 
 	watch(
 		() => props.manageSubscription,

@@ -1,0 +1,31 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as DisconnectButtonStories from './DisconnectButton.stories';
+
+<Meta of={DisconnectButtonStories} />
+
+# DisconnectButton
+
+`DisconnectButton` disconnects from the room. The button is disabled while the room is
+`disconnected`.
+
+<Canvas of={DisconnectButtonStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. By default, it also stops the local tracks, which turns the camera
+and the microphone off. To keep them on, set `stop-tracks` to `false`.
+
+```vue
+<template>
+  <DisconnectButton>Leave</DisconnectButton>
+</template>
+
+<script setup lang="ts">
+  import { DisconnectButton } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+## API
+
+<Controls />

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { fn } from 'storybook/test';
 
+import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom } from '#stories/support/decorators';
 import { Chat, formatChatMessageLinks } from '@mrksbnc/livekit-vue';
 
@@ -7,15 +9,76 @@ const meta = {
 	title: 'Prefabs/Chat',
 	component: Chat,
 	decorators: [withLayout, withRoom],
-	args: { placeholder: 'Enter a message...' },
+	argTypes: {
+		placeholder: {
+			description: 'The placeholder of the message field.',
+			control: 'text',
+		},
+		messageFormatter: {
+			description: 'Turns the text of each message into what the chat renders.',
+			control: false,
+			table: { type: { summary: '(message: string) => VNodeChild' } },
+		},
+		externalMessages: {
+			description:
+				'Messages from outside the room, such as a Slack channel, shown among the others by time.',
+			control: 'object',
+		},
+		sendToRoom: {
+			description:
+				'Sends what you type to the room. With `false`, the chat only emits `send`, and your app delivers the message.',
+			control: 'boolean',
+		},
+		channelTopic: {
+			description: 'The topic of the data messages that carry the chat.',
+			control: 'text',
+		},
+		messageEncoder: {
+			description: 'Encodes a message before the room sends it.',
+			control: false,
+			table: { type: { summary: 'MessageEncoder' } },
+		},
+		messageDecoder: {
+			description: 'Decodes a message that the room receives.',
+			control: false,
+			table: { type: { summary: 'MessageDecoder' } },
+		},
+		size: { description: 'The size of the chat.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		default: {
+			description:
+				'Replaces the entry of each message. Gets `entry`, `index`, `hideName` and `hideTimestamp`.',
+			control: false,
+		},
+		header: {
+			description: 'Replaces the title of the chat, `Messages`.',
+			control: false,
+		},
+		empty: {
+			description: 'Replaces the note that the chat shows before the first message.',
+			control: false,
+		},
+		...eventArgTypes({
+			send: 'Emitted with the text when you send a message. With `sendToRoom`, it fires after the room received it.',
+			sendError: 'Emitted when the room cannot send the message.',
+		}),
+	},
+	args: {
+		placeholder: 'Enter a message...',
+		sendToRoom: true,
+		onSend: fn(),
+		onSendError: fn(),
+	},
 } satisfies Meta<typeof Chat>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** An empty chat. Send a message to see it in the list. */
 export const Default: Story = {};
 
+/** Links in messages render as anchors. */
 export const WithLinkFormatter: Story = {
 	args: { messageFormatter: formatChatMessageLinks },
 };

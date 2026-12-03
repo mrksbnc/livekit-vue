@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as IconsStories from './Icons.stories';
+
+<Meta of={IconsStories} />
+
+# Icons
+
+The library exports the icons of its components. Each icon is an SVG of 16 by 16 pixels that draws
+in the text color.
+
+<Canvas of={IconsStories.Gallery} />
+
+## Usage
+
+Import an icon by its name. To change its size, set `width` and `height`.
+
+```vue
+<template>
+  <button
+    type="button"
+    aria-label="Microphone"
+  >
+    <MicIcon />
+  </button>
+</template>
+
+<script setup lang="ts">
+  import { MicIcon } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+Each icon has `aria-hidden="true"`, so give the element around it a label.
+
+## API
+
+<Controls />

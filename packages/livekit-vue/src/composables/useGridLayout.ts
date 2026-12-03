@@ -16,6 +16,8 @@ import {
 
 export interface UseGridLayoutProps {
 	readonly trackCount: MaybeRefOrGetter<number>;
+	/** How many tiles the current page shows, to size the columns and rows for it. */
+	readonly pageTileCount?: MaybeRefOrGetter<number | undefined>;
 	readonly layouts?: GridLayoutDefinition[];
 	readonly gridElement: MaybeRefOrGetter<HTMLElement | null | undefined>;
 }
@@ -33,21 +35,33 @@ export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
 		return props.layouts ?? GRID_LAYOUTS;
 	});
 
+	function select(tileCount: number): GridLayoutInfo {
+		return selectGridLayout(gridLayouts.value, tileCount, width.value, height.value);
+	}
+
 	const layout = computed<GridLayoutInfo>(() => {
-		return selectGridLayout(
-			gridLayouts.value,
-			toValue(props.trackCount),
-			width.value,
-			height.value,
+		return select(toValue(props.trackCount));
+	});
+
+	const pageTileCount = computed<number>(() => {
+		return (
+			toValue(props.pageTileCount) ?? Math.min(toValue(props.trackCount), layout.value.maxTiles)
 		);
+	});
+
+	const pageColumns = computed<number>(() => select(pageTileCount.value).columns);
+
+	const pageRows = computed<number>(() => {
+		return Math.max(1, Math.ceil(pageTileCount.value / pageColumns.value));
 	});
 
 	watchEffect(() => {
 		const element = toValue(props.gridElement);
 
 		if (element !== null && element !== undefined) {
-			element.style.setProperty('--vlk-col-count', layout.value.columns.toString());
-			element.style.setProperty('--vlk-row-count', layout.value.rows.toString());
+			element.style.setProperty('--vlk-col-count', pageColumns.value.toString());
+			element.style.setProperty('--vlk-row-count', pageRows.value.toString());
+			element.dataset.lkColumns = pageColumns.value.toString();
 		}
 	});
 

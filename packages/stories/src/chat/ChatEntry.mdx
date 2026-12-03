@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ChatEntryStories from './ChatEntry.stories';
+
+<Meta of={ChatEntryStories} />
+
+# ChatEntry
+
+`ChatEntry` renders one chat message: the name of the sender, the time, the text and the attached
+images. An edited message shows `edited` before the time, and an external message shows its
+`source`.
+
+<Canvas of={ChatEntryStories.Default} />
+
+## Usage
+
+The entry is an `li`, so place it inside a list. `useChat` returns the messages of the room.
+
+```vue
+<template>
+  <ul>
+    <ChatEntry
+      v-for="message in chatMessages"
+      :key="message.id"
+      :entry="message"
+      :message-formatter="formatChatMessageLinks"
+    />
+  </ul>
+</template>
+
+<script setup lang="ts">
+  import { ChatEntry, formatChatMessageLinks, useChat } from '@mrksbnc/livekit-vue';
+
+  const { chatMessages } = useChat();
+</script>
+```
+
+`data-lk-message-origin` is `local`, `remote` or `external`. The `title` of the entry is the
+full time.
+
+Without `messageFormatter`, the entry shows the text as it is. `formatChatMessageLinks` turns the
+URLs in the text into links.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

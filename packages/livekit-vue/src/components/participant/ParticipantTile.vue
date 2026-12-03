@@ -41,7 +41,10 @@
 						<ConnectionQualityIndicator class="lk-participant-metadata-item" />
 					</div>
 				</slot>
-				<FocusToggle :track-ref="trackReference" />
+				<FocusToggle
+					v-if="layoutContext !== undefined"
+					:track-ref="trackReference"
+				/>
 			</ParticipantContextProvider>
 		</TrackRefContextProvider>
 	</div>

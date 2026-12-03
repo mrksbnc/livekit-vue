@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as TrackToggleStories from './TrackToggle.stories';
+
+<Meta of={TrackToggleStories} />
+
+# TrackToggle
+
+`TrackToggle` turns one local track on and off: the microphone, the camera or the screen share.
+
+<Canvas of={TrackToggleStories.Microphone} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. `source` takes `Track.Source.Microphone`, `Track.Source.Camera` or
+`Track.Source.ScreenShare`.
+
+```vue
+<template>
+  <TrackToggle
+    :source="Track.Source.Microphone"
+    @device-error="onDeviceError"
+  >
+    Microphone
+  </TrackToggle>
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { TrackToggle } from '@mrksbnc/livekit-vue';
+
+  function onDeviceError(error: unknown): void {
+    console.error(error);
+  }
+</script>
+```
+
+`aria-pressed` and `data-lk-enabled` are `true` while the track is on. The button is disabled
+until the change is done. Bind the state with `v-model:enabled`.
+
+Without a label in the default slot, set `aria-label`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

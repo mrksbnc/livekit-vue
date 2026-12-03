@@ -1,0 +1,40 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as MediaDeviceMenuStories from './MediaDeviceMenu.stories';
+
+<Meta of={MediaDeviceMenuStories} />
+
+# MediaDeviceMenu
+
+`MediaDeviceMenu` is a button that opens a menu of devices. Without `kind`, the menu lists the
+microphones and the cameras.
+
+<Canvas of={MediaDeviceMenuStories.AllInputs} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. To switch local tracks instead of the room, pass `tracks`.
+
+```vue
+<template>
+  <MediaDeviceMenu kind="audioinput">Microphone</MediaDeviceMenu>
+</template>
+
+<script setup lang="ts">
+  import { MediaDeviceMenu } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The menu closes when you select a device, and when you click outside it. Attributes such as
+`aria-label` go to the button. Bind the state of the menu with `v-model:open`.
+
+The `prepend` and `append` slots add items above and below the devices.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

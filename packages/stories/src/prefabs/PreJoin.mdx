@@ -1,0 +1,69 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as PreJoinStories from './PreJoin.stories';
+
+<Meta of={PreJoinStories} />
+
+# PreJoin
+
+`PreJoin` is a form that the user fills in before they join a room: a camera preview, the devices
+and a username.
+
+<Canvas of={PreJoinStories.Default} />
+
+## Usage
+
+Render it before `LiveKitRoom`. It needs no room. Pass the choices that it emits on `submit` to
+the room.
+
+```vue
+<template>
+  <PreJoin
+    v-if="choices === undefined"
+    @submit="choices = $event"
+  />
+  <LiveKitRoom
+    v-else
+    :server-url="serverUrl"
+    :token="token"
+    :audio="choices.audioEnabled"
+    :video="choices.videoEnabled"
+    connect
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { LiveKitRoom, PreJoin, VideoConference, type PreJoinChoices } from '@mrksbnc/livekit-vue';
+
+  const serverUrl = 'wss://your-project.livekit.cloud';
+  const token = '<access token>';
+  const choices = ref<PreJoinChoices>();
+</script>
+```
+
+The fields of `PreJoinChoices`:
+
+| Field                 | Type      | Description                                          |
+| --------------------- | --------- | ---------------------------------------------------- |
+| `username`            | `string`  | The username                                         |
+| `audioEnabled`        | `boolean` | Whether the microphone is on                         |
+| `audioDeviceId`       | `string`  | The microphone                                       |
+| `videoEnabled`        | `boolean` | Whether the camera is on                             |
+| `videoDeviceId`       | `string`  | The camera                                           |
+| `audioOutputEnabled`  | `boolean` | Whether the call plays the audio of the others       |
+| `audioOutputDeviceId` | `string`  | The speaker, `default` for the speaker of the system |
+
+The join button is disabled while the choices are not valid.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
