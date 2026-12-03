@@ -1,3 +1,5 @@
+export { default as CallDuration } from './CallDuration.vue';
+export type { CallDurationProps, CallDurationSlotProps } from './CallDuration.vue';
 export { default as ConnectionStateToast } from './ConnectionStateToast.vue';
 export type { ConnectionStateToastProps } from './ConnectionStateToast.vue';
 export { default as ConnectionStatus } from './ConnectionStatus.vue';

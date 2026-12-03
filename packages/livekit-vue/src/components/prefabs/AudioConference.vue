@@ -2,7 +2,11 @@
 	<div v-bind="styleAttrs">
 		<LayoutContextProvider @widget-change="(state) => (widgetState = state)">
 			<div class="lk-audio-conference-inner">
-				<RoomHeader v-if="roomHeader">
+				<RoomHeader
+					v-if="roomHeader"
+					:call-duration="callDuration"
+					:call-started-at="callStartedAt"
+				>
 					<template
 						v-if="slots['room-header'] !== undefined"
 						#default
@@ -78,6 +82,10 @@
 		participantNotices?: boolean;
 		/** Shows the name of the room and how many people are in the call above the stage. */
 		roomHeader?: boolean;
+		/** Shows how long the call lasts in the room header. */
+		callDuration?: boolean;
+		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
+		callStartedAt?: Date | number;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
@@ -88,6 +96,8 @@
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		callDuration: true,
+		callStartedAt: undefined,
 	});
 
 	const emits = defineEmits<{

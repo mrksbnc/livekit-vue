@@ -165,6 +165,13 @@
 	margin-inline-start: auto;
 }
 
+:where(.lk-call-duration) {
+	flex-shrink: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--vlk-fg-muted);
+}
+
 :where(.lk-participant-count) {
 	display: inline-flex;
 	flex-shrink: 0;

@@ -6,7 +6,11 @@
 			@widget-change="(state) => (widgetState = state)"
 		>
 			<div class="lk-video-conference-inner">
-				<RoomHeader v-if="roomHeader">
+				<RoomHeader
+					v-if="roomHeader"
+					:call-duration="callDuration"
+					:call-started-at="callStartedAt"
+				>
 					<template
 						v-if="slots['room-header'] !== undefined"
 						#default
@@ -133,6 +137,10 @@
 		participantNotices?: boolean;
 		/** Shows the name of the room and how many people are in the call above the stage. */
 		roomHeader?: boolean;
+		/** Shows how long the call lasts in the room header. */
+		callDuration?: boolean;
+		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
+		callStartedAt?: Date | number;
 		/** The most tiles on a page of the grid. A small grid shows fewer. Default: 9. */
 		maxTilesPerPage?: number;
 	}
@@ -145,6 +153,8 @@
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		callDuration: true,
+		callStartedAt: undefined,
 		maxTilesPerPage: undefined,
 	});
 

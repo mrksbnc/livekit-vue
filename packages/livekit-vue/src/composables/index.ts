@@ -28,6 +28,12 @@ export { useAudioOutput, type UseAudioOutput, type UseAudioOutputProps } from '.
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
 export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
 export {
+	formatCallDuration,
+	useCallDuration,
+	type UseCallDuration,
+	type UseCallDurationProps,
+} from './useCallDuration';
+export {
 	isExternalChatMessage,
 	useChat,
 	type ChatAuthor,

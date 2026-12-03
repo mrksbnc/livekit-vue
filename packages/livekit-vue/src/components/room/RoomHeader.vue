@@ -16,9 +16,15 @@
 			:unstyled="unstyled"
 		/>
 		<div
-			v-if="slots.default !== undefined"
+			v-if="callDuration || slots.default !== undefined"
 			:class="unstyled ? undefined : 'lk-room-header-end'"
 		>
+			<CallDuration
+				v-if="callDuration"
+				:room="room"
+				:started-at="callStartedAt"
+				:unstyled="unstyled"
+			/>
 			<slot />
 		</div>
 	</header>
@@ -31,6 +37,7 @@
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useRoomInfo } from '@/composables/useRoomInfo';
 
+	import CallDuration from './CallDuration.vue';
 	import ParticipantCount from './ParticipantCount.vue';
 
 	export interface RoomHeaderProps extends LkStyleProps {
@@ -39,6 +46,10 @@
 		name?: string;
 		/** Shows how many people are in the call. */
 		participantCount?: boolean;
+		/** Shows how long the call lasts. */
+		callDuration?: boolean;
+		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
+		callStartedAt?: Date | number;
 	}
 
 	export interface RoomHeaderTitleSlotProps {
@@ -50,12 +61,14 @@
 		room: undefined,
 		name: undefined,
 		participantCount: true,
+		callDuration: true,
+		callStartedAt: undefined,
 	});
 
 	const slots = defineSlots<{
 		/** Replaces the name of the room. */
 		title?: (props: RoomHeaderTitleSlotProps) => unknown;
-		/** Items at the end of the header, such as a timer or a button. */
+		/** Items at the end of the header, such as a button. */
 		default?: () => unknown;
 	}>();
 

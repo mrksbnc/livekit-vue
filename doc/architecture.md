@@ -179,9 +179,9 @@ time (`max`). The local participant never gets one, and leaving the room clears 
 
 ## Room header
 
-`VideoConference` and `AudioConference` show a header above the stage, with the name of the room
-and how many people are in the call. `:room-header="false"` hides it, and the `room-header` slot
-adds items at its end, such as a timer or an invite button.
+`VideoConference` and `AudioConference` show a header above the stage, with the name of the room,
+how many people are in the call and how long it lasts. `:room-header="false"` hides it, and the
+`room-header` slot adds items at its end, such as an invite button.
 
 ```vue
 <VideoConference>
@@ -194,6 +194,11 @@ adds items at its end, such as a timer or an invite button.
 Outside the prefabs, `RoomHeader` renders the same header, and `ParticipantCount` renders the count
 alone. The count includes you. `RoomHeader` takes a `name` to show instead of the name of the room,
 and its `title` slot replaces the name.
+
+The duration starts when the room connects, keeps counting while it reconnects, and resets when it
+disconnects. It counts from the time you joined. To count from the start of the call, pass
+`call-started-at`. `:call-duration="false"` hides it. `CallDuration` renders the duration alone, and
+`useCallDuration` gives you the seconds without markup.
 
 ## Connect the chat to another chat
 

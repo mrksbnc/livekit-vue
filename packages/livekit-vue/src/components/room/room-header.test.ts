@@ -53,14 +53,17 @@ describe('RoomHeader', () => {
 
 		expect(wrapper.get('header.lk-room-header .lk-room-header-name').text()).toBe('Standup');
 		expect(wrapper.find('.lk-room-header .lk-participant-count').exists()).toBe(true);
-		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
+		expect(wrapper.get('.lk-room-header-end .lk-call-duration').text()).toBe('00:00:00');
 	});
 
-	it('leaves out an empty name, and the count without participantCount', () => {
-		const wrapper = inRoom(new Room(), () => h(RoomHeader, { participantCount: false }));
+	it('leaves out an empty name, the count and the duration', () => {
+		const wrapper = inRoom(new Room(), () =>
+			h(RoomHeader, { participantCount: false, callDuration: false }),
+		);
 
 		expect(wrapper.find('.lk-room-header-name').exists()).toBe(false);
 		expect(wrapper.find('.lk-participant-count').exists()).toBe(false);
+		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
 	});
 
 	it('renders its slots', () => {

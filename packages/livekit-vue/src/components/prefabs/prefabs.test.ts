@@ -659,7 +659,14 @@ describe.each([
 		const { wrapper } = inRoom(component);
 
 		expect(wrapper.get('.lk-room-header .lk-participant-count').text()).toContain('1');
-		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
+		expect(wrapper.get('.lk-room-header-end .lk-call-duration').text()).toBe('00:00:00');
+	});
+
+	it('hides the duration without callDuration', () => {
+		const { wrapper } = inRoom(component, { callDuration: false });
+
+		expect(wrapper.find('.lk-room-header').exists()).toBe(true);
+		expect(wrapper.find('.lk-call-duration').exists()).toBe(false);
 	});
 
 	it('hides the room header without roomHeader', () => {
