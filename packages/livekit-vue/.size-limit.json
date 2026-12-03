@@ -2,12 +2,12 @@
   {
     "name": "ESM",
     "path": ["dist/livekit-vue.js", "dist/useLocalParticipant-*.js"],
-    "limit": "39 kB"
+    "limit": "40 kB"
   },
   {
     "name": "CJS",
     "path": ["dist/livekit-vue.cjs", "dist/useLocalParticipant-*.cjs"],
-    "limit": "37 kB"
+    "limit": "37.5 kB"
   },
   {
     "name": "UMD",
@@ -27,6 +27,6 @@
   {
     "name": "Styles",
     "path": "dist/styles.css",
-    "limit": "6 kB"
+    "limit": "6.5 kB"
   }
 ]

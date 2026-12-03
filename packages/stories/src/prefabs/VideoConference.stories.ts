@@ -54,7 +54,8 @@ const meta = {
 			table: { type: { summary: 'Date | number' } },
 		},
 		maxTilesPerPage: {
-			description: 'The most tiles on a page of the grid. A small grid shows fewer.',
+			description:
+				'The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny.',
 			control: { type: 'number', min: 1 },
 			table: { defaultValue: { summary: '9' } },
 		},
@@ -95,8 +96,94 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const expectOneRow: NonNullable<Story['play']> = async ({ canvas, canvasElement }) => {
+	const microphone = await canvas.findByRole('button', { name: 'Microphone' });
+	const leave = await canvas.findByRole('button', { name: 'Leave' });
+	const [conference] = canvasElement.getElementsByClassName('lk-video-conference');
+
+	if (conference === undefined) {
+		throw new Error('The story has no conference.');
+	}
+
+	const { left, right } = conference.getBoundingClientRect();
+	const first = microphone.getBoundingClientRect();
+	const last = leave.getBoundingClientRect();
+
+	await expect(first.left).toBeGreaterThanOrEqual(left);
+	await expect(last.right).toBeLessThanOrEqual(right);
+	await expect(last.top).toBe(first.top);
+};
+
 /** A video call with a grid, a control bar and a chat. */
 export const Default: Story = {};
+
+/** A call of the width of a small phone. The controls fit in one row. */
+export const Phone: Story = {
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 35rem; inline-size: 20rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: expectOneRow,
+};
+
+/** With the settings button, the seven controls still fit in one row. */
+export const PhoneSettings: Story = {
+	...Phone,
+	args: { settings: 'The settings' },
+};
+
+/** In a narrow call, the chat covers the tiles and leaves the controls free. */
+export const PhoneChat: Story = {
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 35rem; inline-size: 20rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, userEvent }) => {
+		await canvas.findAllByRole('button', { name: 'Pin' });
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const message = await canvas.findByRole('textbox', { name: 'Message' });
+		const chat = message.closest('.lk-chat');
+		const microphone = canvas.getByRole('button', { name: 'Microphone' });
+
+		if (chat === null) {
+			throw new Error('The story has no chat.');
+		}
+
+		await waitFor(async () => {
+			const { width, bottom } = chat.getBoundingClientRect();
+
+			await expect(width).toBeCloseTo(304, 0);
+			await expect(bottom).toBeLessThanOrEqual(microphone.getBoundingClientRect().top);
+		});
+
+		// The keyboard and the screen reader skip the covered tiles.
+		await waitFor(() => expect(canvas.queryAllByRole('button', { name: 'Pin' })).toHaveLength(0));
+	},
+};
+
+/** In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. */
+export const TabletChat: Story = {
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 100%; inline-size: 48rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const message = await canvas.findByRole('textbox', { name: 'Message' });
+
+		await waitFor(() =>
+			expect(message.closest('.lk-chat')?.getBoundingClientRect().width).toBeCloseTo(288, 0),
+		);
+	},
+};
 
 /** Links in chat messages render as anchors. */
 export const WithLinkFormatter: Story = {

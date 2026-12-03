@@ -1,0 +1,10 @@
+/// Styles for a narrow conference, or for a component outside of one in a narrow window.
+@mixin narrow($width) {
+	@media (width <= #{$width}) {
+		@content;
+	}
+
+	@container lk-conference (width <= #{$width}) {
+		@content;
+	}
+}

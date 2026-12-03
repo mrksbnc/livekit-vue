@@ -1,4 +1,4 @@
-import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
 
 import * as FocusLayoutContainerStories from './FocusLayoutContainer.stories';
 
@@ -43,8 +43,16 @@ the focused track.
 </script>
 ```
 
+In an element that is higher than wide, or narrower than 480 pixels, the carousel is a row below the
+focused track. Otherwise, it is a column next to it.
+
 `usePinnedTracks` returns the tracks that are pinned in the layout context.
 
 ## API
 
 <Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

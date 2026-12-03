@@ -29,12 +29,14 @@
 		class="demo-room"
 		:server-url="serverUrl"
 		:token="token"
+		:encryption="encryption"
 		:audio="audio"
 		:video="video"
 		:audio-output="audioOutput"
 		@connected="room.onConnected"
 		@disconnected="room.onDisconnected"
 		@error="room.onError"
+		@encryption-error="room.onEncryptionError"
 	>
 		<VideoConference>
 			<template #camera-menu="{ track }">

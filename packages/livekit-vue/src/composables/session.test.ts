@@ -2,7 +2,10 @@ import type { TextStreamData } from '@livekit/components-core';
 import * as componentsCore from '@livekit/components-core';
 import { flushPromises, mount } from '@vue/test-utils';
 import {
+	BaseKeyProvider,
 	ConnectionState,
+	CryptorError,
+	ExternalE2EEKeyProvider,
 	Room,
 	RoomEvent,
 	serializers,
@@ -10,8 +13,8 @@ import {
 	type TokenSourceResponseObject,
 } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
-import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { defineComponent, effectScope, h, nextTick, type EffectScope } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { defineComponent, effectScope, h, nextTick, shallowRef, type EffectScope } from 'vue';
 
 import { SessionProvider } from '@/components';
 import {
@@ -25,6 +28,8 @@ import {
 	useSessionMessages,
 	type UseAgent,
 	type UseSession,
+	type UseSessionConfigurableOptions,
+	type UseSessionEncryptionOptions,
 } from '@/composables';
 import { useRoomContext } from '@/context';
 
@@ -183,6 +188,140 @@ describe('useSession', () => {
 		await flushPromises();
 		expect(fetch).toHaveBeenCalledOnce();
 		scope.stop();
+	});
+});
+
+describe('useSession with encryption', () => {
+	const key = 'passphrase';
+	const postMessage = vi.fn<(message: unknown) => void>();
+	const worker = { postMessage, terminate: vi.fn() } as unknown as Worker;
+	const enableMessage = {
+		kind: 'enable',
+		data: { enabled: true, participantIdentity: '', local: true },
+	};
+
+	let scope: EffectScope;
+	let setKey: Mock<ExternalE2EEKeyProvider['setKey']>;
+
+	beforeEach(() => {
+		vi.stubGlobal('RTCRtpScriptTransform', vi.fn());
+		vi.spyOn(Room.prototype, 'prepareConnection').mockResolvedValue(undefined);
+		setKey = vi.spyOn(ExternalE2EEKeyProvider.prototype, 'setKey').mockResolvedValue(undefined);
+		scope = effectScope();
+	});
+
+	afterEach(() => {
+		scope.stop();
+		postMessage.mockClear();
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
+	});
+
+	function encryptedSession(options: () => UseSessionConfigurableOptions): UseSession {
+		const tokenSource = TokenSource.custom(() => {
+			return Promise.resolve({ serverUrl: 'wss://example.test', participantToken: token() });
+		});
+
+		return scope.run(() => useSession(tokenSource, options))!;
+	}
+
+	it('creates a room without encryption by default', () => {
+		const { room } = encryptedSession(() => ({}));
+
+		expect(room.options.encryption).toBeUndefined();
+		expect(room.hasE2EESetup).toBe(false);
+	});
+
+	it.each([
+		['a passphrase', key],
+		['random bytes', new ArrayBuffer(16)],
+	])('encrypts with %s', async (_name, sharedKey) => {
+		const { room } = encryptedSession(() => ({ encryption: { key: sharedKey, worker } }));
+
+		await flushPromises();
+
+		expect(room.hasE2EESetup).toBe(true);
+		expect(room.options.encryption).toEqual({
+			keyProvider: expect.any(ExternalE2EEKeyProvider) as unknown,
+			worker,
+		});
+		expect(setKey).toHaveBeenCalledExactlyOnceWith(sharedKey);
+		expect(postMessage).toHaveBeenCalledWith(enableMessage);
+	});
+
+	it('encrypts with a key provider', async () => {
+		const keyProvider = new BaseKeyProvider();
+		const { room } = encryptedSession(() => ({ encryption: { key: keyProvider, worker } }));
+
+		await flushPromises();
+
+		expect(room.options.encryption).toEqual({ keyProvider, worker });
+		expect(setKey).not.toHaveBeenCalled();
+		expect(postMessage).toHaveBeenCalledWith(enableMessage);
+	});
+
+	it('encrypts with a manager', async () => {
+		const setup = vi.fn<(room: Room) => void>();
+		const setLocalParticipantCryptorEnabled = vi.fn<(enabled: boolean) => void>();
+		const e2eeManager = {
+			isEnabled: false,
+			isDataChannelEncryptionEnabled: false,
+			on: vi.fn(),
+			off: vi.fn(),
+			setup,
+			setupEngine: vi.fn(),
+			setLocalParticipantCryptorEnabled,
+		} as unknown as NonNullable<UseSessionEncryptionOptions['e2eeManager']>;
+		const { room } = encryptedSession(() => ({ encryption: { e2eeManager } }));
+
+		await flushPromises();
+
+		expect(setup).toHaveBeenCalledExactlyOnceWith(room);
+		expect(setLocalParticipantCryptorEnabled).toHaveBeenCalledExactlyOnceWith(true);
+	});
+
+	it('sets a new key on the same room', async () => {
+		const options = shallowRef({ encryption: { key: 'first', worker } });
+		const { room } = encryptedSession(() => options.value);
+		const { encryption } = room.options;
+
+		options.value = { encryption: { key: 'second', worker } };
+		await nextTick();
+
+		expect(setKey.mock.calls).toEqual([['first'], ['second']]);
+		expect(room.options.encryption).toBe(encryption);
+	});
+
+	it('turns the encryption off and on', async () => {
+		const session = encryptedSession(() => ({ encryption: { key, worker } }));
+		const setE2EEEnabled = vi.spyOn(session.room, 'setE2EEEnabled').mockResolvedValue(undefined);
+
+		await session.setEncryptionEnabled(false);
+		await session.setEncryptionEnabled(true);
+
+		expect(setE2EEEnabled.mock.calls).toEqual([[false], [true]]);
+	});
+
+	it('emits an encryption error', () => {
+		const session = encryptedSession(() => ({ encryption: { key, worker } }));
+		const listener = vi.fn();
+		const error = new CryptorError('missing key');
+
+		session.internal.emitter.on(SESSION_EVENT.ENCRYPTION_ERROR, listener);
+		session.room.emit(RoomEvent.EncryptionError, error);
+
+		expect(listener).toHaveBeenCalledExactlyOnceWith(error);
+	});
+
+	it('logs a key that can not be set', async () => {
+		const error = new Error('bad key');
+		const logError = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => undefined);
+
+		setKey.mockRejectedValue(error);
+		encryptedSession(() => ({ encryption: { key, worker } }));
+		await flushPromises();
+
+		expect(logError).toHaveBeenCalledExactlyOnceWith(error);
 	});
 });
 

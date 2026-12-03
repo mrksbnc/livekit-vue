@@ -1,0 +1,20 @@
+@media (pointer: coarse) {
+	/* Safari on iOS zooms in when a field with smaller text gets the focus. */
+	:where(.lk-form-control) {
+		font-size: max(16px, var(--vlk-font-size));
+	}
+
+	:where(.lk-pagination-button, .lk-media-device-select .lk-button, .lk-background-effect-upload) {
+		min-block-size: var(--vlk-control-height);
+	}
+
+	:where(.lk-media-device-select .lk-button) {
+		padding-block: calc((var(--vlk-control-height) - 1em - 2px) / 2);
+	}
+
+	:where(.lk-participant-tile .lk-focus-toggle)::before {
+		position: absolute;
+		inset: -0.5rem;
+		content: '';
+	}
+}

@@ -34,7 +34,7 @@ import {
 } from 'vue';
 
 import { useMaybeRoomContext } from '@/context/room.context';
-import { isBrowser, TypedEmitter, waitForValue } from '@/internal';
+import { isBrowser, isSharedKey, TypedEmitter, waitForValue } from '@/internal';
 
 import {
 	createAgentTimeoutStore,
@@ -155,10 +155,8 @@ function roomEncryption(
 	}
 
 	const { key, worker } = encryption;
-	const keyProvider =
-		typeof key === 'string' || key instanceof ArrayBuffer ? createKeyProvider() : key;
 
-	return { keyProvider, worker };
+	return { keyProvider: isSharedKey(key) ? createKeyProvider() : key, worker };
 }
 
 function createRoom(
@@ -218,10 +216,6 @@ function fetchOptionsOf(options: UseSessionOptions): TokenSourceFetchOptions {
 	} = options;
 
 	return fetchOptions;
-}
-
-function isEncryptionKey(key: unknown): key is string | ArrayBuffer {
-	return typeof key === 'string' || key instanceof ArrayBuffer;
 }
 
 export function isUseSession(value: unknown): value is UseSession {
@@ -443,7 +437,7 @@ export function useSession(
 			return toValue(options).encryption?.key;
 		},
 		(key) => {
-			if (externalKeyProvider !== undefined && isEncryptionKey(key)) {
+			if (externalKeyProvider !== undefined && isSharedKey(key)) {
 				externalKeyProvider.setKey(key).catch((error: unknown) => {
 					log.error(error);
 				});

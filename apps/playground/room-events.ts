@@ -7,6 +7,7 @@ export interface DemoRoomEvents {
 	readonly onConnected: () => void;
 	readonly onDisconnected: () => void;
 	readonly onError: (error: Error) => void;
+	readonly onEncryptionError: (error: Error) => void;
 }
 
 export function useDemoRoomEvents(emits: DemoEmitter): DemoRoomEvents {
@@ -26,7 +27,14 @@ export function useDemoRoomEvents(emits: DemoEmitter): DemoRoomEvents {
 		emits('error', error);
 	}
 
-	const events: DemoRoomEvents = { onConnected, onDisconnected, onError };
+	/** In a connected room, the error is about one participant, whose tile shows no lock. */
+	function onEncryptionError(error: Error): void {
+		if (!wasConnected) {
+			emits('error', error);
+		}
+	}
+
+	const events: DemoRoomEvents = { onConnected, onDisconnected, onError, onEncryptionError };
 
 	return events;
 }

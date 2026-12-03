@@ -49,6 +49,11 @@ const meta = {
 			control: false,
 			table: { type: { summary: 'RoomOptions' } },
 		},
+		encryption: {
+			description: 'Encrypts the room that the component creates end to end.',
+			control: false,
+			table: { type: { summary: 'RoomEncryptionOptions' } },
+		},
 		connectOptions: {
 			description: 'The options of the connection.',
 			control: false,
@@ -72,7 +77,8 @@ const meta = {
 			disconnected: 'Emitted after the room disconnected, with the reason.',
 			error: 'Emitted when the connection fails, or when a local track can not be published.',
 			mediaDeviceFailure: 'Emitted when a camera or a microphone fails.',
-			encryptionError: 'Emitted when the end-to-end encryption fails.',
+			encryptionError:
+				'Emitted when the end-to-end encryption can not start, or can not decrypt media.',
 		}),
 	},
 	args: {

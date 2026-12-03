@@ -6,13 +6,6 @@ import { ref, shallowRef } from 'vue';
 import { useGridLayout } from '@/composables/useGridLayout';
 
 vi.mock('@livekit/components-core', () => ({
-	GRID_LAYOUTS: [
-		{ columns: 1, rows: 1, minTiles: 1, maxTiles: 1 },
-		{ columns: 2, rows: 1, minTiles: 2, maxTiles: 2 },
-		{ columns: 2, rows: 2, minTiles: 3, maxTiles: 4 },
-		{ columns: 3, rows: 2, minTiles: 5, maxTiles: 6 },
-		{ columns: 3, rows: 3, minTiles: 7, maxTiles: 9 },
-	],
 	selectGridLayout: vi.fn(),
 }));
 
@@ -37,104 +30,96 @@ describe('useGridLayout', () => {
 		maxTiles: 4,
 	};
 
-	const mockWidth = ref(800);
-	const mockHeight = ref(600);
+	const customLayouts: coreModule.GridLayoutDefinition[] = [
+		{ columns: 1, rows: 1 },
+		{ columns: 2, rows: 2 },
+	];
+
+	const width = shallowRef(800);
+	const height = shallowRef(600);
 
 	beforeEach(() => {
 		vi.clearAllMocks();
+		width.value = 800;
+		height.value = 600;
 
-		vi.spyOn(vueUseCore, 'useElementSize').mockReturnValue({
-			width: shallowRef(mockWidth.value),
-			height: shallowRef(mockHeight.value),
-			stop: vi.fn(),
-		});
-
+		vi.spyOn(vueUseCore, 'useElementSize').mockReturnValue({ width, height, stop: vi.fn() });
 		vi.spyOn(coreModule, 'selectGridLayout').mockReturnValue(mockLayoutResult);
 	});
 
-	it('should initialize with the element size and default layouts', () => {
+	it('should initialize with the size of the border box', () => {
 		const gridElement = ref(mockGridElement);
 
-		useGridLayout({
-			trackCount: 4,
-			gridElement,
-		});
+		useGridLayout({ trackCount: 4, gridElement });
 
-		expect(vueUseCore.useElementSize).toHaveBeenCalledWith(gridElement);
-		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(coreModule.GRID_LAYOUTS, 4, 800, 600);
+		expect(vueUseCore.useElementSize).toHaveBeenCalledWith(gridElement, undefined, {
+			box: 'border-box',
+		});
+		expect(coreModule.selectGridLayout).not.toHaveBeenCalled();
 	});
 
 	it('should use custom layouts when provided', () => {
 		const gridElement = ref(mockGridElement);
-		const customLayouts = [
-			{ columns: 1, rows: 1, minTiles: 1, maxTiles: 2 },
-			{ columns: 2, rows: 2, minTiles: 3, maxTiles: 6 },
-		];
 
-		useGridLayout({
-			trackCount: 4,
-			gridElement,
-			layouts: customLayouts,
-		});
+		const { layout } = useGridLayout({ trackCount: 4, gridElement, layouts: customLayouts });
 
+		expect(layout.value).toBe(mockLayoutResult);
 		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(customLayouts, 4, 800, 600);
+	});
+
+	it('should select a custom layout for at most maxTiles tiles', () => {
+		const gridElement = ref(mockGridElement);
+
+		useGridLayout({ trackCount: 12, maxTiles: 3, gridElement, layouts: customLayouts });
+
+		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(customLayouts, 3, 800, 600);
 	});
 
 	it('should return layout and container dimensions', () => {
 		const gridElement = ref(mockGridElement);
 
-		const result = useGridLayout({
-			trackCount: 4,
-			gridElement,
-		});
+		const result = useGridLayout({ trackCount: 4, gridElement });
 
-		expect(result.layout.value).toBe(mockLayoutResult);
+		expect(result.layout.value).toMatchObject({ name: '2x2', columns: 2, rows: 2, maxTiles: 4 });
 		expect(result.containerWidth.value).toBe(800);
 		expect(result.containerHeight.value).toBe(600);
 	});
 
-	it('should update layout when trackCount changes', () => {
+	it('should update the layout when trackCount, maxTiles or the size changes', () => {
 		const gridElement = ref(mockGridElement);
 		const trackCount = ref(4);
+		const maxTiles = ref(9);
 
-		useGridLayout({
-			trackCount: trackCount.value,
-			gridElement,
-		});
+		const { layout } = useGridLayout({ trackCount, maxTiles, gridElement });
 
-		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(coreModule.GRID_LAYOUTS, 4, 800, 600);
+		trackCount.value = 12;
+		expect(layout.value).toMatchObject({ columns: 3, rows: 3 });
 
-		vi.clearAllMocks();
-		trackCount.value = 6;
+		maxTiles.value = 4;
+		expect(layout.value).toMatchObject({ columns: 2, rows: 2 });
 
-		useGridLayout({
-			trackCount: trackCount.value,
-			gridElement,
-		});
-
-		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(coreModule.GRID_LAYOUTS, 6, 800, 600);
+		width.value = 360;
+		height.value = 544;
+		maxTiles.value = 9;
+		expect(layout.value).toMatchObject({ columns: 2, rows: 4 });
 	});
 
-	it('should update layout when container dimensions change', () => {
+	it('should show at most 25 tiles on a page without maxTiles', () => {
+		width.value = 1920;
+		height.value = 1200;
+
+		const { layout } = useGridLayout({ trackCount: 60, gridElement: ref(mockGridElement) });
+
+		expect(layout.value).toMatchObject({ columns: 5, rows: 5, maxTiles: 25 });
+	});
+
+	it('should size the columns for the tiles of the current page', () => {
 		const gridElement = ref(mockGridElement);
 
-		useGridLayout({
-			trackCount: 4,
-			gridElement,
-		});
+		useGridLayout({ trackCount: 10, maxTiles: 9, pageTileCount: 1, gridElement });
 
-		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(coreModule.GRID_LAYOUTS, 4, 800, 600);
-
-		vi.clearAllMocks();
-		mockWidth.value = 1024;
-		mockHeight.value = 768;
-
-		useGridLayout({
-			trackCount: 4,
-			gridElement,
-		});
-
-		expect(coreModule.selectGridLayout).toHaveBeenCalledWith(coreModule.GRID_LAYOUTS, 4, 800, 600);
+		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-col-count', '1');
+		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-row-count', '1');
 	});
 
 	it('should set CSS variables on the grid element', () => {

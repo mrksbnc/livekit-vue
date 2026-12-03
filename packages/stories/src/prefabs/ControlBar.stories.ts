@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom } from '#stories/support/decorators';
@@ -64,6 +64,30 @@ export const Minimal: Story = {};
 /** Icons with labels. */
 export const Verbose: Story = {
 	args: { variation: 'verbose' },
+};
+
+/** The controls that do not fit go to the next row. */
+export const NarrowVerbose: Story = {
+	args: { variation: 'verbose' },
+	decorators: [() => ({ template: '<div style="inline-size: min(20rem, 90vw)"><story /></div>' })],
+	play: async ({ canvas, canvasElement }) => {
+		await canvas.findByRole('button', { name: 'Leave' });
+
+		const [bar] = canvasElement.getElementsByClassName('lk-control-bar');
+
+		if (bar === undefined) {
+			throw new Error('The story has no control bar.');
+		}
+
+		const area = bar.getBoundingClientRect();
+		const buttons = [...bar.querySelectorAll('button')].map((button) =>
+			button.getBoundingClientRect(),
+		);
+
+		await expect(Math.min(...buttons.map(({ left }) => left))).toBeGreaterThanOrEqual(area.left);
+		await expect(Math.max(...buttons.map(({ right }) => right))).toBeLessThanOrEqual(area.right);
+		await expect(Math.max(...buttons.map(({ bottom }) => bottom))).toBeLessThanOrEqual(area.bottom);
+	},
 };
 
 /** Labels without icons. */

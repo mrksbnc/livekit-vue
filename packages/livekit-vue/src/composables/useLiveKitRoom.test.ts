@@ -1,19 +1,25 @@
+import { log } from '@livekit/components-core';
+import { flushPromises, mount } from '@vue/test-utils';
 import {
+	BaseKeyProvider,
 	DisconnectReason,
+	ExternalE2EEKeyProvider,
 	MediaDeviceFailure,
 	ParticipantEvent,
 	Room,
 	RoomEvent,
 	Track,
+	type RoomConnectOptions,
 	type RoomOptions,
 	type TrackPublication,
 } from 'livekit-client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, reactive, shallowRef } from 'vue';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { defineComponent, nextTick, reactive, shallowReactive, shallowRef } from 'vue';
 
 import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
 import * as roomContext from '@/context/room.context';
+import type { LiveKitRoomProps, RoomEncryptionOptions } from '@/types';
 
 vi.mock('livekit-client', async () => {
 	const actual = await vi.importActual('livekit-client');
@@ -31,10 +37,22 @@ function publication(source: Track.Source, isMuted: boolean): TrackPublication {
 	return { source, isMuted } as unknown as TrackPublication;
 }
 
+type ReactiveProps = { -readonly [K in keyof LiveKitRoomProps]: LiveKitRoomProps[K] };
+
+function encryptedProps(more: Partial<LiveKitRoomProps>): ReactiveProps {
+	return shallowReactive<ReactiveProps>({
+		token: 'mock-token',
+		serverUrl: 'wss://mock-server',
+		...more,
+	});
+}
+
 describe('useLiveKitRoom', () => {
 	const mockRoom = {
 		connect: vi.fn().mockResolvedValue(undefined),
 		disconnect: vi.fn(() => Promise.resolve(undefined)),
+		dispose: vi.fn(() => Promise.resolve(undefined)),
+		setE2EEEnabled: vi.fn(() => Promise.resolve(undefined)),
 		simulateParticipants: vi.fn(),
 		on: vi.fn().mockReturnThis(),
 		off: vi.fn().mockReturnThis(),
@@ -134,6 +152,25 @@ describe('useLiveKitRoom', () => {
 
 		expect(output.value).toBe(true);
 		expect(mockRoom.switchActiveDevice).toHaveBeenCalledWith('audiooutput', 'headset');
+	});
+
+	it('keeps the audio output that the user selected when the prop gets an equal object', async () => {
+		const props = shallowReactive({ audioOutput: { deviceId: 'headset' } });
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get audioOutput() {
+				return props.audioOutput;
+			},
+		});
+		const output = getAudioOutputState(mockRoom as unknown as Room);
+		output.value = false;
+
+		props.audioOutput = { deviceId: 'headset' };
+		await nextTick();
+
+		expect(output.value).toBe(false);
+		expect(mockRoom.switchActiveDevice).toHaveBeenCalledTimes(1);
 	});
 
 	it('should use passed room if provided', () => {
@@ -343,6 +380,51 @@ describe('useLiveKitRoom', () => {
 		);
 	});
 
+	it('stays connected when the connectOptions prop gets an equal object', async () => {
+		const props = shallowReactive<{ connectOptions: RoomConnectOptions }>({
+			connectOptions: { autoSubscribe: false },
+		});
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get connectOptions() {
+				return props.connectOptions;
+			},
+		});
+		await nextTick();
+
+		props.connectOptions = { autoSubscribe: false };
+		await nextTick();
+		expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.disconnect).not.toHaveBeenCalled();
+
+		props.connectOptions = { autoSubscribe: true };
+		await nextTick();
+		expect(mockRoom.disconnect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.connect).toHaveBeenLastCalledWith('wss://mock-server', 'mock-token', {
+			autoSubscribe: true,
+		});
+	});
+
+	it('keeps the room when the options prop gets an equal object', async () => {
+		const props = shallowReactive<{ options: RoomOptions }>({ options: { dynacast: true } });
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get options() {
+				return props.options;
+			},
+		});
+
+		props.options = { dynacast: true };
+		await nextTick();
+		expect(Room).toHaveBeenCalledTimes(1);
+
+		props.options = { dynacast: false };
+		await nextTick();
+		expect(Room).toHaveBeenCalledTimes(2);
+	});
+
 	it('should pass options to new Room constructor', () => {
 		const roomOptions: Partial<RoomOptions> = { publishDefaults: { videoCodec: 'vp8' } };
 		useLiveKitRoom({
@@ -475,6 +557,249 @@ describe('useLiveKitRoom', () => {
 			await join({ persistUserChoices: false });
 			localHandler(ParticipantEvent.TrackMuted)(publication(Track.Source.Camera, true));
 			expect(localStorage.getItem(CHOICES_KEY)).toBeNull();
+		});
+	});
+
+	describe('with encryption', () => {
+		let setKey: Mock<ExternalE2EEKeyProvider['setKey']>;
+		let worker: { terminate: Mock<() => void> };
+		let createWorker: Mock<() => Worker>;
+
+		beforeEach(() => {
+			setKey = vi.spyOn(ExternalE2EEKeyProvider.prototype, 'setKey').mockResolvedValue(undefined);
+			worker = { terminate: vi.fn() };
+			(Room as unknown as Mock).mockImplementation(function () {
+				return { ...mockRoom };
+			});
+			createWorker = vi.fn(() => worker as unknown as Worker);
+			mockRoom.setE2EEEnabled.mockImplementation(() => Promise.resolve(undefined));
+			mockRoom.dispose.mockImplementation(() => Promise.resolve(undefined));
+		});
+
+		function encryption(key: RoomEncryptionOptions['key'] = 'passphrase'): RoomEncryptionOptions {
+			return { key, worker: createWorker };
+		}
+
+		it('creates the room with the key provider and the worker', () => {
+			useLiveKitRoom(encryptedProps({ encryption: encryption(), options: { dynacast: true } }));
+
+			expect(Room).toHaveBeenCalledExactlyOnceWith({
+				dynacast: true,
+				encryption: { keyProvider: expect.any(ExternalE2EEKeyProvider) as unknown, worker },
+			});
+			expect(setKey).toHaveBeenCalledExactlyOnceWith('passphrase');
+		});
+
+		it('replaces the encryption of the options', () => {
+			const other = { keyProvider: new BaseKeyProvider(), worker: createWorker() };
+
+			useLiveKitRoom(
+				encryptedProps({
+					encryption: encryption(),
+					// oxlint-disable-next-line typescript/no-deprecated
+					options: { e2ee: other, encryption: other },
+				}),
+			);
+
+			expect(Room).toHaveBeenCalledExactlyOnceWith({
+				encryption: { keyProvider: expect.any(ExternalE2EEKeyProvider) as unknown, worker },
+			});
+		});
+
+		it('connects after the key is set and the encryption is on', async () => {
+			let keyIsSet!: () => void;
+			setKey.mockReturnValue(
+				new Promise((resolve) => {
+					keyIsSet = resolve;
+				}),
+			);
+
+			const { connectionState } = useLiveKitRoom(encryptedProps({ encryption: encryption() }));
+			await flushPromises();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTING);
+			expect(mockRoom.setE2EEEnabled).not.toHaveBeenCalled();
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+
+			keyIsSet();
+			await flushPromises();
+			expect(mockRoom.setE2EEEnabled).toHaveBeenCalledExactlyOnceWith(true);
+			expect(mockRoom.connect).toHaveBeenCalledExactlyOnceWith(
+				'wss://mock-server',
+				'mock-token',
+				undefined,
+			);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+		});
+
+		it('does not connect when connect becomes false before the key is set', async () => {
+			const props = encryptedProps({ encryption: encryption(), connect: true });
+
+			useLiveKitRoom(props);
+			props.connect = false;
+			await flushPromises();
+
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+		});
+
+		it('never connects when the encryption fails', async () => {
+			const error = new Error('no subtle crypto');
+			const onEncryptionError = vi.fn();
+			const onError = vi.fn();
+			setKey.mockRejectedValue(error);
+
+			const { connectionState } = useLiveKitRoom(
+				encryptedProps({ encryption: encryption(), onEncryptionError, onError }),
+			);
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onEncryptionError).toHaveBeenCalledExactlyOnceWith(error);
+			expect(onError).not.toHaveBeenCalled();
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+		});
+
+		it('reports a browser without support, and has no room', () => {
+			const error = new Error('unsupported browser');
+			const onEncryptionError = vi.fn();
+			(Room as unknown as Mock).mockImplementation(function () {
+				throw error;
+			});
+
+			const { room, connectionState } = useLiveKitRoom(
+				encryptedProps({ encryption: encryption(), onEncryptionError }),
+			);
+
+			expect(room.value).toBeUndefined();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onEncryptionError).toHaveBeenCalledExactlyOnceWith(error);
+			expect(worker.terminate).toHaveBeenCalledOnce();
+		});
+
+		it('fails with an empty key, and connects a new room when the key is set', async () => {
+			const onEncryptionError = vi.fn();
+			const props = encryptedProps({ encryption: encryption(''), onEncryptionError });
+
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onEncryptionError).toHaveBeenCalledExactlyOnceWith(
+				new Error('The encryption key is empty.'),
+			);
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+
+			props.encryption = encryption('passphrase');
+			await flushPromises();
+			expect(Room).toHaveBeenCalledTimes(2);
+			expect(setKey).toHaveBeenLastCalledWith('passphrase');
+		});
+
+		it('leaves the room when the key becomes empty', async () => {
+			const onEncryptionError = vi.fn();
+			const props = encryptedProps({ encryption: encryption(), onEncryptionError });
+
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			props.encryption = encryption('');
+			await flushPromises();
+
+			expect(mockRoom.dispose).toHaveBeenCalledTimes(1);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onEncryptionError).toHaveBeenCalledTimes(1);
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		});
+
+		it('replaces the shared key without a new room', async () => {
+			const props = encryptedProps({ encryption: encryption('first') });
+
+			useLiveKitRoom(props);
+			await flushPromises();
+			props.encryption = encryption('second');
+			await flushPromises();
+
+			expect(Room).toHaveBeenCalledTimes(1);
+			expect(createWorker).toHaveBeenCalledTimes(1);
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+			expect(setKey.mock.calls).toEqual([['first'], ['second']]);
+		});
+
+		it('reports a new shared key that can not be set', async () => {
+			const error = new Error('bad key');
+			const onEncryptionError = vi.fn();
+			const props = encryptedProps({ encryption: encryption('first'), onEncryptionError });
+
+			useLiveKitRoom(props);
+			await flushPromises();
+			setKey.mockRejectedValue(error);
+			props.encryption = encryption('second');
+			await flushPromises();
+
+			expect(onEncryptionError).toHaveBeenCalledExactlyOnceWith(error);
+		});
+
+		it('uses a key provider as it is, also from a reactive object', () => {
+			const keyProvider = new BaseKeyProvider();
+
+			useLiveKitRoom(
+				reactive({
+					token: undefined,
+					serverUrl: undefined,
+					encryption: encryption(keyProvider),
+				}) as LiveKitRoomProps,
+			);
+
+			const [options] = (Room as unknown as Mock).mock.lastCall as [
+				{ encryption: { keyProvider: BaseKeyProvider } },
+			];
+			expect(options.encryption.keyProvider).toBe(keyProvider);
+			expect(setKey).not.toHaveBeenCalled();
+		});
+
+		it('disposes the room when the encryption changes and on unmount', async () => {
+			const props = encryptedProps({ encryption: encryption() });
+			const wrapper = mount(
+				defineComponent({
+					setup() {
+						useLiveKitRoom(props);
+
+						return () => null;
+					},
+				}),
+			);
+
+			props.encryption = encryption(new BaseKeyProvider());
+			await flushPromises();
+			expect(mockRoom.dispose).toHaveBeenCalledTimes(1);
+			expect(createWorker).toHaveBeenCalledTimes(2);
+
+			wrapper.unmount();
+			expect(mockRoom.dispose).toHaveBeenCalledTimes(2);
+		});
+
+		it('connects without encryption when the prop is removed', async () => {
+			const props = encryptedProps({ encryption: encryption() });
+
+			useLiveKitRoom(props);
+			await flushPromises();
+			props.encryption = undefined;
+			await flushPromises();
+
+			expect(Room).toHaveBeenCalledTimes(2);
+			expect(Room).toHaveBeenLastCalledWith(undefined);
+			expect(mockRoom.connect).toHaveBeenCalledTimes(2);
+		});
+
+		it('ignores the encryption for a room created outside', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+
+			useLiveKitRoom(
+				encryptedProps({ encryption: encryption(), room: mockRoom as unknown as Room }),
+			);
+			await flushPromises();
+
+			expect(Room).not.toHaveBeenCalled();
+			expect(createWorker).not.toHaveBeenCalled();
+			expect(mockRoom.setE2EEEnabled).not.toHaveBeenCalled();
+			expect(warn).toHaveBeenCalledWith(expect.stringContaining('encryption is ignored'));
 		});
 	});
 });

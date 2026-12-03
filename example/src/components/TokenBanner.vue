@@ -150,4 +150,18 @@
 		min-block-size: 2rem;
 		padding-inline: 0.75rem;
 	}
+
+	@media (width <= 480px) {
+		.token-banner {
+			flex-wrap: wrap;
+		}
+
+		.token-banner-body {
+			flex-basis: calc(100% - 1.75rem);
+		}
+
+		.token-banner-hide {
+			margin-inline-start: 1.75rem;
+		}
+	}
 </style>

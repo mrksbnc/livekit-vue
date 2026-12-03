@@ -33,6 +33,12 @@
 	color-scheme: light;
 }
 
+@media (width < 48rem) and (orientation: portrait) {
+	:root {
+		--site-header-height: 5.25rem;
+	}
+}
+
 *,
 *::before,
 *::after {

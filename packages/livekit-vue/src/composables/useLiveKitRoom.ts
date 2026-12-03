@@ -24,6 +24,14 @@ import {
 
 import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { useMaybeRoomContext } from '@/context/room.context';
+import {
+	createEncryptedRoom,
+	isBrowser,
+	isEmptyKey,
+	isSharedKey,
+	type EncryptedRoom,
+} from '@/internal';
+import type { RoomEncryptionOptions } from '@/types/encryption.types';
 import type { LiveKitRoomProps } from '@/types/livekit-room.types';
 import {
 	loadRememberedMediaState,
@@ -75,6 +83,15 @@ function isNonEmpty(value: string | undefined): value is string {
 	return value !== undefined && value !== '';
 }
 
+/** A change of the result needs a new room. A new shared key does not. */
+function encryptionIdentity(encryption: RoomEncryptionOptions | undefined): unknown {
+	if (encryption === undefined || !isSharedKey(encryption.key)) {
+		return encryption?.key;
+	}
+
+	return isEmptyKey(encryption.key) ? 'empty-key' : 'shared-key';
+}
+
 async function simulate(room: Room, count: number): Promise<void> {
 	await room.simulateParticipants({
 		participants: { count },
@@ -89,18 +106,69 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	const room = shallowRef<Room | undefined>(undefined);
 	const shouldConnect = ref<boolean>(false);
 
+	let encryptedRoom: EncryptedRoom | undefined;
+
+	function disposeEncryptedRoom(): void {
+		encryptedRoom?.room.dispose().catch((e: unknown) => {
+			log.warn('Error while disposing the encrypted room:', e);
+		});
+		encryptedRoom = undefined;
+	}
+
+	function createRoom(): Room | undefined {
+		if (props.encryption === undefined || !isBrowser()) {
+			return new Room(props.options);
+		}
+
+		try {
+			encryptedRoom = createEncryptedRoom(props.encryption, props.options);
+
+			return encryptedRoom.room;
+		} catch (e: unknown) {
+			log.warn('Encryption error:', e);
+			connectionState.value = ROOM_CONNECTION_STATE.FAILED;
+			props.onEncryptionError?.(toError(e));
+
+			return undefined;
+		}
+	}
+
 	watch(
-		() => [props.room, JSON.stringify(props.options ?? {}, roomOptionsStringifyReplacer)],
+		[
+			() => props.room,
+			() => JSON.stringify(props.options ?? {}, roomOptionsStringifyReplacer),
+			() => encryptionIdentity(props.encryption),
+		],
 		() => {
-			room.value = props.room ?? contextRoom?.value ?? new Room(props.options);
+			disposeEncryptedRoom();
+			room.value = props.room ?? contextRoom?.value ?? createRoom();
 		},
 		{ immediate: true },
 	);
 
-	if (props.options !== undefined && (props.room !== undefined || contextRoom !== undefined)) {
-		log.warn(
-			'useLiveKitRoom: options are ignored for a room created outside. Set them when you create the room.',
-		);
+	watch(
+		() => props.encryption?.key,
+		(key) => {
+			if (isSharedKey(key) && !isEmptyKey(key)) {
+				encryptedRoom?.setKey(key).catch((e: unknown) => {
+					props.onEncryptionError?.(toError(e));
+				});
+			}
+		},
+	);
+
+	if (props.room !== undefined || contextRoom?.value !== undefined) {
+		if (props.options !== undefined) {
+			log.warn(
+				'useLiveKitRoom: options are ignored for a room created outside. Set them when you create the room.',
+			);
+		}
+
+		if (props.encryption !== undefined) {
+			log.warn(
+				'useLiveKitRoom: encryption is ignored for a room created outside. Set it when you create the room.',
+			);
+		}
 	}
 
 	function handleMediaDeviceError(e: Error): void {
@@ -205,17 +273,44 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 		shouldConnect.value = true;
 		connectionState.value = ROOM_CONNECTION_STATE.CONNECTING;
 
-		currentRoom.connect(serverUrl, token, props.connectOptions).then(
+		function isCurrent(): boolean {
+			return !effectState.canceled && shouldConnect.value;
+		}
+
+		function connect(url: string, participantToken: string): void {
+			currentRoom.connect(url, participantToken, props.connectOptions).then(
+				() => {
+					if (isCurrent()) {
+						connectionState.value = ROOM_CONNECTION_STATE.CONNECTED;
+					}
+				},
+				(e: unknown) => {
+					if (isCurrent()) {
+						log.warn('Connection error:', e);
+						connectionState.value = ROOM_CONNECTION_STATE.FAILED;
+						props.onError?.(toError(e));
+					}
+				},
+			);
+		}
+
+		if (encryptedRoom?.room !== currentRoom) {
+			connect(serverUrl, token);
+
+			return;
+		}
+
+		encryptedRoom.ready.then(
 			() => {
-				if (!effectState.canceled && shouldConnect.value) {
-					connectionState.value = ROOM_CONNECTION_STATE.CONNECTED;
+				if (isCurrent()) {
+					connect(serverUrl, token);
 				}
 			},
 			(e: unknown) => {
-				if (!effectState.canceled && shouldConnect.value) {
-					log.warn('Connection error:', e);
+				if (isCurrent()) {
+					log.warn('Encryption error:', e);
 					connectionState.value = ROOM_CONNECTION_STATE.FAILED;
-					props.onError?.(toError(e));
+					props.onEncryptionError?.(toError(e));
 				}
 			},
 		);
@@ -230,7 +325,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	});
 
 	watch(
-		() => [room.value, props.audioOutput !== false] as const,
+		[() => room.value, () => props.audioOutput !== false] as const,
 		([currentRoom, enabled]) => {
 			if (currentRoom !== undefined && props.audioOutput !== undefined) {
 				getAudioOutputState(currentRoom).value = enabled;
@@ -240,7 +335,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	);
 
 	watch(
-		() => [room.value, outputDeviceId(props.audioOutput)] as const,
+		[() => room.value, () => outputDeviceId(props.audioOutput)] as const,
 		([currentRoom, deviceId]) => {
 			if (currentRoom === undefined || deviceId === undefined) {
 				return;
@@ -253,48 +348,62 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 		{ immediate: true },
 	);
 
-	watchEffect((onCleanup) => {
-		const currentRoom = room.value;
+	watch(
+		[
+			() => room.value,
+			() => props.simulateParticipants ?? 0,
+			() => props.connect !== false,
+			() => props.token,
+			() => props.serverUrl,
+			() => JSON.stringify(props.connectOptions ?? {}),
+		] as const,
+		([currentRoom, simulateCount, connect], _previous, onCleanup) => {
+			if (currentRoom === undefined) {
+				return;
+			}
 
-		if (currentRoom === undefined) {
-			return;
-		}
+			const effectState: EffectState = { canceled: false };
 
-		const effectState: EffectState = { canceled: false };
-		const simulateCount = props.simulateParticipants ?? 0;
+			if (simulateCount > 0) {
+				simulate(currentRoom, simulateCount).catch((error: unknown) => {
+					log.error('Failed to simulate participants:', error);
+				});
 
-		if (simulateCount > 0) {
-			simulate(currentRoom, simulateCount).catch((error: unknown) => {
-				log.error('Failed to simulate participants:', error);
-			});
+				return;
+			}
 
-			return;
-		}
+			if (!connect) {
+				disconnectRoom(currentRoom, effectState);
 
-		if (props.connect === false) {
-			disconnectRoom(currentRoom, effectState);
+				onCleanup(() => {
+					effectState.canceled = true;
+				});
+
+				return;
+			}
+
+			connectRoom(currentRoom, effectState);
 
 			onCleanup(() => {
 				effectState.canceled = true;
+
+				if (shouldConnect.value) {
+					shouldConnect.value = false;
+					currentRoom.disconnect().catch(() => undefined);
+				}
 			});
-
-			return;
-		}
-
-		connectRoom(currentRoom, effectState);
-
-		onCleanup(() => {
-			effectState.canceled = true;
-
-			if (shouldConnect.value) {
-				shouldConnect.value = false;
-				currentRoom.disconnect().catch(() => undefined);
-			}
-		});
-	});
+		},
+		{ immediate: true },
+	);
 
 	if (getCurrentInstance() !== null) {
 		onBeforeUnmount(() => {
+			if (encryptedRoom !== undefined) {
+				disposeEncryptedRoom();
+
+				return;
+			}
+
 			room.value?.disconnect().catch((e: unknown) => {
 				log.warn('Error during disconnection:', e);
 			});

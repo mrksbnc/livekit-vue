@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { h } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom } from '#stories/support/decorators';
-import { useFirstCameraTrack } from '#stories/support/tracks';
+import { useCameraTracks, useFirstCameraTrack } from '#stories/support/tracks';
 import { ParticipantTile } from '@mrksbnc/livekit-vue';
 
 const meta = {
@@ -37,7 +37,7 @@ const meta = {
 			return () =>
 				trackRef.value === undefined
 					? null
-					: h('div', { style: { width: '480px' } }, [
+					: h('div', { style: { width: 'min(480px, 90vw)' } }, [
 							h(ParticipantTile, { ...args, trackRef: trackRef.value }),
 						]);
 		},
@@ -54,4 +54,37 @@ export const Default: Story = {};
 /** A small tile. */
 export const Small: Story = {
 	args: { size: 'sm' },
+};
+
+/** The size of a tile in a carousel. The name does not cover the avatar. */
+export const Thumbnail: Story = {
+	render: (args) => ({
+		setup() {
+			const tracks = useCameraTracks();
+
+			return () => {
+				const [, trackRef] = tracks.value;
+
+				return trackRef === undefined
+					? null
+					: h('div', { style: { display: 'grid', blockSize: '104px', inlineSize: '160px' } }, [
+							h(ParticipantTile, { ...args, trackRef }),
+						]);
+			};
+		},
+	}),
+	play: async ({ canvas, canvasElement }) => {
+		const name = await canvas.findByText('Ada Lovelace');
+		const avatar = canvasElement.querySelector('.lk-participant-avatar');
+		const label = name.closest('.lk-participant-metadata-item');
+
+		if (avatar === null || label === null) {
+			throw new Error('The tile has no avatar or no name.');
+		}
+
+		await expect(avatar.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			label.getBoundingClientRect().top,
+		);
+		await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+	},
 };

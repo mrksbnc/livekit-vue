@@ -3,10 +3,12 @@
 		class="demo-room"
 		:server-url="serverUrl"
 		:token="token"
+		:encryption="encryption"
 		:audio="true"
 		@connected="onConnected"
 		@disconnected="onDisconnected"
 		@error="onError"
+		@encryption-error="onEncryptionError"
 	>
 		<AudioConference />
 	</LiveKitRoom>
@@ -22,5 +24,5 @@
 
 	const emits = defineEmits<DemoEmits>();
 
-	const { onConnected, onDisconnected, onError } = useDemoRoomEvents(emits);
+	const { onConnected, onDisconnected, onError, onEncryptionError } = useDemoRoomEvents(emits);
 </script>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
@@ -89,4 +89,55 @@ export const WithExtraItems: Story = {
 			</MediaDeviceMenu>
 		`,
 	}),
+};
+
+/** On a low screen, the menu stays inside the window and scrolls. */
+export const LowScreen: Story = {
+	args: { kind: 'videoinput' },
+	globals: { viewport: { value: 'landscapePhone', isRotated: false } },
+	parameters: {
+		viewport: {
+			options: {
+				landscapePhone: {
+					name: 'Landscape phone',
+					type: 'mobile',
+					styles: { width: '844px', height: '390px' },
+				},
+			},
+		},
+	},
+	render: (args) => ({
+		components: { MediaDeviceMenu },
+		setup: () => ({ args }),
+		template: `
+			<MediaDeviceMenu v-bind="args">
+				Camera
+				<template #append="{ close }">
+					<div class="lk-device-menu-heading">Effects</div>
+					<div style="display: grid">
+						<button v-for="i in 8" :key="i" type="button" class="lk-button" @click="close">
+							Effect {{ i }}
+						</button>
+					</div>
+				</template>
+			</MediaDeviceMenu>
+		`,
+	}),
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Camera' }));
+
+		const [menu] = canvasElement.getElementsByClassName('lk-device-menu');
+
+		if (menu === undefined) {
+			throw new Error('The story has no menu.');
+		}
+
+		await waitFor(async () => {
+			const { top, bottom } = menu.getBoundingClientRect();
+
+			await expect(top).toBeGreaterThanOrEqual(0);
+			await expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+			await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+		});
+	},
 };

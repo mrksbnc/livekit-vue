@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { ref } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
@@ -98,6 +98,52 @@ export const Default: Story = {};
 export const WithUsername: Story = {
 	args: {
 		defaults: { username: 'Ada', audioEnabled: false, videoEnabled: false },
+	},
+};
+
+/** A long device name ends in an ellipsis. It does not widen the form. */
+export const LongDeviceName: Story = {
+	args: {
+		micLabel: 'Microphone array of the external display, channel 1 and channel 2',
+		camLabel: 'Front camera of the external display in high definition',
+	},
+	decorators: [
+		() => ({
+			template:
+				'<div style="display: flex; inline-size: min(24rem, 90vw)"><div><story /></div></div>',
+		}),
+	],
+	play: async ({ canvas, canvasElement }) => {
+		await canvas.findByRole('button', { name: /^Microphone array/u });
+
+		const [form] = canvasElement.getElementsByClassName('lk-prejoin');
+
+		await expect(form?.getBoundingClientRect().width).toBeLessThanOrEqual(384);
+		await expect(form?.scrollWidth).toBe(form?.clientWidth);
+	},
+};
+
+/** On a low screen, the preview is next to the form, and the join button is in view. */
+export const LandscapePhone: Story = {
+	...WithUsername,
+	globals: { viewport: { value: 'landscapePhone', isRotated: false } },
+	parameters: {
+		viewport: {
+			options: {
+				landscapePhone: {
+					name: 'Landscape phone',
+					type: 'mobile',
+					styles: { width: '844px', height: '390px' },
+				},
+			},
+		},
+	},
+	play: async ({ canvas }) => {
+		const join = await canvas.findByRole('button', { name: 'Join room' });
+		const username = canvas.getByRole('textbox', { name: 'Username' });
+
+		await expect(join.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+		await expect(username.getBoundingClientRect().left).toBeGreaterThan(window.innerWidth / 2 - 1);
 	},
 };
 

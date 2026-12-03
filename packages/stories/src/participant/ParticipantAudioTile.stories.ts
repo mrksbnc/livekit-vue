@@ -39,7 +39,7 @@ const meta = {
 
 				return trackRef === undefined
 					? null
-					: h('div', { style: { width: '320px' } }, [
+					: h('div', { style: { width: 'min(320px, 90vw)' } }, [
 							h(ParticipantAudioTile, { ...args, trackRef }),
 						]);
 			};

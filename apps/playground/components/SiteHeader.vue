@@ -43,33 +43,34 @@
 			>
 				GitHub<span aria-hidden="true">&nbsp;↗</span>
 			</a>
-			<button
-				type="button"
-				class="site-theme-toggle"
-				:aria-label="isDark ? 'Use the light theme' : 'Use the dark theme'"
-				@click="toggleTheme"
-			>
-				<svg
-					viewBox="0 0 16 16"
-					width="16"
-					height="16"
-					aria-hidden="true"
-				>
-					<circle
-						cx="8"
-						cy="8"
-						r="6.25"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="1.5"
-					/>
-					<path
-						d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z"
-						fill="currentColor"
-					/>
-				</svg>
-			</button>
 		</nav>
+
+		<button
+			type="button"
+			class="site-theme-toggle"
+			:aria-label="isDark ? 'Use the light theme' : 'Use the dark theme'"
+			@click="toggleTheme"
+		>
+			<svg
+				viewBox="0 0 16 16"
+				width="16"
+				height="16"
+				aria-hidden="true"
+			>
+				<circle
+					cx="8"
+					cy="8"
+					r="6.25"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+				/>
+				<path
+					d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z"
+					fill="currentColor"
+				/>
+			</svg>
+		</button>
 	</header>
 </template>
 
@@ -106,8 +107,7 @@
 		z-index: 10;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 2rem;
+		gap: 1.75rem;
 		height: var(--site-header-height);
 		padding: 0 var(--site-gutter);
 		border-bottom: 1px solid var(--site-line);
@@ -116,9 +116,11 @@
 	}
 
 	.site-wordmark {
+		margin-inline-end: auto;
 		color: var(--site-fg);
 		font-weight: 600;
 		letter-spacing: -0.01em;
+		white-space: nowrap;
 		text-decoration: none;
 	}
 
@@ -130,7 +132,9 @@
 	}
 
 	.site-nav a {
+		padding-block: 0.625rem;
 		color: var(--site-muted);
+		white-space: nowrap;
 		text-decoration: none;
 		transition: color var(--site-transition);
 	}
@@ -142,6 +146,7 @@
 
 	.site-theme-toggle {
 		display: grid;
+		flex: none;
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
@@ -157,13 +162,29 @@
 		color: var(--site-fg);
 	}
 
-	@media (width < 40rem) {
-		.site-nav {
-			gap: 1rem;
+	@media (width < 48rem) {
+		.site-header {
+			gap: 1.25rem;
 		}
 
-		.site-nav a[target='_blank'] {
-			display: none;
+		.site-nav {
+			gap: 1.25rem;
+			min-width: 0;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+	}
+
+	@media (width < 48rem) and (orientation: portrait) {
+		.site-header {
+			flex-wrap: wrap;
+			row-gap: 0;
+			align-content: center;
+		}
+
+		.site-nav {
+			order: 1;
+			width: 100%;
 		}
 	}
 </style>

@@ -1,5 +1,7 @@
 import type { Component } from 'vue';
 
+import type { RoomEncryptionOptions } from '@mrksbnc/livekit-vue';
+
 export const DEMO_ID = {
 	videoConference: 'video-conference',
 	audioConference: 'audio-conference',
@@ -16,11 +18,13 @@ export interface Demo {
 	readonly title: string;
 	readonly description: string;
 	readonly component: Component;
+	readonly canEncrypt: boolean;
 }
 
 export interface DemoProps {
 	serverUrl: string;
 	token: string;
+	encryption?: RoomEncryptionOptions;
 }
 
 export interface DemoEmits {

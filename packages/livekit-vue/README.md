@@ -49,7 +49,8 @@ prefabs and composables to build video, audio and voice agent apps on
 To filter noise with Krisp, install `@livekit/krisp-noise-filter` and import `useKrispNoiseFilter`
 from `@mrksbnc/livekit-vue/krisp`. To blur or replace the camera background, install
 `@livekit/track-processors` and import `BackgroundEffectSelect` or `useBackgroundEffect` from
-`@mrksbnc/livekit-vue/background`.
+`@mrksbnc/livekit-vue/background`. To encrypt a room end to end, pass `encryption` to `LiveKitRoom`,
+with a shared key and the worker of `livekit-client/e2ee-worker`.
 
 ## Documentation
 

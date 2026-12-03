@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect } from 'storybook/test';
 import { h } from 'vue';
 
 import { withRoom } from '#stories/support/decorators';
@@ -63,6 +64,25 @@ export const WithActions: Story = {
 				});
 		},
 	}),
+};
+
+/** In a narrow parent, the title ends in an ellipsis. The other items keep their width. */
+export const Narrow: Story = {
+	...WithActions,
+	args: { name: 'Weekly standup of the platform team' },
+	decorators: [
+		() => ({
+			template: '<div style="display: flex; inline-size: 18rem"><div><story /></div></div>',
+		}),
+	],
+	play: async ({ canvas, canvasElement }) => {
+		const button = await canvas.findByRole('button', { name: 'Invite' });
+		const [header] = canvasElement.getElementsByClassName('lk-room-header');
+		const end = header?.getBoundingClientRect().right ?? 0;
+
+		await expect(header?.getBoundingClientRect().width).toBeLessThanOrEqual(288);
+		await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(end);
+	},
 };
 
 /** Without `name`, the header shows the name of the room. */

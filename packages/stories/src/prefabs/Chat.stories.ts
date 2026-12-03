@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { fn } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom } from '#stories/support/decorators';
@@ -81,6 +81,21 @@ export const Default: Story = {};
 /** Links in messages render as anchors. */
 export const WithLinkFormatter: Story = {
 	args: { messageFormatter: formatChatMessageLinks },
+};
+
+/** A chat in a narrow container. The content takes the width of the chat. */
+export const Narrow: Story = {
+	decorators: [
+		() => ({ template: '<div style="display: flex; inline-size: 14rem"><story /></div>' }),
+	],
+	play: async ({ canvas, canvasElement }) => {
+		const chat = canvasElement.querySelector('.lk-chat');
+		const button = await canvas.findByRole('button', { name: 'Send' });
+
+		await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+			chat?.getBoundingClientRect().right ?? 0,
+		);
+	},
 };
 
 const now = Date.now();

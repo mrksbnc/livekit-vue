@@ -1,3 +1,6 @@
+@use '../responsive';
+@use '../text';
+
 :where(.lk-form-control) {
 	min-block-size: var(--vlk-control-height);
 	padding-inline: var(--vlk-control-padding-x);
@@ -41,6 +44,8 @@
 	max-inline-size: min(22rem, 100vw - 1rem);
 	padding: 0.25rem;
 	margin-block-end: 0.5rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	font-size: var(--vlk-font-size);
 	white-space: nowrap;
 	background-color: var(--vlk-bg-2);
@@ -94,10 +99,10 @@
 
 :where(.lk-control-bar) {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	align-items: center;
 	justify-content: center;
-	max-block-size: var(--vlk-control-bar-height, 69px);
 	padding: 0.75rem;
 	color: var(--vlk-control-fg);
 }
@@ -207,6 +212,70 @@
 	margin-inline-start: 0.5rem;
 }
 
+@mixin control-bar-narrow($bar) {
+	:where(#{$bar}) {
+		gap: 0.25rem;
+		padding-inline: 0.25rem;
+	}
+
+	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
+		padding-inline: 0.6875rem;
+	}
+
+	:where(#{$bar} .lk-button-group-menu > .lk-button) {
+		padding-inline: 0.5rem;
+	}
+}
+
+@mixin control-bar-narrower($bar) {
+	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
+		min-inline-size: 2.125rem;
+		padding-inline: 0.5rem;
+	}
+
+	:where(#{$bar} .lk-button-group-menu > .lk-button) {
+		min-inline-size: 0;
+		padding-inline: 0.4375rem;
+	}
+}
+
+// A bar with seven controls, for example with the settings button, needs more space.
+$seven-controls: '.lk-control-bar:has(> :nth-child(7))';
+
+@include responsive.narrow(480px) {
+	@include control-bar-narrow($seven-controls);
+}
+
+@include responsive.narrow(416px) {
+	@include control-bar-narrow('.lk-control-bar');
+}
+
+@include responsive.narrow(400px) {
+	@include control-bar-narrower($seven-controls);
+}
+
+@include responsive.narrow(352px) {
+	@include control-bar-narrower('.lk-control-bar');
+
+	:where(#{$seven-controls}) {
+		gap: 2px;
+		padding-inline: 2px;
+	}
+
+	:where(#{$seven-controls} > .lk-disconnect-button) {
+		margin-inline-start: 0;
+	}
+
+	:where(#{$seven-controls} .lk-button:not(.lk-device-menu *)) {
+		min-inline-size: 2rem;
+		padding-inline: 0.4375rem;
+	}
+
+	:where(#{$seven-controls} .lk-button-group-menu > .lk-button) {
+		min-inline-size: 0;
+	}
+}
+
 :where(.lk-agent-control-bar) {
 	display: flex;
 	gap: var(--vlk-gap);
@@ -235,7 +304,8 @@
 :where(.lk-chat) {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
-	inline-size: clamp(18rem, 28vw, 26rem);
+	grid-template-columns: minmax(0, 1fr);
+	inline-size: clamp(18rem, 28cqi, 26rem);
 	margin: var(--vlk-padding);
 	margin-inline-start: 0;
 	overflow: hidden;
@@ -262,6 +332,7 @@
 }
 
 :where(.lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
+	flex-shrink: 0;
 	margin: var(--vlk-grid-gap, var(--vlk-gap));
 	margin-block-end: calc(var(--vlk-control-bar-height, 69px) + var(--vlk-grid-gap, var(--vlk-gap)));
 	margin-inline-start: 0;
@@ -378,13 +449,48 @@
 	}
 }
 
+@mixin chat-overlay {
+	inset: 0 0 var(--vlk-control-bar-height, 69px);
+	z-index: 5;
+	inline-size: auto;
+	margin: var(--vlk-grid-gap, var(--vlk-gap));
+	margin-block-end: 0;
+}
+
 @media (width <= 600px) {
-	:where(.lk-chat, .lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
+	:where(.lk-chat) {
 		position: fixed;
-		inset: 0 0 var(--vlk-control-bar-height, 69px);
-		z-index: 5;
-		inline-size: auto;
-		margin: var(--vlk-padding);
+
+		@include chat-overlay;
+	}
+}
+
+// The chat covers the call when there is no room for both of them.
+@container lk-conference (width <= 720px) {
+	:where(.lk-chat) {
+		position: absolute;
+
+		@include chat-overlay;
+	}
+
+	:where(.lk-participant-notices) {
+		z-index: 4;
+	}
+
+	// The keyboard and the screen reader skip what the chat covers.
+	:where(
+		:is(.lk-video-conference-inner, .lk-audio-conference-inner):has(+ .lk-chat[data-lk-open='true'])
+			> :is(
+				.lk-room-header,
+				.lk-grid-layout-wrapper,
+				.lk-focus-layout-wrapper,
+				.lk-audio-conference-stage
+			)
+	) {
+		visibility: hidden;
+
+		// The tiles stay until the chat is opaque.
+		transition: visibility 200ms;
 	}
 }
 
@@ -392,7 +498,9 @@
 	position: relative;
 	display: flex;
 	align-items: stretch;
+	inline-size: 100%;
 	block-size: 100%;
+	container: lk-conference / inline-size;
 }
 
 :where(.lk-video-conference-inner) {
@@ -401,6 +509,7 @@
 	flex-direction: column;
 	align-items: stretch;
 	inline-size: 100%;
+	min-inline-size: 0;
 }
 
 :where(.lk-grid-layout-wrapper, .lk-focus-layout-wrapper) {
@@ -444,6 +553,7 @@
 	align-items: stretch;
 	inline-size: 100%;
 	block-size: 100%;
+	container: lk-conference / inline-size;
 }
 
 :where(.lk-audio-conference-inner) {
@@ -541,20 +651,41 @@
 }
 
 :where(.lk-prejoin .lk-device-label) {
-	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	@include text.one-line;
+
+	line-height: 1.25;
+	text-align: start;
 }
 
-@media (width <= 400px) {
+@mixin prejoin-device-rows {
 	:where(.lk-prejoin .lk-button-group-container) {
 		flex-wrap: wrap;
+		gap: 0.5rem;
 	}
 
 	:where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
 		flex-basis: 100%;
 	}
+}
+
+@media (width <= 480px) {
+	@include prejoin-device-rows;
+}
+
+// On a low screen, such as a landscape phone, the preview is next to the form.
+@media (height <= 480px) and (width >= 500px) {
+	:where(.lk-prejoin) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		inline-size: min(100%, 48rem);
+	}
+
+	:where(.lk-prejoin .lk-video-container) {
+		grid-row: span 2;
+		align-self: center;
+	}
+
+	@include prejoin-device-rows;
 }
 
 :where(.lk-prejoin .lk-username-container) {

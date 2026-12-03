@@ -153,7 +153,13 @@ export const CustomOptions: Story = {
 			<BackgroundEffectSelect v-bind="args">
 				<template #heading>Choose a background</template>
 				<template #option="{ label, active, select }">
-					<button type="button" class="lk-button" :aria-pressed="active" @click="select">
+					<button
+						type="button"
+						class="lk-button"
+						style="inline-size: 100%; padding-inline: 0; font-size: 0.75rem"
+						:aria-pressed="active"
+						@click="select"
+					>
 						{{ label }}
 					</button>
 				</template>

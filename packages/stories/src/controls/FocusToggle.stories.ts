@@ -64,7 +64,7 @@ export const InsideTile: Story = {
 			return () =>
 				trackRef.value === undefined
 					? null
-					: h('div', { style: { width: '480px' } }, [
+					: h('div', { style: { width: 'min(480px, 90vw)' } }, [
 							h(ParticipantTile, { trackRef: trackRef.value }),
 						]);
 		},

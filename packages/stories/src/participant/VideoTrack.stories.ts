@@ -41,7 +41,11 @@ const meta = {
 
 			return () =>
 				isTrackReference(trackRef.value)
-					? h(VideoTrack, { ...args, trackRef: trackRef.value, style: { width: '480px' } })
+					? h(VideoTrack, {
+							...args,
+							trackRef: trackRef.value,
+							style: { width: 'min(480px, 90vw)' },
+						})
 					: null;
 		},
 	}),

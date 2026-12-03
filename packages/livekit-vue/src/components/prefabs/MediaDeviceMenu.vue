@@ -106,6 +106,11 @@
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-button-menu']);
 	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
 
+	// The space between the button and the menu, and between the menu and the edge of the window.
+	const menuMargin = 12;
+	// The space for two devices.
+	const menuMinHeight = 96;
+
 	const needPermissions = ref<boolean>(props.requestPermissions);
 
 	function close(): void {
@@ -154,9 +159,17 @@
 			return;
 		}
 
+		const anchor = button.value;
 		const target = menu.value;
-		const cleanup = computeMenuPosition(button.value, target, (x, y) => {
-			Object.assign(target.style, { left: `${x}px`, top: `${y}px` });
+		const cleanup = computeMenuPosition(anchor, target, (x, y) => {
+			const { top, bottom } = anchor.getBoundingClientRect();
+			const space = Math.max(top, window.innerHeight - bottom) - menuMargin;
+
+			Object.assign(target.style, {
+				left: `${x}px`,
+				top: `${y}px`,
+				maxHeight: `${Math.max(space, menuMinHeight)}px`,
+			});
 		});
 
 		onCleanup(cleanup);

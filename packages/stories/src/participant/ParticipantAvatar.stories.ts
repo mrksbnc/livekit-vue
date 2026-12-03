@@ -68,7 +68,14 @@ export const Colors: Story = {
 			return () =>
 				h(
 					'div',
-					{ style: { display: 'grid', gridTemplateColumns: 'repeat(6, 4rem)', gap: '1rem' } },
+					{
+						style: {
+							display: 'grid',
+							gridTemplateColumns: 'repeat(auto-fit, 4rem)',
+							gap: '1rem',
+							width: 'min(29rem, 90vw)',
+						},
+					},
 					Array.from({ length: 18 }, (_, i) =>
 						h(ParticipantAvatar, { key: i, name: person(i).name }),
 					),

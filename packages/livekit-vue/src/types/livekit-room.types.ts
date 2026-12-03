@@ -10,6 +10,8 @@ import type {
 	VideoCaptureOptions,
 } from 'livekit-client';
 
+import type { RoomEncryptionOptions } from './encryption.types';
+
 export interface LiveKitRoomProps {
 	serverUrl: string | undefined;
 	token: string | undefined;
@@ -22,6 +24,8 @@ export interface LiveKitRoomProps {
 	connect?: boolean;
 	options?: RoomOptions;
 	connectOptions?: RoomConnectOptions;
+	/** Encrypts the media and the data of the room from end to end. */
+	encryption?: RoomEncryptionOptions;
 	room?: Room;
 	simulateParticipants?: number | undefined;
 	onConnected?: () => void;

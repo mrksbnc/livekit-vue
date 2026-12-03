@@ -1,5 +1,4 @@
 import {
-	GRID_LAYOUTS,
 	selectGridLayout,
 	type GridLayoutDefinition,
 	type GridLayoutInfo,
@@ -14,10 +13,17 @@ import {
 	type Ref,
 } from 'vue';
 
+import { selectGrid, selectLastPageColumns } from '@/utils/grid.utils';
+
+const DEFAULT_MAX_TILES = 25;
+
 export interface UseGridLayoutProps {
 	readonly trackCount: MaybeRefOrGetter<number>;
+	/** The most tiles on a page. Default: 25, or the size of the largest layout of `layouts`. */
+	readonly maxTiles?: MaybeRefOrGetter<number | undefined>;
 	/** How many tiles the current page shows, to size the columns and rows for it. */
 	readonly pageTileCount?: MaybeRefOrGetter<number | undefined>;
+	/** The layouts to choose from. Without them, the size of the element sets the grid. */
 	readonly layouts?: GridLayoutDefinition[];
 	readonly gridElement: MaybeRefOrGetter<HTMLElement | null | undefined>;
 }
@@ -29,27 +35,46 @@ export interface UseGridLayout {
 }
 
 export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
-	const { width, height } = useElementSize(props.gridElement);
+	// The border box, because the padding changes with the pagination.
+	const { width, height } = useElementSize(props.gridElement, undefined, { box: 'border-box' });
 
-	const gridLayouts = computed<GridLayoutDefinition[]>(() => {
-		return props.layouts ?? GRID_LAYOUTS;
-	});
-
-	function select(tileCount: number): GridLayoutInfo {
-		return selectGridLayout(gridLayouts.value, tileCount, width.value, height.value);
-	}
+	const trackCount = computed<number>(() => toValue(props.trackCount));
 
 	const layout = computed<GridLayoutInfo>(() => {
-		return select(toValue(props.trackCount));
+		const { layouts } = props;
+		const maxTiles = toValue(props.maxTiles);
+
+		if (layouts !== undefined) {
+			const count = Math.min(trackCount.value, maxTiles ?? Infinity);
+
+			return selectGridLayout(layouts, count, width.value, height.value);
+		}
+
+		return selectGrid({
+			count: trackCount.value,
+			maxTiles: maxTiles ?? DEFAULT_MAX_TILES,
+			width: width.value,
+			height: height.value,
+		});
 	});
 
 	const pageTileCount = computed<number>(() => {
-		return (
-			toValue(props.pageTileCount) ?? Math.min(toValue(props.trackCount), layout.value.maxTiles)
-		);
+		return toValue(props.pageTileCount) ?? Math.min(trackCount.value, layout.value.maxTiles);
 	});
 
-	const pageColumns = computed<number>(() => select(pageTileCount.value).columns);
+	const pageColumns = computed<number>(() => {
+		const count = pageTileCount.value;
+
+		if (count >= Math.min(trackCount.value, layout.value.maxTiles)) {
+			return layout.value.columns;
+		}
+
+		const size = { width: width.value, height: height.value };
+
+		return props.layouts === undefined
+			? selectLastPageColumns({ count, ...size }, layout.value)
+			: selectGridLayout(props.layouts, count, size.width, size.height).columns;
+	});
 
 	const pageRows = computed<number>(() => {
 		return Math.max(1, Math.ceil(pageTileCount.value / pageColumns.value));

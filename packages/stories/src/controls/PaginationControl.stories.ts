@@ -11,7 +11,9 @@ const meta = {
 	// The control takes its position from the closest positioned ancestor.
 	decorators: [
 		(story) => () =>
-			h('div', { style: { position: 'relative', width: '560px', height: '80px' } }, [h(story())]),
+			h('div', { style: { position: 'relative', width: 'min(560px, 90vw)', height: '80px' } }, [
+				h(story()),
+			]),
 	],
 	argTypes: {
 		totalPageCount: { description: 'The number of pages.', control: { type: 'number', min: 1 } },

@@ -8,7 +8,11 @@ import { AudioVisualizer, useTracks } from '@mrksbnc/livekit-vue';
 const meta = {
 	title: 'Participant/AudioVisualizer',
 	component: AudioVisualizer,
-	decorators: [withRoom],
+	decorators: [
+		// The visualizer takes the width of its parent.
+		(story) => () => h('div', { style: { width: 'min(20rem, 90vw)' } }, [h(story())]),
+		withRoom,
+	],
 	argTypes: {
 		trackRef: {
 			description:

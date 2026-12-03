@@ -11,6 +11,10 @@
 	border-bottom: 1px solid var(--site-line);
 }
 
+.guide-body .site-lead {
+	margin-top: 1.5rem;
+}
+
 .guide-body section {
 	padding-top: 2.75rem;
 	scroll-margin-top: calc(var(--site-header-height) + 1rem);
