@@ -1,0 +1,40 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantCountStories from './ParticipantCount.stories';
+
+<Meta of={ParticipantCountStories} />
+
+# ParticipantCount
+
+`ParticipantCount` shows the number of participants in the room, the local participant included.
+
+<Canvas of={ParticipantCountStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `RoomHeader` includes it.
+
+```vue
+<template>
+  <ParticipantCount
+    singular-label="guest"
+    plural-label="guests"
+  />
+</template>
+
+<script setup lang="ts">
+  import { ParticipantCount } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+A screen reader reads the count with `singularLabel` or `pluralLabel`. The tooltip shows the same
+text. Content in the default slot replaces the text for the screen reader too.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

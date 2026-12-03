@@ -1,0 +1,66 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ToastStories from './Toast.stories';
+
+<Meta of={ToastStories} />
+
+# Toast
+
+`Toast` shows a short message at the top of the page. It has the role `status`, so a screen reader
+reads its content without a change of focus.
+
+<Canvas of={ToastStories.Default} />
+
+## Usage
+
+Render it while the message applies. It has no timeout of its own.
+
+```vue
+<template>
+  <Toast v-if="isRecording">The recording started.</Toast>
+</template>
+
+<script setup lang="ts">
+  import { Toast, useIsRecording } from '@mrksbnc/livekit-vue';
+
+  const { isRecording } = useIsRecording();
+</script>
+```
+
+To show messages from other components, call `useProvideToastContext` in a parent component, and
+render the `messages` of `useToast`.
+
+```vue
+<template>
+  <Toast
+    v-for="message in messages"
+    :key="message.id"
+  >
+    {{ message.message }}
+  </Toast>
+  <slot />
+</template>
+
+<script setup lang="ts">
+  import { Toast, useProvideToastContext, useToast } from '@mrksbnc/livekit-vue';
+
+  useProvideToastContext();
+
+  const { messages } = useToast();
+</script>
+```
+
+In a child component, `addToast` adds a message. It takes the text, the `type` and the timeout in
+milliseconds. The defaults are `info` and `5000`. With a timeout of `0`, the message stays until you
+call `removeToast` or `clearToasts`.
+
+All toasts have the same position, so the last one covers the others.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

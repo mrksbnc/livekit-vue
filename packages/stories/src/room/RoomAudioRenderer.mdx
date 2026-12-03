@@ -1,0 +1,58 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as RoomAudioRendererStories from './RoomAudioRenderer.stories';
+
+<Meta of={RoomAudioRendererStories} />
+
+# RoomAudioRenderer
+
+`RoomAudioRenderer` plays the audio of all remote participants: the microphones, the audio of shared
+screens, and audio tracks with an unknown source. It has no visible output.
+
+<Canvas of={RoomAudioRendererStories.Default} />
+
+## Usage
+
+Place it once inside `LiveKitRoom`, or pass `room`. `VideoConference` includes it.
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+  >
+    <GridLayout :tracks="tracks" />
+    <RoomAudioRenderer />
+    <StartAudio label="Turn on the sound" />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import {
+    GridLayout,
+    LiveKitRoom,
+    RoomAudioRenderer,
+    StartAudio,
+    type TrackReferenceOrPlaceholder,
+  } from '@mrksbnc/livekit-vue';
+
+  defineProps<{
+    serverUrl: string;
+    token: string;
+    tracks: TrackReferenceOrPlaceholder[];
+  }>();
+</script>
+```
+
+A browser can block audio until the user clicks in the page. `StartAudio` shows a button for this
+case.
+
+While `AudioOutputToggle` turns off the audio of the room, the volume is `0` and the tracks stay
+subscribed.
+
+Don't use it together with `AudioConference` or `ParticipantAudioTile`, because both play the audio
+themselves.
+
+## API
+
+<Controls />
