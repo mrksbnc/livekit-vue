@@ -209,30 +209,67 @@
 	margin-inline-start: 0.5rem;
 }
 
-@include responsive.narrow(400px) {
-	:where(.lk-control-bar) {
+@mixin control-bar-narrow($bar) {
+	:where(#{$bar}) {
 		gap: 0.25rem;
 		padding-inline: 0.25rem;
 	}
 
-	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
+	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
 		padding-inline: 0.6875rem;
 	}
 
-	:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
+	:where(#{$bar} .lk-button-group-menu > .lk-button) {
 		padding-inline: 0.5rem;
 	}
 }
 
-@include responsive.narrow(352px) {
-	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
+@mixin control-bar-narrower($bar) {
+	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
 		min-inline-size: 2.125rem;
 		padding-inline: 0.5rem;
 	}
 
-	:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
+	:where(#{$bar} .lk-button-group-menu > .lk-button) {
 		min-inline-size: 0;
 		padding-inline: 0.4375rem;
+	}
+}
+
+// A bar with seven controls, for example with the settings button, needs more space.
+$seven-controls: '.lk-control-bar:has(> :nth-child(7))';
+
+@include responsive.narrow(480px) {
+	@include control-bar-narrow($seven-controls);
+}
+
+@include responsive.narrow(416px) {
+	@include control-bar-narrow('.lk-control-bar');
+}
+
+@include responsive.narrow(400px) {
+	@include control-bar-narrower($seven-controls);
+}
+
+@include responsive.narrow(352px) {
+	@include control-bar-narrower('.lk-control-bar');
+
+	:where(#{$seven-controls}) {
+		gap: 2px;
+		padding-inline: 2px;
+	}
+
+	:where(#{$seven-controls} > .lk-disconnect-button) {
+		margin-inline-start: 0;
+	}
+
+	:where(#{$seven-controls} .lk-button:not(.lk-device-menu *)) {
+		min-inline-size: 2rem;
+		padding-inline: 0.4375rem;
+	}
+
+	:where(#{$seven-controls} .lk-button-group-menu > .lk-button) {
+		min-inline-size: 0;
 	}
 }
 

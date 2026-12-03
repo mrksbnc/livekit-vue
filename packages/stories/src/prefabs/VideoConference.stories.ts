@@ -96,6 +96,24 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const expectOneRow: NonNullable<Story['play']> = async ({ canvas, canvasElement }) => {
+	const microphone = await canvas.findByRole('button', { name: 'Microphone' });
+	const leave = await canvas.findByRole('button', { name: 'Leave' });
+	const [conference] = canvasElement.getElementsByClassName('lk-video-conference');
+
+	if (conference === undefined) {
+		throw new Error('The story has no conference.');
+	}
+
+	const { left, right } = conference.getBoundingClientRect();
+	const first = microphone.getBoundingClientRect();
+	const last = leave.getBoundingClientRect();
+
+	await expect(first.left).toBeGreaterThanOrEqual(left);
+	await expect(last.right).toBeLessThanOrEqual(right);
+	await expect(last.top).toBe(first.top);
+};
+
 /** A video call with a grid, a control bar and a chat. */
 export const Default: Story = {};
 
@@ -106,23 +124,13 @@ export const Phone: Story = {
 			template: '<div style="block-size: 35rem; inline-size: 20rem"><story /></div>',
 		}),
 	],
-	play: async ({ canvas, canvasElement }) => {
-		const microphone = await canvas.findByRole('button', { name: 'Microphone' });
-		const leave = await canvas.findByRole('button', { name: 'Leave' });
-		const [conference] = canvasElement.getElementsByClassName('lk-video-conference');
+	play: expectOneRow,
+};
 
-		if (conference === undefined) {
-			throw new Error('The story has no conference.');
-		}
-
-		const { left, right } = conference.getBoundingClientRect();
-		const first = microphone.getBoundingClientRect();
-		const last = leave.getBoundingClientRect();
-
-		await expect(first.left).toBeGreaterThanOrEqual(left);
-		await expect(last.right).toBeLessThanOrEqual(right);
-		await expect(last.top).toBe(first.top);
-	},
+/** With the settings button, the seven controls still fit in one row. */
+export const PhoneSettings: Story = {
+	...Phone,
+	args: { settings: 'The settings' },
 };
 
 /** Links in chat messages render as anchors. */
