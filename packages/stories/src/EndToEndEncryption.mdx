@@ -1,0 +1,139 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="End-to-end encryption" />
+
+# End-to-end encryption
+
+With end-to-end encryption, the browsers of the participants encrypt the audio, the video and the
+data messages, such as the chat. The LiveKit server forwards them and does not have the key.
+
+## Encrypt a room
+
+Pass `encryption` to `LiveKitRoom`, with the key and a function that creates the worker of
+`livekit-client`:
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+    :encryption="encryption"
+    audio
+    video
+    @encryption-error="(error) => (message = error.message)"
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import E2EEWorker from 'livekit-client/e2ee-worker?worker';
+  import { computed, ref } from 'vue';
+
+  import { LiveKitRoom, VideoConference, type RoomEncryptionOptions } from '@mrksbnc/livekit-vue';
+
+  const props = defineProps<{ serverUrl: string; token: string; passphrase: string }>();
+
+  const message = ref('');
+
+  const encryption = computed<RoomEncryptionOptions>(() => {
+    return { key: props.passphrase, worker: () => new E2EEWorker() };
+  });
+</script>
+```
+
+| Option   | Type                                       | Description                                                                             |
+| -------- | ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `key`    | `string \| ArrayBuffer \| BaseKeyProvider` | The shared key, as a passphrase or random bytes, or a key provider of `livekit-client`. |
+| `worker` | `() => Worker`                             | Creates the worker. Each new room calls it once, in the browser only.                   |
+
+`?worker` is the syntax of Vite. With webpack, create the worker from its URL:
+
+```ts
+const worker = () => new Worker(new URL('livekit-client/e2ee-worker', import.meta.url));
+```
+
+All participants need the same key. Send it to them over a channel of your own, and not in the
+LiveKit token, which the LiveKit server reads. Create the key in your app: `crypto.randomUUID()`
+gives a passphrase.
+
+The room encrypts before it connects, so it never sends media without encryption.
+
+## Change the key
+
+| Change                           | Effect                                                      |
+| -------------------------------- | ----------------------------------------------------------- |
+| A new passphrase or new bytes    | The room uses the new key, and stays connected.             |
+| A new key provider               | The component creates a new room, and connects it.          |
+| `encryption` is added or removed | The component creates a new room, and connects it.          |
+| The key becomes empty            | The component leaves the room, and emits `encryptionError`. |
+| A new `worker` function          | No effect until the component creates a new room.           |
+
+Until all participants have the new key, they can't decode the media of each other.
+
+## Errors
+
+`LiveKitRoom` emits `encryptionError` in these cases:
+
+| Case                                                        | Connection                                        |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| The key is empty.                                           | The room does not connect. The state is `failed`. |
+| The browser does not support the encryption.                | The room does not connect. The state is `failed`. |
+| The worker can't be created, or the encryption can't start. | The room does not connect. The state is `failed`. |
+| The media of a participant can't be decrypted.              | The room stays connected.                         |
+
+A participant with another key sees no video, hears nothing and gets no chat messages of the others.
+A participant without encryption sees no video, hears noise and gets no chat messages of the
+encrypted participants. The encrypted participants see and hear the one without encryption.
+
+## Show the state
+
+`ParticipantTile` shows a lock for a participant whose tracks are all encrypted. The lock does not
+tell whether the participant has the same key. To show the state yourself, use `useIsEncrypted` in
+the context of a participant:
+
+```ts
+import { useIsEncrypted } from '@mrksbnc/livekit-vue';
+
+const { isEncrypted } = useIsEncrypted();
+```
+
+## Use a room of your own
+
+`LiveKitRoom` ignores `encryption` for a room of the `room` prop or of the room context, and logs a
+warning. Set the encryption when you create the room, and turn it on before the room connects:
+
+```ts
+import { ExternalE2EEKeyProvider, Room } from 'livekit-client';
+import E2EEWorker from 'livekit-client/e2ee-worker?worker';
+
+export async function createRoom(passphrase: string): Promise<Room> {
+  const keyProvider = new ExternalE2EEKeyProvider();
+  const room = new Room({ encryption: { keyProvider, worker: new E2EEWorker() } });
+
+  await keyProvider.setKey(passphrase);
+  await room.setE2EEEnabled(true);
+
+  return room;
+}
+```
+
+`encryption` replaces `options.encryption` and `options.e2ee` of `LiveKitRoom`.
+
+## Encrypt an agent session
+
+`useSession` takes the worker itself, and not a function that creates it:
+
+```ts
+import E2EEWorker from 'livekit-client/e2ee-worker?worker';
+
+import { useSession } from '@mrksbnc/livekit-vue';
+
+const session = useSession(tokenSource, {
+  encryption: { key: passphrase, worker: new E2EEWorker() },
+});
+```
+
+Pass the options as a function or a ref to change a passphrase while the session is connected.
+`session.setEncryptionEnabled` turns the encryption on or off. The emitter of the session,
+`session.internal.emitter`, emits `encryptionError`. The agent needs the same key.

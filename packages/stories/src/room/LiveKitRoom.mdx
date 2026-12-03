@@ -53,10 +53,13 @@ The component uses the first of these rooms:
 
 1. The `room` prop.
 2. The room of the room context.
-3. A new room with `options`.
+3. A new room with `options` and `encryption`.
 
 With a room of your own, set the options when you create the room. The component then ignores
-`options` and logs a warning.
+`options` and `encryption`, and logs a warning.
+
+`encryption` turns on the end-to-end encryption of the room. See
+[End-to-end encryption](?path=/docs/end-to-end-encryption--docs).
 
 `audio`, `video` and `screen` publish the local tracks after the connection starts. With
 `persistUserChoices`, a user who turned off the microphone or the camera joins the next room with it
@@ -64,12 +67,12 @@ turned off.
 
 The root element has the state of the connection in `data-lk-connection-state`:
 
-| Value          | Meaning                                                   |
-| -------------- | --------------------------------------------------------- |
-| `disconnected` | The room is not connected.                                |
-| `connecting`   | The room is connecting.                                   |
-| `connected`    | The room is connected.                                    |
-| `failed`       | The connection failed. The component has emitted `error`. |
+| Value          | Meaning                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| `disconnected` | The room is not connected.                                                     |
+| `connecting`   | The room is connecting.                                                        |
+| `connected`    | The room is connected.                                                         |
+| `failed`       | The connection failed. The component has emitted `error` or `encryptionError`. |
 
 To create a room without the component, use `useLiveKitRoom`.
 
