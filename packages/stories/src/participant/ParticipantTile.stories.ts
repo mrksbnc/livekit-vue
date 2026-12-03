@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { fn } from 'storybook/test';
 import { h } from 'vue';
 
+import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom } from '#stories/support/decorators';
 import { useFirstCameraTrack } from '#stories/support/tracks';
 import { ParticipantTile } from '@mrksbnc/livekit-vue';
@@ -9,7 +11,25 @@ const meta = {
 	title: 'Participant/ParticipantTile',
 	component: ParticipantTile,
 	decorators: [withLayout, withRoom],
-	args: { disableSpeakingIndicator: false },
+	argTypes: {
+		trackRef: {
+			description:
+				'The track to show. Without it, the component reads the track reference context.',
+			control: false,
+			table: { type: { summary: 'TrackReferenceOrPlaceholder' } },
+		},
+		disableSpeakingIndicator: {
+			description: 'Hides the outline around the tile while the participant speaks.',
+			control: 'boolean',
+		},
+		size: { description: 'The size of the tile.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		default: { description: 'Replaces the content of the tile. Gets `trackRef`.', control: false },
+		...eventArgTypes({
+			participantClick: 'Emitted with the `participant` and the `track` when you click the tile.',
+		}),
+	},
+	args: { disableSpeakingIndicator: false, onParticipantClick: fn() },
 	render: (args) => ({
 		setup() {
 			const trackRef = useFirstCameraTrack();
@@ -28,8 +48,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The camera of the local participant. */
 export const Default: Story = {};
 
+/** A small tile. */
 export const Small: Story = {
 	args: { size: 'sm' },
 };

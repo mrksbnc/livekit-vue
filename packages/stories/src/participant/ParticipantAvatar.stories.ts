@@ -12,6 +12,25 @@ const meta = {
 	title: 'Participant/ParticipantAvatar',
 	component: ParticipantAvatar,
 	decorators: [withParticipant],
+	argTypes: {
+		participant: {
+			description:
+				'The participant to show. Without it, the component reads the participant context.',
+			control: false,
+			table: { type: { summary: 'Participant' } },
+		},
+		src: {
+			description:
+				'The URL of the image. It wins over the attributes and the metadata of the participant.',
+			control: 'text',
+		},
+		name: {
+			description: 'The name to take the initials from. It wins over the name of the participant.',
+			control: 'text',
+		},
+		size: { description: 'The size of the avatar.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+	},
 	render: (args) => ({
 		setup() {
 			return () =>
@@ -26,12 +45,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** Without an image, the avatar shows the initials. */
 export const Initials: Story = {};
 
+/** An image from `src`. */
 export const Image: Story = {
 	args: { src: PORTRAIT },
 };
 
+/** An image that fails to load falls back to the initials. */
 export const BrokenImage: Story = {
 	args: { src: 'data:image/png;base64,AAAA' },
 };

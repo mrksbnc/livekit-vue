@@ -10,7 +10,29 @@ const meta = {
 	component: GridLayout,
 	decorators: [withStage, withLayout, withRoom],
 	parameters: { layout: 'fullscreen' },
-	args: { tracks: [] },
+	argTypes: {
+		tracks: {
+			description: 'The tracks to show.',
+			control: false,
+			table: { type: { summary: 'TrackReferenceOrPlaceholder[]' } },
+		},
+		layouts: {
+			description: 'The layouts to choose from, instead of the default ones.',
+			control: 'object',
+			table: { type: { summary: 'GridLayoutDefinition[]' } },
+		},
+		manageSubscription: {
+			description: 'Unsubscribes from the tracks of the other pages.',
+			control: 'boolean',
+		},
+		size: { description: 'The size of the tiles.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		default: {
+			description: 'Replaces the tile of each track, `ParticipantTile`. Gets `trackRef`.',
+			control: false,
+		},
+	},
+	args: { tracks: [], manageSubscription: false },
 	render: (args) => ({
 		setup() {
 			const tracks = useCameraTracks();
@@ -24,22 +46,32 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The number of participants from the toolbar. */
 export const Default: Story = {};
 
+/** One participant. */
 export const OneParticipant: Story = { globals: { participantCount: '1' } };
 
+/** Two participants. */
 export const TwoParticipants: Story = { globals: { participantCount: '2' } };
 
+/** Three participants. */
 export const ThreeParticipants: Story = { globals: { participantCount: '3' } };
 
+/** Five participants. */
 export const FiveParticipants: Story = { globals: { participantCount: '5' } };
 
+/** Six participants. */
 export const SixParticipants: Story = { globals: { participantCount: '6' } };
 
+/** Seven participants. */
 export const SevenParticipants: Story = { globals: { participantCount: '7' } };
 
+/** Eight participants. */
 export const EightParticipants: Story = { globals: { participantCount: '8' } };
 
+/** Nine participants. */
 export const NineParticipants: Story = { globals: { participantCount: '9' } };
 
-export const TwoPages: Story = { globals: { participantCount: '12' } };
+/** More tracks than one page fits, with the page control below the grid. */
+export const SeveralPages: Story = { globals: { participantCount: '37' } };

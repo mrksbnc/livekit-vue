@@ -13,6 +13,24 @@ const sender = new Participant(
 const meta = {
 	title: 'Chat/ChatEntry',
 	component: ChatEntry,
+	// The entry is a list item, so it needs a list around it.
+	decorators: [() => ({ template: '<ul class="lk-list lk-chat-messages"><story /></ul>' })],
+	argTypes: {
+		entry: {
+			description: 'The message to show.',
+			control: 'object',
+			table: { type: { summary: 'ReceivedChatMessage' } },
+		},
+		hideName: { description: 'Hides the name of the sender.', control: 'boolean' },
+		hideTimestamp: { description: 'Hides the time of the message.', control: 'boolean' },
+		messageFormatter: {
+			description: 'Turns the text of the message into what the entry renders.',
+			control: false,
+			table: { type: { summary: '(message: string) => VNodeChild' } },
+		},
+		size: { description: 'The size of the entry.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+	},
 	args: {
 		entry: {
 			id: 'message-1',
@@ -29,16 +47,20 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The sender, the time and the text. */
 export const Default: Story = {};
 
+/** Links in the message render as anchors. */
 export const WithLinks: Story = {
 	args: { messageFormatter: formatChatMessageLinks },
 };
 
+/** A message that follows another one from the same sender. */
 export const Grouped: Story = {
 	args: { hideName: true, hideTimestamp: true },
 };
 
+/** An entry with an `editTimestamp`. */
 export const Edited: Story = {
 	args: {
 		entry: {

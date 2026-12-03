@@ -14,6 +14,7 @@ import {
 	MicDisabledIcon,
 	MicIcon,
 	ParticipantPlaceholder,
+	PinIcon,
 	QualityExcellentIcon,
 	QualityGoodIcon,
 	QualityPoorIcon,
@@ -24,6 +25,7 @@ import {
 	SpeakerIcon,
 	SpinnerIcon,
 	UnfocusToggleIcon,
+	UnpinIcon,
 } from '@mrksbnc/livekit-vue';
 
 const ICONS: Record<string, Component> = {
@@ -39,6 +41,7 @@ const ICONS: Record<string, Component> = {
 	MicDisabledIcon,
 	MicIcon,
 	ParticipantPlaceholder,
+	PinIcon,
 	QualityExcellentIcon,
 	QualityGoodIcon,
 	QualityPoorIcon,
@@ -49,26 +52,49 @@ const ICONS: Record<string, Component> = {
 	SpeakerIcon,
 	SpinnerIcon,
 	UnfocusToggleIcon,
+	UnpinIcon,
 };
+
+interface IconArgs {
+	size: number;
+	color?: string;
+}
 
 const meta = {
 	title: 'Icons/Gallery',
-} satisfies Meta;
+	argTypes: {
+		size: {
+			description: 'The width and the height of each icon, in pixels.',
+			control: { type: 'range', min: 12, max: 48, step: 2 },
+			table: { type: { summary: 'number' }, defaultValue: { summary: '16' } },
+		},
+		color: {
+			description: 'The text color, which each icon inherits.',
+			control: 'color',
+			table: { type: { summary: 'string' } },
+		},
+	},
+	args: { size: 24 },
+} satisfies Meta<IconArgs>;
 
 export default meta;
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<IconArgs>;
 
+/** Every icon of the library, by its name. */
 export const Gallery: Story = {
-	render: () => ({
+	render: ({ size, color }) => ({
 		setup() {
 			return () =>
 				h(
 					'ul',
-					{ class: 'sb-icon-grid' },
+					{ class: 'sb-icon-grid', style: { color } },
 					Object.entries(ICONS).map(([name, icon]) =>
 						h('li', { key: name, class: 'sb-icon-cell' }, [
-							h(icon, { 'aria-hidden': 'true' }),
+							h(icon, {
+								'aria-hidden': 'true',
+								style: { width: `${size}px`, height: `${size}px` },
+							}),
 							h('code', name),
 						]),
 					),

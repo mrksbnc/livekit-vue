@@ -10,6 +10,14 @@ const meta = {
 	component: FocusLayoutContainer,
 	decorators: [withStage, withLayout, withRoom],
 	parameters: { layout: 'fullscreen' },
+	argTypes: {
+		size: { description: 'The size of the content.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		default: {
+			description: 'The layout, usually a `CarouselLayout` and a `FocusLayout`.',
+			control: false,
+		},
+	},
 	render: (args) => ({
 		setup() {
 			const tracks = useCameraTracks();
@@ -35,4 +43,5 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** One focused tile and a carousel with the others. */
 export const Default: Story = {};

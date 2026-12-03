@@ -11,9 +11,28 @@ const meta = {
 	decorators: [withStage, withLayout, withRoom],
 	parameters: { layout: 'fullscreen' },
 	argTypes: {
-		orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+		tracks: {
+			description: 'The tracks to show.',
+			control: false,
+			table: { type: { summary: 'TrackReferenceOrPlaceholder[]' } },
+		},
+		orientation: {
+			description: 'The direction of the list. Without it, the size of the element decides.',
+			control: 'inline-radio',
+			options: ['horizontal', 'vertical'],
+		},
+		manageSubscription: {
+			description: 'Unsubscribes from a track while its tile is out of view.',
+			control: 'boolean',
+		},
+		size: { description: 'The size of the tiles.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		default: {
+			description: 'Replaces the tile of each track, `ParticipantTile`. Gets `trackRef`.',
+			control: false,
+		},
 	},
-	args: { tracks: [], orientation: 'horizontal' },
+	args: { tracks: [], orientation: 'horizontal', manageSubscription: false },
 	render: (args) => ({
 		setup() {
 			const tracks = useCameraTracks();
@@ -27,8 +46,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** A row of tiles. */
 export const Horizontal: Story = {};
 
+/** A column of tiles. */
 export const Vertical: Story = {
 	args: { orientation: 'vertical' },
 };

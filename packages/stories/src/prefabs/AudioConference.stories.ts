@@ -1,17 +1,85 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { fn } from 'storybook/test';
 
+import { eventArgTypes } from '#stories/support/arg-types';
 import { withRoom, withStage } from '#stories/support/decorators';
-import { AudioConference } from '@mrksbnc/livekit-vue';
+import { AudioConference, formatChatMessageLinks } from '@mrksbnc/livekit-vue';
 
 const meta = {
 	title: 'Prefabs/AudioConference',
 	component: AudioConference,
 	decorators: [withStage, withRoom],
 	parameters: { layout: 'fullscreen' },
+	argTypes: {
+		chatMessageFormatter: {
+			description: 'Turns the text of each chat message into what the chat renders.',
+			control: false,
+			table: { type: { summary: '(message: string) => VNodeChild' } },
+		},
+		chatMessageEncoder: {
+			description: 'Encodes a chat message before the room sends it.',
+			control: false,
+			table: { type: { summary: 'MessageEncoder' } },
+		},
+		chatMessageDecoder: {
+			description: 'Decodes a chat message that the room receives.',
+			control: false,
+			table: { type: { summary: 'MessageDecoder' } },
+		},
+		chatExternalMessages: {
+			description: 'Messages from outside the room, such as a Slack channel, for the chat.',
+			control: 'object',
+		},
+		chatSendToRoom: {
+			description:
+				'Sends chat messages to the room. With `false`, the chat only emits `chat-send`.',
+			control: 'boolean',
+		},
+		participantNotices: {
+			description: 'Shows a notice when someone joins or leaves.',
+			control: 'boolean',
+		},
+		roomHeader: {
+			description: 'Shows the room name and the number of participants above the stage.',
+			control: 'boolean',
+		},
+		size: { description: 'The size of the controls.', control: 'inline-radio' },
+		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
+		controls: {
+			description: 'Extra controls at the end of the control bar.',
+			control: false,
+		},
+		'room-header': {
+			description: 'Items at the end of the room header.',
+			control: false,
+		},
+		'microphone-menu': {
+			description: 'Items at the end of the microphone menu. Gets `track` and `close`.',
+			control: false,
+		},
+		...eventArgTypes({
+			participantNotice:
+				'Emitted when someone joins or leaves, also when `participantNotices` is `false`.',
+			chatSend: 'Emitted with the text when you send a chat message.',
+		}),
+	},
+	args: {
+		chatSendToRoom: true,
+		participantNotices: true,
+		roomHeader: true,
+		onParticipantNotice: fn(),
+		onChatSend: fn(),
+	},
 } satisfies Meta<typeof AudioConference>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** An audio call with a tile for each participant, a control bar and a chat. */
 export const Default: Story = {};
+
+/** Links in chat messages render as anchors. */
+export const WithLinkFormatter: Story = {
+	args: { chatMessageFormatter: formatChatMessageLinks },
+};
