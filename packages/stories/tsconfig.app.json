@@ -4,6 +4,7 @@
     "src/**/*",
     ".storybook/preview.ts",
     ".storybook/vue-syntax.ts",
+    ".storybook/manager.ts",
     "../livekit-vue/env.d.ts",
     "../livekit-vue/src/**/*",
     "../livekit-vue/src/**/*.vue"
