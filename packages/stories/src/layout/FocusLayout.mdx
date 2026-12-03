@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as FocusLayoutStories from './FocusLayout.stories';
+
+<Meta of={FocusLayoutStories} />
+
+# FocusLayout
+
+`FocusLayout` shows one track in a `ParticipantTile`. When the track changes, it renders a new tile.
+
+<Canvas of={FocusLayoutStories.Default} />
+
+## Usage
+
+Place it inside `FocusLayoutContainer`, next to a `CarouselLayout` with the other tracks.
+
+```vue
+<template>
+  <FocusLayoutContainer v-if="focused !== undefined">
+    <CarouselLayout :tracks="others" />
+    <FocusLayout :track-ref="focused" />
+  </FocusLayoutContainer>
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+  import { computed } from 'vue';
+
+  import {
+    CarouselLayout,
+    FocusLayout,
+    FocusLayoutContainer,
+    useTracks,
+  } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
+    onlySubscribed: false,
+  });
+  const focused = computed(() => trackReferences.value[0]);
+  const others = computed(() => trackReferences.value.slice(1));
+</script>
+```
+
+`VideoConference` uses it for the pinned track.
+
+## API
+
+<Controls />

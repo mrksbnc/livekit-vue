@@ -1,0 +1,77 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as LayoutContextProviderStories from './LayoutContextProvider.stories';
+
+<Meta of={LayoutContextProviderStories} />
+
+# LayoutContextProvider
+
+`LayoutContextProvider` provides the layout context: the pinned track, and whether the chat and the
+settings are shown. It renders its slot and no element of its own.
+
+<Canvas of={LayoutContextProviderStories.Default} />
+
+## Usage
+
+Wrap your layout in it. `VideoConference` and `AudioConference` include it.
+
+```vue
+<template>
+  <LayoutContextProvider @widget-change="(state) => (showChat = state.showChat)">
+    <ChatToggle>Chat</ChatToggle>
+    <Chat v-show="showChat" />
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { Chat, ChatToggle, LayoutContextProvider } from '@mrksbnc/livekit-vue';
+
+  const showChat = ref(false);
+</script>
+```
+
+To read the context in a component inside the provider, use `useLayoutContext`. To change the
+context from the component that renders the provider, create it there and pass it as `value`.
+
+```vue
+<template>
+  <button
+    type="button"
+    @click="layout.pin.dispatch({ msg: 'clear_pin' })"
+  >
+    Back to grid
+  </button>
+  <LayoutContextProvider :value="layout">
+    <slot />
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { createLayoutContext, LayoutContextProvider } from '@mrksbnc/livekit-vue';
+
+  const layout = createLayoutContext();
+</script>
+```
+
+`dispatch` takes these messages:
+
+| Context  | Message           | Effect                                                         |
+| -------- | ----------------- | -------------------------------------------------------------- |
+| `pin`    | `set_pin`         | Pins `trackReference`, and replaces the previous pin.          |
+| `pin`    | `clear_pin`       | Clears the pin.                                                |
+| `widget` | `show_chat`       | Shows the chat, and sets the number of unread messages to `0`. |
+| `widget` | `hide_chat`       | Hides the chat.                                                |
+| `widget` | `toggle_chat`     | Shows or hides the chat.                                       |
+| `widget` | `toggle_settings` | Shows or hides the settings.                                   |
+| `widget` | `unread_msg`      | Sets the number of unread messages to `count`.                 |
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
