@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as AudioTrackStories from './AudioTrack.stories';
+
+<Meta of={AudioTrackStories} />
+
+# AudioTrack
+
+`AudioTrack` plays the audio of a participant in an `audio` element. The element is not visible. The
+story sets `controls` to show it.
+
+<Canvas of={AudioTrackStories.Default} />
+
+## Usage
+
+Pass `trackRef`. Inside `TrackRefContextProvider`, you can omit it. Without both, the component
+throws an error.
+
+```vue
+<template>
+  <AudioTrack
+    :track-ref="trackRef"
+    :volume="0.5"
+  />
+</template>
+
+<script setup lang="ts">
+  import { AudioTrack, type TrackReference } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ trackRef: TrackReference }>();
+</script>
+```
+
+To play the audio of all remote participants, use `RoomAudioRenderer`.
+
+The component does not play a local track, so you don't hear yourself. `volume` and `muted` have an
+effect on a remote track only, and log a warning for a local one.
+
+While `AudioOutputToggle` or `useAudioOutput` turns off the audio of the room, the volume is `0`. The
+track stays subscribed, and plays again at once.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
