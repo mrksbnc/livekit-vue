@@ -44,6 +44,8 @@
 	max-inline-size: min(22rem, 100vw - 1rem);
 	padding: 0.25rem;
 	margin-block-end: 0.5rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	font-size: var(--vlk-font-size);
 	white-space: nowrap;
 	background-color: var(--vlk-bg-2);
