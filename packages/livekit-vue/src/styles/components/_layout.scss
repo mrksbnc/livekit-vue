@@ -1,3 +1,13 @@
+@mixin grid-tile-size($ratio) {
+	inline-size: min(
+		(100cqw - (var(--vlk-col-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
+			var(--vlk-col-count),
+		(100cqh - (var(--vlk-row-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
+			var(--vlk-row-count) * var(--vlk-tile-aspect-ratio, #{$ratio})
+	);
+	aspect-ratio: var(--vlk-tile-aspect-ratio, #{$ratio});
+}
+
 :where(.lk-grid-layout) {
 	--vlk-col-count: 1;
 	--vlk-row-count: 1;
@@ -22,21 +32,9 @@
 
 /* The largest tiles of the aspect ratio whose columns and rows fit in the grid. */
 :where(.lk-grid-layout > :not(.lk-pagination-control, .lk-pagination-indicator)) {
-	--vlk-tile-inline-size: calc(
-		(100cqw - (var(--vlk-col-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
-			var(--vlk-col-count)
-	);
-	--vlk-tile-block-size: calc(
-		(100cqh - (var(--vlk-row-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
-			var(--vlk-row-count)
-	);
-
 	grid-column-end: span 2;
-	inline-size: min(
-		var(--vlk-tile-inline-size),
-		var(--vlk-tile-block-size) * var(--vlk-tile-aspect-ratio, 16 / 9)
-	);
-	aspect-ratio: var(--vlk-tile-aspect-ratio, 16 / 9);
+
+	@include grid-tile-size('16 / 9');
 }
 
 /* Centers the tiles of a last row with fewer tiles than columns. */
@@ -55,7 +53,7 @@
 
 @container (orientation: portrait) {
 	:where(.lk-grid-layout > :not(.lk-pagination-control, .lk-pagination-indicator)) {
-		--vlk-tile-aspect-ratio: 1;
+		@include grid-tile-size('1');
 	}
 }
 

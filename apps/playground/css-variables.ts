@@ -414,6 +414,11 @@ const LAYOUT: CssVariableGroup = {
 			description: 'Space between and around the tiles of the grid and focus layouts.',
 		},
 		{
+			name: '--vlk-tile-aspect-ratio',
+			value: '16 / 9',
+			description: 'Aspect ratio of the tiles of the grid. A portrait grid uses 1.',
+		},
+		{
 			name: '--vlk-tile-radius',
 			value: '0.625rem',
 			description: 'Corner radius of participant tiles, their video and their placeholder.',
