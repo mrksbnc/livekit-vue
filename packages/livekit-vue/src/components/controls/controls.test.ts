@@ -240,11 +240,31 @@ describe('MediaDeviceSelect', () => {
 
 		const items = wrapper.findAll('li');
 		expect(items.map((item) => item.text())).toEqual(['Mic A', 'Mic B']);
-		expect(items[0]?.attributes('aria-selected')).toBe('true');
+		expect(items[0]?.get('button').attributes('aria-current')).toBe('true');
+		expect(items[1]?.get('button').attributes('aria-current')).toBeUndefined();
 
 		await items[1]!.get('button').trigger('click');
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
+	});
+
+	it('names a device that has no label after its kind', async () => {
+		const devices = [
+			{ deviceId: '', kind: 'videoinput', label: '', groupId: '' },
+		] as MediaDeviceInfo[];
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(
+			new BehaviorSubject(devices),
+		);
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+
+		const wrapper = inRoom(MediaDeviceSelect, { kind: 'videoinput' }, new Room());
+		await flushPromises();
+
+		expect(wrapper.get('button').text()).toBe('Camera 1');
+		expect(wrapper.get('li').attributes('id')).toBeUndefined();
 	});
 
 	it('applies the initial selection without an exact match', async () => {
@@ -278,7 +298,7 @@ describe('VideoQualitySelect', () => {
 
 		await wrapper.findAll('button')[2]!.trigger('click');
 
-		expect(wrapper.findAll('li')[2]?.attributes('aria-selected')).toBe('true');
+		expect(wrapper.findAll('button')[2]?.attributes('aria-current')).toBe('true');
 	});
 
 	it('disables the send resolutions while the camera is off', () => {

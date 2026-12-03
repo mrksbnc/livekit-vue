@@ -209,7 +209,7 @@
 }
 
 :where(.lk-track-muted-indicator[data-lk-muted='true']) {
-	color: var(--vlk-danger-bg);
+	color: var(--vlk-danger-text);
 }
 
 :where(.lk-participant-encrypted, .lk-participant-screen-share) {

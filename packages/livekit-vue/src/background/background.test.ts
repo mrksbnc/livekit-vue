@@ -147,7 +147,7 @@ describe('BackgroundEffectSelect', () => {
 		processors.supported = false;
 		const wrapper = mount(BackgroundEffectSelect, { props: { track: fakeTrack() } });
 
-		expect(wrapper.find('[role="listbox"]').exists()).toBe(false);
+		expect(wrapper.find('.lk-background-effect-options').exists()).toBe(false);
 		expect(wrapper.text()).toContain("This browser can't apply background effects.");
 	});
 

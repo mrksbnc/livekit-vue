@@ -90,8 +90,8 @@ const SURFACES: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-fg-subtle',
-			value: '#6e6e6e',
-			light: '#8a8a8a',
+			value: '#8a8a8a',
+			light: '#6e6e6e',
 			color: true,
 			description: 'Placeholders, menu headings and the chat header.',
 		},
@@ -149,11 +149,10 @@ const ACCENT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-danger-bg',
-			value: '#e5484d',
-			light: '#dc3e42',
+			value: '#d13438',
+			light: '#ce2c31',
 			color: true,
-			description:
-				'The leave button, the muted indicator and the muted microphone and camera controls.',
+			description: 'The background of the leave button.',
 		},
 		{
 			name: '--vlk-danger-fg',
@@ -163,10 +162,17 @@ const ACCENT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-danger-hover-bg',
-			value: '#f2555a',
-			light: '#ce2c31',
+			value: '#c62a2f',
+			light: '#b8262b',
 			color: true,
 			description: 'Hover state of the leave button.',
+		},
+		{
+			name: '--vlk-danger-text',
+			value: '#e5484d',
+			light: '#ce2c31',
+			color: true,
+			description: 'The muted indicator, and the muted microphone and camera controls.',
 		},
 		{
 			name: '--vlk-success',

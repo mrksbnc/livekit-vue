@@ -1,7 +1,6 @@
 <template>
 	<ul
 		v-bind="styleAttrs"
-		role="status"
 		aria-live="polite"
 	>
 		<li

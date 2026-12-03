@@ -6,7 +6,7 @@
 		:class="styleAttrs.class"
 		:data-lk-size="styleAttrs['data-lk-size']"
 		:aria-pressed="open"
-		aria-haspopup="listbox"
+		:aria-expanded="open"
 		:disabled="disabled"
 		@click="open = !open"
 	>
