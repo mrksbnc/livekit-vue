@@ -26,6 +26,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/browser-playwright": "^5.1.2",
     "playwright": "^1.65.2",
+    "remark-gfm": "^4.0.1",
     "sass-embedded": "^1.108.2",
     "storybook": "^11.0.1",
     "typescript": "6.0.3",
