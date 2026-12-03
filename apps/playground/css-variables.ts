@@ -202,7 +202,7 @@ const CONTROLS: CssVariableGroup = {
 			name: '--vlk-control-bg',
 			value: 'transparent',
 			color: true,
-			description: 'Background of buttons, pagination controls and background effect options.',
+			description: 'Background of buttons and background effect options.',
 		},
 		{
 			name: '--vlk-control-fg',
@@ -349,7 +349,7 @@ const SIZES: CssVariableGroup = {
 			name: '--vlk-font-size-sm',
 			value: '0.8125rem',
 			sizes: { sm: '0.75rem', md: '0.8125rem', lg: '0.875rem' },
-			description: 'Participant names, tile metadata and the pagination count.',
+			description: 'Participant names and tile metadata.',
 		},
 		{
 			name: '--vlk-control-height',

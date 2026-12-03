@@ -4,7 +4,7 @@ import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef } from 'vue';
 
-import { RoomContextProvider, VideoConference } from '@/components';
+import { RoomContextProvider, VideoConference, type VideoConferenceProps } from '@/components';
 import type * as TracksModule from '@/composables/useTracks';
 
 import { createParticipant } from '../../../test/participant';
@@ -74,10 +74,10 @@ async function setTracks(next: TrackReferenceOrPlaceholder[]): Promise<void> {
 	await nextTick();
 }
 
-function mountConference(): VueWrapper {
+function mountConference(props: VideoConferenceProps = {}): VueWrapper {
 	return mount(RoomContextProvider, {
 		props: { room: new Room() },
-		slots: { default: () => h(VideoConference) },
+		slots: { default: () => h(VideoConference, props) },
 	});
 }
 
@@ -115,7 +115,7 @@ describe('VideoConference pinning', () => {
 		await nextTick();
 		expect(names(wrapper, '.lk-grid-layout')).toHaveLength(9);
 
-		await click(wrapper, '[aria-label="Next page"]');
+		await click(wrapper, '.lk-pagination-next');
 		expect(names(wrapper, '.lk-grid-layout')).toEqual(['user-9', 'user-10', 'user-11']);
 
 		await tileOf(wrapper, 'user-10').get('.lk-focus-toggle').trigger('click');
@@ -135,7 +135,15 @@ describe('VideoConference pinning', () => {
 
 		expect(wrapper.find('.lk-focus-layout').exists()).toBe(false);
 		expect(names(wrapper, '.lk-grid-layout')).toHaveLength(9);
-		expect(wrapper.get('.lk-pagination-count').text()).toBe('1 of 2');
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (3)');
+	});
+
+	it('shows at most maxTilesPerPage participants on a page', async () => {
+		const wrapper = mountConference({ maxTilesPerPage: 4 });
+		await nextTick();
+
+		expect(names(wrapper, '.lk-grid-layout')).toHaveLength(4);
+		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (8)');
 	});
 
 	it('moves the pin to another participant and unpins them', async () => {
@@ -186,7 +194,7 @@ describe('VideoConference pinning', () => {
 	it('returns to the grid when the pinned participant leaves', async () => {
 		const wrapper = mountConference();
 		await nextTick();
-		await click(wrapper, '[aria-label="Next page"]');
+		await click(wrapper, '.lk-pagination-next');
 		await tileOf(wrapper, 'user-10').get('.lk-focus-toggle').trigger('click');
 		await nextTick();
 

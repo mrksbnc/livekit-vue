@@ -72,50 +72,65 @@
 
 :where(.lk-pagination-control) {
 	position: absolute;
-	inset-block-end: 1rem;
-	inset-inline-start: 50%;
+	inset-block-start: 0;
+	inset-inline: var(--vlk-grid-gap, var(--vlk-gap));
 	display: flex;
-	align-items: stretch;
-	overflow: hidden;
-	color: var(--vlk-tile-badge-fg);
-	background-color: var(--vlk-tile-badge-bg);
-	border: 1px solid var(--vlk-border-color);
-	border-radius: var(--vlk-radius);
-	backdrop-filter: blur(12px);
-	opacity: 0;
-	transition: opacity var(--vlk-transition);
-	transform: translateX(-50%);
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	block-size: var(--vlk-control-height);
 }
 
-:where(
-	.lk-pagination-control[data-lk-user-interaction='true'],
-	.lk-pagination-control:hover,
-	.lk-pagination-control:focus-within
-) {
-	opacity: 1;
-}
-
-:where(.lk-pagination-control > .lk-button) {
-	color: inherit;
+:where(.lk-pagination-button) {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-inline-size: 0;
+	min-block-size: 2rem;
+	padding: 0;
+	font: inherit;
+	font-size: var(--vlk-font-size);
+	font-weight: 500;
+	line-height: 1.25rem;
+	color: var(--vlk-fg-muted);
+	cursor: pointer;
+	background: none;
 	border: 0;
-	border-radius: 0;
+	border-radius: var(--vlk-radius);
+	transition: color var(--vlk-transition);
 }
 
-:where(.lk-pagination-control > .lk-button:not(:disabled):hover) {
-	background-color: var(--vlk-control-hover-bg);
+:where(.lk-pagination-button:hover) {
+	color: var(--vlk-fg);
 }
 
-:where(.lk-pagination-control > .lk-button:first-child .lk-icon) {
+:where(.lk-pagination-button:focus-visible) {
+	outline: 2px solid var(--vlk-focus-ring);
+	outline-offset: 2px;
+}
+
+:where(.lk-pagination-button > span) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:where(.lk-pagination-button > .lk-icon) {
+	box-sizing: border-box;
+	flex-shrink: 0;
+	inline-size: 1rem;
+	block-size: 1rem;
+	padding: 0.125rem;
+	border: 1.5px solid;
+	border-radius: 50%;
+}
+
+:where(.lk-pagination-prev > .lk-icon) {
 	transform: rotate(180deg);
 }
 
-:where(.lk-pagination-count) {
-	display: flex;
-	align-items: center;
-	padding-inline: 0.75rem;
-	font-family: var(--vlk-font-mono);
-	font-size: var(--vlk-font-size-sm);
-	color: inherit;
+:where(.lk-pagination-next) {
+	margin-inline-start: auto;
 }
 
 :where(.lk-pagination-indicator) {

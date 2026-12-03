@@ -18,7 +18,10 @@
 					v-if="focusTrack === undefined"
 					class="lk-grid-layout-wrapper"
 				>
-					<GridLayout :tracks="tracks" />
+					<GridLayout
+						:tracks="tracks"
+						:max-tiles-per-page="maxTilesPerPage"
+					/>
 				</div>
 				<div
 					v-else
@@ -129,6 +132,8 @@
 		participantNotices?: boolean;
 		/** Shows the name of the room and how many people are in the call above the stage. */
 		roomHeader?: boolean;
+		/** The most tiles on a page of the grid. A small grid shows fewer. Default: 9. */
+		maxTilesPerPage?: number;
 	}
 
 	const props = withDefaults(defineProps<VideoConferenceProps>(), {
@@ -139,6 +144,7 @@
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		maxTilesPerPage: undefined,
 	});
 
 	const emits = defineEmits<{

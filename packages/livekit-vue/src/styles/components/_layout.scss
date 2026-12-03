@@ -15,6 +15,7 @@
 }
 
 :where(.lk-grid-layout[data-lk-pagination='true']) {
+	padding-block-start: var(--vlk-control-height);
 	padding-block-end: calc(var(--vlk-grid-gap, var(--vlk-gap)) * 2);
 }
 
