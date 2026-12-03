@@ -8,4 +8,5 @@
 	@include meta.load-css('components/controls');
 	@include meta.load-css('components/layout');
 	@include meta.load-css('components/prefabs');
+	@include meta.load-css('components/touch');
 }
