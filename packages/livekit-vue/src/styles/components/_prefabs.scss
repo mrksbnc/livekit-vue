@@ -407,8 +407,9 @@
 	position: relative;
 	display: flex;
 	justify-content: center;
+	flex: 1;
 	inline-size: 100%;
-	block-size: calc(100% - var(--vlk-control-bar-height, 69px));
+	min-block-size: 0;
 }
 
 :where(.lk-grid-layout-wrapper) {
@@ -517,15 +518,17 @@
 	block-size: auto;
 }
 
+// The device buttons share one row, and a long device name ends in an ellipsis.
 :where(.lk-prejoin .lk-button-group-container) {
 	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
+	flex-wrap: nowrap;
+	gap: 1rem;
 }
 
 :where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
 	display: flex;
-	inline-size: 100%;
+	flex: 1 1 0;
+	min-inline-size: 0;
 }
 
 :where(.lk-prejoin .lk-button-group-container > .lk-button-group > .lk-button) {
@@ -541,6 +544,17 @@
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (width <= 400px) {
+	:where(.lk-prejoin .lk-button-group-container) {
+		flex-wrap: wrap;
+	}
+
+	:where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
+		flex-basis: 100%;
+	}
 }
 
 :where(.lk-prejoin .lk-username-container) {

@@ -1,6 +1,6 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room } from 'livekit-client';
+import { Participant, Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
@@ -14,23 +14,48 @@ import {
 	VideoConference,
 	VoiceAssistantControlBar,
 } from '@/components';
+import type * as UseChatModule from '@/composables/useChat';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
+
+function remote(identity: string, name: string): RemoteParticipant {
+	return { identity, name } as unknown as RemoteParticipant;
+}
+
+function author(name: string): Record<string, unknown> {
+	return { author: { name }, source: 'Slack' };
+}
+
+interface ChatHandle {
+	readonly addMessage: (message: unknown) => void;
+}
 
 interface MountedInRoom {
 	readonly wrapper: VueWrapper;
 	readonly layout: () => LayoutContext;
 }
 
-const chat = vi.hoisted(() => ({ messages: undefined as unknown, send: undefined as unknown }));
+const chat = vi.hoisted(() => ({
+	messages: undefined as unknown,
+	send: undefined as unknown,
+	addMessage: undefined as unknown,
+}));
 
-vi.mock('@/composables/useChat', async () => {
+vi.mock('@/composables/useChat', async (importOriginal) => {
 	const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
+	const actual = await importOriginal<typeof UseChatModule>();
 	return {
+		...actual,
 		useChat: () => {
 			chat.messages = vueShallowRef<ReceivedChatMessage[]>([]);
 			chat.send = vi.fn().mockResolvedValue(undefined);
-			return { chatMessages: chat.messages, isSending: vueRef(false), send: chat.send };
+			chat.addMessage = vi.fn();
+			return {
+				chatMessages: chat.messages,
+				isSending: vueRef(false),
+				send: chat.send,
+				addMessage: chat.addMessage,
+			};
 		},
 	};
 });
@@ -153,6 +178,61 @@ describe('Chat', () => {
 
 		await wrapper.get('.lk-chat-form-input').setValue('hi');
 		expect(send.attributes('disabled')).toBeUndefined();
+	});
+
+	it('emits send after the room received the message', async () => {
+		const { wrapper } = inRoom(Chat);
+
+		await wrapper.get('.lk-chat-form-input').setValue('hello');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(chat.send).toHaveBeenCalledWith('hello');
+		expect(wrapper.findComponent(Chat).emitted('send')).toEqual([['hello']]);
+	});
+
+	it('only emits send without sendToRoom, and clears the draft', async () => {
+		const { wrapper } = inRoom(Chat, { sendToRoom: false });
+		const input = wrapper.get<HTMLTextAreaElement>('.lk-chat-form-input');
+
+		await input.setValue('to slack');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(chat.send).not.toHaveBeenCalled();
+		expect(wrapper.findComponent(Chat).emitted('send')).toEqual([['to slack']]);
+		expect(input.element.value).toBe('');
+	});
+
+	it('shows an external message with its author and source, grouped by author', async () => {
+		const { wrapper } = inRoom(Chat);
+		messages().value = [
+			{ ...message('1', undefined as never, 1000), from: undefined, ...author('Kim') },
+			{ ...message('2', undefined as never, 2000), from: undefined, ...author('Kim') },
+			{ ...message('3', undefined as never, 3000), from: undefined, ...author('Lee') },
+		] as ReceivedChatMessage[];
+		await nextTick();
+
+		const entries = wrapper.findAll('.lk-chat-entry');
+
+		expect(entries.map((entry) => entry.attributes('data-lk-message-origin'))).toEqual([
+			'external',
+			'external',
+			'external',
+		]);
+		expect(entries[0]!.get('.lk-participant-name').text()).toBe('Kim');
+		expect(entries[0]!.get('.lk-chat-entry-source').text()).toBe('Slack');
+		expect(entries[1]!.find('.lk-participant-name').exists()).toBe(false);
+		expect(entries[2]!.get('.lk-participant-name').text()).toBe('Lee');
+	});
+
+	it('adds a message through its exposed addMessage', () => {
+		const { wrapper } = inRoom(Chat);
+		const input = { message: 'hi', author: { name: 'Bot' } };
+
+		(wrapper.findComponent(Chat).vm as unknown as ChatHandle).addMessage(input);
+
+		expect(chat.addMessage).toHaveBeenCalledWith(input);
 	});
 
 	it('counts unread messages while the chat is hidden', async () => {
@@ -537,5 +617,62 @@ describe('AudioConference', () => {
 		);
 
 		expect(wrapper.find('.lk-control-bar .extra-control').exists()).toBe(true);
+	});
+});
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('%s participant notices', (_name, component) => {
+	it('shows a notice when someone joins, and emits it', async () => {
+		const room = new Room();
+		const onParticipantNotice = vi.fn();
+		const { wrapper } = inRoom(component, { onParticipantNotice }, room);
+
+		room.emit(RoomEvent.ParticipantConnected, remote('ada', 'Ada'));
+		await nextTick();
+
+		expect(wrapper.get('.lk-participant-notice').text()).toBe('Ada joined');
+		expect(onParticipantNotice).toHaveBeenCalledWith(
+			expect.objectContaining({ kind: 'joined', name: 'Ada' }),
+		);
+	});
+
+	it('hides the notices without participantNotices, and still emits them', async () => {
+		const room = new Room();
+		const onParticipantNotice = vi.fn();
+		const { wrapper } = inRoom(component, { participantNotices: false, onParticipantNotice }, room);
+
+		room.emit(RoomEvent.ParticipantConnected, remote('ada', 'Ada'));
+		await nextTick();
+
+		expect(wrapper.get('.lk-participant-notices').attributes('style')).toContain('display: none');
+		expect(onParticipantNotice).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('%s room header', (_name, component) => {
+	it('shows the room header with the participant count', () => {
+		const { wrapper } = inRoom(component);
+
+		expect(wrapper.get('.lk-room-header .lk-participant-count').text()).toContain('1');
+		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
+	});
+
+	it('hides the room header without roomHeader', () => {
+		const { wrapper } = inRoom(component, { roomHeader: false });
+
+		expect(wrapper.find('.lk-room-header').exists()).toBe(false);
+	});
+
+	it('renders the room-header slot at the end of the header', () => {
+		const { wrapper } = mountInRoom(() =>
+			h(component, null, { 'room-header': () => h('button', { class: 'invite' }, 'Invite') }),
+		);
+
+		expect(wrapper.find('.lk-room-header-end .invite').exists()).toBe(true);
 	});
 });

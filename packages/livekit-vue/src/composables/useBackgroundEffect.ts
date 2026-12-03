@@ -29,6 +29,15 @@ export interface BackgroundEffectImage {
 	readonly imageUrl: string;
 }
 
+/** The groups of a background menu: the blur levels, and the background images. */
+export const BACKGROUND_EFFECT_GROUP = {
+	BLUR: 'blur',
+	IMAGES: 'images',
+} as const;
+
+export type BackgroundEffectGroup =
+	(typeof BACKGROUND_EFFECT_GROUP)[keyof typeof BACKGROUND_EFFECT_GROUP];
+
 export type BackgroundEffect = BackgroundEffectNone | BackgroundEffectBlur | BackgroundEffectImage;
 
 export interface BackgroundEffectProcessorOptions {
@@ -56,7 +65,11 @@ export interface UseBackgroundEffect {
 
 export const BACKGROUND_PROCESSOR_NAME = 'lk-background-effect';
 
+/** The radius of the default, strong blur, in pixels. */
 export const DEFAULT_BLUR_RADIUS = 48;
+
+/** The radius of the light blur, in pixels: the shapes behind you stay readable. */
+export const LIGHT_BLUR_RADIUS = 12;
 
 function isBackgroundProcessor(processor: unknown): processor is BackgroundProcessorWrapper {
 	return (

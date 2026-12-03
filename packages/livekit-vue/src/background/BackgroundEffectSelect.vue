@@ -15,173 +15,197 @@
 		>
 			<slot name="unsupported">This browser can't apply background effects.</slot>
 		</p>
-		<ul
-			v-else
-			role="listbox"
-			aria-label="Background effect"
-			:class="unstyled ? undefined : 'lk-background-effect-options'"
-		>
-			<li
-				v-for="option in options"
-				:key="option.key"
-				role="option"
-				:aria-selected="isActive(option.effect)"
-				:data-lk-active="isActive(option.effect)"
+		<template v-else>
+			<section
+				v-for="group in groups"
+				:key="group.key"
+				:class="unstyled ? undefined : 'lk-background-effect-group'"
 			>
-				<slot
-					name="option"
-					:effect="option.effect"
-					:label="option.label"
-					:active="isActive(option.effect)"
-					:select="() => select(option.effect)"
+				<div
+					:id="`${id}-${group.key}`"
+					:class="unstyled ? undefined : 'lk-background-effect-group-heading'"
 				>
-					<button
-						type="button"
-						:class="unstyled ? undefined : 'lk-background-effect-option'"
-						:data-lk-mode="option.effect.mode"
-						:title="option.label"
-						:aria-label="option.label"
-						:disabled="track === undefined"
-						:style="
-							option.thumbnail === undefined
-								? undefined
-								: { backgroundImage: `url(${JSON.stringify(option.thumbnail)})` }
-						"
-						@click="select(option.effect)"
+					<slot
+						name="group-heading"
+						:group="group.key"
+						:label="group.label"
+						>{{ group.label }}</slot
 					>
-						<svg
-							v-if="option.effect.mode === BACKGROUND_EFFECT_MODE.NONE"
-							class="lk-icon"
-							aria-hidden="true"
-							focusable="false"
-							viewBox="0 0 16 16"
-							width="16"
-							height="16"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
+				</div>
+				<ul
+					v-if="group.options.length > 0"
+					role="listbox"
+					:aria-labelledby="`${id}-${group.key}`"
+					:class="unstyled ? undefined : 'lk-background-effect-options'"
+				>
+					<li
+						v-for="option in group.options"
+						:key="option.key"
+						role="option"
+						:aria-selected="isActive(option.effect)"
+						:data-lk-active="isActive(option.effect)"
+					>
+						<slot
+							name="option"
+							:effect="option.effect"
+							:label="option.label"
+							:active="isActive(option.effect)"
+							:select="() => select(option.effect)"
 						>
-							<circle
-								cx="8"
-								cy="8"
-								r="6"
-							/>
-							<path d="m3.8 12.2 8.4-8.4" />
-						</svg>
-						<svg
-							v-else-if="option.effect.mode === BACKGROUND_EFFECT_MODE.BLUR"
-							class="lk-icon"
-							aria-hidden="true"
-							focusable="false"
-							viewBox="0 0 16 16"
-							width="16"
-							height="16"
-							fill="currentColor"
-						>
-							<circle
-								cx="8"
-								cy="5.75"
-								r="2.5"
-							/>
-							<path d="M3.75 14.5c0-2.6 1.9-4.5 4.25-4.5s4.25 1.9 4.25 4.5z" />
-							<g opacity=".45">
-								<circle
-									cx="1.75"
-									cy="2.5"
-									r=".9"
-								/>
-								<circle
-									cx="1.75"
-									cy="6.25"
-									r="1.1"
-								/>
-								<circle
-									cx="1.75"
-									cy="10"
-									r=".9"
-								/>
-								<circle
-									cx="1.75"
-									cy="13.75"
-									r=".7"
-								/>
-								<circle
-									cx="14.25"
-									cy="2.5"
-									r=".9"
-								/>
-								<circle
-									cx="14.25"
-									cy="6.25"
-									r="1.1"
-								/>
-								<circle
-									cx="14.25"
-									cy="10"
-									r=".9"
-								/>
-								<circle
-									cx="14.25"
-									cy="13.75"
-									r=".7"
-								/>
-								<circle
-									cx="4.5"
-									cy="1.5"
-									r=".7"
-								/>
-								<circle
-									cx="11.5"
-									cy="1.5"
-									r=".7"
-								/>
-							</g>
-						</svg>
-					</button>
-				</slot>
-			</li>
-		</ul>
-		<label
-			v-if="isSupported && allowUpload"
-			:class="unstyled ? undefined : 'lk-button lk-background-effect-upload'"
-			:data-lk-disabled="track === undefined"
-		>
-			<input
-				type="file"
-				accept="image/*"
-				:class="unstyled ? undefined : 'lk-sr-only'"
-				:disabled="track === undefined"
-				@change="onUpload"
-			/>
-			<svg
-				v-if="!unstyled"
-				class="lk-icon"
-				aria-hidden="true"
-				focusable="false"
-				viewBox="0 0 16 16"
-				width="16"
-				height="16"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.5"
-				stroke-linecap="round"
-			>
-				<path d="M8 3v10M3 8h10" />
-			</svg>
-			<slot name="upload">Upload image</slot>
-		</label>
+							<button
+								type="button"
+								:class="unstyled ? undefined : 'lk-background-effect-option'"
+								:data-lk-mode="option.effect.mode"
+								:data-lk-blur="option.blur"
+								:title="option.label"
+								:aria-label="option.label"
+								:disabled="track === undefined"
+								:style="
+									option.thumbnail === undefined
+										? undefined
+										: { backgroundImage: `url(${JSON.stringify(option.thumbnail)})` }
+								"
+								@click="select(option.effect)"
+							>
+								<svg
+									v-if="option.effect.mode === BACKGROUND_EFFECT_MODE.NONE"
+									class="lk-icon"
+									aria-hidden="true"
+									focusable="false"
+									viewBox="0 0 16 16"
+									width="16"
+									height="16"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.5"
+								>
+									<circle
+										cx="8"
+										cy="8"
+										r="6"
+									/>
+									<path d="m3.8 12.2 8.4-8.4" />
+								</svg>
+								<svg
+									v-else-if="option.effect.mode === BACKGROUND_EFFECT_MODE.BLUR"
+									class="lk-icon"
+									aria-hidden="true"
+									focusable="false"
+									viewBox="0 0 16 16"
+									width="16"
+									height="16"
+									fill="currentColor"
+								>
+									<circle
+										cx="8"
+										cy="5.75"
+										r="2.5"
+									/>
+									<path d="M3.75 14.5c0-2.6 1.9-4.5 4.25-4.5s4.25 1.9 4.25 4.5z" />
+									<g :opacity="option.blur === BLUR_LEVEL.LIGHT ? 0.25 : 0.55">
+										<circle
+											cx="1.75"
+											cy="2.5"
+											r=".9"
+										/>
+										<circle
+											cx="1.75"
+											cy="6.25"
+											r="1.1"
+										/>
+										<circle
+											cx="1.75"
+											cy="10"
+											r=".9"
+										/>
+										<circle
+											cx="1.75"
+											cy="13.75"
+											r=".7"
+										/>
+										<circle
+											cx="14.25"
+											cy="2.5"
+											r=".9"
+										/>
+										<circle
+											cx="14.25"
+											cy="6.25"
+											r="1.1"
+										/>
+										<circle
+											cx="14.25"
+											cy="10"
+											r=".9"
+										/>
+										<circle
+											cx="14.25"
+											cy="13.75"
+											r=".7"
+										/>
+										<circle
+											cx="4.5"
+											cy="1.5"
+											r=".7"
+										/>
+										<circle
+											cx="11.5"
+											cy="1.5"
+											r=".7"
+										/>
+									</g>
+								</svg>
+							</button>
+						</slot>
+					</li>
+				</ul>
+				<label
+					v-if="group.key === GROUP.IMAGES && allowUpload"
+					:class="unstyled ? undefined : 'lk-button lk-background-effect-upload'"
+					:data-lk-disabled="track === undefined"
+				>
+					<input
+						type="file"
+						accept="image/*"
+						:class="unstyled ? undefined : 'lk-sr-only'"
+						:disabled="track === undefined"
+						@change="onUpload"
+					/>
+					<svg
+						v-if="!unstyled"
+						class="lk-icon"
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 16 16"
+						width="16"
+						height="16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+					>
+						<path d="M8 3v10M3 8h10" />
+					</svg>
+					<slot name="upload">Upload image</slot>
+				</label>
+			</section>
+		</template>
 	</div>
 </template>
 
 <script setup lang="ts">
 	import type { LocalVideoTrack } from 'livekit-client';
-	import { computed, watch } from 'vue';
+	import { computed, useId, watch } from 'vue';
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import {
+		BACKGROUND_EFFECT_GROUP,
 		BACKGROUND_EFFECT_MODE,
+		DEFAULT_BLUR_RADIUS,
+		LIGHT_BLUR_RADIUS,
 		useBackgroundEffect,
 		type BackgroundEffect,
+		type BackgroundEffectGroup,
 		type BackgroundEffectProcessorOptions,
 	} from '@/composables/useBackgroundEffect';
 
@@ -194,9 +218,17 @@
 	export interface BackgroundEffectSelectProps extends LkStyleProps {
 		track?: LocalVideoTrack;
 		images?: readonly BackgroundImage[];
+		/** The radius of the strong blur, in pixels. */
 		blurRadius?: number;
+		/** The radius of the light blur, in pixels. */
+		lightBlurRadius?: number;
 		processorOptions?: BackgroundEffectProcessorOptions;
 		allowUpload?: boolean;
+	}
+
+	export interface BackgroundEffectGroupHeadingSlotProps {
+		group: BackgroundEffectGroup;
+		label: string;
 	}
 
 	export interface BackgroundEffectOptionSlotProps {
@@ -206,17 +238,32 @@
 		select: () => void;
 	}
 
+	const BLUR_LEVEL = {
+		LIGHT: 'light',
+		STRONG: 'strong',
+	} as const;
+
+	const GROUP = BACKGROUND_EFFECT_GROUP;
+
 	interface BackgroundEffectOption {
 		readonly key: string;
 		readonly label: string;
 		readonly effect: BackgroundEffect;
 		readonly thumbnail?: string;
+		readonly blur?: (typeof BLUR_LEVEL)[keyof typeof BLUR_LEVEL];
+	}
+
+	interface BackgroundEffectOptionGroup {
+		readonly key: BackgroundEffectGroup;
+		readonly label: string;
+		readonly options: readonly BackgroundEffectOption[];
 	}
 
 	const props = withDefaults(defineProps<BackgroundEffectSelectProps>(), {
 		track: undefined,
 		images: () => [],
-		blurRadius: undefined,
+		blurRadius: DEFAULT_BLUR_RADIUS,
+		lightBlurRadius: LIGHT_BLUR_RADIUS,
 		processorOptions: undefined,
 		allowUpload: true,
 	});
@@ -233,6 +280,7 @@
 	defineSlots<{
 		heading?: () => unknown;
 		unsupported?: () => unknown;
+		'group-heading'?: (props: BackgroundEffectGroupHeadingSlotProps) => unknown;
 		option?: (props: BackgroundEffectOptionSlotProps) => unknown;
 		upload?: () => unknown;
 	}>();
@@ -245,21 +293,44 @@
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-background-effect-select']);
+	const id = useId();
 
-	const options = computed<BackgroundEffectOption[]>(() => {
+	const groups = computed<BackgroundEffectOptionGroup[]>(() => {
 		const images = props.images.map<BackgroundEffectOption>((image) => ({
 			key: `image:${image.url}`,
 			label: image.label,
 			effect: { mode: BACKGROUND_EFFECT_MODE.IMAGE, imageUrl: image.url },
 			thumbnail: image.thumbnailUrl ?? image.url,
 		}));
-
-		return [
-			{ key: 'none', label: 'No effect', effect: { mode: BACKGROUND_EFFECT_MODE.NONE } },
-			{ key: 'blur', label: 'Blur', effect: { mode: BACKGROUND_EFFECT_MODE.BLUR } },
-			...images,
-			...customOption(props.images),
+		const imageOptions = [...images, ...customOption(props.images)];
+		const result: BackgroundEffectOptionGroup[] = [
+			{
+				key: GROUP.BLUR,
+				label: 'Blur',
+				options: [
+					{ key: 'none', label: 'No effect', effect: { mode: BACKGROUND_EFFECT_MODE.NONE } },
+					{
+						key: 'blur-light',
+						label: 'Slight blur',
+						effect: { mode: BACKGROUND_EFFECT_MODE.BLUR, radius: props.lightBlurRadius },
+						blur: BLUR_LEVEL.LIGHT,
+					},
+					{
+						key: 'blur-strong',
+						label: 'Blur',
+						effect: { mode: BACKGROUND_EFFECT_MODE.BLUR, radius: props.blurRadius },
+						blur: BLUR_LEVEL.STRONG,
+					},
+				],
+			},
 		];
+
+		// The images group shows when there are images to pick, or an upload to add one.
+		if (imageOptions.length > 0 || props.allowUpload) {
+			result.push({ key: GROUP.IMAGES, label: 'Backgrounds', options: imageOptions });
+		}
+
+		return result;
 	});
 
 	let uploadedUrl: string | undefined;
@@ -306,6 +377,14 @@
 		if (candidate.mode === BACKGROUND_EFFECT_MODE.IMAGE) {
 			return (
 				current.mode === BACKGROUND_EFFECT_MODE.IMAGE && current.imageUrl === candidate.imageUrl
+			);
+		}
+
+		if (candidate.mode === BACKGROUND_EFFECT_MODE.BLUR) {
+			// A blur without a radius is the strong blur, the default of the composable.
+			return (
+				current.mode === BACKGROUND_EFFECT_MODE.BLUR &&
+				(current.radius ?? props.blurRadius) === (candidate.radius ?? props.blurRadius)
 			);
 		}
 

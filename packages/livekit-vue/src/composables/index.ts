@@ -27,7 +27,15 @@ export {
 export { useAudioOutput, type UseAudioOutput, type UseAudioOutputProps } from './useAudioOutput';
 export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
 export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
-export { useChat, type UseChat, type UseChatProps } from './useChat';
+export {
+	isExternalChatMessage,
+	useChat,
+	type ChatAuthor,
+	type ExternalChatMessage,
+	type ExternalChatMessageInput,
+	type UseChat,
+	type UseChatProps,
+} from './useChat';
 export { useChatToggle, type ChatToggleAttributes, type UseChatToggle } from './useChatToggle';
 export {
 	useClearPinButton,
@@ -139,6 +147,16 @@ export {
 	type UseParticipantInfo,
 	type UseParticipantInfoProps,
 } from './useParticipantInfo';
+export {
+	DEFAULT_PARTICIPANT_NOTICE_DURATION,
+	DEFAULT_PARTICIPANT_NOTICE_MAX,
+	PARTICIPANT_NOTICE_KIND,
+	useParticipantNotices,
+	type ParticipantNotice,
+	type ParticipantNoticeKind,
+	type UseParticipantNotices,
+	type UseParticipantNoticesProps,
+} from './useParticipantNotices';
 export {
 	useParticipantPermissions,
 	type UseParticipantPermissions,

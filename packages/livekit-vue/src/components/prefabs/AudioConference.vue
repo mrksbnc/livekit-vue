@@ -2,6 +2,14 @@
 	<div v-bind="styleAttrs">
 		<LayoutContextProvider @widget-change="(state) => (widgetState = state)">
 			<div class="lk-audio-conference-inner">
+				<RoomHeader v-if="roomHeader">
+					<template
+						v-if="slots['room-header'] !== undefined"
+						#default
+					>
+						<slot name="room-header" />
+					</template>
+				</RoomHeader>
 				<div class="lk-audio-conference-stage">
 					<TrackLoop :tracks="audioTracks">
 						<ParticipantAudioTile />
@@ -25,8 +33,15 @@
 				:message-formatter="chatMessageFormatter"
 				:message-encoder="chatMessageEncoder"
 				:message-decoder="chatMessageDecoder"
+				:external-messages="chatExternalMessages"
+				:send-to-room="chatSendToRoom"
+				@send="(message) => emits('chatSend', message)"
 			/>
 		</LayoutContextProvider>
+		<ParticipantNotices
+			v-show="participantNotices"
+			@notice="(notice) => emits('participantNotice', notice)"
+		/>
 		<ConnectionStateToast />
 	</div>
 </template>
@@ -40,8 +55,12 @@
 	import LayoutContextProvider from '@/components/layout/LayoutContextProvider.vue';
 	import ParticipantAudioTile from '@/components/participant/ParticipantAudioTile.vue';
 	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
+	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
+	import RoomHeader from '@/components/room/RoomHeader.vue';
 	import TrackLoop from '@/components/room/TrackLoop.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import type { ExternalChatMessage } from '@/composables/useChat';
+	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
 	import { useTracks } from '@/composables/useTracks';
 
 	import Chat from './Chat.vue';
@@ -51,16 +70,37 @@
 		chatMessageFormatter?: MessageFormatter;
 		chatMessageEncoder?: MessageEncoder;
 		chatMessageDecoder?: MessageDecoder;
+		/** Messages from outside the room for the chat, such as a Slack channel. */
+		chatExternalMessages?: readonly ExternalChatMessage[];
+		/** Sends chat messages to the room. With `false` the chat only emits `chat-send`. */
+		chatSendToRoom?: boolean;
+		/** Shows a notice when someone joins or leaves. */
+		participantNotices?: boolean;
+		/** Shows the name of the room and how many people are in the call above the stage. */
+		roomHeader?: boolean;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
 		chatMessageFormatter: undefined,
 		chatMessageEncoder: undefined,
 		chatMessageDecoder: undefined,
+		chatExternalMessages: undefined,
+		chatSendToRoom: true,
+		participantNotices: true,
+		roomHeader: true,
 	});
+
+	const emits = defineEmits<{
+		/** Someone joined or left. It fires also when `participantNotices` is `false`. */
+		participantNotice: [notice: ParticipantNotice];
+		/** You sent a chat message. */
+		chatSend: [message: string];
+	}>();
 
 	const slots = defineSlots<{
 		controls?: () => unknown;
+		/** Items at the end of the room header. */
+		'room-header'?: () => unknown;
 		'microphone-menu'?: (props: MicrophoneMenuSlotProps) => unknown;
 	}>();
 

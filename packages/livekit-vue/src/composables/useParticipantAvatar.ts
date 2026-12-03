@@ -14,6 +14,8 @@ export interface UseParticipantAvatar {
 	readonly src: ComputedRef<string | undefined>;
 	readonly initials: ComputedRef<string>;
 	readonly hue: ComputedRef<number>;
+	/** Whether the participant has no identity yet, as the local one before the room connects. */
+	readonly isPending: ComputedRef<boolean>;
 }
 
 export const PARTICIPANT_AVATAR_KEYS = ['avatar', 'avatarUrl', 'avatar_url', 'picture'] as const;
@@ -112,10 +114,15 @@ export function useParticipantAvatar(props: UseParticipantAvatarProps = {}): Use
 
 	const hue = computed<number>(() => avatarHue(info.value?.identity ?? displayName.value));
 
+	const isPending = computed<boolean>(() => {
+		return props.name === undefined && info.value !== undefined && info.value.identity === '';
+	});
+
 	const result: UseParticipantAvatar = {
 		src,
 		initials,
 		hue,
+		isPending,
 	};
 
 	return result;

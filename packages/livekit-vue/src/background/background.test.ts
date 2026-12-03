@@ -48,19 +48,27 @@ describe('BackgroundEffectSelect', () => {
 		processors.created.length = 0;
 	});
 
-	it('lists no effect, blur and each image', () => {
+	it('lists the blur levels and the images in two groups', () => {
 		const wrapper = mount(BackgroundEffectSelect, {
 			props: { track: fakeTrack(), images: IMAGES },
 		});
 		const buttons = wrapper.findAll('button');
 
-		expect(buttons.map((button) => button.attributes('aria-label'))).toEqual([
-			'No effect',
-			'Blur',
-			'Office',
-			'Beach',
+		const groups = wrapper.findAll('.lk-background-effect-group');
+
+		expect(groups.map((group) => group.find('.lk-background-effect-group-heading').text())).toEqual(
+			['Blur', 'Backgrounds'],
+		);
+		expect(
+			groups.map((group) =>
+				group.findAll('button').map((button) => button.attributes('aria-label')),
+			),
+		).toEqual([
+			['No effect', 'Slight blur', 'Blur'],
+			['Office', 'Beach'],
 		]);
-		expect(buttons[3]?.attributes('style')).toContain('/beach-small.jpg');
+		expect(groups[1]?.find('input[type="file"]').exists()).toBe(true);
+		expect(buttons[4]?.attributes('style')).toContain('/beach-small.jpg');
 		expect(wrapper.find('[data-lk-active="true"]').text()).toBe('');
 		expect(wrapper.find('[data-lk-active="true"] button').attributes('aria-label')).toBe(
 			'No effect',
@@ -72,7 +80,7 @@ describe('BackgroundEffectSelect', () => {
 			props: { track: fakeTrack(), images: IMAGES },
 		});
 
-		await wrapper.findAll('button')[2]?.trigger('click');
+		await wrapper.findAll('button')[3]?.trigger('click');
 		await flushPromises();
 
 		expect(processors.created).toEqual([{ mode: 'virtual-background', imagePath: '/office.jpg' }]);
@@ -80,6 +88,53 @@ describe('BackgroundEffectSelect', () => {
 			[{ mode: 'image', imageUrl: '/office.jpg' }],
 		]);
 		expect(wrapper.find('[data-lk-active="true"] button').attributes('aria-label')).toBe('Office');
+	});
+
+	it('applies a light or a strong blur, and marks the level that is on', async () => {
+		const track = fakeTrack();
+		const switchTo = vi.fn(() => Promise.resolve());
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: {
+				track,
+				'onUpdate:effect': (effect: background.BackgroundEffect) => wrapper.setProps({ effect }),
+			},
+		});
+		const active = (): string | undefined =>
+			wrapper.find('[data-lk-active="true"] button').attributes('aria-label');
+
+		await wrapper.find('button[aria-label="Slight blur"]').trigger('click');
+		await flushPromises();
+
+		expect(processors.created).toEqual([
+			{ mode: 'background-blur', blurRadius: background.LIGHT_BLUR_RADIUS },
+		]);
+		expect(active()).toBe('Slight blur');
+
+		Object.assign(track.getProcessor() ?? {}, { switchTo });
+		await wrapper.find('button[aria-label="Blur"]').trigger('click');
+		await flushPromises();
+
+		expect(switchTo).toHaveBeenCalledWith({
+			mode: 'background-blur',
+			blurRadius: background.DEFAULT_BLUR_RADIUS,
+		});
+		expect(active()).toBe('Blur');
+	});
+
+	it('treats a blur without a radius as the strong blur', () => {
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: { track: fakeTrack(), effect: { mode: 'blur' } },
+		});
+
+		expect(wrapper.find('[data-lk-active="true"] button').attributes('aria-label')).toBe('Blur');
+	});
+
+	it('leaves out the images group without images or an upload', () => {
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: { track: fakeTrack(), allowUpload: false },
+		});
+
+		expect(wrapper.findAll('.lk-background-effect-group')).toHaveLength(1);
 	});
 
 	it('disables the options until a track exists', () => {
@@ -109,7 +164,11 @@ describe('BackgroundEffectSelect', () => {
 		await wrapper.findAll('a')[1]?.trigger('click');
 		await flushPromises();
 
-		expect(wrapper.findAll('a').map((link) => link.text())).toEqual(['No effect', 'Blur']);
+		expect(wrapper.findAll('a').map((link) => link.text())).toEqual([
+			'No effect',
+			'Slight blur',
+			'Blur',
+		]);
 		expect(wrapper.findAll('a')[1]?.attributes('data-active')).toBe('true');
 		expect(processors.created).toHaveLength(1);
 	});
@@ -164,5 +223,6 @@ describe('BackgroundEffectSelect', () => {
 		expect(background.BackgroundEffectSelect).toBe(BackgroundEffectSelect);
 		expect(typeof background.useBackgroundEffect).toBe('function');
 		expect(background.BACKGROUND_EFFECT_MODE.BLUR).toBe('blur');
+		expect(background.BACKGROUND_EFFECT_GROUP.IMAGES).toBe('images');
 	});
 });

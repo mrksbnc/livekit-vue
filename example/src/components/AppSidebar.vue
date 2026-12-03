@@ -28,6 +28,20 @@
 
 		<nav
 			class="sidebar-section"
+			aria-label="Examples"
+		>
+			<h2 class="sidebar-heading">Examples</h2>
+			<RouterLink
+				class="sidebar-link"
+				to="/team-chat"
+			>
+				<ChatIcon />
+				Team chat
+			</RouterLink>
+		</nav>
+
+		<nav
+			class="sidebar-section"
 			aria-label="Recent rooms"
 		>
 			<h2 class="sidebar-heading">Recent rooms</h2>
@@ -61,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-	import { CameraIcon, MicIcon } from '@mrksbnc/livekit-vue';
+	import { CameraIcon, ChatIcon, MicIcon } from '@mrksbnc/livekit-vue';
 
 	import { CALL_KINDS, useRecentRooms, type CallKind } from '../lib/calls';
 

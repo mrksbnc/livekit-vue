@@ -19,3 +19,28 @@ export const Default: Story = {};
 export const WithLinkFormatter: Story = {
 	args: { messageFormatter: formatChatMessageLinks },
 };
+
+const now = Date.now();
+
+/** Messages from a Slack channel among the room messages, and a chat that only emits `send`. */
+export const WithExternalMessages: Story = {
+	args: {
+		sendToRoom: false,
+		externalMessages: [
+			{
+				id: 'slack-1',
+				timestamp: now - 120_000,
+				message: 'Joining in five minutes.',
+				author: { name: 'Kim Park' },
+				source: 'Slack',
+			},
+			{
+				id: 'slack-2',
+				timestamp: now - 60_000,
+				message: 'Can someone share the agenda?',
+				author: { name: 'Lee Chen' },
+				source: 'Slack',
+			},
+		],
+	},
+};

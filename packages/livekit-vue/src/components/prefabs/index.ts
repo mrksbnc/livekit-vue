@@ -1,7 +1,7 @@
 export { default as AudioConference } from './AudioConference.vue';
 export type { AudioConferenceProps } from './AudioConference.vue';
 export { default as Chat } from './Chat.vue';
-export type { ChatProps } from './Chat.vue';
+export type { ChatExposed, ChatProps } from './Chat.vue';
 export { default as ControlBar } from './ControlBar.vue';
 export type {
 	CameraMenuSlotProps,

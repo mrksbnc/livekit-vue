@@ -18,7 +18,7 @@
 			:join-label="joining ? 'Joining…' : joinLabel"
 			user-label="Your name"
 			@submit="(choices: LocalUserChoices) => emits('join', choices)"
-			@error="(cause: Error) => (deviceError = cause.message)"
+			@error="(cause: Error) => (deviceError = describeDeviceError(cause))"
 		>
 			<template #camera-menu="{ track }">
 				<BackgroundEffectSelect
@@ -65,6 +65,7 @@
 	import { fetchParticipants } from '../lib/api';
 	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
 	import type { CallKind } from '../lib/calls';
+	import { describeDeviceError } from '../lib/device-errors';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
 	import TokenBanner from './TokenBanner.vue';

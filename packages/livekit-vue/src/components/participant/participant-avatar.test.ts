@@ -1,5 +1,5 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Participant, ParticipantEvent, Room, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { h, nextTick } from 'vue';
 
@@ -98,6 +98,23 @@ describe('ParticipantAvatar', () => {
 });
 
 describe('ParticipantTile avatar', () => {
+	it('shows no icon for a participant without an identity, until the name arrives', async () => {
+		const local = participant('');
+		const wrapper = avatarOf(local);
+
+		expect(wrapper.get('.lk-participant-avatar').attributes('data-lk-avatar')).toBe('pending');
+		expect(wrapper.find('.lk-participant-placeholder-icon').exists()).toBe(false);
+
+		// The room assigns both when it connects.
+		local.identity = 'ada';
+		local.name = 'Ada Lovelace';
+		local.emit(ParticipantEvent.ParticipantNameChanged, 'Ada Lovelace');
+		await nextTick();
+
+		expect(wrapper.get('.lk-participant-avatar').attributes('data-lk-avatar')).toBe('initials');
+		expect(wrapper.get('.lk-participant-avatar-initials').text()).toBe('AL');
+	});
+
 	it('shows the avatar in the placeholder of a tile without video', () => {
 		const wrapper = mount(RoomContextProvider, {
 			props: { room: new Room() },

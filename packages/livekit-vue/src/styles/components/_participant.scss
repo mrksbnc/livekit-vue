@@ -100,6 +100,11 @@
 	border: 1.5px solid color-mix(in srgb, currentcolor 55%, transparent);
 	border-radius: 50%;
 	container-type: inline-size;
+	transition: opacity var(--vlk-transition);
+}
+
+:where(.lk-participant-avatar[data-lk-avatar='pending']) {
+	opacity: 0;
 }
 
 :where(.lk-participant-avatar[data-lk-avatar='icon']) {

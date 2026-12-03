@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import CallPage from './pages/CallPage.vue';
+import TeamChatPage from './pages/TeamChatPage.vue';
 
 export const router = createRouter({
 	history: createWebHistory(),
@@ -17,6 +18,12 @@ export const router = createRouter({
 			name: 'audio',
 			component: CallPage,
 			props: (route) => ({ kind: 'audio', room: route.params.room }),
+		},
+		{
+			path: '/team-chat/:room?',
+			name: 'team-chat',
+			component: TeamChatPage,
+			props: (route) => ({ room: route.params.room }),
 		},
 	],
 });
