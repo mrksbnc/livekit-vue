@@ -133,6 +133,51 @@ export const PhoneSettings: Story = {
 	args: { settings: 'The settings' },
 };
 
+/** In a narrow call, the chat covers the tiles and leaves the controls free. */
+export const PhoneChat: Story = {
+	decorators: [
+		() => ({
+			template: '<div style="block-size: 35rem; inline-size: 20rem"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const message = await canvas.findByRole('textbox', { name: 'Message' });
+		const chat = message.closest('.lk-chat');
+		const microphone = canvas.getByRole('button', { name: 'Microphone' });
+
+		if (chat === null) {
+			throw new Error('The story has no chat.');
+		}
+
+		await waitFor(async () => {
+			const { width, bottom } = chat.getBoundingClientRect();
+
+			await expect(width).toBeCloseTo(304, 0);
+			await expect(bottom).toBeLessThanOrEqual(microphone.getBoundingClientRect().top);
+		});
+	},
+};
+
+/** In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. */
+export const TabletChat: Story = {
+	decorators: [
+		() => ({
+			template: '<div style="block-size: 100%; inline-size: 48rem"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const message = await canvas.findByRole('textbox', { name: 'Message' });
+
+		await waitFor(() =>
+			expect(message.closest('.lk-chat')?.getBoundingClientRect().width).toBeCloseTo(288, 0),
+		);
+	},
+};
+
 /** Links in chat messages render as anchors. */
 export const WithLinkFormatter: Story = {
 	args: { chatMessageFormatter: formatChatMessageLinks },

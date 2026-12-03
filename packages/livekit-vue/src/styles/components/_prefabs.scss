@@ -302,7 +302,7 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	grid-template-columns: minmax(0, 1fr);
-	inline-size: clamp(18rem, 28vw, 26rem);
+	inline-size: clamp(18rem, 28cqi, 26rem);
 	margin: var(--vlk-padding);
 	margin-inline-start: 0;
 	overflow: hidden;
@@ -329,6 +329,7 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 }
 
 :where(.lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
+	flex-shrink: 0;
 	margin: var(--vlk-grid-gap, var(--vlk-gap));
 	margin-block-end: calc(var(--vlk-control-bar-height, 69px) + var(--vlk-grid-gap, var(--vlk-gap)));
 	margin-inline-start: 0;
@@ -445,13 +446,32 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	}
 }
 
+@mixin chat-overlay {
+	inset: 0 0 var(--vlk-control-bar-height, 69px);
+	z-index: 5;
+	inline-size: auto;
+	margin: var(--vlk-grid-gap, var(--vlk-gap));
+	margin-block-end: 0;
+}
+
 @media (width <= 600px) {
-	:where(.lk-chat, .lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
+	:where(.lk-chat) {
 		position: fixed;
-		inset: 0 0 var(--vlk-control-bar-height, 69px);
-		z-index: 5;
-		inline-size: auto;
-		margin: var(--vlk-padding);
+
+		@include chat-overlay;
+	}
+}
+
+// The chat covers the call when there is no room for both of them.
+@container lk-conference (width <= 720px) {
+	:where(.lk-chat) {
+		position: absolute;
+
+		@include chat-overlay;
+	}
+
+	:where(.lk-participant-notices) {
+		z-index: 4;
 	}
 }
 
