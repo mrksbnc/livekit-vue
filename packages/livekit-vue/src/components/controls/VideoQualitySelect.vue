@@ -13,14 +13,14 @@
 				:label="option.label"
 				:active="option.value === activeValue"
 				:disabled="disabled"
-				:select="() => select(option.value)"
+				:select="option.select"
 			>
 				<button
 					type="button"
 					class="lk-button"
 					:disabled="disabled"
 					:aria-current="option.value === activeValue ? 'true' : undefined"
-					@click="select(option.value)"
+					@click="option.select()"
 				>
 					{{ option.label }}
 				</button>
@@ -53,17 +53,23 @@
 		readonly label: string;
 	}
 
-	const RECEIVE_OPTIONS: readonly VideoQualityOption[] = [
-		{ value: RECEIVE_QUALITY.HIGH, label: 'High' },
+	interface VideoQualityItem extends VideoQualityOption {
+		readonly select: () => void;
+	}
+
+	// `high` has no item, because it is the same as `auto`.
+	const RECEIVE_OPTIONS = [
+		{ value: RECEIVE_QUALITY.AUTO, label: 'Auto' },
 		{ value: RECEIVE_QUALITY.MEDIUM, label: 'Medium' },
 		{ value: RECEIVE_QUALITY.LOW, label: 'Low' },
-	];
+	] as const;
 
-	const SEND_OPTIONS: readonly VideoQualityOption[] = [
+	const SEND_OPTIONS = [
+		{ value: SEND_RESOLUTION.AUTO, label: 'Auto' },
 		{ value: SEND_RESOLUTION.FULL_HD, label: '1080p' },
 		{ value: SEND_RESOLUTION.HD, label: '720p' },
 		{ value: SEND_RESOLUTION.SD, label: '360p' },
-	];
+	] as const;
 
 	const props = withDefaults(defineProps<VideoQualitySelectProps>(), {
 		kind: VIDEO_QUALITY_KIND.RECEIVE,
@@ -94,28 +100,30 @@
 
 	const isSend = computed<boolean>(() => props.kind === VIDEO_QUALITY_KIND.SEND);
 
-	const options = computed<readonly VideoQualityOption[]>(() => {
-		return isSend.value ? SEND_OPTIONS : RECEIVE_OPTIONS;
+	const options = computed<readonly VideoQualityItem[]>(() => {
+		return isSend.value
+			? SEND_OPTIONS.map(({ value, label }) => ({ value, label, select: () => send(value) }))
+			: RECEIVE_OPTIONS.map(({ value, label }) => ({
+					value,
+					label,
+					select: () => setReceiveQuality(value),
+				}));
 	});
 
-	const activeValue = computed<ReceiveQuality | SendResolution | undefined>(() => {
-		return isSend.value ? sendResolution.value : receiveQuality.value;
+	const activeValue = computed<ReceiveQuality | SendResolution>(() => {
+		if (isSend.value) {
+			return sendResolution.value;
+		}
+
+		return receiveQuality.value === RECEIVE_QUALITY.HIGH
+			? RECEIVE_QUALITY.AUTO
+			: receiveQuality.value;
 	});
 
 	const disabled = computed<boolean>(() => isSend.value && !isCameraEnabled.value);
 
-	function isReceiveQuality(value: ReceiveQuality | SendResolution): value is ReceiveQuality {
-		return Object.values(RECEIVE_QUALITY).some((quality) => quality === value);
-	}
-
-	function select(value: ReceiveQuality | SendResolution): void {
-		if (isReceiveQuality(value)) {
-			setReceiveQuality(value);
-
-			return;
-		}
-
-		setSendResolution(value).catch((error: unknown) => {
+	function send(resolution: SendResolution): void {
+		setSendResolution(resolution).catch((error: unknown) => {
 			emits('error', error instanceof Error ? error : new Error(String(error)));
 		});
 	}

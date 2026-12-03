@@ -6,13 +6,16 @@ import {
 	type RemoteTrack,
 	type RemoteTrackPublication,
 	type Room,
-	type VideoPreset,
+	type VideoResolution,
 } from 'livekit-client';
 import { onScopeDispose, ref, type Ref } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
 export const RECEIVE_QUALITY = {
+	/** No limit: the client and the server choose the quality. */
+	AUTO: 'auto',
+	/** The same as `AUTO`, because a client limits the quality and does not force one. */
 	HIGH: 'high',
 	MEDIUM: 'medium',
 	LOW: 'low',
@@ -21,6 +24,8 @@ export const RECEIVE_QUALITY = {
 export type ReceiveQuality = (typeof RECEIVE_QUALITY)[keyof typeof RECEIVE_QUALITY];
 
 export const SEND_RESOLUTION = {
+	/** The resolution that the room was created with. */
+	AUTO: 'auto',
 	FULL_HD: '1080p',
 	HD: '720p',
 	SD: '360p',
@@ -41,37 +46,32 @@ export interface UseVideoQualityProps {
 
 export interface UseVideoQuality {
 	readonly receiveQuality: Ref<ReceiveQuality>;
-	readonly sendResolution: Ref<SendResolution | undefined>;
+	readonly sendResolution: Ref<SendResolution>;
 	readonly setReceiveQuality: (quality: ReceiveQuality) => void;
 	readonly setSendResolution: (resolution: SendResolution) => Promise<void>;
 }
 
 interface VideoQualityState {
 	readonly receive: Ref<ReceiveQuality>;
-	readonly send: Ref<SendResolution | undefined>;
+	readonly send: Ref<SendResolution>;
+	/** The capture resolution of the room before a fixed one replaces it. */
+	readonly autoResolution: VideoResolution | undefined;
 }
 
 const RECEIVE_LAYERS: Record<ReceiveQuality, VideoQuality> = {
+	[RECEIVE_QUALITY.AUTO]: VideoQuality.HIGH,
 	[RECEIVE_QUALITY.HIGH]: VideoQuality.HIGH,
 	[RECEIVE_QUALITY.MEDIUM]: VideoQuality.MEDIUM,
 	[RECEIVE_QUALITY.LOW]: VideoQuality.LOW,
 };
 
-const SEND_PRESETS: Record<SendResolution, VideoPreset> = {
-	[SEND_RESOLUTION.FULL_HD]: VideoPresets.h1080,
-	[SEND_RESOLUTION.HD]: VideoPresets.h720,
-	[SEND_RESOLUTION.SD]: VideoPresets.h360,
+const SEND_SIZES: Record<Exclude<SendResolution, 'auto'>, VideoResolution> = {
+	[SEND_RESOLUTION.FULL_HD]: VideoPresets.h1080.resolution,
+	[SEND_RESOLUTION.HD]: VideoPresets.h720.resolution,
+	[SEND_RESOLUTION.SD]: VideoPresets.h360.resolution,
 };
 
 const states = new WeakMap<Room, VideoQualityState>();
-
-function sendResolutionOf(room: Room): SendResolution | undefined {
-	const height = room.options.videoCaptureDefaults?.resolution?.height;
-
-	return Object.values(SEND_RESOLUTION).find(
-		(resolution) => SEND_PRESETS[resolution].resolution.height === height,
-	);
-}
 
 function stateOf(room: Room): VideoQualityState {
 	const existing = states.get(room);
@@ -81,8 +81,9 @@ function stateOf(room: Room): VideoQualityState {
 	}
 
 	const state: VideoQualityState = {
-		receive: ref<ReceiveQuality>(RECEIVE_QUALITY.HIGH),
-		send: ref<SendResolution | undefined>(sendResolutionOf(room)),
+		receive: ref<ReceiveQuality>(RECEIVE_QUALITY.AUTO),
+		send: ref<SendResolution>(SEND_RESOLUTION.AUTO),
+		autoResolution: room.options.videoCaptureDefaults?.resolution,
 	};
 	states.set(room, state);
 
@@ -114,7 +115,8 @@ export function useVideoQuality(props: UseVideoQualityProps = {}): UseVideoQuali
 	}
 
 	async function setSendResolution(resolution: SendResolution): Promise<void> {
-		const size = SEND_PRESETS[resolution].resolution;
+		const size =
+			resolution === SEND_RESOLUTION.AUTO ? state.autoResolution : SEND_SIZES[resolution];
 		room.options.videoCaptureDefaults = { ...room.options.videoCaptureDefaults, resolution: size };
 		state.send.value = resolution;
 

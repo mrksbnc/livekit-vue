@@ -3,7 +3,15 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track, type LocalTrackPublication } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
+import {
+	defineComponent,
+	effectScope,
+	h,
+	nextTick,
+	ref,
+	type Component,
+	type ShallowRef,
+} from 'vue';
 
 import {
 	AudioOutputToggle,
@@ -20,6 +28,7 @@ import {
 	VideoQualitySelect,
 } from '@/components';
 import { getAudioOutputState } from '@/composables/useAudioOutput';
+import { useVideoQuality } from '@/composables/useVideoQuality';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
@@ -288,7 +297,7 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect);
 
 		const items = wrapper.findAll('li');
-		expect(items.map((item) => item.text())).toEqual(['High', 'Medium', 'Low']);
+		expect(items.map((item) => item.text())).toEqual(['Auto', 'Medium', 'Low']);
 		expect(items[0]?.attributes('data-lk-active')).toBe('true');
 		expect(wrapper.get('ul').classes()).toContain('lk-video-quality-select');
 	});
@@ -299,13 +308,45 @@ describe('VideoQualitySelect', () => {
 		await wrapper.findAll('button')[2]!.trigger('click');
 
 		expect(wrapper.findAll('button')[2]?.attributes('aria-current')).toBe('true');
+
+		await wrapper.findAll('button')[0]!.trigger('click');
+
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
+	});
+
+	it('marks auto for the high quality', () => {
+		const room = new Room();
+		const scope = effectScope();
+		scope.run(() => {
+			useVideoQuality({ room }).setReceiveQuality('high');
+		});
+
+		const wrapper = inRoom(VideoQualitySelect, {}, room);
+
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
+		scope.stop();
+	});
+
+	it('restores the resolution of the room with auto', async () => {
+		const room = new Room();
+		Object.defineProperty(room.localParticipant, 'isCameraEnabled', { value: true });
+		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' }, room);
+
+		await wrapper.findAll('button')[1]!.trigger('click');
+
+		expect(room.options.videoCaptureDefaults?.resolution?.height).toBe(1080);
+
+		await wrapper.findAll('button')[0]!.trigger('click');
+
+		expect(room.options.videoCaptureDefaults?.resolution?.height).toBe(720);
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
 	});
 
 	it('disables the send resolutions while the camera is off', () => {
 		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' });
 
 		const buttons = wrapper.findAll('button');
-		expect(buttons.map((button) => button.text())).toEqual(['1080p', '720p', '360p']);
+		expect(buttons.map((button) => button.text())).toEqual(['Auto', '1080p', '720p', '360p']);
 		expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
 	});
 

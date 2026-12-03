@@ -27,13 +27,32 @@ Place it inside `LiveKitRoom`.
 
 The options of each kind:
 
-| `kind`    | Options                 | Effect                                                             |
-| --------- | ----------------------- | ------------------------------------------------------------------ |
-| `receive` | `High`, `Medium`, `Low` | Applies to the cameras of the remote participants, also later ones |
-| `send`    | `1080p`, `720p`, `360p` | Restarts the local camera at the resolution                        |
+| `kind`    | Options                         | Effect                                                             |
+| --------- | ------------------------------- | ------------------------------------------------------------------ |
+| `receive` | `Auto`, `Medium`, `Low`         | Applies to the cameras of the remote participants, also later ones |
+| `send`    | `Auto`, `1080p`, `720p`, `360p` | Restarts the local camera at the resolution                        |
+
+Both start at `Auto`:
+
+- With `receive`, `Auto` sets no limit. `Medium` and `Low` limit the quality, and do not force it.
+- With `send`, `Auto` is the resolution that the room was created with, 720p by default.
 
 The button of the active option has `aria-current="true"`. The `send` options are disabled while
 the camera is off.
+
+## Adaptive quality
+
+Without a limit, the server lowers the quality of a camera on a slow connection. To also adapt the
+quality to the size of each tile, create the room with `adaptiveStream`. To stop sending the layers
+that no participant receives, add `dynacast`. Both are off by default.
+
+```vue
+<LiveKitRoom :options="{ adaptiveStream: true, dynacast: true }">
+  <VideoQualitySelect />
+</LiveKitRoom>
+```
+
+A change of `options` creates a new room, so set them before you connect.
 
 ## API
 

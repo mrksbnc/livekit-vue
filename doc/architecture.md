@@ -149,10 +149,27 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 
 `useVideoQuality` sets two qualities for a room. All callers in one room share them.
 
-| Setting         | Values                  | Effect                                                                  |
-| --------------- | ----------------------- | ----------------------------------------------------------------------- |
-| Receive quality | `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
-| Send resolution | `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+| Setting         | Values                          | Effect                                                                  |
+| --------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| Receive quality | `auto`, `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
+| Send resolution | `auto`, `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+
+Both start at `auto`. The receive quality `auto` sets no limit. A limit does not force a layer, so
+`high` is the same as `auto`, and `VideoQualitySelect` lists `auto` only. The send resolution `auto`
+is the one that the room was created with, and it restores this resolution after a fixed one.
+
+Without a limit, the server lowers the layer of a camera on a slow connection. Two options of the
+room add to this, and both are off by default:
+
+- `adaptiveStream` requests the layer that fits the size of each video, and pauses a video that is
+  not visible.
+- `dynacast` stops encoding and sending a layer that no participant receives.
+
+```vue
+<LiveKitRoom :options="{ adaptiveStream: true, dynacast: true }" />
+```
+
+A change of `options` creates a new room, so set them before you connect.
 
 `VideoQualitySelect` lists one of the two settings, `kind="receive"` or `kind="send"`, as a menu
 with the active item checked. The send list is disabled while the camera is off. Pass both to the
