@@ -167,6 +167,18 @@
 	backdrop-filter: blur(12px);
 }
 
+@media (hover: hover) {
+	:where(.lk-participant-tile .lk-focus-toggle) {
+		opacity: 0;
+		transition: opacity var(--vlk-transition);
+	}
+
+	:where(.lk-participant-tile:hover .lk-focus-toggle),
+	:where(.lk-participant-tile .lk-focus-toggle:focus-visible) {
+		opacity: 1;
+	}
+}
+
 :where(.lk-participant-tile .lk-connection-quality) {
 	opacity: 0;
 	transition: opacity var(--vlk-transition);
