@@ -52,6 +52,28 @@ panel of your page. The conference fills its parent. Give the parent a height. I
 is up to 720 pixels wide, the chat covers the tiles. The keyboard and the screen reader skip what it
 covers.
 
+### Use the whole screen of a phone
+
+By default, the browser keeps your page out of the notch and the home indicator of a phone. A page
+with `viewport-fit=cover` reaches the edges of the screen. If the conference fills such a page, set
+the safe area. The conference, the toast and the chat then keep it free.
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
+```
+
+```css
+:root {
+  --vlk-safe-area-top: env(safe-area-inset-top, 0px);
+  --vlk-safe-area-right: env(safe-area-inset-right, 0px);
+  --vlk-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --vlk-safe-area-left: env(safe-area-inset-left, 0px);
+}
+```
+
 ## API
 
 <Controls />

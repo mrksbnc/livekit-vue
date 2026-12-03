@@ -409,6 +409,30 @@ const LAYOUT: CssVariableGroup = {
 			description: 'Corner radius of the control bar buttons.',
 		},
 		{
+			name: '--vlk-safe-area-top',
+			value: '0px',
+			description:
+				'Space that a conference, the toast and a standalone chat keep free at the top of the screen, for example for the notch of a phone.',
+		},
+		{
+			name: '--vlk-safe-area-right',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the right of the screen.',
+		},
+		{
+			name: '--vlk-safe-area-bottom',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the bottom of the screen.',
+		},
+		{
+			name: '--vlk-safe-area-left',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the left of the screen.',
+		},
+		{
 			name: '--vlk-grid-gap',
 			value: 'var(--vlk-gap)',
 			description: 'Space between and around the tiles of the grid and focus layouts.',

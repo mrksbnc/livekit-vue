@@ -8,7 +8,7 @@
 
 :where(.lk-toast) {
 	position: fixed;
-	inset-block-start: 0.75rem;
+	inset-block-start: calc(0.75rem + var(--vlk-safe-area-top, 0px));
 	inset-inline-start: 50%;
 	z-index: 10;
 	display: flex;

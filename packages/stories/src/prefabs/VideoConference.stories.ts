@@ -211,6 +211,59 @@ export const TwoRowsOfControls: Story = {
 	},
 };
 
+/** The header, the chat and the controls stay out of the notch and the home indicator. */
+export const SafeArea: Story = {
+	decorators: [
+		() => ({
+			template: `<div
+				style="
+					block-size: 40rem;
+					inline-size: 24rem;
+					max-inline-size: 100%;
+					--vlk-safe-area-top: 59px;
+					--vlk-safe-area-right: 10px;
+					--vlk-safe-area-bottom: 34px;
+					--vlk-safe-area-left: 20px;
+				"
+			>
+				<story />
+			</div>`,
+		}),
+	],
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const box = (name: string): DOMRect => {
+			const [element] = canvasElement.getElementsByClassName(name);
+
+			if (element === undefined) {
+				throw new Error(`The story has no ${name}.`);
+			}
+
+			return element.getBoundingClientRect();
+		};
+
+		const screen = box('lk-video-conference');
+		const header = box('lk-room-header');
+		const bar = box('lk-control-bar');
+		const gap = 8;
+
+		await expect(header.top).toBe(screen.top + 59);
+		await expect(header.left).toBe(screen.left + 20);
+		await expect(bar.right).toBe(screen.right - 10);
+		await expect(bar.bottom).toBe(screen.bottom - 34);
+
+		await waitFor(async () => {
+			const chat = box('lk-chat');
+
+			await expect(chat.top).toBe(header.top + gap);
+			await expect(chat.left).toBe(header.left + gap);
+			await expect(chat.right).toBe(bar.right - gap);
+			await expect(chat.bottom).toBe(bar.top);
+		});
+	},
+};
+
 /** In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. */
 export const TabletChat: Story = {
 	decorators: [
