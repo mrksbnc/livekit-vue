@@ -1,3 +1,5 @@
+@use '../responsive';
+
 :where(.lk-form-control) {
 	min-block-size: var(--vlk-control-height);
 	padding-inline: var(--vlk-control-padding-x);
@@ -94,10 +96,10 @@
 
 :where(.lk-control-bar) {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	align-items: center;
 	justify-content: center;
-	max-block-size: var(--vlk-control-bar-height, 69px);
 	padding: 0.75rem;
 	color: var(--vlk-control-fg);
 }
@@ -205,6 +207,33 @@
 
 :where(.lk-control-bar > .lk-disconnect-button) {
 	margin-inline-start: 0.5rem;
+}
+
+@include responsive.narrow(400px) {
+	:where(.lk-control-bar) {
+		gap: 0.25rem;
+		padding-inline: 0.25rem;
+	}
+
+	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
+		padding-inline: 0.6875rem;
+	}
+
+	:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
+		padding-inline: 0.5rem;
+	}
+}
+
+@include responsive.narrow(352px) {
+	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
+		min-inline-size: 2.125rem;
+		padding-inline: 0.5rem;
+	}
+
+	:where(.lk-control-bar .lk-button-group-menu > .lk-button) {
+		min-inline-size: 0;
+		padding-inline: 0.4375rem;
+	}
 }
 
 :where(.lk-agent-control-bar) {
@@ -393,7 +422,9 @@
 	position: relative;
 	display: flex;
 	align-items: stretch;
+	inline-size: 100%;
 	block-size: 100%;
+	container: lk-conference / inline-size;
 }
 
 :where(.lk-video-conference-inner) {
@@ -402,6 +433,7 @@
 	flex-direction: column;
 	align-items: stretch;
 	inline-size: 100%;
+	min-inline-size: 0;
 }
 
 :where(.lk-grid-layout-wrapper, .lk-focus-layout-wrapper) {
@@ -445,6 +477,7 @@
 	align-items: stretch;
 	inline-size: 100%;
 	block-size: 100%;
+	container: lk-conference / inline-size;
 }
 
 :where(.lk-audio-conference-inner) {

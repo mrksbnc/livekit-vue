@@ -37,14 +37,18 @@ Place it inside `LiveKitRoom`.
 </script>
 ```
 
-To pin a track, move the pointer over its tile, and select the pin button. The call then shows the track in a large tile
-and the others in a carousel. To return to the grid, select the pin button of the large tile. When
-someone shares their screen, the call pins the screen share.
+To pin a track, move the pointer over its tile, and select the pin button. On a touch screen, the
+button always shows. The call then shows the track in a large tile and the others in a carousel. To
+return to the grid, select the pin button of the large tile. When someone shares their screen, the
+call pins the screen share.
 
 A page of the grid shows at most nine tiles, and fewer in a low or narrow window. To change the
 maximum, set `maxTilesPerPage`. When the grid has more than one page, buttons above the tiles go to
 the other pages. A participant who speaks on another page moves to the first page. The call does not
 change the page that you see. For the size and the order of the tiles, see `GridLayout`.
+
+The layout follows the size of the conference, not the size of the window, so it also works in a
+panel of your page. The conference fills its parent. Give the parent a height.
 
 ## API
 
