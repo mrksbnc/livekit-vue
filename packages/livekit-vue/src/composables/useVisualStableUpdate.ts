@@ -1,4 +1,8 @@
 import {
+	getTrackReferenceId,
+	isPlaceholderReplacement,
+	isTrackReference,
+	isTrackReferencePlaceholder,
 	log,
 	sortTrackReferences,
 	updatePages,
@@ -17,6 +21,11 @@ import {
 export interface UseVisualStableUpdateProps {
 	readonly trackReferences: TrackReferenceOrPlaceholder[] | MaybeRef<TrackReferenceOrPlaceholder[]>;
 	readonly maxItemsOnPage: number;
+	/**
+	 * The page that is on screen, from 1. Default: 1. When it is another page than the first, its
+	 * tracks keep their place, and the other tracks change places around them.
+	 */
+	readonly visiblePage?: number;
 	/** Orders the tracks. Default: `sortTrackReferences` of `@livekit/components-core`. */
 	readonly customSortFunction?: (
 		trackReferences: TrackReferenceOrPlaceholder[],
@@ -29,6 +38,14 @@ export interface UseVisualStableUpdate {
 	readonly updatedTrackReferences: ShallowRef<TrackReferenceOrPlaceholder[]>;
 }
 
+function isSameTile(a: TrackReferenceOrPlaceholder, b: TrackReferenceOrPlaceholder): boolean {
+	return (
+		getTrackReferenceId(a) === getTrackReferenceId(b) ||
+		(isTrackReferencePlaceholder(a) && isTrackReference(b) && isPlaceholderReplacement(a, b))
+	);
+}
+
+/** Orders the tracks, and moves as few tiles as it can when the order changes. */
 export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVisualStableUpdate {
 	const lastMaxItemsOnPage = ref<number>(-1);
 
@@ -50,16 +67,35 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 		...sortedTrackReferences.value,
 	]);
 
+	function updateAroundVisiblePage(): TrackReferenceOrPlaceholder[] {
+		const current = updatedTrackReferences.value;
+		const next = sortedTrackReferences.value;
+		const size = props.maxItemsOnPage;
+		const start = ((props.visiblePage ?? 1) - 1) * size;
+
+		if (start <= 0) {
+			return updatePages(current, next, size);
+		}
+
+		const kept = current
+			.slice(start, start + size)
+			.map((track) => next.find((candidate) => isSameTile(track, candidate)))
+			.filter((track) => track !== undefined);
+		const others = updatePages(
+			current.filter((track) => !kept.some((other) => isSameTile(track, other))),
+			next.filter((track) => !kept.includes(track)),
+			size,
+		);
+
+		return [...others.slice(0, start), ...kept, ...others.slice(start)];
+	}
+
 	function updateTrackReferences(): void {
 		if (isLayoutChanged.value) {
 			updatedTrackReferences.value = sortedTrackReferences.value;
 		} else {
 			try {
-				updatedTrackReferences.value = updatePages(
-					updatedTrackReferences.value,
-					sortedTrackReferences.value,
-					props.maxItemsOnPage,
-				);
+				updatedTrackReferences.value = updateAroundVisiblePage();
 			} catch (error) {
 				log.error('Error while running updatePages(): ', error);
 			}
@@ -68,9 +104,13 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 		lastMaxItemsOnPage.value = props.maxItemsOnPage;
 	}
 
-	watch([() => props.maxItemsOnPage, sortedTrackReferences], updateTrackReferences, {
-		immediate: true,
-	});
+	watch(
+		[() => props.maxItemsOnPage, () => props.visiblePage, sortedTrackReferences],
+		updateTrackReferences,
+		{
+			immediate: true,
+		},
+	);
 
 	const result: UseVisualStableUpdate = {
 		isLayoutChanged,

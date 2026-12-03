@@ -81,6 +81,9 @@ export function usePagination(
 		get maxItemsOnPage() {
 			return perPage.value;
 		},
+		get visiblePage() {
+			return currentPage.value;
+		},
 		customSortFunction: options.customSortFunction,
 	});
 

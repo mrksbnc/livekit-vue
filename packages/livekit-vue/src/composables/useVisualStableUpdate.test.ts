@@ -16,7 +16,7 @@ const PAGE_SIZE = 3;
 
 interface Grid extends UseVisualStableUpdate {
 	readonly tracks: ShallowRef<TrackReferenceOrPlaceholder[]>;
-	readonly page: { size: number };
+	readonly page: { size: number; visible: number };
 }
 
 function people(count: number): Participant[] {
@@ -32,12 +32,15 @@ function mountGrid(
 	customSortFunction?: UseVisualStableUpdateProps['customSortFunction'],
 ): Grid {
 	const tracks = shallowRef<TrackReferenceOrPlaceholder[]>(cameras(participants));
-	const page = reactive({ size: PAGE_SIZE });
+	const page = reactive({ size: PAGE_SIZE, visible: 1 });
 	const { result } = runInScope(() =>
 		useVisualStableUpdate({
 			trackReferences: tracks,
 			get maxItemsOnPage() {
 				return page.size;
+			},
+			get visiblePage() {
+				return page.visible;
 			},
 			customSortFunction,
 		}),
@@ -142,5 +145,59 @@ describe('useVisualStableUpdate', () => {
 		await nextTick();
 
 		expect(identities(grid)).toEqual(['user-3', 'user-2', 'user-1', 'user-0']);
+	});
+
+	it('keeps the tracks of the page on screen when someone on another page speaks', async () => {
+		const participants = people(9);
+		const grid = mountGrid(participants);
+		grid.page.visible = 2;
+
+		speak(person(participants, 7), true);
+		grid.tracks.value = cameras(participants);
+		await nextTick();
+
+		expect(identities(grid).slice(0, PAGE_SIZE)).toContain('user-7');
+		expect(identities(grid).slice(PAGE_SIZE, PAGE_SIZE * 2)).toEqual([
+			'user-3',
+			'user-4',
+			'user-5',
+		]);
+	});
+
+	it('moves a participant who spoke on the page on screen when the first page shows', async () => {
+		const participants = people(9);
+		const grid = mountGrid(participants);
+		grid.page.visible = 2;
+
+		speak(person(participants, 4), true);
+		grid.tracks.value = cameras(participants);
+		await nextTick();
+
+		expect(identities(grid).slice(PAGE_SIZE, PAGE_SIZE * 2)).toContain('user-4');
+
+		grid.page.visible = 1;
+		await nextTick();
+
+		expect(identities(grid).slice(0, PAGE_SIZE)).toContain('user-4');
+	});
+
+	it('drops a participant who leaves the page on screen, and adds one who joins', async () => {
+		const participants = people(8);
+		const grid = mountGrid(participants.slice(0, 7));
+		grid.page.visible = 2;
+
+		grid.tracks.value = cameras(participants.filter((_, i) => i !== 4));
+		await nextTick();
+
+		expect(identities(grid).toSorted()).toEqual([
+			'user-0',
+			'user-1',
+			'user-2',
+			'user-3',
+			'user-5',
+			'user-6',
+			'user-7',
+		]);
+		expect(identities(grid).slice(PAGE_SIZE, PAGE_SIZE + 2)).toEqual(['user-3', 'user-5']);
 	});
 });
