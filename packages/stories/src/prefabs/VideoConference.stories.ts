@@ -112,12 +112,19 @@ const expectOneRow: NonNullable<Story['play']> = async ({ canvas, canvasElement 
 	await expect(first.left).toBeGreaterThanOrEqual(left);
 	await expect(last.right).toBeLessThanOrEqual(right);
 	await expect(last.top).toBe(first.top);
+
+	// A finger still hits the smallest button.
+	const widths = [...conference.querySelectorAll('.lk-control-bar button')].map(
+		(button) => button.getBoundingClientRect().width,
+	);
+
+	await expect(Math.min(...widths)).toBeGreaterThanOrEqual(24);
 };
 
 /** A video call with a grid, a control bar and a chat. */
 export const Default: Story = {};
 
-/** A call of the width of a small phone. The controls fit in one row. */
+/** A call of the width of a small phone. The controls shrink to fit in one row. */
 export const Phone: Story = {
 	decorators: [
 		() => ({

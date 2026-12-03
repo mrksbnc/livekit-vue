@@ -212,67 +212,58 @@
 	margin-inline-start: 0.5rem;
 }
 
-@mixin control-bar-narrow($bar) {
-	:where(#{$bar}) {
+$minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
+
+// The icon buttons of a narrow bar shrink to fit in one row, down to a size that a finger still
+// hits. The buttons that then do not fit go to the next row. A button with text keeps its size.
+@include responsive.narrow(480px) {
+	:where(.lk-control-bar) {
 		gap: 0.25rem;
 		padding-inline: 0.25rem;
 	}
 
-	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
-		padding-inline: 0.6875rem;
-	}
-
-	:where(#{$bar} .lk-button-group-menu > .lk-button) {
-		padding-inline: 0.5rem;
-	}
-}
-
-@mixin control-bar-narrower($bar) {
-	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
-		min-inline-size: 2.125rem;
+	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
 		padding-inline: 0.5rem;
 	}
 
-	:where(#{$bar} .lk-button-group-menu > .lk-button) {
+	:where(#{$minimal-bar} > .lk-button-group) {
+		flex: 13 1 3.5rem;
 		min-inline-size: 0;
-		padding-inline: 0.4375rem;
+		max-inline-size: calc(var(--vlk-control-height) + 1.75rem);
+	}
+
+	:where(
+		#{$minimal-bar} > .lk-button:has(> svg),
+		#{$minimal-bar} > .lk-button-group > .lk-button:first-child
+	) {
+		flex: 8 1 2rem;
+		inline-size: var(--vlk-control-height);
+		min-inline-size: min-content;
+		max-inline-size: var(--vlk-control-height);
+		padding-inline: 0.25rem;
+	}
+
+	:where(#{$minimal-bar} > .lk-button-group > .lk-button-group-menu) {
+		flex: 5 1 1.5rem;
+		inline-size: 1.8125rem;
+		max-inline-size: 1.8125rem;
+	}
+
+	:where(#{$minimal-bar} > .lk-button-group > .lk-button-group-menu > .lk-button) {
+		inline-size: 100%;
+		padding-inline: 0.25rem;
 	}
 }
 
-// A bar with seven controls, for example with the settings button, needs more space.
-$seven-controls: '.lk-control-bar:has(> :nth-child(7))';
-
-@include responsive.narrow(480px) {
-	@include control-bar-narrow($seven-controls);
-}
-
-@include responsive.narrow(416px) {
-	@include control-bar-narrow('.lk-control-bar');
-}
-
-@include responsive.narrow(400px) {
-	@include control-bar-narrower($seven-controls);
-}
-
-@include responsive.narrow(352px) {
-	@include control-bar-narrower('.lk-control-bar');
-
-	:where(#{$seven-controls}) {
+// Seven controls, for example with the settings button, still fit in one row of a small phone.
+@include responsive.narrow(336px) {
+	:where(.lk-control-bar:has(> :nth-child(7))) {
 		gap: 2px;
 		padding-inline: 2px;
 	}
 
-	:where(#{$seven-controls} > .lk-disconnect-button) {
+	:where(.lk-control-bar:has(> :nth-child(7)) > .lk-disconnect-button) {
 		margin-inline-start: 0;
-	}
-
-	:where(#{$seven-controls} .lk-button:not(.lk-device-menu *)) {
-		min-inline-size: 2rem;
-		padding-inline: 0.4375rem;
-	}
-
-	:where(#{$seven-controls} .lk-button-group-menu > .lk-button) {
-		min-inline-size: 0;
 	}
 }
 
