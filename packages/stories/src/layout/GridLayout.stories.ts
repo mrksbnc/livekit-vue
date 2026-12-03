@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect } from 'storybook/test';
 import { h } from 'vue';
 
 import { withLayout, withRoom, withStage } from '#stories/support/decorators';
@@ -20,6 +21,12 @@ const meta = {
 			description: 'The layouts to choose from, instead of the default ones.',
 			control: 'object',
 			table: { type: { summary: 'GridLayoutDefinition[]' } },
+		},
+		maxTilesPerPage: {
+			description:
+				'The most tiles on a page. A small grid shows fewer. Without it, the default is 9, or the size of the largest layout when `layouts` is set.',
+			control: { type: 'number', min: 1 },
+			table: { defaultValue: { summary: '9' } },
 		},
 		manageSubscription: {
 			description: 'Unsubscribes from the tracks of the other pages.',
@@ -73,5 +80,26 @@ export const EightParticipants: Story = { globals: { participantCount: '8' } };
 /** Nine participants. */
 export const NineParticipants: Story = { globals: { participantCount: '9' } };
 
-/** More tracks than one page fits, with the page control below the grid. */
-export const SeveralPages: Story = { globals: { participantCount: '37' } };
+/** More participants than one page shows. The buttons above the tiles go to the other pages. */
+export const SeveralPages: Story = {
+	globals: { participantCount: '37' },
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		const next = await canvas.findByRole('button', { name: /^Next page/u });
+
+		await userEvent.click(next);
+
+		const previous = await canvas.findByRole('button', { name: /^Previous page/u });
+
+		await userEvent.click(previous);
+		await expect(previous).not.toBeInTheDocument();
+		await expect(canvasElement.querySelectorAll('.lk-participant-tile').length).toBeLessThanOrEqual(
+			9,
+		);
+	},
+};
+
+/** Four participants on a page. */
+export const FourTilesPerPage: Story = {
+	globals: { participantCount: '37' },
+	args: { maxTilesPerPage: 4 },
+};

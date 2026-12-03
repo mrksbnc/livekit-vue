@@ -43,6 +43,11 @@ const meta = {
 			description: 'Shows the room name and the number of participants above the stage.',
 			control: 'boolean',
 		},
+		maxTilesPerPage: {
+			description: 'The most tiles on a page of the grid. A small grid shows fewer.',
+			control: { type: 'number', min: 1 },
+			table: { defaultValue: { summary: '9' } },
+		},
 		size: { description: 'The size of the controls.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		settings: {
@@ -87,7 +92,7 @@ export const WithLinkFormatter: Story = {
 	args: { chatMessageFormatter: formatChatMessageLinks },
 };
 
-/** A call with 37 people. The grid shows them in pages: swipe, or use the buttons below the grid. */
+/** A call with 37 people. The buttons above the tiles go to the other pages. */
 export const ManyParticipants: Story = {
 	globals: { participantCount: '37' },
 };
