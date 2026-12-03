@@ -16,6 +16,8 @@ and starting an agent session.
 4. With both, the room connects. After the signal connection, the local participant enables the
    microphone, camera and screen share that the `audio`, `video` and `screen` props ask for.
    The `audioOutput` prop mutes the audio of the room, or plays it on the speaker that it names.
+   With `encryption`, the room sets the key and turns on the end-to-end encryption before it connects.
+   If that fails, the connection state is `failed`, and `LiveKitRoom` emits `encryptionError`.
 5. `LiveKitRoom` emits `connected`, and its default slot receives `{ room }`. Every descendant can
    read the room with `useRoomContext`.
 6. When `connect` becomes `false`, or the component unmounts, the room disconnects, and

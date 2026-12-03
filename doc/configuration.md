@@ -13,6 +13,7 @@ Storybook: run `pnpm dev --filter stories`, and open the Docs page of a componen
 | `screen`               | `boolean \| ScreenShareCaptureOptions` | `false`     | No       | Publishes a screen share after the room connects.                                          |
 | `audioOutput`          | `boolean \| AudioOutputOptions`        | `undefined` | No       | `false` mutes the audio of the room, and `{ deviceId }` plays it on that speaker.          |
 | `options`              | `RoomOptions`                          | `undefined` | No       | The options of the new `Room`. Ignored when you pass `room`.                               |
+| `encryption`           | `RoomEncryptionOptions`                | `undefined` | No       | The key and the worker of the end-to-end encryption. Ignored when you pass `room`.         |
 | `connectOptions`       | `RoomConnectOptions`                   | `undefined` | No       | The options of `room.connect()`.                                                           |
 | `room`                 | `Room`                                 | `undefined` | No       | A room that you create. By default, `LiveKitRoom` uses the room context or creates a room. |
 | `simulateParticipants` | `number`                               | `undefined` | No       | Simulates this many participants instead of connecting.                                    |
@@ -21,10 +22,10 @@ Storybook: run `pnpm dev --filter stories`, and open the Docs page of a componen
 
 ## Events
 
-| Event                | Payload                           | Emitted when                                     |
-| -------------------- | --------------------------------- | ------------------------------------------------ |
-| `connected`          | None                              | The room connects.                               |
-| `disconnected`       | `DisconnectReason \| undefined`   | The room disconnects.                            |
-| `error`              | `Error`                           | The connection fails, or `serverUrl` is missing. |
-| `mediaDeviceFailure` | `MediaDeviceFailure \| undefined` | A camera or microphone cannot start.             |
-| `encryptionError`    | `Error`                           | End-to-end encryption fails.                     |
+| Event                | Payload                           | Emitted when                                                   |
+| -------------------- | --------------------------------- | -------------------------------------------------------------- |
+| `connected`          | None                              | The room connects.                                             |
+| `disconnected`       | `DisconnectReason \| undefined`   | The room disconnects.                                          |
+| `error`              | `Error`                           | The connection fails, or `serverUrl` is missing.               |
+| `mediaDeviceFailure` | `MediaDeviceFailure \| undefined` | A camera or microphone cannot start.                           |
+| `encryptionError`    | `Error`                           | End-to-end encryption can not start, or can not decrypt media. |
