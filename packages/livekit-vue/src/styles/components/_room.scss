@@ -1,3 +1,5 @@
+@use '../text';
+
 :where(.lk-room-container) {
 	position: relative;
 	inline-size: 100%;
@@ -151,11 +153,10 @@
 }
 
 :where(.lk-room-header-name) {
+	@include text.one-line;
+
 	min-inline-size: 0;
-	overflow: hidden;
 	font-weight: 600;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 :where(.lk-room-header-end) {

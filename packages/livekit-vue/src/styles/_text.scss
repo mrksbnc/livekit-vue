@@ -1,0 +1,10 @@
+/// One line that ends in an ellipsis. Unlike `white-space: nowrap`, a long text does not widen a
+/// parent that is as wide as its content.
+@mixin one-line {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	word-break: break-all;
+	white-space: normal;
+}

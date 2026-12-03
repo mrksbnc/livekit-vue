@@ -1,4 +1,5 @@
 @use '../responsive';
+@use '../text';
 
 :where(.lk-form-control) {
 	min-block-size: var(--vlk-control-height);
@@ -631,16 +632,11 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	min-inline-size: 0;
 }
 
-// One line, as with `white-space: nowrap`. But a long device name does not widen the form.
 :where(.lk-prejoin .lk-device-label) {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-line-clamp: 1;
-	-webkit-box-orient: vertical;
+	@include text.one-line;
+
 	line-height: 1.25;
 	text-align: start;
-	word-break: break-all;
-	white-space: normal;
 }
 
 @mixin prejoin-device-rows {
