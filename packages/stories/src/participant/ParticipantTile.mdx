@@ -1,0 +1,55 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantTileStories from './ParticipantTile.stories';
+
+<Meta of={ParticipantTileStories} />
+
+# ParticipantTile
+
+`ParticipantTile` shows one track with the name of the participant, the microphone state and the
+connection quality. When the camera is off, it shows the avatar.
+
+<Canvas of={ParticipantTileStories.Default} />
+
+## Usage
+
+Pass `track-ref`, or place it inside a `TrackRefContextProvider`. `GridLayout` and
+`CarouselLayout` provide the track to their default slot. Without a track reference, the component
+throws an error.
+
+```vue
+<template>
+  <GridLayout :tracks="trackReferences">
+    <ParticipantTile @participant-click="onClick" />
+  </GridLayout>
+</template>
+
+<script setup lang="ts">
+  import type { ParticipantClickEvent } from '@livekit/components-core';
+  import { Track } from 'livekit-client';
+
+  import { GridLayout, ParticipantTile, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
+    onlySubscribed: false,
+  });
+
+  function onClick({ participant }: ParticipantClickEvent): void {
+    console.log(participant.identity);
+  }
+</script>
+```
+
+Inside a layout context, the tile has a pin button. Select it to pin the track, and select it
+again to unpin the track. `VideoConference` and `LayoutContextProvider` provide a layout context.
+
+The default slot replaces the content of the tile. The pin button stays.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

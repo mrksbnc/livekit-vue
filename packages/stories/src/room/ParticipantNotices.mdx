@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantNoticesStories from './ParticipantNotices.stories';
+
+<Meta of={ParticipantNoticesStories} />
+
+# ParticipantNotices
+
+`ParticipantNotices` shows a notice when a remote participant joins or leaves the room.
+
+<Canvas of={ParticipantNoticesStories.JoinAndLeave} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `VideoConference` and `AudioConference` include it.
+
+```vue
+<template>
+  <ParticipantNotices
+    :duration="6000"
+    left-label="left the call"
+  />
+</template>
+
+<script setup lang="ts">
+  import { ParticipantNotices } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The notices go away after `duration`, and when the room disconnects. The list has
+`aria-live="polite"`, so a screen reader announces each notice.
+
+To show the notices in another component, use `useParticipantNotices`.
+
+## API
+
+<Controls />

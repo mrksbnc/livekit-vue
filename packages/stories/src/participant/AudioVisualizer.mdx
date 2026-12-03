@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as AudioVisualizerStories from './AudioVisualizer.stories';
+
+<Meta of={AudioVisualizerStories} />
+
+# AudioVisualizer
+
+`AudioVisualizer` draws the volume of one audio track as an SVG with seven bars.
+
+<Canvas of={AudioVisualizerStories.LocalMicrophone} />
+
+## Usage
+
+Pass `track-ref`, or place it inside a `TrackRefContextProvider`.
+
+```vue
+<template>
+  <AudioVisualizer
+    v-if="microphone !== undefined"
+    :track-ref="microphone"
+  />
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+  import { computed } from 'vue';
+
+  import { AudioVisualizer, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([Track.Source.Microphone]);
+  const microphone = computed(() => trackReferences.value[0]);
+</script>
+```
+
+## API
+
+<Controls />

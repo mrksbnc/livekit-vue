@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RoomHeaderStories from './RoomHeader.stories';
+
+<Meta of={RoomHeaderStories} />
+
+# RoomHeader
+
+`RoomHeader` shows the name of the room and the number of participants.
+
+<Canvas of={RoomHeaderStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. The default slot adds items at the end of the
+header.
+
+```vue
+<template>
+  <RoomHeader name="Weekly standup">
+    <button type="button">Invite</button>
+  </RoomHeader>
+</template>
+
+<script setup lang="ts">
+  import { RoomHeader } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

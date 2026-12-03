@@ -1,0 +1,50 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as FocusLayoutContainerStories from './FocusLayoutContainer.stories';
+
+<Meta of={FocusLayoutContainerStories} />
+
+# FocusLayoutContainer
+
+`FocusLayoutContainer` places a `CarouselLayout` next to a `FocusLayout`, which shows one track in
+a large tile.
+
+<Canvas of={FocusLayoutContainerStories.Default} />
+
+## Usage
+
+Use it in a component inside `LiveKitRoom`. The first child is the carousel, and the second one is
+the focused track.
+
+```vue
+<template>
+  <FocusLayoutContainer v-if="focused !== undefined">
+    <CarouselLayout :tracks="others" />
+    <FocusLayout :track-ref="focused" />
+  </FocusLayoutContainer>
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+  import { computed } from 'vue';
+
+  import {
+    CarouselLayout,
+    FocusLayout,
+    FocusLayoutContainer,
+    useTracks,
+  } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
+    onlySubscribed: false,
+  });
+  const focused = computed(() => trackReferences.value[0]);
+  const others = computed(() => trackReferences.value.slice(1));
+</script>
+```
+
+`usePinnedTracks` returns the tracks that are pinned in the layout context.
+
+## API
+
+<Controls />

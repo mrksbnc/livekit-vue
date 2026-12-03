@@ -1,0 +1,55 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as VideoConferenceStories from './VideoConference.stories';
+
+<Meta of={VideoConferenceStories} />
+
+# VideoConference
+
+`VideoConference` renders a video call: the room header, a grid of tiles, a control bar and a
+chat. It plays the audio of the room, and shows a notice when someone joins or leaves, and a toast
+when the connection changes.
+
+<Canvas of={VideoConferenceStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`.
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+    audio
+    video
+    connect
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { LiveKitRoom, VideoConference } from '@mrksbnc/livekit-vue';
+
+  const serverUrl = 'wss://your-project.livekit.cloud';
+  const token = '<access token>';
+</script>
+```
+
+To pin a track, select the pin button of its tile. The call then shows the track in a large tile
+and the others in a carousel. To return to the grid, select the pin button of the large tile. When
+someone shares their screen, the call pins the screen share.
+
+A page of the grid shows at most nine tiles. To change the maximum, set `maxTilesPerPage`. When the
+grid has more than one page, buttons above the tiles go to the other pages, and a participant who speaks on another page moves to the first
+page. For the order of the tiles, see `GridLayout`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

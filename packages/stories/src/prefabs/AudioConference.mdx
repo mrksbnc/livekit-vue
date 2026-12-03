@@ -1,0 +1,47 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as AudioConferenceStories from './AudioConference.stories';
+
+<Meta of={AudioConferenceStories} />
+
+# AudioConference
+
+`AudioConference` renders an audio call: the room header, a tile for each participant who
+publishes a microphone, a control bar and a chat. It shows a notice when someone joins or leaves,
+and a toast when the connection changes.
+
+<Canvas of={AudioConferenceStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. The control bar shows the microphone and the chat, and never the
+camera or the screen share.
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+    audio
+    connect
+  >
+    <AudioConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { AudioConference, LiveKitRoom } from '@mrksbnc/livekit-vue';
+
+  const serverUrl = 'wss://your-project.livekit.cloud';
+  const token = '<access token>';
+</script>
+```
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

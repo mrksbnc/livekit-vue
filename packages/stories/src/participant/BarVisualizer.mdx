@@ -1,0 +1,54 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as BarVisualizerStories from './BarVisualizer.stories';
+
+<Meta of={BarVisualizerStories} />
+
+# BarVisualizer
+
+`BarVisualizer` draws the volume of one audio track as bars, and highlights bars by the `state` of
+a voice agent.
+
+<Canvas of={BarVisualizerStories.Listening} />
+
+## Usage
+
+Pass `track-ref` or `track`, or place it inside a `TrackRefContextProvider`. `useVoiceAssistant`
+returns the state and the audio track of the agent.
+
+```vue
+<template>
+  <BarVisualizer
+    :state="state"
+    :track-ref="audioTrack"
+    :bar-count="7"
+  />
+</template>
+
+<script setup lang="ts">
+  import { BarVisualizer, useVoiceAssistant } from '@mrksbnc/livekit-vue';
+
+  const { state, audioTrack } = useVoiceAssistant();
+</script>
+```
+
+The highlighted bars by state:
+
+| `state`                                                   | Highlighted bars              |
+| --------------------------------------------------------- | ----------------------------- |
+| `connecting`, `initializing`                              | Two bars that cross the sides |
+| `listening`, `thinking`                                   | The middle bar, which blinks  |
+| `speaking`, or no state                                   | All bars                      |
+| `disconnected`, `failed`, `idle`, `pre-connect-buffering` | None                          |
+
+`data-lk-va-state` is the state. `options` sets the `minHeight` and the `maxHeight` of the bars,
+in percent.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

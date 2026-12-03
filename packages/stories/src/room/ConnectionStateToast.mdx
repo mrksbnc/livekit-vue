@@ -1,0 +1,35 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ConnectionStateToastStories from './ConnectionStateToast.stories';
+
+<Meta of={ConnectionStateToastStories} />
+
+# ConnectionStateToast
+
+`ConnectionStateToast` shows a toast while the room is connecting, reconnecting or disconnected.
+While the room is connected, it renders nothing.
+
+<Canvas of={ConnectionStateToastStories.Connecting} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `VideoConference` and `AudioConference` include it.
+
+```vue
+<template>
+  <ConnectionStateToast />
+</template>
+
+<script setup lang="ts">
+  import { ConnectionStateToast } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

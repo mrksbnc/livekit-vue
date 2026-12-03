@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as AudioOutputToggleStories from './AudioOutputToggle.stories';
+
+<Meta of={AudioOutputToggleStories} />
+
+# AudioOutputToggle
+
+`AudioOutputToggle` mutes and unmutes the audio that the room plays. It does not unsubscribe from
+a track, so the audio returns at once.
+
+<Canvas of={AudioOutputToggleStories.Speaker} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. Every `AudioTrack` in the room follows it.
+
+```vue
+<template>
+  <AudioOutputToggle @change="onChange">Speaker</AudioOutputToggle>
+</template>
+
+<script setup lang="ts">
+  import { AudioOutputToggle } from '@mrksbnc/livekit-vue';
+
+  function onChange(enabled: boolean): void {
+    console.log(enabled ? 'The room plays audio' : 'The room is muted');
+  }
+</script>
+```
+
+`aria-pressed` and `data-lk-enabled` are `true` while the room plays audio. Outside a room, the
+component keeps its own state. Bind it with `v-model:enabled`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ClearPinButtonStories from './ClearPinButton.stories';
+
+<Meta of={ClearPinButtonStories} />
+
+# ClearPinButton
+
+`ClearPinButton` unpins the pinned track, so `VideoConference` returns to the grid.
+
+<Canvas of={ClearPinButtonStories.Default} />
+
+## Usage
+
+Place it inside a layout context. `VideoConference` provides one, and `LayoutContextProvider`
+provides one for your own layout.
+
+```vue
+<template>
+  <LayoutContextProvider>
+    <ClearPinButton>Back to grid</ClearPinButton>
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { ClearPinButton, LayoutContextProvider } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The button is disabled while no track is pinned, and while `disabled` is `true`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

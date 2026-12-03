@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as CarouselLayoutStories from './CarouselLayout.stories';
+
+<Meta of={CarouselLayoutStories} />
+
+# CarouselLayout
+
+`CarouselLayout` shows the tiles of `tracks` in one row or column that scrolls. The number of
+tiles in view follows the size of the element.
+
+<Canvas of={CarouselLayoutStories.Horizontal} />
+
+## Usage
+
+Use it in a component inside `LiveKitRoom`. `useTracks` returns the tracks.
+
+```vue
+<template>
+  <CarouselLayout :tracks="trackReferences" />
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { CarouselLayout, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
+    onlySubscribed: false,
+  });
+</script>
+```
+
+Without `orientation`, the carousel is vertical when the element is at least as high as it is
+wide. A participant who speaks out of view moves to the tiles in view, and the other tiles keep
+their place.
+
+The default slot replaces the tile of each track. Without it, the carousel renders
+`ParticipantTile`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

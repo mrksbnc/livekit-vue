@@ -10,7 +10,6 @@ import { vue } from './vue-syntax';
 SyntaxHighlighter.registerLanguage('vue', vue);
 
 const preview: Preview = {
-	tags: ['autodocs'],
 	parameters: {
 		layout: 'centered',
 		// The `on*` args only attach actions. Docgen lists the events themselves, with their payload.

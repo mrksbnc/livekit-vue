@@ -1,0 +1,35 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RoomNameStories from './RoomName.stories';
+
+<Meta of={RoomNameStories} />
+
+# RoomName
+
+`RoomName` shows the name of the room.
+
+<Canvas of={RoomNameStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `childrenPosition` sets whether the default slot
+goes before or after the name.
+
+```vue
+<template>
+  <RoomName>Room: </RoomName>
+</template>
+
+<script setup lang="ts">
+  import { RoomName } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

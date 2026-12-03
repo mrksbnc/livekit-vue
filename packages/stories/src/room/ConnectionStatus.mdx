@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ConnectionStatusStories from './ConnectionStatus.stories';
+
+<Meta of={ConnectionStatusStories} />
+
+# ConnectionStatus
+
+`ConnectionStatus` shows the connection state of the room as text.
+
+<Canvas of={ConnectionStatusStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. To show your own text, use the default slot.
+
+```vue
+<template>
+  <ConnectionStatus v-slot="{ connectionState }">
+    {{ connectionState === 'connected' ? 'Online' : 'Offline' }}
+  </ConnectionStatus>
+</template>
+
+<script setup lang="ts">
+  import { ConnectionStatus } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+`data-lk-connection-state` is the connection state.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

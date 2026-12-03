@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as TrackMutedIndicatorStories from './TrackMutedIndicator.stories';
+
+<Meta of={TrackMutedIndicatorStories} />
+
+# TrackMutedIndicator
+
+`TrackMutedIndicator` shows whether one track is muted, as the icon of its source.
+
+<Canvas of={TrackMutedIndicatorStories.Microphone} />
+
+## Usage
+
+Pass `track-ref`. `show` sets when the icon shows: `always`, only while the track is `muted`, or
+only while it is `unmuted`.
+
+```vue
+<template>
+  <TrackMutedIndicator
+    :track-ref="{ participant: localParticipant, source: Track.Source.Microphone }"
+    show="muted"
+  />
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { TrackMutedIndicator, useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+  const { localParticipant } = useLocalParticipant();
+</script>
+```
+
+`data-lk-muted` is `true` while the track is muted. `data-lk-source` is the source of the track.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

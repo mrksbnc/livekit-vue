@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as VoiceAssistantControlBarStories from './VoiceAssistantControlBar.stories';
+
+<Meta of={VoiceAssistantControlBarStories} />
+
+# VoiceAssistantControlBar
+
+`VoiceAssistantControlBar` renders the controls of a call with a voice agent: the microphone with
+a visualizer and a device menu, and a button that disconnects. When the browser blocks the media
+of the room, it also shows a button that starts it.
+
+<Canvas of={VoiceAssistantControlBarStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`.
+
+```vue
+<template>
+  <VoiceAssistantControlBar :controls="{ leave: false }" />
+</template>
+
+<script setup lang="ts">
+  import { VoiceAssistantControlBar } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+`deviceError` gives the `source` and the `error` when the microphone fails.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

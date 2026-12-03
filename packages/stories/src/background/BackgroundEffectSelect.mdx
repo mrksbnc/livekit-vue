@@ -1,0 +1,59 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as BackgroundEffectSelectStories from './BackgroundEffectSelect.stories';
+
+<Meta of={BackgroundEffectSelectStories} />
+
+# BackgroundEffectSelect
+
+`BackgroundEffectSelect` lists the background effects of the local camera: no effect, two levels
+of blur, your images and an image that the user uploads. Select an option to apply it to `track`.
+
+<Canvas of={BackgroundEffectSelectStories.WithoutCamera} />
+
+## Usage
+
+Install `@livekit/track-processors`, and import the component from
+`@mrksbnc/livekit-vue/background`. Bind the active effect with `v-model:effect`.
+
+```vue
+<template>
+  <MediaDeviceMenu kind="videoinput">
+    Camera
+    <template #append>
+      <BackgroundEffectSelect
+        v-model:effect="effect"
+        :track="track"
+        :images="images"
+      />
+    </template>
+  </MediaDeviceMenu>
+</template>
+
+<script setup lang="ts">
+  import type { LocalVideoTrack } from 'livekit-client';
+  import { ref } from 'vue';
+
+  import { MediaDeviceMenu } from '@mrksbnc/livekit-vue';
+  import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
+
+  defineProps<{ track?: LocalVideoTrack }>();
+
+  const effect = ref<BackgroundEffect>({ mode: 'none' });
+  const images = [{ url: '/backgrounds/office.jpg', label: 'Office' }];
+</script>
+```
+
+While `track` is `undefined`, the options are disabled. In a browser that cannot process video,
+the component shows the `unsupported` slot instead of the options.
+
+The component reads `blurRadius` and `processorOptions` on mount.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
