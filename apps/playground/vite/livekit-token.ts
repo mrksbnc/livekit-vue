@@ -42,6 +42,8 @@ export function signParticipantToken(
 		canPublish: true,
 		canSubscribe: true,
 		canPublishData: true,
+		// The raised hand is an attribute of the participant.
+		canUpdateOwnMetadata: true,
 	});
 
 	return token.toJwt();

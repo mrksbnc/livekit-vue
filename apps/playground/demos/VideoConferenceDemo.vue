@@ -4,6 +4,7 @@
 		:server-url="serverUrl"
 		:token="token"
 		:encryption="encryption"
+		:options="ROOM_OPTIONS"
 		:audio="true"
 		:video="true"
 		@connected="onConnected"
@@ -11,19 +12,13 @@
 		@error="onError"
 		@encryption-error="onEncryptionError"
 	>
-		<VideoConference>
+		<VideoConference raised-hand-sound>
 			<template #camera-menu="{ track }">
 				<BackgroundEffectSelect
 					v-model:effect="effect"
 					:track="track"
 					:images="BACKGROUND_IMAGES"
 				/>
-			</template>
-			<template #settings>
-				<div class="lk-device-menu-heading">Incoming video</div>
-				<VideoQualitySelect />
-				<div class="lk-device-menu-heading">Camera resolution</div>
-				<VideoQualitySelect kind="send" />
 			</template>
 		</VideoConference>
 	</LiveKitRoom>
@@ -32,11 +27,12 @@
 <script setup lang="ts">
 	import { ref } from 'vue';
 
-	import { LiveKitRoom, VideoConference, VideoQualitySelect } from '@mrksbnc/livekit-vue';
+	import { LiveKitRoom, VideoConference } from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import { BACKGROUND_IMAGES } from '../backgrounds';
 	import { useDemoRoomEvents } from '../room-events';
+	import { ROOM_OPTIONS } from '../room-options';
 	import type { DemoEmits, DemoProps } from '../types';
 
 	defineProps<DemoProps>();

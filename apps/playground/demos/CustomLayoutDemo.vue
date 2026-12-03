@@ -4,6 +4,7 @@
 		:server-url="serverUrl"
 		:token="token"
 		:encryption="encryption"
+		:options="ROOM_OPTIONS"
 		:audio="true"
 		:video="true"
 		@connected="onConnected"
@@ -19,6 +20,7 @@
 	import { LiveKitRoom } from '@mrksbnc/livekit-vue';
 
 	import { useDemoRoomEvents } from '../room-events';
+	import { ROOM_OPTIONS } from '../room-options';
 	import type { DemoEmits, DemoProps } from '../types';
 	import CustomStage from './CustomStage.vue';
 
