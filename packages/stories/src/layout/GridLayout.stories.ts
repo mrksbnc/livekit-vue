@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
@@ -59,11 +59,50 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** The grid without its padding, where the tiles go. */
+function gridArea(grid: HTMLElement): DOMRect {
+	const { left, top } = grid.getBoundingClientRect();
+	const { paddingLeft, paddingTop, paddingRight, paddingBottom } = getComputedStyle(grid);
+
+	return new DOMRect(
+		left + Number.parseFloat(paddingLeft),
+		top + Number.parseFloat(paddingTop),
+		grid.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight),
+		grid.clientHeight - Number.parseFloat(paddingTop) - Number.parseFloat(paddingBottom),
+	);
+}
+
+async function expectFilledGrid(canvasElement: HTMLElement, count: number): Promise<void> {
+	await waitFor(async () => {
+		const tiles = [...canvasElement.querySelectorAll('.lk-participant-tile')].map((tile) =>
+			tile.getBoundingClientRect(),
+		);
+		const [grid] = canvasElement.getElementsByClassName('lk-grid-layout');
+
+		if (!(grid instanceof HTMLElement)) {
+			throw new TypeError('The story has no grid.');
+		}
+
+		const area = gridArea(grid);
+
+		await expect(tiles).toHaveLength(count);
+		await expect(Math.min(...tiles.map(({ left }) => left))).toBeCloseTo(area.left, 0);
+		await expect(Math.max(...tiles.map(({ right }) => right))).toBeCloseTo(area.right, 0);
+		await expect(Math.min(...tiles.map(({ top }) => top))).toBeCloseTo(area.top, 0);
+		await expect(Math.max(...tiles.map(({ bottom }) => bottom))).toBeCloseTo(area.bottom, 0);
+	});
+}
+
 /** The number of participants from the toolbar. */
 export const Default: Story = {};
 
 /** One participant. */
-export const OneParticipant: Story = { globals: { participantCount: '1' } };
+export const OneParticipant: Story = {
+	globals: { participantCount: '1' },
+	play: async ({ canvasElement }) => {
+		await expectFilledGrid(canvasElement, 1);
+	},
+};
 
 /** Two participants. */
 export const TwoParticipants: Story = { globals: { participantCount: '2' } };
@@ -84,7 +123,12 @@ export const SevenParticipants: Story = { globals: { participantCount: '7' } };
 export const EightParticipants: Story = { globals: { participantCount: '8' } };
 
 /** Nine participants. */
-export const NineParticipants: Story = { globals: { participantCount: '9' } };
+export const NineParticipants: Story = {
+	globals: { participantCount: '9' },
+	play: async ({ canvasElement }) => {
+		await expectFilledGrid(canvasElement, 9);
+	},
+};
 
 /** More participants than one page shows. The buttons above the tiles go to the other pages. */
 export const SeveralPages: Story = {
@@ -108,4 +152,30 @@ export const SeveralPages: Story = {
 export const FourTilesPerPage: Story = {
 	globals: { participantCount: '37' },
 	args: { maxTilesPerPage: 4 },
+};
+
+/** Tiles that keep a ratio of 16:9. */
+export const TileAspectRatio: Story = {
+	globals: { participantCount: '4' },
+	decorators: [
+		() => ({
+			template: '<div style="block-size: 100%; --vlk-tile-aspect-ratio: 16 / 9"><story /></div>',
+		}),
+	],
+	play: async ({ canvasElement }) => {
+		await waitFor(async () => {
+			const tiles = [...canvasElement.querySelectorAll('.lk-participant-tile')];
+
+			await expect(tiles).toHaveLength(4);
+
+			const ratios = tiles.map((tile) => {
+				const { width, height } = tile.getBoundingClientRect();
+
+				return width / height;
+			});
+
+			await expect(Math.min(...ratios)).toBeCloseTo(16 / 9, 1);
+			await expect(Math.max(...ratios)).toBeCloseTo(16 / 9, 1);
+		});
+	},
 };

@@ -31,8 +31,14 @@ Use it in a component inside `LiveKitRoom`. `useTracks` returns the tracks.
 </script>
 ```
 
-Each tile has a ratio of 16:9, or 1:1 in a portrait element. To change the ratio, set the CSS
-variable `--vlk-tile-aspect-ratio`.
+The tiles fill the element, and a video is cropped to its tile. To keep a ratio instead, set the
+CSS variable `--vlk-tile-aspect-ratio`:
+
+```css
+.lk-grid-layout {
+  --vlk-tile-aspect-ratio: 16 / 9;
+}
+```
 
 A page shows at most nine tiles, and fewer when the element is small. To change the maximum, set
 `maxTilesPerPage`:

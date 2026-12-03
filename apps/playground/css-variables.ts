@@ -415,8 +415,8 @@ const LAYOUT: CssVariableGroup = {
 		},
 		{
 			name: '--vlk-tile-aspect-ratio',
-			value: '16 / 9',
-			description: 'Aspect ratio of the tiles of the grid. A portrait grid uses 1.',
+			value: 'not set',
+			description: 'Aspect ratio of the tiles of the grid. Without it, the tiles fill the grid.',
 		},
 		{
 			name: '--vlk-tile-radius',
