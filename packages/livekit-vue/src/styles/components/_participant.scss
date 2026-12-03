@@ -103,6 +103,13 @@
 	transition: opacity var(--vlk-transition);
 }
 
+// In a low tile, the avatar moves up, so that the name does not cover it.
+@container (height < 9rem) {
+	:where(.lk-participant-placeholder .lk-participant-avatar) {
+		margin-block-end: min(1.75rem, 25cqh);
+	}
+}
+
 :where(.lk-participant-avatar[data-lk-avatar='pending']) {
 	opacity: 0;
 }
@@ -201,6 +208,12 @@
 :where(.lk-connection-quality) {
 	display: inline-flex;
 	align-items: center;
+}
+
+@container (max-width: 12rem) {
+	:where(.lk-participant-tile .lk-connection-quality:not([data-lk-quality='poor'])) {
+		display: none;
+	}
 }
 
 :where(.lk-connection-quality[data-lk-quality='excellent']) {
