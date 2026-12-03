@@ -3,11 +3,13 @@
 		class="demo-room"
 		:server-url="serverUrl"
 		:token="token"
+		:encryption="encryption"
 		:audio="true"
 		:video="true"
 		@connected="onConnected"
 		@disconnected="onDisconnected"
 		@error="onError"
+		@encryption-error="onEncryptionError"
 	>
 		<VideoConference>
 			<template #camera-menu="{ track }">
@@ -43,5 +45,5 @@
 
 	const effect = ref<BackgroundEffect>({ mode: 'none' });
 
-	const { onConnected, onDisconnected, onError } = useDemoRoomEvents(emits);
+	const { onConnected, onDisconnected, onError, onEncryptionError } = useDemoRoomEvents(emits);
 </script>

@@ -28,6 +28,7 @@
 				:key="joinCount"
 				:server-url="joined.serverUrl"
 				:token="joined.token"
+				:encryption="joined.encryption"
 				@leave="leave"
 				@error="onError"
 			/>
@@ -66,6 +67,31 @@
 							required
 						/>
 					</label>
+					<div
+						v-if="activeDemo.canEncrypt"
+						class="playground-encryption"
+					>
+						<label class="playground-checkbox">
+							<input
+								v-model="isEncrypted"
+								type="checkbox"
+							/>
+							<span>Encrypt the room end to end</span>
+						</label>
+						<label
+							v-if="isEncrypted"
+							class="playground-field"
+						>
+							<span>Passphrase, the same for all participants</span>
+							<input
+								v-model="passphrase"
+								type="password"
+								autocomplete="off"
+								spellcheck="false"
+								required
+							/>
+						</label>
+					</div>
 					<div class="playground-actions">
 						<button
 							type="submit"
@@ -99,11 +125,14 @@
 </template>
 
 <script setup lang="ts">
-	import { computed, ref, watch } from 'vue';
+	import { computed, ref, shallowRef, watch } from 'vue';
+
+	import type { RoomEncryptionOptions } from '@mrksbnc/livekit-vue';
 
 	import TokenBanner from '../components/TokenBanner.vue';
 	import { usePlaygroundConnection } from '../connection';
 	import { DEMOS, findDemo } from '../demos';
+	import { createEncryption } from '../encryption';
 	import { href, PAGE } from '../router';
 	import type { Demo } from '../types';
 
@@ -117,11 +146,14 @@
 	interface JoinedConnection {
 		readonly serverUrl: string;
 		readonly token: string;
+		readonly encryption?: RoomEncryptionOptions;
 	}
 
-	const joined = ref<JoinedConnection | undefined>();
+	const joined = shallowRef<JoinedConnection | undefined>();
 	const joinCount = ref<number>(0);
 	const lastError = ref<string | undefined>();
+	const isEncrypted = ref<boolean>(false);
+	const passphrase = ref<string>('');
 
 	const activeDemo = computed<Demo>(() => {
 		return findDemo(props.demoId);
@@ -143,7 +175,14 @@
 	function join(): void {
 		lastError.value = undefined;
 		joinCount.value += 1;
-		joined.value = { serverUrl: serverUrl.value, token: token.value };
+		joined.value = {
+			serverUrl: serverUrl.value,
+			token: token.value,
+			encryption:
+				activeDemo.value.canEncrypt && isEncrypted.value
+					? createEncryption(passphrase.value)
+					: undefined,
+		};
 	}
 
 	async function generateToken(): Promise<void> {
@@ -261,6 +300,25 @@
 		color: var(--site-fg);
 		font: inherit;
 		font-size: 0.875rem;
+	}
+
+	.playground-encryption {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.playground-checkbox {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--site-fg);
+		font-size: 0.875rem;
+	}
+
+	.playground-checkbox input {
+		margin: 0;
+		accent-color: var(--site-fg);
 	}
 
 	.playground-field input:focus-visible {

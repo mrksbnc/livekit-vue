@@ -8,6 +8,7 @@ export const DEFAULT_DEMO: Demo = {
 	description:
 		'The VideoConference prefab, with the grid and focus layouts, the chat, the control bar, background effects in the camera menu, and video quality settings.',
 	component: defineAsyncComponent(() => import('./demos/VideoConferenceDemo.vue')),
+	canEncrypt: true,
 };
 
 export const DEMOS: readonly Demo[] = [
@@ -18,6 +19,7 @@ export const DEMOS: readonly Demo[] = [
 		description:
 			'The AudioConference prefab, with a tile for each participant, an audio-only control bar and the chat.',
 		component: defineAsyncComponent(() => import('./demos/AudioConferenceDemo.vue')),
+		canEncrypt: true,
 	},
 	{
 		id: DEMO_ID.preJoin,
@@ -25,6 +27,7 @@ export const DEMOS: readonly Demo[] = [
 		description:
 			'PreJoin lets the participant choose a name and devices. The room then joins with those choices.',
 		component: defineAsyncComponent(() => import('./demos/PreJoinDemo.vue')),
+		canEncrypt: true,
 	},
 	{
 		id: DEMO_ID.customLayout,
@@ -32,6 +35,7 @@ export const DEMOS: readonly Demo[] = [
 		description:
 			'A room built from individual components: a track grid with custom tiles and track toggles.',
 		component: defineAsyncComponent(() => import('./demos/CustomLayoutDemo.vue')),
+		canEncrypt: true,
 	},
 	{
 		id: DEMO_ID.voiceAssistant,
@@ -39,6 +43,7 @@ export const DEMOS: readonly Demo[] = [
 		description:
 			'useVoiceAssistant with a bar visualizer, a live transcript, and the Krisp noise filter.',
 		component: defineAsyncComponent(() => import('./demos/VoiceAssistantDemo.vue')),
+		canEncrypt: false,
 	},
 	{
 		id: DEMO_ID.agentSession,
@@ -46,6 +51,7 @@ export const DEMOS: readonly Demo[] = [
 		description:
 			'useSession, useAgent, and useSessionMessages, used together for a chat with an agent.',
 		component: defineAsyncComponent(() => import('./demos/AgentSessionDemo.vue')),
+		canEncrypt: false,
 	},
 ];
 
