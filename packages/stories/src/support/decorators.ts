@@ -3,6 +3,7 @@ import type { Decorator } from '@storybook/vue3-vite';
 import { Participant, ParticipantEvent, Room, RoomEvent, Track } from 'livekit-client';
 import { defineComponent, h, onBeforeUnmount, onMounted } from 'vue';
 
+import { person } from '#stories/support/people';
 import {
 	LayoutContextProvider,
 	ParticipantContextProvider,
@@ -75,11 +76,29 @@ function paintCamera(room: Room): void {
 	ctx.fill();
 }
 
+/** Gives each simulated participant a name, and some of them an avatar in their metadata. */
+function introduce(room: Room): void {
+	let index = 0;
+
+	for (const participant of room.remoteParticipants.values()) {
+		const { name, avatar } = person(index);
+
+		index += 1;
+		Object.assign(participant, {
+			name,
+			metadata: avatar === undefined ? '' : JSON.stringify({ avatar }),
+		});
+		participant.emit(ParticipantEvent.ParticipantNameChanged, name);
+		participant.emit(ParticipantEvent.ParticipantMetadataChanged, undefined);
+	}
+}
+
 async function simulate(room: Room, count: number): Promise<void> {
 	await room.simulateParticipants({
 		participants: { count, video: false, audio: false },
 		publish: { audio: true, video: true, useRealTracks: false },
 	});
+	introduce(room);
 	paintCamera(room);
 	Object.assign(room.localParticipant, { permissions: FULL_PERMISSIONS });
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);

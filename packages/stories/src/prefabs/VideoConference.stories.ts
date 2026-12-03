@@ -102,19 +102,19 @@ export const SpeakerOnAnotherPage: Story = {
 	globals: { participantCount: '37' },
 	decorators: [withLastParticipantSpeaking],
 	play: async ({ canvas }) => {
-		await waitFor(() => expect(canvas.getByText('simulated-35')).toBeVisible(), { timeout: 5000 });
+		await waitFor(() => expect(canvas.getByText('Andrew Yao')).toBeVisible(), { timeout: 5000 });
 	},
 };
 
-/** A pinned participant. The pin button of a tile pins it, and the one of the large tile unpins it. */
+/** A pinned participant. Each tile shows its pin button on hover. The button of the large tile unpins it. */
 export const PinnedParticipant: Story = {
 	play: async ({ canvas, canvasElement, userEvent }) => {
 		const tile = await waitFor(() => {
-			const name = canvas.getByText('simulated-1');
+			const name = canvas.getByText('Alan Turing');
 			const element = name.closest<HTMLElement>('.lk-participant-tile');
 
 			if (element === null) {
-				throw new Error('simulated-1 has no tile.');
+				throw new Error('Alan Turing has no tile.');
 			}
 
 			return element;
@@ -127,8 +127,12 @@ export const PinnedParticipant: Story = {
 				'.lk-focus-layout > .lk-participant-tile',
 			);
 
-			return expect(focused).toHaveTextContent('simulated-1');
+			return expect(focused).toHaveTextContent('Alan Turing');
 		});
-		await expect(canvas.getByRole('button', { name: 'Unpin' })).toBeVisible();
+
+		const unpin = canvas.getByRole('button', { name: 'Unpin' });
+
+		await userEvent.hover(unpin);
+		await waitFor(() => expect(unpin).toBeVisible());
 	},
 };

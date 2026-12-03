@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { h } from 'vue';
+import { Participant } from 'livekit-client';
+import { h, markRaw } from 'vue';
 
 import { withParticipant } from '#stories/support/decorators';
+import { person, portrait } from '#stories/support/people';
 import { ParticipantAvatar } from '@mrksbnc/livekit-vue';
-
-const PORTRAIT = `data:image/svg+xml,${encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f2c4a0"/><circle cx="32" cy="26" r="12" fill="#7a4b2a"/><path d="M12 64c2-14 10-20 20-20s18 6 20 20z" fill="#2f5d8a"/></svg>',
-)}`;
 
 const meta = {
 	title: 'Participant/ParticipantAvatar',
@@ -50,7 +48,33 @@ export const Initials: Story = {};
 
 /** An image from `src`. */
 export const Image: Story = {
-	args: { src: PORTRAIT },
+	args: { src: portrait(0) },
+};
+
+/** An image from the metadata of the participant. */
+export const ImageFromMetadata: Story = {
+	args: {
+		// Storybook makes the args reactive, and a participant of the LiveKit client must stay raw.
+		participant: markRaw(
+			new Participant('PA_grace', 'grace', 'Grace Hopper', JSON.stringify({ avatar: portrait(1) })),
+		),
+	},
+};
+
+/** Each name has its own color. */
+export const Colors: Story = {
+	render: () => ({
+		setup() {
+			return () =>
+				h(
+					'div',
+					{ style: { display: 'grid', gridTemplateColumns: 'repeat(6, 4rem)', gap: '1rem' } },
+					Array.from({ length: 18 }, (_, i) =>
+						h(ParticipantAvatar, { key: i, name: person(i).name }),
+					),
+				);
+		},
+	}),
 };
 
 /** An image that fails to load falls back to the initials. */
