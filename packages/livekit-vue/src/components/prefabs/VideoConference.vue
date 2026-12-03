@@ -37,7 +37,10 @@
 						<FocusLayout :track-ref="focusTrack" />
 					</FocusLayoutContainer>
 				</div>
-				<ControlBar :controls="{ chat: true, settings: slots.settings !== undefined }">
+				<ControlBar
+					:controls="{ chat: true, settings: settingsButton }"
+					@device-error="(payload) => emits('deviceError', payload)"
+				>
 					<template
 						v-if="slots['microphone-menu'] !== undefined"
 						#microphone-menu="menu"
@@ -58,16 +61,17 @@
 					</template>
 					<slot name="controls" />
 				</ControlBar>
-				<div
-					v-if="slots.settings !== undefined"
-					class="lk-settings-menu-modal"
-					role="dialog"
-					aria-label="Settings"
-					:style="{ display: widgetState.showSettings ? 'block' : 'none' }"
-					@keydown.esc="closeSettings"
+				<SettingsMenu
+					v-if="settingsButton"
+					@error="(error) => emits('deviceError', { source: Track.Source.Camera, error })"
 				>
-					<slot name="settings" />
-				</div>
+					<template
+						v-if="slots.settings !== undefined"
+						#default
+					>
+						<slot name="settings" />
+					</template>
+				</SettingsMenu>
 			</div>
 			<Chat
 				:data-lk-open="widgetState.showChat"
@@ -124,6 +128,7 @@
 		type CameraMenuSlotProps,
 		type MicrophoneMenuSlotProps,
 	} from './ControlBar.vue';
+	import SettingsMenu from './SettingsMenu.vue';
 
 	export interface VideoConferenceProps extends LkStyleProps {
 		chatMessageFormatter?: MessageFormatter;
@@ -141,6 +146,8 @@
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
 		callStartedAt?: Date | number;
+		/** Shows the settings button in the control bar. */
+		settingsButton?: boolean;
 		/** The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny. Default: 9. */
 		maxTilesPerPage?: number;
 	}
@@ -155,6 +162,7 @@
 		roomHeader: true,
 		callDuration: true,
 		callStartedAt: undefined,
+		settingsButton: true,
 		maxTilesPerPage: undefined,
 	});
 
@@ -163,9 +171,12 @@
 		participantNotice: [notice: ParticipantNotice];
 		/** You sent a chat message. */
 		chatSend: [message: string];
+		/** A microphone, a camera or a screen share did not start, or the camera did not restart. */
+		deviceError: [payload: { source: Track.Source; error: unknown }];
 	}>();
 
 	const slots = defineSlots<{
+		/** The content of the settings. Default: the video quality. */
 		settings?: () => unknown;
 		controls?: () => unknown;
 		/** Items at the end of the room header. */
@@ -205,10 +216,6 @@
 			.filter(isTrackReference)
 			.filter((track) => track.publication.source === Track.Source.ScreenShare);
 	});
-
-	function closeSettings(): void {
-		layoutContext.widget.dispatch({ msg: 'toggle_settings' });
-	}
 
 	function followScreenShare(): void {
 		const shares = screenShareTracks.value;

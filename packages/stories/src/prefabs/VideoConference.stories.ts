@@ -53,6 +53,10 @@ const meta = {
 			control: 'date',
 			table: { type: { summary: 'Date | number' } },
 		},
+		settingsButton: {
+			description: 'Shows the settings button in the control bar.',
+			control: 'boolean',
+		},
 		maxTilesPerPage: {
 			description:
 				'The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny.',
@@ -63,7 +67,7 @@ const meta = {
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		settings: {
 			description:
-				'The content of the settings dialog. With it, the control bar shows the settings button.',
+				'The content of the settings. Without it, the settings show the quality of the incoming video and the resolution of your camera.',
 			control: false,
 		},
 		controls: { description: 'Extra controls at the end of the control bar.', control: false },
@@ -80,6 +84,8 @@ const meta = {
 			participantNotice:
 				'Emitted when someone joins or leaves, also when `participantNotices` is `false`.',
 			chatSend: 'Emitted with the text when you send a chat message.',
+			deviceError:
+				'Emitted with the `source` and the `error` when a device does not start, or when the camera cannot restart with a resolution.',
 		}),
 	},
 	args: {
@@ -87,8 +93,10 @@ const meta = {
 		participantNotices: true,
 		roomHeader: true,
 		callDuration: true,
+		settingsButton: true,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
+		onDeviceError: fn(),
 	},
 } satisfies Meta<typeof VideoConference>;
 
@@ -124,6 +132,36 @@ const expectOneRow: NonNullable<Story['play']> = async ({ canvas, canvasElement 
 /** A video call with a grid, a control bar and a chat. */
 export const Default: Story = {};
 
+/** The settings button opens the video quality: what you receive, and what your camera sends. */
+export const Settings: Story = {
+	play: async ({ canvas, userEvent }) => {
+		const toggle = await canvas.findByRole('button', { name: 'Settings' });
+
+		await userEvent.click(toggle);
+
+		const settings = await canvas.findByRole('dialog', { name: 'Settings' });
+		const receive = within(settings).getByRole('list', { name: 'Receive quality' });
+
+		await expect(settings).toHaveFocus();
+		await expect(within(receive).getByRole('button', { name: 'Auto' })).toHaveAttribute(
+			'aria-current',
+			'true',
+		);
+
+		await userEvent.click(within(receive).getByRole('button', { name: 'Medium' }));
+		await expect(within(receive).getByRole('button', { name: 'Medium' })).toHaveAttribute(
+			'aria-current',
+			'true',
+		);
+
+		// Escape closes the settings, and the focus returns to the button.
+		await userEvent.keyboard('{Escape}');
+		await expect(settings).not.toBeVisible();
+		await expect(toggle).toHaveFocus();
+		await userEvent.click(toggle);
+	},
+};
+
 /** A call of the width of a small phone. The controls shrink to fit in one row. */
 export const Phone: Story = {
 	decorators: [
@@ -133,12 +171,6 @@ export const Phone: Story = {
 		}),
 	],
 	play: expectOneRow,
-};
-
-/** With the settings button, the seven controls still fit in one row. */
-export const PhoneSettings: Story = {
-	...Phone,
-	args: { settings: 'The settings' },
 };
 
 /** In a narrow call, the chat covers the tiles and leaves the controls free. */
@@ -175,7 +207,6 @@ export const PhoneChat: Story = {
 
 /** When the controls need two rows, the chat and the settings end above both of them. */
 export const TwoRowsOfControls: Story = {
-	args: { settings: 'The settings' },
 	decorators: [
 		() => ({
 			template:

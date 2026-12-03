@@ -172,9 +172,11 @@ room add to this, and both are off by default:
 A change of `options` creates a new room, so set them before you connect.
 
 `VideoQualitySelect` lists one of the two settings, `kind="receive"` or `kind="send"`, as a menu
-with the active item checked. The send list is disabled while the camera is off. Pass both to the
-`settings` slot of `VideoConference`: the control bar then shows a settings button that opens them,
-and Escape closes them.
+with the active item checked. The send list is disabled while the camera is off. The settings button
+of `VideoConference` opens both lists, and Escape or a click outside closes them. A camera that
+cannot restart emits `device-error`.
+
+The `settings` slot replaces the lists. To keep them, add them to the slot:
 
 ```vue
 <VideoConference>
@@ -183,9 +185,12 @@ and Escape closes them.
         <VideoQualitySelect />
         <div class="lk-device-menu-heading">Camera resolution</div>
         <VideoQualitySelect kind="send" />
+        <MySettings />
     </template>
 </VideoConference>
 ```
+
+To hide the button, set `:settings-button="false"`.
 
 ## Join and leave notices
 
@@ -289,11 +294,11 @@ expects `Vue` and `LivekitClient` as globals.
 
 `pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit   |
-| ---------- | ------- |
-| ESM        | 40 kB   |
-| CommonJS   | 37.5 kB |
-| UMD        | 58 kB   |
-| Krisp      | 1 kB    |
-| Background | 3.5 kB  |
-| Styles     | 6.5 kB  |
+| Build      | Limit  |
+| ---------- | ------ |
+| ESM        | 41 kB  |
+| CommonJS   | 38 kB  |
+| UMD        | 58 kB  |
+| Krisp      | 1 kB   |
+| Background | 3.5 kB |
+| Styles     | 6.5 kB |

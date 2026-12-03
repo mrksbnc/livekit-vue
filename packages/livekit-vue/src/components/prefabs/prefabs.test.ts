@@ -1,6 +1,13 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
+import {
+	Participant,
+	Room,
+	RoomEvent,
+	Track,
+	type LocalTrackPublication,
+	type RemoteParticipant,
+} from 'livekit-client';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
@@ -72,7 +79,11 @@ function message(id: string, from: Participant, timestamp: number): ReceivedChat
 	return { id, from, timestamp, message: `message ${id}` };
 }
 
-function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): MountedInRoom {
+function mountInRoom(
+	child: () => ReturnType<typeof h>,
+	room = new Room(),
+	attachTo?: HTMLElement,
+): MountedInRoom {
 	let layout!: ShallowRef<LayoutContext>;
 	const Host = defineComponent({
 		setup() {
@@ -83,6 +94,7 @@ function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): Moun
 	const wrapper = mount(RoomContextProvider, {
 		props: { room },
 		slots: { default: () => h(Host) },
+		attachTo,
 	});
 	const mounted: MountedInRoom = { wrapper, layout: () => layout.value };
 
@@ -93,8 +105,9 @@ function inRoom(
 	component: Component,
 	props: Record<string, unknown> = {},
 	room = new Room(),
+	attachTo?: HTMLElement,
 ): MountedInRoom {
-	return mountInRoom(() => h(component, props), room);
+	return mountInRoom(() => h(component, props), room, attachTo);
 }
 
 describe('Chat', () => {
@@ -548,11 +561,83 @@ describe('VideoConference', () => {
 		expect(wrapper.get('.lk-chat').attributes('data-lk-open')).toBe('false');
 	});
 
-	it('renders the settings slot in a modal', () => {
+	it('renders the video quality in the settings', () => {
+		const { wrapper } = inRoom(VideoConference);
+
+		expect(wrapper.find('.lk-control-bar .lk-settings-toggle').exists()).toBe(true);
+		expect(
+			wrapper.findAll('.lk-settings-menu-modal ul').map((list) => list.attributes('aria-label')),
+		).toEqual(['Receive quality', 'Send resolution']);
+	});
+
+	it('replaces the video quality with the settings slot', () => {
 		const { wrapper } = mountInRoom(() =>
 			h(VideoConference, null, { settings: () => h('p', { class: 'settings' }, 'Settings') }),
 		);
 		expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
+		expect(wrapper.find('.lk-settings-menu-modal .lk-video-quality-select').exists()).toBe(false);
+	});
+
+	it('has no settings without the settings button', () => {
+		const { wrapper } = inRoom(VideoConference, { settingsButton: false });
+
+		expect(wrapper.find('.lk-settings-toggle').exists()).toBe(false);
+		expect(wrapper.find('.lk-settings-menu-modal').exists()).toBe(false);
+	});
+
+	it('closes the settings on a click outside', async () => {
+		const { wrapper } = inRoom(VideoConference, {}, undefined, document.body);
+		const modal = wrapper.get('.lk-settings-menu-modal');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modal.attributes('style')).toContain('display: block');
+
+		await modal.trigger('click');
+		expect(modal.attributes('style')).toContain('display: block');
+
+		await wrapper.get('.lk-video-conference').trigger('click');
+		expect(modal.attributes('style')).toContain('display: none');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modal.attributes('style')).toContain('display: none');
+		wrapper.unmount();
+	});
+
+	it('moves the focus to the settings and back', async () => {
+		const { wrapper } = inRoom(VideoConference, {}, undefined, document.body);
+		const toggle = wrapper.get<HTMLButtonElement>('.lk-settings-toggle');
+		const modal = wrapper.get('.lk-settings-menu-modal');
+
+		toggle.element.focus();
+		await toggle.trigger('click');
+		expect(document.activeElement).toBe(modal.element);
+
+		await modal.trigger('keydown', { key: 'Escape' });
+		expect(document.activeElement).toBe(toggle.element);
+		wrapper.unmount();
+	});
+
+	it('emits the error of a failed camera restart', async () => {
+		const room = new Room();
+		Object.defineProperty(room.localParticipant, 'isCameraEnabled', { value: true });
+		vi.spyOn(room.localParticipant, 'getTrackPublication').mockReturnValue({
+			videoTrack: {
+				isMuted: false,
+				getDeviceId: vi.fn().mockResolvedValue('cam'),
+				restartTrack: vi.fn().mockRejectedValue(new Error('busy')),
+			},
+		} as unknown as LocalTrackPublication);
+		const onDeviceError = vi.fn();
+		const { wrapper } = mountInRoom(() => h(VideoConference, { onDeviceError }), room);
+
+		await wrapper.get('[aria-label="Send resolution"] button').trigger('click');
+		await flushPromises();
+
+		expect(onDeviceError).toHaveBeenCalledExactlyOnceWith({
+			source: Track.Source.Camera,
+			error: new Error('busy'),
+		});
 	});
 
 	it('opens the settings from the control bar and closes them on Escape', async () => {
