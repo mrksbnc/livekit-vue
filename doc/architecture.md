@@ -16,7 +16,7 @@ The library is in `packages/livekit-vue`. Its paths below are relative to that f
 | Components  | `src/components`         | Single parts, such as `ParticipantTile`, `GridLayout`, `TrackToggle` and `LiveKitRoom`   |
 | Composables | `src/composables`        | Room state as Vue refs, and actions on the room                                          |
 | Contexts    | `src/context`            | The room, participant, track reference, layout and session that a subtree shares         |
-| Styles      | `src/styles`             | The `lk-*` classes and the `--vlk-*` theme tokens                                        |
+| Styles      | `src/styles`             | The `lk-*` classes of the components, and the stylesheet that loads every style          |
 
 Prefabs compose components. Components call composables. Composables read the room, the
 participant or the track reference from a context when you do not pass one.
@@ -59,6 +59,17 @@ Import `@mrksbnc/livekit-vue/styles.css` once. The stylesheet defines the `lk-*`
 - Set the `unstyled` prop to render a component without its `lk-*` classes.
 - Override a `--vlk-*` token in your own CSS to change one value. The tokens use `:where()`, so any
   selector of yours wins.
+
+The global styles are in `packages/styles`, the private workspace package
+`@mrksbnc/livekit-vue-styles`. The library loads its Sass modules at build time, and bundles them
+into `styles.css`. The package is not published to npm.
+
+| Module       | Contents                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| `tokens`     | The `--vlk-*` theme tokens                                                                               |
+| `base`       | The box sizing, the `lk-rotate` animation, and `lk-root`, `lk-icon`, `lk-spinner` and `lk-sr-only`       |
+| `responsive` | The `narrow` mixin: styles for a narrow conference, or for a component outside of one in a narrow window |
+| `text`       | The `one-line` mixin: one line of text that ends in an ellipsis                                          |
 
 ## Room audio output
 
@@ -261,11 +272,11 @@ expects `Vue` and `LivekitClient` as globals.
 
 `pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit  |
-| ---------- | ------ |
-| ESM        | 39 kB  |
-| CommonJS   | 37 kB  |
-| UMD        | 58 kB  |
-| Krisp      | 1 kB   |
-| Background | 3.5 kB |
-| Styles     | 6 kB   |
+| Build      | Limit   |
+| ---------- | ------- |
+| ESM        | 40 kB   |
+| CommonJS   | 37.5 kB |
+| UMD        | 58 kB   |
+| Krisp      | 1 kB    |
+| Background | 3.5 kB  |
+| Styles     | 6.5 kB  |

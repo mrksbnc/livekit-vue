@@ -401,12 +401,36 @@ const LAYOUT: CssVariableGroup = {
 			name: '--vlk-control-bar-height',
 			value: '69px',
 			description:
-				'Height kept free for the control bar below the conference layout and the chat panel.',
+				'Height of the agent control bar, and height kept free below a chat or the notices outside of a conference.',
 		},
 		{
 			name: '--vlk-control-bar-radius',
 			value: 'var(--vlk-radius)',
 			description: 'Corner radius of the control bar buttons.',
+		},
+		{
+			name: '--vlk-safe-area-top',
+			value: '0px',
+			description:
+				'Space that a conference, the toast and a standalone chat keep free at the top of the screen, for example for the notch of a phone.',
+		},
+		{
+			name: '--vlk-safe-area-right',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the right of the screen.',
+		},
+		{
+			name: '--vlk-safe-area-bottom',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the bottom of the screen.',
+		},
+		{
+			name: '--vlk-safe-area-left',
+			value: '0px',
+			description:
+				'Space that a conference and a standalone chat keep free at the left of the screen.',
 		},
 		{
 			name: '--vlk-grid-gap',

@@ -1,5 +1,5 @@
-@use '../responsive';
-@use '../text';
+@use '@mrksbnc/livekit-vue-styles/responsive';
+@use '@mrksbnc/livekit-vue-styles/text';
 
 :where(.lk-form-control) {
 	min-block-size: var(--vlk-control-height);
@@ -212,67 +212,58 @@
 	margin-inline-start: 0.5rem;
 }
 
-@mixin control-bar-narrow($bar) {
-	:where(#{$bar}) {
+$minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
+
+// The icon buttons of a narrow bar shrink to fit in one row, down to a size that a finger still
+// hits. The buttons that then do not fit go to the next row. A button with text keeps its size.
+@include responsive.narrow(480px) {
+	:where(.lk-control-bar) {
 		gap: 0.25rem;
 		padding-inline: 0.25rem;
 	}
 
-	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
-		padding-inline: 0.6875rem;
-	}
-
-	:where(#{$bar} .lk-button-group-menu > .lk-button) {
-		padding-inline: 0.5rem;
-	}
-}
-
-@mixin control-bar-narrower($bar) {
-	:where(#{$bar} .lk-button:not(.lk-device-menu *)) {
-		min-inline-size: 2.125rem;
+	:where(.lk-control-bar .lk-button:not(.lk-device-menu *)) {
 		padding-inline: 0.5rem;
 	}
 
-	:where(#{$bar} .lk-button-group-menu > .lk-button) {
+	:where(#{$minimal-bar} > .lk-button-group) {
+		flex: 13 1 3.5rem;
 		min-inline-size: 0;
-		padding-inline: 0.4375rem;
+		max-inline-size: calc(var(--vlk-control-height) + 1.75rem);
+	}
+
+	:where(
+		#{$minimal-bar} > .lk-button:has(> svg),
+		#{$minimal-bar} > .lk-button-group > .lk-button:first-child
+	) {
+		flex: 8 1 2rem;
+		inline-size: var(--vlk-control-height);
+		min-inline-size: min-content;
+		max-inline-size: var(--vlk-control-height);
+		padding-inline: 0.25rem;
+	}
+
+	:where(#{$minimal-bar} > .lk-button-group > .lk-button-group-menu) {
+		flex: 5 1 1.5rem;
+		inline-size: 1.8125rem;
+		max-inline-size: 1.8125rem;
+	}
+
+	:where(#{$minimal-bar} > .lk-button-group > .lk-button-group-menu > .lk-button) {
+		inline-size: 100%;
+		padding-inline: 0.25rem;
 	}
 }
 
-// A bar with seven controls, for example with the settings button, needs more space.
-$seven-controls: '.lk-control-bar:has(> :nth-child(7))';
-
-@include responsive.narrow(480px) {
-	@include control-bar-narrow($seven-controls);
-}
-
-@include responsive.narrow(416px) {
-	@include control-bar-narrow('.lk-control-bar');
-}
-
-@include responsive.narrow(400px) {
-	@include control-bar-narrower($seven-controls);
-}
-
-@include responsive.narrow(352px) {
-	@include control-bar-narrower('.lk-control-bar');
-
-	:where(#{$seven-controls}) {
+// Seven controls, for example with the settings button, still fit in one row of a small phone.
+@include responsive.narrow(336px) {
+	:where(.lk-control-bar:has(> :nth-child(7))) {
 		gap: 2px;
 		padding-inline: 2px;
 	}
 
-	:where(#{$seven-controls} > .lk-disconnect-button) {
+	:where(.lk-control-bar:has(> :nth-child(7)) > .lk-disconnect-button) {
 		margin-inline-start: 0;
-	}
-
-	:where(#{$seven-controls} .lk-button:not(.lk-device-menu *)) {
-		min-inline-size: 2rem;
-		padding-inline: 0.4375rem;
-	}
-
-	:where(#{$seven-controls} .lk-button-group-menu > .lk-button) {
-		min-inline-size: 0;
 	}
 }
 
@@ -332,9 +323,8 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 }
 
 :where(.lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
-	flex-shrink: 0;
+	grid-row: 1 / 3;
 	margin: var(--vlk-grid-gap, var(--vlk-gap));
-	margin-block-end: calc(var(--vlk-control-bar-height, 69px) + var(--vlk-grid-gap, var(--vlk-gap)));
 	margin-inline-start: 0;
 }
 
@@ -450,7 +440,6 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 }
 
 @mixin chat-overlay {
-	inset: 0 0 var(--vlk-control-bar-height, 69px);
 	z-index: 5;
 	inline-size: auto;
 	margin: var(--vlk-grid-gap, var(--vlk-gap));
@@ -460,6 +449,9 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 @media (width <= 600px) {
 	:where(.lk-chat) {
 		position: fixed;
+		inset: var(--vlk-safe-area-top, 0px) var(--vlk-safe-area-right, 0px)
+			calc(var(--vlk-control-bar-height, 69px) + var(--vlk-safe-area-bottom, 0px))
+			var(--vlk-safe-area-left, 0px);
 
 		@include chat-overlay;
 	}
@@ -469,6 +461,8 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 @container lk-conference (width <= 720px) {
 	:where(.lk-chat) {
 		position: absolute;
+		inset: 0;
+		grid-column: 1 / -1;
 
 		@include chat-overlay;
 	}
@@ -494,30 +488,50 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	}
 }
 
-:where(.lk-video-conference) {
+// The rows hold the header, the tiles and the control bar. The chat, the settings and the notices
+// take the rows above the control bar, whatever its height.
+:where(.lk-video-conference, .lk-audio-conference) {
 	position: relative;
-	display: flex;
-	align-items: stretch;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr) auto;
 	inline-size: 100%;
 	block-size: 100%;
+	padding: var(--vlk-safe-area-top, 0px) var(--vlk-safe-area-right, 0px)
+		var(--vlk-safe-area-bottom, 0px) var(--vlk-safe-area-left, 0px);
 	container: lk-conference / inline-size;
 }
 
-:where(.lk-video-conference-inner) {
+:where(.lk-video-conference-inner, .lk-audio-conference-inner) {
 	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	inline-size: 100%;
-	min-inline-size: 0;
+	display: grid;
+	grid-row: 1 / -1;
+	grid-template-rows: subgrid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+:where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > *) {
+	grid-row: 2;
+}
+
+:where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > .lk-room-header) {
+	grid-row: 1;
+}
+
+:where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > .lk-control-bar) {
+	grid-row: 3;
+}
+
+:where(:is(.lk-video-conference, .lk-audio-conference) > .lk-participant-notices) {
+	grid-row: 1 / 3;
+	grid-column: 1 / -1;
+	inset-block-end: var(--vlk-gap);
 }
 
 :where(.lk-grid-layout-wrapper, .lk-focus-layout-wrapper) {
 	position: relative;
 	display: flex;
 	justify-content: center;
-	flex: 1;
-	inline-size: 100%;
 	min-block-size: 0;
 }
 
@@ -532,11 +546,12 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 
 :where(.lk-settings-menu-modal) {
 	position: absolute;
-	inset-block-end: calc(var(--vlk-control-bar-height, 69px) - 0.25rem);
+	grid-row: 1 / 3;
+	inset-block-end: -0.25rem;
 	inset-inline-start: 50%;
 	z-index: 5;
 	inline-size: min(16rem, 100% - 1rem);
-	max-block-size: calc(100% - var(--vlk-control-bar-height, 69px) - 0.5rem);
+	max-block-size: calc(100% - 0.5rem);
 	padding: 0.25rem;
 	overflow-y: auto;
 	font-size: var(--vlk-font-size);
@@ -547,31 +562,20 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	transform: translateX(-50%);
 }
 
-:where(.lk-audio-conference) {
-	position: relative;
-	display: flex;
-	align-items: stretch;
-	inline-size: 100%;
-	block-size: 100%;
-	container: lk-conference / inline-size;
-}
-
-:where(.lk-audio-conference-inner) {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	min-inline-size: 0;
-}
-
 :where(.lk-audio-conference-stage) {
 	display: grid;
-	flex: 1;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 15rem));
+	grid-auto-rows: max-content;
 	gap: var(--vlk-grid-gap, var(--vlk-gap));
-	place-content: center;
+	place-content: safe center;
 	min-block-size: 0;
 	padding: var(--vlk-grid-gap, var(--vlk-gap));
 	overflow-y: auto;
+}
+
+:where(.lk-audio-conference-stage:focus-visible) {
+	outline: 2px solid var(--vlk-focus-ring);
+	outline-offset: -2px;
 }
 
 :where(.lk-audio-conference .lk-participant-audio-tile) {

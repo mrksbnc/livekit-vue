@@ -5,14 +5,18 @@ import { describe, expect, it } from 'vitest';
 
 import { CSS_VARIABLE_GROUPS } from './css-variables';
 
-const SRC = join(import.meta.dirname, '../../packages/livekit-vue/src');
+const SOURCE_DIRS = ['livekit-vue', 'styles'].map((name) =>
+	join(import.meta.dirname, '../../packages', name, 'src'),
+);
 
 const SOURCE_FILE = /\.(?:scss|ts|vue)$/u;
 
 function sources(): string[] {
-	return readdirSync(SRC, { recursive: true, encoding: 'utf8' })
-		.filter((path) => SOURCE_FILE.test(path) && !path.endsWith('.test.ts'))
-		.map((path) => readFileSync(join(SRC, path), 'utf8'));
+	return SOURCE_DIRS.flatMap((dir) =>
+		readdirSync(dir, { recursive: true, encoding: 'utf8' })
+			.filter((path) => SOURCE_FILE.test(path) && !path.endsWith('.test.ts'))
+			.map((path) => readFileSync(join(dir, path), 'utf8')),
+	);
 }
 
 const NAME = /--vlk-[a-z0-9-]+/gu;

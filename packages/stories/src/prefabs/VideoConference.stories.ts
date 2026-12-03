@@ -112,12 +112,19 @@ const expectOneRow: NonNullable<Story['play']> = async ({ canvas, canvasElement 
 	await expect(first.left).toBeGreaterThanOrEqual(left);
 	await expect(last.right).toBeLessThanOrEqual(right);
 	await expect(last.top).toBe(first.top);
+
+	// A finger still hits the smallest button.
+	const widths = [...conference.querySelectorAll('.lk-control-bar button')].map(
+		(button) => button.getBoundingClientRect().width,
+	);
+
+	await expect(Math.min(...widths)).toBeGreaterThanOrEqual(24);
 };
 
 /** A video call with a grid, a control bar and a chat. */
 export const Default: Story = {};
 
-/** A call of the width of a small phone. The controls fit in one row. */
+/** A call of the width of a small phone. The controls shrink to fit in one row. */
 export const Phone: Story = {
 	decorators: [
 		() => ({
@@ -163,6 +170,97 @@ export const PhoneChat: Story = {
 
 		// The keyboard and the screen reader skip the covered tiles.
 		await waitFor(() => expect(canvas.queryAllByRole('button', { name: 'Pin' })).toHaveLength(0));
+	},
+};
+
+/** When the controls need two rows, the chat and the settings end above both of them. */
+export const TwoRowsOfControls: Story = {
+	args: { settings: 'The settings' },
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 35rem; inline-size: 13rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		const microphone = await canvas.findByRole('button', { name: 'Microphone' });
+		const leave = canvas.getByRole('button', { name: 'Leave' });
+
+		await expect(leave.getBoundingClientRect().top).toBeGreaterThan(
+			microphone.getBoundingClientRect().top,
+		);
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+
+		const settings = await canvas.findByRole('dialog', { name: 'Settings' });
+
+		await expect(settings.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			microphone.getBoundingClientRect().top,
+		);
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Chat' }));
+
+		const [chat] = canvasElement.getElementsByClassName('lk-chat');
+
+		await waitFor(() =>
+			expect(chat?.getBoundingClientRect().bottom).toBe(
+				canvasElement.querySelector('.lk-control-bar')?.getBoundingClientRect().top,
+			),
+		);
+	},
+};
+
+/** The header, the chat and the controls stay out of the notch and the home indicator. */
+export const SafeArea: Story = {
+	decorators: [
+		() => ({
+			template: `<div
+				style="
+					block-size: 40rem;
+					inline-size: 24rem;
+					max-inline-size: 100%;
+					--vlk-safe-area-top: 59px;
+					--vlk-safe-area-right: 10px;
+					--vlk-safe-area-bottom: 34px;
+					--vlk-safe-area-left: 20px;
+				"
+			>
+				<story />
+			</div>`,
+		}),
+	],
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
+
+		const box = (name: string): DOMRect => {
+			const [element] = canvasElement.getElementsByClassName(name);
+
+			if (element === undefined) {
+				throw new Error(`The story has no ${name}.`);
+			}
+
+			return element.getBoundingClientRect();
+		};
+
+		const screen = box('lk-video-conference');
+		const header = box('lk-room-header');
+		const bar = box('lk-control-bar');
+		const gap = 8;
+
+		await expect(header.top).toBe(screen.top + 59);
+		await expect(header.left).toBe(screen.left + 20);
+		await expect(bar.right).toBe(screen.right - 10);
+		await expect(bar.bottom).toBe(screen.bottom - 34);
+
+		await waitFor(async () => {
+			const chat = box('lk-chat');
+
+			await expect(chat.top).toBe(header.top + gap);
+			await expect(chat.left).toBe(header.left + gap);
+			await expect(chat.right).toBe(bar.right - gap);
+			await expect(chat.bottom).toBe(bar.top);
+		});
 	},
 };
 

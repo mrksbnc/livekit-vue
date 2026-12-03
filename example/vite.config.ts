@@ -7,6 +7,6 @@ export default defineConfig({
 	plugins: [vue(), liveKitApi()],
 	build: {
 		// livekit-client alone is about 800 kB before gzip.
-		chunkSizeWarningLimit: 1000,
+		chunkSizeWarningLimit: 1100,
 	},
 });

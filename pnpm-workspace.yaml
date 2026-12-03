@@ -7,6 +7,10 @@ allowBuilds:
   '@parcel/watcher': false
   # Ships its binary in a platform package; its install script only checks it.
   esbuild: false
+overrides:
+  # js-beautify 2 pulls in the vulnerable versions through @vue/test-utils.
+  editorconfig@3>minimatch: ^11.0.8
+  js-beautify@2>glob: ^14.0.6
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-vue@6.1.1'
   - livekit-client@2.26.2
@@ -19,4 +23,4 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3@11.0.1'
   - storybook@11.0.1
   - '@livekit/track-processors@0.9.0'
-  - '@mrksbnc/livekit-vue@1.0.0'
+  - '@mrksbnc/livekit-vue@1.3.0'
