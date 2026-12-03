@@ -141,7 +141,7 @@
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
 		callStartedAt?: Date | number;
-		/** The most tiles on a page of the grid. A small grid shows fewer. Default: 9. */
+		/** The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny. Default: 9. */
 		maxTilesPerPage?: number;
 	}
 

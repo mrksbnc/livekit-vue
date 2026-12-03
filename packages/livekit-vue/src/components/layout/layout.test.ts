@@ -53,7 +53,7 @@ describe('GridLayout', () => {
 	it('pages the tracks that do not fit', () => {
 		const wrapper = inRoom(
 			GridLayout,
-			{ tracks: tracks(3) },
+			{ tracks: tracks(3), maxTilesPerPage: 1 },
 			{ default: () => h('div', { class: 'tile' }) },
 		);
 

@@ -216,15 +216,37 @@ describe('GridLayout pages', () => {
 		expect(visible(wrapper)).toEqual(names(18, 21));
 	});
 
-	it('pages a 4 x 4 grid when a 5 x 5 grid does not fit', async () => {
-		size.width = 1000;
-		size.height = 720;
+	it('pages a 4 x 4 grid when 20 participants do not fit', async () => {
+		size.width = 600;
+		size.height = 500;
 		const { wrapper } = await mountGrid(tracks(20), { maxTilesPerPage: 25 });
 
 		expect(wrapper.get('.lk-grid-layout').attributes('style')).toContain('--vlk-col-count: 4');
 		expect(visible(wrapper)).toEqual(names(0, 16));
 		await page(wrapper, 'next');
 		expect(visible(wrapper)).toEqual(names(16, 20));
+	});
+
+	it('shows six participants on a page of a low grid', async () => {
+		size.width = 1440;
+		size.height = 631;
+		const { wrapper } = await mountGrid(tracks(37));
+		const style = wrapper.get('.lk-grid-layout').attributes('style');
+
+		expect(style).toContain('--vlk-col-count: 3');
+		expect(style).toContain('--vlk-row-count: 2');
+		expect(visible(wrapper)).toEqual(names(0, 6));
+	});
+
+	it('shows eight participants on a page of a phone', async () => {
+		size.width = 390;
+		size.height = 664;
+		const { wrapper } = await mountGrid(tracks(37));
+		const style = wrapper.get('.lk-grid-layout').attributes('style');
+
+		expect(style).toContain('--vlk-col-count: 2');
+		expect(style).toContain('--vlk-row-count: 4');
+		expect(visible(wrapper)).toEqual(names(0, 8));
 	});
 
 	it('returns to the last page left when participants leave', async () => {

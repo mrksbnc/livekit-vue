@@ -54,7 +54,8 @@ const meta = {
 			table: { type: { summary: 'Date | number' } },
 		},
 		maxTilesPerPage: {
-			description: 'The most tiles on a page of the grid. A small grid shows fewer.',
+			description:
+				'The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny.',
 			control: { type: 'number', min: 1 },
 			table: { defaultValue: { summary: '9' } },
 		},

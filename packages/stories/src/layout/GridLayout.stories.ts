@@ -19,13 +19,14 @@ const meta = {
 			table: { type: { summary: 'TrackReferenceOrPlaceholder[]' } },
 		},
 		layouts: {
-			description: 'The layouts to choose from, instead of the default ones.',
+			description:
+				'The layouts to choose from. Without them, the grid picks the columns and the rows by the shape of the tiles.',
 			control: 'object',
 			table: { type: { summary: 'GridLayoutDefinition[]' } },
 		},
 		maxTilesPerPage: {
 			description:
-				'The most tiles on a page. A small grid shows fewer. Without it, the default is 9, or the size of the largest layout when `layouts` is set.',
+				'The most tiles on a page. A page shows fewer when they would be flat or tiny. Without it, the default is 9, or the size of the largest layout when `layouts` is set.',
 			control: { type: 'number', min: 1 },
 			table: { defaultValue: { summary: '9' } },
 		},
@@ -93,6 +94,18 @@ async function expectFilledGrid(canvasElement: HTMLElement, count: number): Prom
 	});
 }
 
+/** Checks that the tiles are neither flat nor narrow. */
+async function expectWellShapedTiles(canvasElement: HTMLElement): Promise<void> {
+	const ratios = [...canvasElement.querySelectorAll('.lk-participant-tile')].map((tile) => {
+		const { width, height } = tile.getBoundingClientRect();
+
+		return width / height;
+	});
+
+	await expect(Math.min(...ratios)).toBeGreaterThan(0.6);
+	await expect(Math.max(...ratios)).toBeLessThan(2.6);
+}
+
 /** The number of participants from the toolbar. */
 export const Default: Story = {};
 
@@ -145,6 +158,31 @@ export const SeveralPages: Story = {
 		await expect(canvasElement.querySelectorAll('.lk-participant-tile').length).toBeLessThanOrEqual(
 			9,
 		);
+	},
+};
+
+/** A low grid shows fewer rows, so that the tiles are not flat. */
+export const LowGrid: Story = {
+	globals: { participantCount: '37' },
+	decorators: [() => ({ template: '<div style="block-size: 26rem"><story /></div>' })],
+	play: async ({ canvasElement }) => {
+		await expectFilledGrid(canvasElement, 6);
+		await expectWellShapedTiles(canvasElement);
+	},
+};
+
+/** A grid of the width of a phone. */
+export const PhoneGrid: Story = {
+	globals: { participantCount: '37' },
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 37rem; inline-size: 24rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvasElement }) => {
+		await expectFilledGrid(canvasElement, 8);
+		await expectWellShapedTiles(canvasElement);
 	},
 };
 

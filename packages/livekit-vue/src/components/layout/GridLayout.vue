@@ -46,8 +46,8 @@
 		tracks: TrackReferenceOrPlaceholder[];
 		layouts?: GridLayoutDefinition[];
 		/**
-		 * The most tiles on a page. A small grid shows fewer. Default: 9, or the size of the largest
-		 * layout when `layouts` is set.
+		 * The most tiles on a page. A page shows fewer when they would be flat or tiny. Default: 9, or
+		 * the size of the largest layout when `layouts` is set.
 		 */
 		maxTilesPerPage?: number;
 		manageSubscription?: boolean;
@@ -78,7 +78,8 @@
 
 	const { layout } = useGridLayout({
 		gridElement: grid,
-		trackCount: () => Math.min(props.tracks.length, maxTiles.value),
+		trackCount: () => props.tracks.length,
+		maxTiles,
 		pageTileCount: () => lastItemIndex.value - firstItemIndex.value,
 		get layouts() {
 			return props.layouts;
