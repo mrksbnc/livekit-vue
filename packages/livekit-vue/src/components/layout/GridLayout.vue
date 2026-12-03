@@ -65,6 +65,9 @@
 		default?: (props: { trackRef: TrackReferenceOrPlaceholder }) => unknown;
 	}>();
 
+	/** The page that the grid shows, from 1. A speaker who moves to the first page does not change it. */
+	const page = defineModel<number>('page', { default: 1 });
+
 	const grid = useTemplateRef<HTMLDivElement>('grid');
 
 	const maxTiles = computed<number>(() => {
@@ -90,14 +93,26 @@
 		currentPage,
 		nextPage,
 		prevPage,
+		setPage,
 	} = usePagination(
 		() => Math.min(layout.value.maxTiles, maxTiles.value),
 		() => props.tracks,
+		{ initialPage: page.value },
 	);
 
 	useSwipe({ element: grid, options: { onLeftSwipe: nextPage, onRightSwipe: prevPage } });
 	const features = useProvideFeatureContext({ autoSubscription: props.manageSubscription });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-grid-layout']);
+
+	watch(currentPage, (current) => {
+		page.value = current;
+	});
+
+	watch(page, (next) => {
+		if (next !== currentPage.value) {
+			setPage(next);
+		}
+	});
 
 	watch(
 		() => props.manageSubscription,

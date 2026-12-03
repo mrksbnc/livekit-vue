@@ -43,18 +43,24 @@ export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
 		return select(toValue(props.trackCount));
 	});
 
-	const pageLayout = computed<GridLayoutInfo>(() => {
-		const pageTileCount = toValue(props.pageTileCount);
+	const pageTileCount = computed<number>(() => {
+		return (
+			toValue(props.pageTileCount) ?? Math.min(toValue(props.trackCount), layout.value.maxTiles)
+		);
+	});
 
-		return pageTileCount === undefined ? layout.value : select(pageTileCount);
+	const pageColumns = computed<number>(() => select(pageTileCount.value).columns);
+
+	const pageRows = computed<number>(() => {
+		return Math.max(1, Math.ceil(pageTileCount.value / pageColumns.value));
 	});
 
 	watchEffect(() => {
 		const element = toValue(props.gridElement);
 
 		if (element !== null && element !== undefined) {
-			element.style.setProperty('--vlk-col-count', pageLayout.value.columns.toString());
-			element.style.setProperty('--vlk-row-count', pageLayout.value.rows.toString());
+			element.style.setProperty('--vlk-col-count', pageColumns.value.toString());
+			element.style.setProperty('--vlk-row-count', pageRows.value.toString());
 		}
 	});
 

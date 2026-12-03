@@ -4,7 +4,7 @@ import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef, type ShallowRef } from 'vue';
 
-import { GridLayout, RoomContextProvider, type GridLayoutProps } from '@/components';
+import { GridLayout, RoomContextProvider } from '@/components';
 
 import { createParticipant } from '../../../test/participant';
 
@@ -35,8 +35,8 @@ const LANDSCAPE_GRIDS: readonly GridCase[] = [
 	{ count: 2, columns: 2, rows: 1 },
 	{ count: 3, columns: 2, rows: 2 },
 	{ count: 4, columns: 2, rows: 2 },
-	{ count: 5, columns: 3, rows: 3 },
-	{ count: 6, columns: 3, rows: 3 },
+	{ count: 5, columns: 3, rows: 2 },
+	{ count: 6, columns: 3, rows: 2 },
 	{ count: 7, columns: 3, rows: 3 },
 	{ count: 8, columns: 3, rows: 3 },
 	{ count: 9, columns: 3, rows: 3 },
@@ -56,7 +56,7 @@ interface MountedGrid {
 
 async function mountGrid(
 	initial: TrackReferenceOrPlaceholder[],
-	props: Partial<GridLayoutProps> = {},
+	props: Record<string, unknown> = {},
 ): Promise<MountedGrid> {
 	const trackRefs = shallowRef(initial);
 	const wrapper = mount(RoomContextProvider, {
@@ -250,5 +250,38 @@ describe('GridLayout pages', () => {
 
 		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (2)');
 		expect(visible(wrapper)).toEqual(names(9, 18));
+	});
+
+	it('keeps the page when a participant on another page speaks', async () => {
+		const all = tracks(27);
+		const { wrapper, trackRefs } = await mountGrid(all);
+		await page(wrapper, 'next');
+
+		const speaker = all[20]!.participant;
+		speaker.isSpeaking = true;
+		speaker.audioLevel = 1;
+		speaker.lastSpokeAt = new Date();
+		trackRefs.value = [...all];
+		await nextTick();
+
+		expect(visible(wrapper)).toEqual(names(9, 18));
+
+		await page(wrapper, 'prev');
+
+		expect(visible(wrapper)).toContain('user-20');
+	});
+
+	it('starts on the page of its model, and reports the page it moves to', async () => {
+		const pages: number[] = [];
+		const { wrapper } = await mountGrid(tracks(27), {
+			page: 2,
+			'onUpdate:page': (current: number) => pages.push(current),
+		});
+
+		expect(visible(wrapper)).toEqual(names(9, 18));
+
+		await page(wrapper, 'next');
+
+		expect(pages).toEqual([3]);
 	});
 });

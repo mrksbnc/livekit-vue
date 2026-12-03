@@ -19,6 +19,7 @@
 					class="lk-grid-layout-wrapper"
 				>
 					<GridLayout
+						v-model:page="gridPage"
 						:tracks="tracks"
 						:max-tiles-per-page="maxTilesPerPage"
 					/>
@@ -177,6 +178,8 @@
 	const styleAttrs = useStyleAttrs(props, () => ['lk-video-conference']);
 
 	const widgetState = ref<WidgetState>({ showChat: false, unreadMessages: 0, showSettings: false });
+	/** Kept here, because the grid unmounts while a track has the focus. */
+	const gridPage = ref<number>(1);
 	const lastAutoFocusedScreenShare = shallowRef<TrackReference | null>(null);
 
 	const focusTrack = computed<TrackReferenceOrPlaceholder | undefined>(() => {

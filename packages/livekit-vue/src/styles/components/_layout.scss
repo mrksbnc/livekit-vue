@@ -3,15 +3,45 @@
 	--vlk-row-count: 1;
 
 	position: relative;
-	display: grid;
-	grid-template-columns: repeat(var(--vlk-col-count), minmax(0, 1fr));
-	grid-auto-rows: minmax(0, 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	gap: var(--vlk-grid-gap, var(--vlk-gap));
+	align-content: center;
+	justify-content: center;
 	inline-size: 100%;
 	block-size: 100%;
 	max-inline-size: 100%;
 	max-block-size: 100%;
 	padding: var(--vlk-grid-gap, var(--vlk-gap));
+	container-type: size;
+
+	/* The size without a height from the parent. */
+	contain-intrinsic-block-size: 20rem;
+}
+
+/* The largest tiles of the aspect ratio whose columns and rows fit in the grid. */
+:where(.lk-grid-layout > :not(.lk-pagination-control, .lk-pagination-indicator)) {
+	--vlk-tile-inline-size: calc(
+		(100cqw - (var(--vlk-col-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
+			var(--vlk-col-count) - 0.1px
+	);
+	--vlk-tile-block-size: calc(
+		(100cqh - (var(--vlk-row-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
+			var(--vlk-row-count)
+	);
+
+	flex: none;
+	inline-size: min(
+		var(--vlk-tile-inline-size),
+		var(--vlk-tile-block-size) * var(--vlk-tile-aspect-ratio, 16 / 9)
+	);
+	aspect-ratio: var(--vlk-tile-aspect-ratio, 16 / 9);
+}
+
+@container (orientation: portrait) {
+	:where(.lk-grid-layout > :not(.lk-pagination-control, .lk-pagination-indicator)) {
+		--vlk-tile-aspect-ratio: 1;
+	}
 }
 
 :where(.lk-grid-layout[data-lk-pagination='true']) {

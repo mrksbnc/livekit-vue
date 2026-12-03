@@ -4,7 +4,7 @@ import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef } from 'vue';
 
-import { RoomContextProvider, VideoConference, type VideoConferenceProps } from '@/components';
+import { RoomContextProvider, VideoConference } from '@/components';
 import type * as TracksModule from '@/composables/useTracks';
 
 import { createParticipant } from '../../../test/participant';
@@ -74,7 +74,7 @@ async function setTracks(next: TrackReferenceOrPlaceholder[]): Promise<void> {
 	await nextTick();
 }
 
-function mountConference(props: VideoConferenceProps = {}): VueWrapper {
+function mountConference(props: Record<string, unknown> = {}): VueWrapper {
 	return mount(RoomContextProvider, {
 		props: { room: new Room() },
 		slots: { default: () => h(VideoConference, props) },
@@ -134,8 +134,8 @@ describe('VideoConference pinning', () => {
 		await click(wrapper, '.lk-focus-layout > .lk-participant-tile .lk-focus-toggle');
 
 		expect(wrapper.find('.lk-focus-layout').exists()).toBe(false);
-		expect(names(wrapper, '.lk-grid-layout')).toHaveLength(9);
-		expect(wrapper.get('.lk-pagination-next').text()).toBe('Other participants (3)');
+		expect(names(wrapper, '.lk-grid-layout')).toEqual(['user-9', 'user-10', 'user-11']);
+		expect(wrapper.get('.lk-pagination-prev').text()).toBe('Other participants (9)');
 	});
 
 	it('shows at most maxTilesPerPage participants on a page', async () => {
