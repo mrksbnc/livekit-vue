@@ -1,3 +1,47 @@
+## [1.3.0](https://github.com/mrksbnc/livekit-vue/compare/v1.2.1...v1.3.0) (2026-12-03)
+
+### Features
+
+* **room:** add end-to-end encryption to LiveKitRoom ([f852af9](https://github.com/mrksbnc/livekit-vue/commit/f852af936c793eab8013aa7ad056f88beef77328))
+* **site:** add end-to-end encryption to the playground ([f852757](https://github.com/mrksbnc/livekit-vue/commit/f852757f38f1d79764ac238cfaa9c2e2ea1d1195))
+
+### Bug Fixes
+
+* **chat:** keep the chat readable in a narrow call ([39f776e](https://github.com/mrksbnc/livekit-vue/commit/39f776e2d6ab521ad6dee73993fa7dd7ddc8fb59))
+* **chat:** keep the content of a narrow chat inside its border ([3c187e8](https://github.com/mrksbnc/livekit-vue/commit/3c187e8d5b0d2fea9f9953bc6547a3af59bdafdd))
+* **chat:** take what the chat covers out of focus ([69ed61b](https://github.com/mrksbnc/livekit-vue/commit/69ed61b6e535bbde049b6c9e8a7efe6ec123cbfb))
+* **controls:** fit seven controls on a narrow screen ([2864fb4](https://github.com/mrksbnc/livekit-vue/commit/2864fb48b7719ff8ee9ca824f707fd960f95bf43))
+* **controls:** fit the control bar on narrow screens ([9954a47](https://github.com/mrksbnc/livekit-vue/commit/9954a47f5d955c2002c59c76df2e5e149440d7f2))
+* **example:** fit the app on a phone ([1603540](https://github.com/mrksbnc/livekit-vue/commit/1603540c76dc80bd41ae264f19097bd54e4267fc))
+* **layout:** choose the focus layout by its shape ([b39b638](https://github.com/mrksbnc/livekit-vue/commit/b39b638927e311ccee45f0bfe775d5372aa1256e))
+* **layout:** choose the grid by the shape of the tiles ([175b1ef](https://github.com/mrksbnc/livekit-vue/commit/175b1efbe75ddd4d219b8812904f3128bac12bf8))
+* **layout:** fill the grid with the tiles ([be98843](https://github.com/mrksbnc/livekit-vue/commit/be98843e17e1efbbc910b313c6408ff269bdacec))
+* **participant:** keep the audio bars visible on a narrow screen ([bf9756b](https://github.com/mrksbnc/livekit-vue/commit/bf9756b5377949245ed2fabb783679c845c22594))
+* **participant:** keep the name of a small tile off the avatar ([3edab2e](https://github.com/mrksbnc/livekit-vue/commit/3edab2e44e8c29b227eb31fe8e3049491e355793))
+* **prefabs:** keep a device menu inside the window ([dc77a1b](https://github.com/mrksbnc/livekit-vue/commit/dc77a1b0d6bff00f64e6ca4315478f9a78b2c857))
+* **prejoin:** fit the form on a low screen ([da31be7](https://github.com/mrksbnc/livekit-vue/commit/da31be75a998e0216060948a9869e2e8a473aa61))
+* **room:** keep the room and the connection when a prop gets an equal object ([1dc1796](https://github.com/mrksbnc/livekit-vue/commit/1dc1796e75adac19c0b2800c6044905e196b189d))
+* **room:** leave the encryption options out of the comparison of the room options ([4f7eab8](https://github.com/mrksbnc/livekit-vue/commit/4f7eab82b7c1cf1a0c7dd132b66599b7e46ae273))
+* **room:** shorten the title of a narrow header ([835e4c3](https://github.com/mrksbnc/livekit-vue/commit/835e4c3711c3bdfbb7781a81ead05ba69fa9bc63))
+* **site:** fit the site on a phone ([d679976](https://github.com/mrksbnc/livekit-vue/commit/d67997658c957978948c8d25768cedecfa5790c2))
+* **styles:** enlarge the touch targets and the text of fields ([f70bc87](https://github.com/mrksbnc/livekit-vue/commit/f70bc8752df3b7a3efa63eebfb73354d0e3af21d))
+
+### Refactoring
+
+* **session:** use the shared check for the encryption key ([85876ef](https://github.com/mrksbnc/livekit-vue/commit/85876efaa960cb1e51662ecd17126de2dd69d374))
+
+### Documentation
+
+* **room:** add the encryption to the configuration, the room flows and the README ([f5084ec](https://github.com/mrksbnc/livekit-vue/commit/f5084ec1597a69fc75ce09bd99cc094705bfe65b))
+* **stories:** describe the end-to-end encryption of a room ([5e1fa9d](https://github.com/mrksbnc/livekit-vue/commit/5e1fa9d45b7871219bb5cb2a989bc59eacee6ced))
+* **stories:** fit the stories on a phone ([ef27618](https://github.com/mrksbnc/livekit-vue/commit/ef27618d135a32ea84e937b67bd3226d1851d1c4))
+
+### Build and CI
+
+* **size:** allow the CJS bundle to grow to 37.5 kB ([25ad939](https://github.com/mrksbnc/livekit-vue/commit/25ad939a040ffcff998c02f488997ec444f72cee))
+* **size:** allow the styles to grow to 6.5 kB ([abf623e](https://github.com/mrksbnc/livekit-vue/commit/abf623e081b294ce958e46352b1f25490f3b2400))
+* **size:** raise the ESM limit for the encryption ([2536462](https://github.com/mrksbnc/livekit-vue/commit/25364621dd8a7d89a2730094b69c220722fd5746))
+
 ## [1.2.1](https://github.com/mrksbnc/livekit-vue/compare/v1.2.0...v1.2.1) (2026-12-03)
 
 ### Documentation
