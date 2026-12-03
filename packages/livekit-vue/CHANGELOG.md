@@ -1,3 +1,16 @@
+## [1.2.1](https://github.com/mrksbnc/livekit-vue/compare/v1.2.0...v1.2.1) (2026-12-03)
+
+### Documentation
+
+* **stories:** add stories and pages for the contexts ([a2e9e48](https://github.com/mrksbnc/livekit-vue/commit/a2e9e48ecdb54dfb332b7d2bb1bb626c2fe71041))
+* **stories:** add stories and pages for the controls ([e5fe13f](https://github.com/mrksbnc/livekit-vue/commit/e5fe13f621fa609d5f03a69d47b141980e88cddb))
+* **stories:** add stories and pages for the layout ([0fce270](https://github.com/mrksbnc/livekit-vue/commit/0fce270b3f89bb7b20d4cdb5006964a06582592b))
+* **stories:** add stories and pages for the room ([d31f7d2](https://github.com/mrksbnc/livekit-vue/commit/d31f7d2dcf8ce9aa6d3db1541792169fe6ad19bd))
+* **stories:** add stories and pages for the tracks ([90b6c19](https://github.com/mrksbnc/livekit-vue/commit/90b6c1958178d116b7aad537eddd65541f54c5eb))
+* **stories:** keep the participant of TrackMutedIndicator out of the reactive args ([d97fa75](https://github.com/mrksbnc/livekit-vue/commit/d97fa75fce9e7ad31993311fa9c415a052093b64))
+* **stories:** render Markdown tables ([5170909](https://github.com/mrksbnc/livekit-vue/commit/51709093d46e8cba545f7600417063d989fde887))
+* **stories:** show the whole toast of ConnectionStateToast ([b3d06bc](https://github.com/mrksbnc/livekit-vue/commit/b3d06bc6efa7686af8718a0a99db36f692e53ad7))
+
 ## [1.2.0](https://github.com/mrksbnc/livekit-vue/compare/v1.1.0...v1.2.0) (2026-12-03)
 
 ### Features
