@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { h, onMounted } from 'vue';
 
+import { withToastStage } from '#stories/support/decorators';
 import { ConnectionStateToast } from '@mrksbnc/livekit-vue';
 
 const meta = {
@@ -19,6 +20,7 @@ const meta = {
 	args: {
 		unstyled: false,
 	},
+	decorators: [withToastStage],
 } satisfies Meta<typeof ConnectionStateToast>;
 
 export default meta;

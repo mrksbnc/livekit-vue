@@ -191,3 +191,12 @@ export const withStage: Decorator = (story) => {
 		},
 	});
 };
+
+export const withToastStage: Decorator = (story) => {
+	return defineComponent({
+		name: 'ToastStage',
+		setup() {
+			return () => h('div', { class: 'sb-toast-stage' }, [h(story())]);
+		},
+	});
+};

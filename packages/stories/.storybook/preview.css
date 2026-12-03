@@ -17,6 +17,13 @@ body {
 	height: 100vh;
 }
 
+/* A toast has a fixed position. The transform keeps it inside the story. */
+.sb-toast-stage {
+	width: min(32rem, 90vw);
+	height: 5rem;
+	transform: translate(0);
+}
+
 .sb-icon-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
