@@ -90,7 +90,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	const shouldConnect = ref<boolean>(false);
 
 	watch(
-		() => [props.room, JSON.stringify(props.options ?? {}, roomOptionsStringifyReplacer)],
+		[() => props.room, () => JSON.stringify(props.options ?? {}, roomOptionsStringifyReplacer)],
 		() => {
 			room.value = props.room ?? contextRoom?.value ?? new Room(props.options);
 		},
@@ -230,7 +230,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	});
 
 	watch(
-		() => [room.value, props.audioOutput !== false] as const,
+		[() => room.value, () => props.audioOutput !== false] as const,
 		([currentRoom, enabled]) => {
 			if (currentRoom !== undefined && props.audioOutput !== undefined) {
 				getAudioOutputState(currentRoom).value = enabled;
@@ -240,7 +240,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	);
 
 	watch(
-		() => [room.value, outputDeviceId(props.audioOutput)] as const,
+		[() => room.value, () => outputDeviceId(props.audioOutput)] as const,
 		([currentRoom, deviceId]) => {
 			if (currentRoom === undefined || deviceId === undefined) {
 				return;
@@ -253,45 +253,53 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 		{ immediate: true },
 	);
 
-	watchEffect((onCleanup) => {
-		const currentRoom = room.value;
+	watch(
+		[
+			() => room.value,
+			() => props.simulateParticipants ?? 0,
+			() => props.connect !== false,
+			() => props.token,
+			() => props.serverUrl,
+			() => JSON.stringify(props.connectOptions ?? {}),
+		] as const,
+		([currentRoom, simulateCount, connect], _previous, onCleanup) => {
+			if (currentRoom === undefined) {
+				return;
+			}
 
-		if (currentRoom === undefined) {
-			return;
-		}
+			const effectState: EffectState = { canceled: false };
 
-		const effectState: EffectState = { canceled: false };
-		const simulateCount = props.simulateParticipants ?? 0;
+			if (simulateCount > 0) {
+				simulate(currentRoom, simulateCount).catch((error: unknown) => {
+					log.error('Failed to simulate participants:', error);
+				});
 
-		if (simulateCount > 0) {
-			simulate(currentRoom, simulateCount).catch((error: unknown) => {
-				log.error('Failed to simulate participants:', error);
-			});
+				return;
+			}
 
-			return;
-		}
+			if (!connect) {
+				disconnectRoom(currentRoom, effectState);
 
-		if (props.connect === false) {
-			disconnectRoom(currentRoom, effectState);
+				onCleanup(() => {
+					effectState.canceled = true;
+				});
+
+				return;
+			}
+
+			connectRoom(currentRoom, effectState);
 
 			onCleanup(() => {
 				effectState.canceled = true;
+
+				if (shouldConnect.value) {
+					shouldConnect.value = false;
+					currentRoom.disconnect().catch(() => undefined);
+				}
 			});
-
-			return;
-		}
-
-		connectRoom(currentRoom, effectState);
-
-		onCleanup(() => {
-			effectState.canceled = true;
-
-			if (shouldConnect.value) {
-				shouldConnect.value = false;
-				currentRoom.disconnect().catch(() => undefined);
-			}
-		});
-	});
+		},
+		{ immediate: true },
+	);
 
 	if (getCurrentInstance() !== null) {
 		onBeforeUnmount(() => {

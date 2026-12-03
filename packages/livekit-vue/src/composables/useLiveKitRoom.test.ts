@@ -5,11 +5,12 @@ import {
 	Room,
 	RoomEvent,
 	Track,
+	type RoomConnectOptions,
 	type RoomOptions,
 	type TrackPublication,
 } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, reactive, shallowRef } from 'vue';
+import { nextTick, reactive, shallowReactive, shallowRef } from 'vue';
 
 import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
@@ -134,6 +135,25 @@ describe('useLiveKitRoom', () => {
 
 		expect(output.value).toBe(true);
 		expect(mockRoom.switchActiveDevice).toHaveBeenCalledWith('audiooutput', 'headset');
+	});
+
+	it('keeps the audio output that the user selected when the prop gets an equal object', async () => {
+		const props = shallowReactive({ audioOutput: { deviceId: 'headset' } });
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get audioOutput() {
+				return props.audioOutput;
+			},
+		});
+		const output = getAudioOutputState(mockRoom as unknown as Room);
+		output.value = false;
+
+		props.audioOutput = { deviceId: 'headset' };
+		await nextTick();
+
+		expect(output.value).toBe(false);
+		expect(mockRoom.switchActiveDevice).toHaveBeenCalledTimes(1);
 	});
 
 	it('should use passed room if provided', () => {
@@ -341,6 +361,51 @@ describe('useLiveKitRoom', () => {
 			'mock-token',
 			connectOptions,
 		);
+	});
+
+	it('stays connected when the connectOptions prop gets an equal object', async () => {
+		const props = shallowReactive<{ connectOptions: RoomConnectOptions }>({
+			connectOptions: { autoSubscribe: false },
+		});
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get connectOptions() {
+				return props.connectOptions;
+			},
+		});
+		await nextTick();
+
+		props.connectOptions = { autoSubscribe: false };
+		await nextTick();
+		expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.disconnect).not.toHaveBeenCalled();
+
+		props.connectOptions = { autoSubscribe: true };
+		await nextTick();
+		expect(mockRoom.disconnect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.connect).toHaveBeenLastCalledWith('wss://mock-server', 'mock-token', {
+			autoSubscribe: true,
+		});
+	});
+
+	it('keeps the room when the options prop gets an equal object', async () => {
+		const props = shallowReactive<{ options: RoomOptions }>({ options: { dynacast: true } });
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get options() {
+				return props.options;
+			},
+		});
+
+		props.options = { dynacast: true };
+		await nextTick();
+		expect(Room).toHaveBeenCalledTimes(1);
+
+		props.options = { dynacast: false };
+		await nextTick();
+		expect(Room).toHaveBeenCalledTimes(2);
 	});
 
 	it('should pass options to new Room constructor', () => {
