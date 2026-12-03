@@ -460,12 +460,12 @@ const AUDIO_BARS: CssVariableGroup = {
 		{
 			name: '--vlk-bar-gap',
 			value: '1.5rem',
-			description: 'Space between the bars.',
+			description: 'Space between the bars, at most 4% of the container or the screen.',
 		},
 		{
 			name: '--vlk-bar-width',
 			value: '0.75rem',
-			description: 'Width of each bar.',
+			description: 'Width of each bar, at most 2% of the container or the screen.',
 		},
 		{
 			name: '--vlk-bar-radius',

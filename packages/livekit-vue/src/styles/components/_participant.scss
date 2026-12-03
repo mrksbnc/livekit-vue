@@ -246,12 +246,12 @@
 	block-size: 100%;
 	min-block-size: 10rem;
 	aspect-ratio: 16 / 9;
-	background: var(--vlk-control-bg);
+	background: var(--vlk-bg-2);
 	border-radius: var(--vlk-radius);
 }
 
 :where(.lk-audio-visualizer > rect) {
-	fill: var(--vlk-control-bg);
+	fill: none;
 }
 
 :where(.lk-audio-visualizer g > rect) {
@@ -261,7 +261,9 @@
 
 :where(.lk-audio-bar-visualizer) {
 	display: flex;
-	gap: var(--vlk-bar-gap, 1.5rem);
+
+	// The default 15 bars fit a narrow screen or tile.
+	gap: min(var(--vlk-bar-gap, 1.5rem), 4cqi);
 	align-items: center;
 	justify-content: center;
 	inline-size: 100%;
@@ -269,7 +271,7 @@
 }
 
 :where(.lk-audio-bar) {
-	inline-size: var(--vlk-bar-width, 0.75rem);
+	inline-size: min(var(--vlk-bar-width, 0.75rem), 2cqi);
 	block-size: 100%;
 	background-color: var(--vlk-bar-bg, rgb(136 136 136 / 20%));
 	border-radius: var(--vlk-bar-radius, 2rem);

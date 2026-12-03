@@ -83,3 +83,22 @@ export const Connecting: Story = {
 export const ManyBars: Story = {
 	args: { barCount: 15 },
 };
+
+/** In a narrow container, the bars and the gaps get narrower. */
+export const Narrow: Story = {
+	args: { barCount: 15 },
+	decorators: [
+		(story) => () =>
+			h('div', { style: { width: '10rem', height: '100%', containerType: 'inline-size' } }, [
+				h(story()),
+			]),
+	],
+	play: async ({ canvasElement }) => {
+		const [visualizer] = canvasElement.getElementsByClassName('lk-audio-bar-visualizer');
+		const bars = [...canvasElement.getElementsByClassName('lk-audio-bar')];
+
+		await expect(bars).toHaveLength(15);
+		await expect(Math.min(...bars.map((bar) => bar.clientWidth))).toBeGreaterThan(0);
+		await expect(visualizer?.scrollWidth).toBe(visualizer?.clientWidth);
+	},
+};
