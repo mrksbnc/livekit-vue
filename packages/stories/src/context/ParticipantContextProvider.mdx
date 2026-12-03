@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantContextProviderStories from './ParticipantContextProvider.stories';
+
+<Meta of={ParticipantContextProviderStories} />
+
+# ParticipantContextProvider
+
+`ParticipantContextProvider` provides a participant to the components and the composables in its
+slot. It has no element of its own.
+
+<Canvas of={ParticipantContextProviderStories.Default} />
+
+## Usage
+
+Use it to set the participant once for a group of components. `ParticipantLoop`, `ParticipantTile`
+and `ParticipantAudioTile` provide the participant context too.
+
+```vue
+<template>
+  <ParticipantContextProvider :participant="localParticipant">
+    <ParticipantAvatar />
+    <ParticipantName />
+    <ConnectionQualityIndicator />
+  </ParticipantContextProvider>
+</template>
+
+<script setup lang="ts">
+  import {
+    ConnectionQualityIndicator,
+    ParticipantAvatar,
+    ParticipantContextProvider,
+    ParticipantName,
+    useLocalParticipant,
+  } from '@mrksbnc/livekit-vue';
+
+  const { localParticipant } = useLocalParticipant();
+</script>
+```
+
+To read the participant in a component in the slot, use `useParticipantContext`. It throws an error
+without a provider. `useMaybeParticipantContext` returns `undefined` instead.
+
+## API
+
+<Controls />

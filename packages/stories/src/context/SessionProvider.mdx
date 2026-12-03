@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as SessionProviderStories from './SessionProvider.stories';
+
+<Meta of={SessionProviderStories} />
+
+# SessionProvider
+
+`SessionProvider` provides a session, and the room of the session, to the components and the
+composables in its slot. It has no element of its own.
+
+<Canvas of={SessionProviderStories.Default} />
+
+## Usage
+
+Create the session with `useSession`, which gets the access token from a token source. Use it for an
+app with an agent.
+
+```vue
+<template>
+  <SessionProvider :session="session">
+    <button
+      type="button"
+      @click="session.start()"
+    >
+      Start
+    </button>
+    <RoomAudioRenderer />
+  </SessionProvider>
+</template>
+
+<script setup lang="ts">
+  import { TokenSource } from 'livekit-client';
+
+  import { RoomAudioRenderer, SessionProvider, useSession } from '@mrksbnc/livekit-vue';
+
+  const session = useSession(TokenSource.endpoint('/api/token'));
+</script>
+```
+
+`start` connects the room and publishes the microphone. `end` disconnects the room.
+
+`useAgent`, `useRpc` and `useSessionMessages` read the session from the context. To read it
+yourself, use `useSessionContext`. It throws an error without a provider. `useMaybeSessionContext`
+returns `undefined` instead.
+
+## API
+
+<Controls />

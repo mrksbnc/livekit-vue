@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as RoomContextProviderStories from './RoomContextProvider.stories';
+
+<Meta of={RoomContextProviderStories} />
+
+# RoomContextProvider
+
+`RoomContextProvider` provides a room to the components and the composables in its slot. It has no
+element of its own, and does not connect the room.
+
+<Canvas of={RoomContextProviderStories.Default} />
+
+## Usage
+
+Use it with a room that you create and connect yourself. `LiveKitRoom` and `SessionProvider` provide
+the room context too.
+
+```vue
+<template>
+  <RoomContextProvider :room="room">
+    <VideoConference />
+  </RoomContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { Room } from 'livekit-client';
+  import { onBeforeUnmount, onMounted } from 'vue';
+
+  import { RoomContextProvider, VideoConference } from '@mrksbnc/livekit-vue';
+
+  const props = defineProps<{ serverUrl: string; token: string }>();
+
+  const room = new Room();
+
+  onMounted(() => room.connect(props.serverUrl, props.token));
+  onBeforeUnmount(() => room.disconnect());
+</script>
+```
+
+To read the room in a component in the slot, use `useRoomContext`. It throws an error without a
+provider.
+
+## API
+
+<Controls />

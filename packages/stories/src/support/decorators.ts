@@ -104,21 +104,28 @@ async function simulate(room: Room, count: number): Promise<void> {
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
 }
 
+/** A room with `count` simulated participants, which leaves them when the story unmounts. */
+export function useSimulatedRoom(count: number): Room {
+	const room = new Room();
+
+	simulate(room, count).catch((error: unknown) => {
+		log.error('Failed to simulate the room', error);
+	});
+
+	onBeforeUnmount(() => {
+		room.disconnect().catch(() => undefined);
+	});
+
+	return room;
+}
+
 export const withRoom: Decorator = (story, context) => {
 	const count = participantCount(context.globals.participantCount);
 
 	return defineComponent({
 		name: 'SimulatedRoom',
 		setup() {
-			const room = new Room();
-
-			simulate(room, count).catch((error: unknown) => {
-				log.error('Failed to simulate the room', error);
-			});
-
-			onBeforeUnmount(() => {
-				room.disconnect().catch(() => undefined);
-			});
+			const room = useSimulatedRoom(count);
 
 			return () => h(RoomContextProvider, { room }, { default: () => h(story()) });
 		},
