@@ -1,3 +1,32 @@
+## [1.1.0](https://github.com/mrksbnc/livekit-vue/compare/v1.0.1...v1.1.0) (2026-12-03)
+
+### Features
+
+* **audio:** add speaker mute and output device controls ([e169b0d](https://github.com/mrksbnc/livekit-vue/commit/e169b0d2c60a15034f52a58ea8ea9ffae5bf6866))
+* **background:** group the blur levels and the images in the menu ([8be4374](https://github.com/mrksbnc/livekit-vue/commit/8be437401295566900671561a51217a133470bc6))
+* **chat:** show messages from another chat and hand sends to the app ([d5531cd](https://github.com/mrksbnc/livekit-vue/commit/d5531cd30bcaaa8f0870b08a8964008d2b749c2f))
+* **room:** show a notice when someone joins or leaves ([e11759e](https://github.com/mrksbnc/livekit-vue/commit/e11759e07b060fcd8b194309041882a3571f362d))
+* **room:** show the room name and the participant count in the prefabs ([0507c59](https://github.com/mrksbnc/livekit-vue/commit/0507c596b33867609166892fb2afa99584175245))
+* **site:** add Vercel Web Analytics and Speed Insights ([81cce65](https://github.com/mrksbnc/livekit-vue/commit/81cce65b5a49d14aa2e0d1b158d528dbcaf214c7))
+
+### Bug Fixes
+
+* **avatar:** show no icon before the participant connects ([418966f](https://github.com/mrksbnc/livekit-vue/commit/418966f4a8f47ead8bd4bf6fda212ae0e70e32cf))
+* **controls:** select the initial device without an exact match ([faa1932](https://github.com/mrksbnc/livekit-vue/commit/faa193270734d9ff0f2e017744ee47a4f105a65a))
+* **prejoin:** keep the device buttons in one row ([764192a](https://github.com/mrksbnc/livekit-vue/commit/764192ab16e968e53eefb1750d07a821494cb857))
+
+### Documentation
+
+* **example:** add test people, a team chat, and a clear device error ([af7744c](https://github.com/mrksbnc/livekit-vue/commit/af7744c9ebe6a48da399c26af0c5759e3ca61eb6))
+* **example:** show a muted speaker in the off color ([d68abde](https://github.com/mrksbnc/livekit-vue/commit/d68abde6182ee9d1b80098f12310b2374cfecd1c))
+* **playground:** explain how to get an access token ([78dd2d0](https://github.com/mrksbnc/livekit-vue/commit/78dd2d08af741c672a499738ae47109bab4e6b3c))
+
+### Build and CI
+
+* **site:** read the Vercel config from the playground ([f5744ed](https://github.com/mrksbnc/livekit-vue/commit/f5744ed887d35e2499236b26e3324afbd6d8cd01))
+* **size:** raise the background limit for the blur levels ([4850151](https://github.com/mrksbnc/livekit-vue/commit/4850151f863215bd99b6b93c3cc6b59e9b75cf9e))
+* **size:** raise the ESM and CommonJS limits for the speaker controls ([961e411](https://github.com/mrksbnc/livekit-vue/commit/961e41108031969007581dcb5fc8842018c5430e)), closes [#160](https://github.com/mrksbnc/livekit-vue/issues/160)
+
 ## [1.0.1](https://github.com/mrksbnc/livekit-vue/compare/v1.0.0...v1.0.1) (2026-12-02)
 
 ### Documentation
