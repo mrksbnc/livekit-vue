@@ -73,7 +73,8 @@ export const Default: Story = {};
 export const Portrait: Story = {
 	decorators: [
 		() => ({
-			template: '<div style="display: flex; block-size: 32rem; inline-size: 24rem"><story /></div>',
+			template:
+				'<div style="display: flex; block-size: 32rem; inline-size: 24rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
 	play: async ({ canvasElement }) => {
@@ -91,7 +92,8 @@ export const Portrait: Story = {
 export const Low: Story = {
 	decorators: [
 		() => ({
-			template: '<div style="display: flex; block-size: 18rem; inline-size: 40rem"><story /></div>',
+			template:
+				'<div style="display: flex; block-size: 18rem; inline-size: 40rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
 	play: async ({ canvasElement }) => {

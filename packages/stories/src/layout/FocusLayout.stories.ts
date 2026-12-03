@@ -32,7 +32,7 @@ const meta = {
 			return () =>
 				trackRef.value === undefined
 					? null
-					: h('div', { style: { width: '640px' } }, [
+					: h('div', { style: { width: 'min(640px, 90vw)' } }, [
 							h(FocusLayout, { ...args, trackRef: trackRef.value }),
 						]);
 		},

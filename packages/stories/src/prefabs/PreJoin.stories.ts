@@ -109,7 +109,8 @@ export const LongDeviceName: Story = {
 	},
 	decorators: [
 		() => ({
-			template: '<div style="display: flex; inline-size: 24rem"><div><story /></div></div>',
+			template:
+				'<div style="display: flex; inline-size: min(24rem, 90vw)"><div><story /></div></div>',
 		}),
 	],
 	play: async ({ canvas, canvasElement }) => {

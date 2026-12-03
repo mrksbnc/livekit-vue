@@ -69,7 +69,7 @@ export const Verbose: Story = {
 /** The controls that do not fit go to the next row. */
 export const NarrowVerbose: Story = {
 	args: { variation: 'verbose' },
-	decorators: [() => ({ template: '<div style="inline-size: 20rem"><story /></div>' })],
+	decorators: [() => ({ template: '<div style="inline-size: min(20rem, 90vw)"><story /></div>' })],
 	play: async ({ canvas, canvasElement }) => {
 		await canvas.findByRole('button', { name: 'Leave' });
 

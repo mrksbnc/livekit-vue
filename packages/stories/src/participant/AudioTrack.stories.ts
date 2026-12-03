@@ -44,6 +44,7 @@ const meta = {
 							...args,
 							trackRef: trackRef.value,
 							controls: true,
+							style: { maxWidth: '90vw' },
 							'aria-label': 'Microphone',
 						});
 		},

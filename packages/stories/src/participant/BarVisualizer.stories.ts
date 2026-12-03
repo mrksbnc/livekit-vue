@@ -1,10 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect } from 'storybook/test';
+import { h } from 'vue';
 
 import { BarVisualizer } from '@mrksbnc/livekit-vue';
 
 const meta = {
 	title: 'Participant/BarVisualizer',
 	component: BarVisualizer,
+	// The visualizer takes the height of its parent.
+	decorators: [
+		(story) => () =>
+			h('div', { style: { width: 'min(40rem, 90vw)', height: '10rem' } }, [h(story())]),
+	],
 	argTypes: {
 		state: {
 			description: 'The state of the agent. It sets which bars are highlighted.',
@@ -53,7 +60,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The middle bar blinks. */
-export const Listening: Story = {};
+export const Listening: Story = {
+	play: async ({ canvasElement }) => {
+		const bars = [...canvasElement.getElementsByClassName('lk-audio-bar')];
+
+		await expect(bars).toHaveLength(7);
+		await expect(Math.min(...bars.map((bar) => bar.clientHeight))).toBeGreaterThan(0);
+	},
+};
 
 /** The middle bar blinks. */
 export const Thinking: Story = {

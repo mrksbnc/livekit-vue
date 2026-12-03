@@ -14,7 +14,7 @@ body {
 .sb-stage {
 	box-sizing: border-box;
 	width: 100vw;
-	height: 100vh;
+	height: 100dvh;
 }
 
 /* A toast has a fixed position. The transform keeps it inside the story. */

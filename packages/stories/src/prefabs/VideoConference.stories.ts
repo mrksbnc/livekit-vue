@@ -121,7 +121,8 @@ export const Default: Story = {};
 export const Phone: Story = {
 	decorators: [
 		() => ({
-			template: '<div style="block-size: 35rem; inline-size: 20rem"><story /></div>',
+			template:
+				'<div style="block-size: 35rem; inline-size: 20rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
 	play: expectOneRow,
@@ -137,7 +138,8 @@ export const PhoneSettings: Story = {
 export const PhoneChat: Story = {
 	decorators: [
 		() => ({
-			template: '<div style="block-size: 35rem; inline-size: 20rem"><story /></div>',
+			template:
+				'<div style="block-size: 35rem; inline-size: 20rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
 	play: async ({ canvas, userEvent }) => {
@@ -164,7 +166,8 @@ export const PhoneChat: Story = {
 export const TabletChat: Story = {
 	decorators: [
 		() => ({
-			template: '<div style="block-size: 100%; inline-size: 48rem"><story /></div>',
+			template:
+				'<div style="block-size: 100%; inline-size: 48rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
 	play: async ({ canvas, userEvent }) => {

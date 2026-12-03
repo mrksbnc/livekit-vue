@@ -37,7 +37,7 @@ const meta = {
 			return () =>
 				trackRef.value === undefined
 					? null
-					: h('div', { style: { width: '480px' } }, [
+					: h('div', { style: { width: 'min(480px, 90vw)' } }, [
 							h(ParticipantTile, { ...args, trackRef: trackRef.value }),
 						]);
 		},

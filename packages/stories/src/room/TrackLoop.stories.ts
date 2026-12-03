@@ -29,9 +29,10 @@ const meta = {
 					{
 						style: {
 							display: 'grid',
-							gridTemplateColumns: 'repeat(2, 20rem)',
+							gridTemplateColumns: 'repeat(auto-fit, minmax(min(20rem, 100%), 1fr))',
 							gridAutoRows: '11.25rem',
 							gap: '0.5rem',
+							width: 'min(40.5rem, 90vw)',
 						},
 					},
 					[h(TrackLoop, { ...args, tracks: tracks.value }, { default: () => h(ParticipantTile) })],
