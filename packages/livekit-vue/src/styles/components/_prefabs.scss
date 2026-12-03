@@ -631,21 +631,47 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	min-inline-size: 0;
 }
 
+// One line, as with `white-space: nowrap`. But a long device name does not widen the form.
 :where(.lk-prejoin .lk-device-label) {
-	min-inline-size: 0;
+	display: -webkit-box;
 	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	line-height: 1.25;
+	text-align: start;
+	word-break: break-all;
+	white-space: normal;
 }
 
-@media (width <= 400px) {
+@mixin prejoin-device-rows {
 	:where(.lk-prejoin .lk-button-group-container) {
 		flex-wrap: wrap;
+		gap: 0.5rem;
 	}
 
 	:where(.lk-prejoin .lk-button-group-container > .lk-button-group) {
 		flex-basis: 100%;
 	}
+}
+
+@media (width <= 480px) {
+	@include prejoin-device-rows;
+}
+
+// On a low screen, such as a landscape phone, the preview is next to the form.
+@media (height <= 480px) and (width >= 500px) {
+	:where(.lk-prejoin) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		inline-size: min(100%, 48rem);
+	}
+
+	:where(.lk-prejoin .lk-video-container) {
+		grid-row: span 2;
+		align-self: center;
+	}
+
+	@include prejoin-device-rows;
 }
 
 :where(.lk-prejoin .lk-username-container) {
