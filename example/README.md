@@ -31,6 +31,17 @@ video and avatars. They subscribe to nothing, so they cost little bandwidth. A p
 shows up to nine tiles, so with more people the grid makes pages. The test people leave when you
 leave the call.
 
+## Video quality and bandwidth
+
+`src/components/CallRoom.vue` creates the room with two options of `livekit-client`:
+
+| Option           | Effect                                                                         |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `adaptiveStream` | Receives the quality that the size of a tile needs, and none for a hidden tile |
+| `dynacast`       | Stops the layers of your camera that no participant receives, to save upload   |
+
+Both options are off by default in `livekit-client` and in the library.
+
 ## Connect an outside chat
 
 The **Team chat** page stands in for a chat outside the call, such as a Slack channel. Select

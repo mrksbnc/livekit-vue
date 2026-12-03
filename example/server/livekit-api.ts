@@ -59,6 +59,8 @@ async function createToken(url: URL, credentials: Credentials): Promise<unknown>
 		canPublish: true,
 		canSubscribe: true,
 		canPublishData: true,
+		// The raised hand is an attribute of the participant.
+		canUpdateOwnMetadata: true,
 	});
 
 	return { serverUrl: credentials.serverUrl, token: await token.toJwt() };
