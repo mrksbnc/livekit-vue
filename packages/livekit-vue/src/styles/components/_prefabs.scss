@@ -474,6 +474,22 @@ $seven-controls: '.lk-control-bar:has(> :nth-child(7))';
 	:where(.lk-participant-notices) {
 		z-index: 4;
 	}
+
+	// The keyboard and the screen reader skip what the chat covers.
+	:where(
+		:is(.lk-video-conference-inner, .lk-audio-conference-inner):has(+ .lk-chat[data-lk-open='true'])
+			> :is(
+				.lk-room-header,
+				.lk-grid-layout-wrapper,
+				.lk-focus-layout-wrapper,
+				.lk-audio-conference-stage
+			)
+	) {
+		visibility: hidden;
+
+		// The tiles stay until the chat is opaque.
+		transition: visibility 200ms;
+	}
 }
 
 :where(.lk-video-conference) {

@@ -143,6 +143,7 @@ export const PhoneChat: Story = {
 		}),
 	],
 	play: async ({ canvas, userEvent }) => {
+		await canvas.findAllByRole('button', { name: 'Pin' });
 		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
 
 		const message = await canvas.findByRole('textbox', { name: 'Message' });
@@ -159,6 +160,9 @@ export const PhoneChat: Story = {
 			await expect(width).toBeCloseTo(304, 0);
 			await expect(bottom).toBeLessThanOrEqual(microphone.getBoundingClientRect().top);
 		});
+
+		// The keyboard and the screen reader skip the covered tiles.
+		await waitFor(() => expect(canvas.queryAllByRole('button', { name: 'Pin' })).toHaveLength(0));
 	},
 };
 
