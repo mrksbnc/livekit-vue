@@ -66,6 +66,7 @@ Set the **Root Directory** of the Vercel project to `apps/playground`. Vercel th
 | ---------------------- | ------------------------------------------------ |
 | `packages/livekit-vue` | The library, published as `@mrksbnc/livekit-vue` |
 | `packages/stories`     | Storybook stories of the library's components    |
+| `packages/styles`      | The global styles that the library bundles       |
 | `apps/playground`      | The documentation site and demos                 |
 | `doc`                  | Documentation and diagrams                       |
 

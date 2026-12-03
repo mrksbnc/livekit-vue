@@ -101,7 +101,8 @@ links to it.
 - Prefer interfaces to types.
 - Give a composable one typed return object, named `UseX`. Give a context the functions
   `useProvideXContext`, `useXContext` and `useMaybeXContext`.
-- Style components with `lk-*` classes and `--vlk-*` tokens in `packages/livekit-vue/src/styles`.
+- Style components with `lk-*` classes and `--vlk-*` tokens in `packages/livekit-vue/src/styles`. Put
+  a token, a base style or a shared Sass mixin in `packages/styles/src`.
 - Do not use type assertions or non-null assertions in library code. Tests may use them.
 - Add or update a story in `packages/stories/src` when you change a component.
 
