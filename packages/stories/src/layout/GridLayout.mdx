@@ -31,6 +31,9 @@ Use it in a component inside `LiveKitRoom`. `useTracks` returns the tracks.
 </script>
 ```
 
+Each tile has a ratio of 16:9, or 1:1 in a portrait element. To change the ratio, set the CSS
+variable `--vlk-tile-aspect-ratio`.
+
 A page shows at most nine tiles, and fewer when the element is small. To change the maximum, set
 `maxTilesPerPage`:
 
@@ -40,10 +43,15 @@ A page shows at most nine tiles, and fewer when the element is small. To change 
 
 When there are more tracks, the grid splits into pages. To change the page, swipe, or select a
 button above the tiles. Each button shows the number of tracks before or after the current page.
-The dots below the grid show the current page.
+The dots below the grid show the current page. To read or set the page, bind `v-model:page`:
+
+```vue
+<GridLayout v-model:page="page" :tracks="trackReferences" />
+```
 
 A participant who speaks on another page moves to the first page and takes the place of one tile.
-The other tiles keep their place. The grid orders the tracks by these rules, in this order:
+The other tiles keep their place. The grid never changes the page that it shows: when you are on
+another page, the tiles of that page stay, and you see the speaker when you go back. The grid orders the tracks by these rules, in this order:
 
 1. The local camera.
 2. Screen shares.

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { h } from 'vue';
 
+import { eventArgTypes } from '#stories/support/arg-types';
 import { withLayout, withRoom, withStage } from '#stories/support/decorators';
 import { useCameraTracks } from '#stories/support/tracks';
 import { GridLayout } from '@mrksbnc/livekit-vue';
@@ -28,6 +29,10 @@ const meta = {
 			control: { type: 'number', min: 1 },
 			table: { defaultValue: { summary: '9' } },
 		},
+		page: {
+			description: 'The page that the grid shows, from 1. Bind it with `v-model:page`.',
+			control: { type: 'number', min: 1 },
+		},
 		manageSubscription: {
 			description: 'Unsubscribes from the tracks of the other pages.',
 			control: 'boolean',
@@ -38,8 +43,9 @@ const meta = {
 			description: 'Replaces the tile of each track, `ParticipantTile`. Gets `trackRef`.',
 			control: false,
 		},
+		...eventArgTypes({ 'update:page': 'Emitted with the new page.' }),
 	},
-	args: { tracks: [], manageSubscription: false },
+	args: { tracks: [], manageSubscription: false, 'onUpdate:page': fn() },
 	render: (args) => ({
 		setup() {
 			const tracks = useCameraTracks();
