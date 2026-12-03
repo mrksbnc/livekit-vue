@@ -235,6 +235,7 @@
 :where(.lk-chat) {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
 	inline-size: clamp(18rem, 28vw, 26rem);
 	margin: var(--vlk-padding);
 	margin-inline-start: 0;
