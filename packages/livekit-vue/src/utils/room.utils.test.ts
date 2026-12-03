@@ -18,6 +18,15 @@ describe('roomOptionsStringifyReplacer', () => {
 		expect(JSON.stringify({ e2ee: false }, roomOptionsStringifyReplacer)).toBe('{"e2ee":false}');
 	});
 
+	it('replaces the encryption options, which can not be serialized', () => {
+		const e2eeManager: { room?: object } = {};
+		e2eeManager.room = { e2eeManager };
+
+		expect(JSON.stringify({ encryption: { e2eeManager } }, roomOptionsStringifyReplacer)).toBe(
+			'{"encryption":"encryption-enabled"}',
+		);
+	});
+
 	it('keeps every other value', () => {
 		expect(JSON.stringify({ adaptiveStream: true }, roomOptionsStringifyReplacer)).toBe(
 			'{"adaptiveStream":true}',

@@ -3,8 +3,13 @@ export function roomOptionsStringifyReplacer(key: string, value: unknown): unkno
 		return value.name;
 	}
 
-	if (key === 'e2ee' && value !== undefined && value !== null && value !== false) {
-		return 'e2ee-enabled';
+	if (
+		(key === 'e2ee' || key === 'encryption') &&
+		value !== undefined &&
+		value !== null &&
+		value !== false
+	) {
+		return `${key}-enabled`;
 	}
 
 	return value;
