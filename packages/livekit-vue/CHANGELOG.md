@@ -1,3 +1,33 @@
+## [1.4.0](https://github.com/mrksbnc/livekit-vue/compare/v1.3.0...v1.4.0) (2026-12-03)
+
+### Features
+
+* **styles:** keep the safe area of a phone free ([e819c05](https://github.com/mrksbnc/livekit-vue/commit/e819c05a1f79da2a57e07e2297cbeb216a1055fc))
+
+### Bug Fixes
+
+* **example:** fit the call page on a phone ([0044a8b](https://github.com/mrksbnc/livekit-vue/commit/0044a8b40be304f4564a6d4540e658ec3fb34ceb))
+* **prefabs:** keep the chat above the real control bar ([baadfcf](https://github.com/mrksbnc/livekit-vue/commit/baadfcf515bc795ec659f0f0e97b1309baf17fc3))
+* **prefabs:** keep the tiles of an audio call apart ([0ecff1a](https://github.com/mrksbnc/livekit-vue/commit/0ecff1a3c8f6b0d13073f4c54a8ec1e38b2be76a))
+* **prefabs:** shrink the buttons of a narrow control bar smoothly ([80d351c](https://github.com/mrksbnc/livekit-vue/commit/80d351c850a30fba152685438127541f0eb2dee5))
+
+### Refactoring
+
+* **playground:** sign the token with the server sdk ([1f7ac13](https://github.com/mrksbnc/livekit-vue/commit/1f7ac13ddb58c12d03a302c96e863e569a872aa5))
+* **styles:** move the global styles to a private package ([8f04032](https://github.com/mrksbnc/livekit-vue/commit/8f040320f25745072ccb9f4d679feaf60e1ef7c1))
+
+### Documentation
+
+* **example:** describe what the conference shows ([1f75b3c](https://github.com/mrksbnc/livekit-vue/commit/1f75b3c1a3fbbce8d9d97b0503fb61963354c4de))
+* **size:** update the bundle size limits ([8e66181](https://github.com/mrksbnc/livekit-vue/commit/8e66181ea1aa5b208df02d9f45c4fe7005a96ef5))
+* **styles:** describe the styles package ([c68dc23](https://github.com/mrksbnc/livekit-vue/commit/c68dc23285b23c3d855d7d0581f511d217e73968))
+
+### Build and CI
+
+* **deps:** override the vulnerable glob and minimatch ([6df804d](https://github.com/mrksbnc/livekit-vue/commit/6df804d295a9f3539af8d9f4d73d0785a7b418e6))
+* **example:** raise the chunk size warning limit ([747a02e](https://github.com/mrksbnc/livekit-vue/commit/747a02e3d22776267f6a1a3202ea926cf0afbd61))
+* **example:** update the library to 1.3.0 ([3c9a69f](https://github.com/mrksbnc/livekit-vue/commit/3c9a69f0c74ba9ca53a49666c9511c59b97e3683))
+
 ## [1.3.0](https://github.com/mrksbnc/livekit-vue/compare/v1.2.1...v1.3.0) (2026-12-03)
 
 ### Features
