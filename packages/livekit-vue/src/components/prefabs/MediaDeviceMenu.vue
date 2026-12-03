@@ -60,13 +60,12 @@
 </template>
 
 <script setup lang="ts">
-	import { computeMenuPosition, wasClickOutside } from '@livekit/components-core';
-	import { useEventListener } from '@vueuse/core';
 	import type { LocalAudioTrack, LocalVideoTrack } from 'livekit-client';
-	import { ref, useTemplateRef, watch, watchEffect } from 'vue';
+	import { ref, useTemplateRef, watch } from 'vue';
 
 	import MediaDeviceSelect from '@/components/controls/MediaDeviceSelect.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useMenu } from '@/internal';
 
 	export interface MediaDeviceMenuProps extends LkStyleProps {
 		kind?: MediaDeviceKind;
@@ -106,11 +105,6 @@
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-button-menu']);
 	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
 
-	// The space between the button and the menu, and between the menu and the edge of the window.
-	const menuMargin = 12;
-	// The space for two devices.
-	const menuMinHeight = 96;
-
 	const needPermissions = ref<boolean>(props.requestPermissions);
 
 	function close(): void {
@@ -126,23 +120,7 @@
 		emits('activeDeviceChange', kind, deviceId);
 	}
 
-	useEventListener(
-		() => (typeof document === 'undefined' ? undefined : document),
-		'click',
-		(event: MouseEvent) => {
-			if (!open.value || menu.value === null || button.value === null) {
-				return;
-			}
-
-			if (event.target instanceof Node && button.value.contains(event.target)) {
-				return;
-			}
-
-			if (wasClickOutside(menu.value, event)) {
-				open.value = false;
-			}
-		},
-	);
+	useMenu({ button, menu, open });
 
 	watch(
 		open,
@@ -153,25 +131,4 @@
 		},
 		{ immediate: true },
 	);
-
-	watchEffect((onCleanup) => {
-		if (!open.value || button.value === null || menu.value === null) {
-			return;
-		}
-
-		const anchor = button.value;
-		const target = menu.value;
-		const cleanup = computeMenuPosition(anchor, target, (x, y) => {
-			const { top, bottom } = anchor.getBoundingClientRect();
-			const space = Math.max(top, window.innerHeight - bottom) - menuMargin;
-
-			Object.assign(target.style, {
-				left: `${x}px`,
-				top: `${y}px`,
-				maxHeight: `${Math.max(space, menuMinHeight)}px`,
-			});
-		});
-
-		onCleanup(cleanup);
-	});
 </script>

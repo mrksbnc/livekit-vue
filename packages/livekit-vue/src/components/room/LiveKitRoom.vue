@@ -28,6 +28,7 @@
 	import RoomContextProvider from '@/components/context/RoomContextProvider.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useLiveKitRoom } from '@/composables/useLiveKitRoom';
+	import type { VideoQualityChoices } from '@/composables/useVideoQuality';
 	import type { RoomEncryptionOptions } from '@/types/encryption.types';
 
 	export interface LiveKitRoomComponentProps extends LkStyleProps {
@@ -37,6 +38,8 @@
 		video?: VideoCaptureOptions | boolean;
 		screen?: ScreenShareCaptureOptions | boolean;
 		audioOutput?: AudioOutputOptions | boolean;
+		/** The video quality to start with, such as the choices of `PreJoin`. */
+		videoQuality?: VideoQualityChoices;
 		persistUserChoices?: boolean;
 		connect?: boolean;
 		options?: RoomOptions;
@@ -51,6 +54,7 @@
 		video: false,
 		screen: false,
 		audioOutput: undefined,
+		videoQuality: undefined,
 		persistUserChoices: true,
 		connect: true,
 	});
@@ -83,6 +87,9 @@
 		},
 		get audioOutput() {
 			return props.audioOutput;
+		},
+		get videoQuality() {
+			return props.videoQuality;
 		},
 		get persistUserChoices() {
 			return props.persistUserChoices;

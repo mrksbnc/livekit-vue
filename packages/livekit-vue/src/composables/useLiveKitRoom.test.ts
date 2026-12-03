@@ -9,6 +9,7 @@ import {
 	Room,
 	RoomEvent,
 	Track,
+	VideoPresets,
 	type RoomConnectOptions,
 	type RoomOptions,
 	type TrackPublication,
@@ -18,6 +19,7 @@ import { defineComponent, nextTick, reactive, shallowReactive, shallowRef } from
 
 import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
+import { getVideoQuality, type VideoQualityChoices } from '@/composables/useVideoQuality';
 import * as roomContext from '@/context/room.context';
 import type { LiveKitRoomProps, RoomEncryptionOptions } from '@/types';
 
@@ -171,6 +173,68 @@ describe('useLiveKitRoom', () => {
 
 		expect(output.value).toBe(false);
 		expect(mockRoom.switchActiveDevice).toHaveBeenCalledTimes(1);
+	});
+
+	it('applies the video quality to the room before it connects', async () => {
+		const props = shallowReactive<{ videoQuality: VideoQualityChoices }>({
+			videoQuality: { receive: 'low', send: '360p' },
+		});
+		const room = Object.assign(mockRoom, {
+			options: { videoCaptureDefaults: { deviceId: 'cam' } },
+			remoteParticipants: new Map(),
+		});
+		const resolutionAtConnect = vi.fn();
+		mockRoom.connect.mockImplementation(() => {
+			resolutionAtConnect(room.options.videoCaptureDefaults);
+
+			return Promise.resolve();
+		});
+		Object.assign(mockRoom.localParticipant, { getTrackPublication: vi.fn() });
+		useLiveKitRoom({
+			token: 'mock-token',
+			serverUrl: 'wss://mock-server',
+			get videoQuality() {
+				return props.videoQuality;
+			},
+		});
+		const quality = getVideoQuality(room as unknown as Room);
+
+		expect(resolutionAtConnect).toHaveBeenCalledWith({
+			deviceId: 'cam',
+			resolution: VideoPresets.h360.resolution,
+		});
+		expect(quality.receiveQuality.value).toBe('low');
+
+		// An equal choice keeps what the user selected in the call.
+		quality.setReceiveQuality('medium');
+		props.videoQuality = { receive: 'low', send: '720p' };
+		await nextTick();
+
+		expect(quality.receiveQuality.value).toBe('medium');
+		expect(quality.sendResolution.value).toBe('720p');
+	});
+
+	it('reports a send resolution that the camera does not accept', async () => {
+		const onError = vi.fn();
+		Object.assign(mockRoom, { options: {}, remoteParticipants: new Map() });
+		Object.assign(mockRoom.localParticipant, {
+			getTrackPublication: vi.fn().mockReturnValue({
+				videoTrack: {
+					isMuted: false,
+					getDeviceId: vi.fn().mockResolvedValue('cam'),
+					restartTrack: vi.fn().mockRejectedValue(new Error('busy')),
+				},
+			}),
+		});
+		useLiveKitRoom({
+			token: undefined,
+			serverUrl: undefined,
+			videoQuality: { send: '1080p' },
+			onError,
+		});
+		await flushPromises();
+
+		expect(onError).toHaveBeenCalledExactlyOnceWith(new Error('busy'));
 	});
 
 	it('should use passed room if provided', () => {

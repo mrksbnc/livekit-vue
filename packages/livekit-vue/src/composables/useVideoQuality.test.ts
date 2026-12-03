@@ -140,13 +140,29 @@ describe('useVideoQuality', () => {
 		expect(camera.setVideoQuality).toHaveBeenCalledWith(VideoQuality.MEDIUM);
 	});
 
-	it('stops listening when its scope stops', () => {
+	it('keeps the receive quality after its scope stops', () => {
+		const room = new Room();
+		const on = vi.spyOn(room, 'on');
+		inScope(room).setReceiveQuality(RECEIVE_QUALITY.LOW);
+		const onSubscribed = on.mock.lastCall?.[1] as
+			| ((track: RemoteVideoTrack, pub: FakePublication) => void)
+			| undefined;
+		stopScopes();
+		const camera = publication(Track.Source.Camera);
+
+		onSubscribed?.(remoteTrack(), camera);
+
+		expect(room.listeners(RoomEvent.TrackSubscribed)).toContain(onSubscribed);
+		expect(camera.setVideoQuality).toHaveBeenCalledExactlyOnceWith(VideoQuality.LOW);
+	});
+
+	it('listens once per room', () => {
 		const room = new Room();
 		const before = room.listenerCount(RoomEvent.TrackSubscribed);
 		inScope(room);
-		stopScopes();
+		inScope(room);
 
-		expect(room.listenerCount(RoomEvent.TrackSubscribed)).toBe(before);
+		expect(room.listenerCount(RoomEvent.TrackSubscribed)).toBe(before + 1);
 	});
 
 	it('restarts the local camera at the chosen resolution', async () => {

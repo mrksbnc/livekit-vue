@@ -359,4 +359,5 @@ export {
 	type VideoQualityKind,
 	type UseVideoQuality,
 	type UseVideoQualityProps,
+	type VideoQualityChoices,
 } from './useVideoQuality';

@@ -28,6 +28,7 @@ the room.
     :token="token"
     :audio="choices.audioEnabled"
     :video="choices.videoEnabled"
+    :video-quality="{ receive: choices.receiveQuality, send: choices.sendResolution }"
     connect
   >
     <VideoConference />
@@ -47,15 +48,22 @@ the room.
 
 The fields of `PreJoinChoices`:
 
-| Field                 | Type      | Description                                          |
-| --------------------- | --------- | ---------------------------------------------------- |
-| `username`            | `string`  | The username                                         |
-| `audioEnabled`        | `boolean` | Whether the microphone is on                         |
-| `audioDeviceId`       | `string`  | The microphone                                       |
-| `videoEnabled`        | `boolean` | Whether the camera is on                             |
-| `videoDeviceId`       | `string`  | The camera                                           |
-| `audioOutputEnabled`  | `boolean` | Whether the call plays the audio of the others       |
-| `audioOutputDeviceId` | `string`  | The speaker, `default` for the speaker of the system |
+| Field                 | Type             | Description                                              |
+| --------------------- | ---------------- | -------------------------------------------------------- |
+| `username`            | `string`         | The username                                             |
+| `audioEnabled`        | `boolean`        | Whether the microphone is on                             |
+| `audioDeviceId`       | `string`         | The microphone                                           |
+| `videoEnabled`        | `boolean`        | Whether the camera is on                                 |
+| `videoDeviceId`       | `string`         | The camera                                               |
+| `audioOutputEnabled`  | `boolean`        | Whether the call plays the audio of the others           |
+| `audioOutputDeviceId` | `string`         | The speaker, `default` for the speaker of the system     |
+| `receiveQuality`      | `ReceiveQuality` | The limit for the video of the others, `auto` by default |
+| `sendResolution`      | `SendResolution` | The resolution of the camera, `auto` by default          |
+
+The settings button on the preview sets `receiveQuality` and `sendResolution`. They apply in the
+call, and the preview keeps its size. To hide the button, set `:settings-button="false"`.
+
+The speaker and the video quality are not saved for the next visit.
 
 The join button is disabled while the choices are not valid.
 

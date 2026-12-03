@@ -192,6 +192,16 @@ The `settings` slot replaces the lists. To keep them, add them to the slot:
 
 To hide the button, set `:settings-button="false"`.
 
+`PreJoin` has the same settings on its preview. Its choices are `receiveQuality` and
+`sendResolution` of `PreJoinChoices`, which it does not save to `localStorage`. Pass them to
+`LiveKitRoom`, which applies them before the room connects:
+
+```vue
+<LiveKitRoom
+    :video-quality="{ receive: choices.receiveQuality, send: choices.sendResolution }"
+>
+```
+
 ## Join and leave notices
 
 `VideoConference` and `AudioConference` show a short notice when someone joins or leaves, above the

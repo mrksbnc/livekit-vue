@@ -432,6 +432,28 @@ describe('MediaDeviceMenu', () => {
 		expect(wrapper.get('.lk-device-menu').attributes('data-lk-open')).toBe('true');
 	});
 
+	it('closes on Escape and on a click outside, and returns the focus', async () => {
+		const { wrapper } = inRoom(MediaDeviceMenu, { kind: 'audioinput' }, undefined, document.body);
+		const toggle = wrapper.get<HTMLButtonElement>('.lk-button-menu');
+		const menu = wrapper.get<HTMLDivElement>('.lk-device-menu');
+		menu.element.tabIndex = -1;
+
+		await toggle.trigger('click');
+		menu.element.focus();
+		await menu.trigger('keydown', { key: 'Escape' });
+		expect(menu.attributes('data-lk-open')).toBe('false');
+		expect(document.activeElement).toBe(toggle.element);
+
+		await toggle.trigger('click');
+		await menu.trigger('click');
+		expect(menu.attributes('data-lk-open')).toBe('true');
+
+		document.body.click();
+		await nextTick();
+		expect(menu.attributes('data-lk-open')).toBe('false');
+		wrapper.unmount();
+	});
+
 	it('renders the prepend and append slots around the devices', () => {
 		const prepend = vi.fn(() => h('p', { class: 'menu-start' }, 'Start'));
 		const { wrapper } = mountInRoom(() =>
@@ -505,6 +527,53 @@ describe('PreJoin', () => {
 			audioOutputEnabled: false,
 			audioOutputDeviceId: 'headset',
 		});
+	});
+
+	it('submits the video quality of the settings', async () => {
+		const wrapper = mount(PreJoin, {
+			attachTo: document.body,
+			props: {
+				persistUserChoices: false,
+				defaults: {
+					username: 'ada',
+					videoEnabled: false,
+					audioEnabled: false,
+					sendResolution: '720p',
+				},
+			},
+		});
+		const toggle = wrapper.get('.lk-prejoin-settings');
+		const menu = wrapper.get('.lk-video-container .lk-device-menu');
+
+		expect(menu.get('[aria-label="Send resolution"] [aria-current]').text()).toBe('720p');
+
+		await toggle.trigger('click');
+		expect(toggle.attributes('aria-expanded')).toBe('true');
+		expect(menu.attributes('data-lk-open')).toBe('true');
+
+		await menu.findAll('[aria-label="Receive quality"] button')[2]!.trigger('click');
+		await menu.trigger('keydown', { key: 'Escape' });
+		expect(menu.attributes('data-lk-open')).toBe('false');
+
+		await wrapper.get('form').trigger('submit');
+		expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+			receiveQuality: 'low',
+			sendResolution: '720p',
+		});
+		wrapper.unmount();
+	});
+
+	it('hides the settings button', () => {
+		const wrapper = mount(PreJoin, {
+			props: {
+				persistUserChoices: false,
+				settingsButton: false,
+				defaults: { videoEnabled: false, audioEnabled: false },
+			},
+		});
+
+		expect(wrapper.find('.lk-prejoin-settings').exists()).toBe(false);
+		expect(wrapper.find('.lk-video-container .lk-device-menu').exists()).toBe(false);
 	});
 
 	it('names each device, and falls back to the labels', async () => {

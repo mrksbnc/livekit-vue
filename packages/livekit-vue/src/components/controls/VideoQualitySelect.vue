@@ -1,48 +1,35 @@
 <template>
-	<ul
-		v-bind="styleAttrs"
-		:aria-label="kind === VIDEO_QUALITY_KIND.SEND ? 'Send resolution' : 'Receive quality'"
+	<VideoQualityList
+		:kind="kind"
+		:receive="receiveQuality"
+		:send="sendResolution"
+		:disabled="kind === VIDEO_QUALITY_KIND.SEND && !isCameraEnabled"
+		:size="size"
+		:unstyled="unstyled"
+		@update:receive="setReceiveQuality"
+		@update:send="send"
 	>
-		<li
-			v-for="option in options"
-			:key="option.value"
-			:data-lk-active="option.value === activeValue"
+		<template
+			v-if="slots.default !== undefined"
+			#default="option"
 		>
-			<slot
-				:value="option.value"
-				:label="option.label"
-				:active="option.value === activeValue"
-				:disabled="disabled"
-				:select="option.select"
-			>
-				<button
-					type="button"
-					class="lk-button"
-					:disabled="disabled"
-					:aria-current="option.value === activeValue ? 'true' : undefined"
-					@click="option.select()"
-				>
-					{{ option.label }}
-				</button>
-			</slot>
-		</li>
-	</ul>
+			<slot v-bind="option" />
+		</template>
+	</VideoQualityList>
 </template>
 
 <script setup lang="ts">
-	import { computed } from 'vue';
-
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import type { LkStyleProps } from '@/components/style';
 	import { useLocalParticipant } from '@/composables/useLocalParticipant';
 	import {
-		RECEIVE_QUALITY,
-		SEND_RESOLUTION,
 		useVideoQuality,
 		VIDEO_QUALITY_KIND,
 		type ReceiveQuality,
 		type SendResolution,
 		type VideoQualityKind,
 	} from '@/composables/useVideoQuality';
+
+	import VideoQualityList from './VideoQualityList.vue';
 
 	export interface VideoQualitySelectProps extends LkStyleProps {
 		kind?: VideoQualityKind;
@@ -53,25 +40,7 @@
 		readonly label: string;
 	}
 
-	interface VideoQualityItem extends VideoQualityOption {
-		readonly select: () => void;
-	}
-
-	// `high` has no item, because it is the same as `auto`.
-	const RECEIVE_OPTIONS = [
-		{ value: RECEIVE_QUALITY.AUTO, label: 'Auto' },
-		{ value: RECEIVE_QUALITY.MEDIUM, label: 'Medium' },
-		{ value: RECEIVE_QUALITY.LOW, label: 'Low' },
-	] as const;
-
-	const SEND_OPTIONS = [
-		{ value: SEND_RESOLUTION.AUTO, label: 'Auto' },
-		{ value: SEND_RESOLUTION.FULL_HD, label: '1080p' },
-		{ value: SEND_RESOLUTION.HD, label: '720p' },
-		{ value: SEND_RESOLUTION.SD, label: '360p' },
-	] as const;
-
-	const props = withDefaults(defineProps<VideoQualitySelectProps>(), {
+	withDefaults(defineProps<VideoQualitySelectProps>(), {
 		kind: VIDEO_QUALITY_KIND.RECEIVE,
 	});
 
@@ -79,7 +48,7 @@
 		error: [error: Error];
 	}>();
 
-	defineSlots<{
+	const slots = defineSlots<{
 		default?: (props: {
 			value: ReceiveQuality | SendResolution;
 			label: string;
@@ -92,35 +61,6 @@
 	const { receiveQuality, sendResolution, setReceiveQuality, setSendResolution } =
 		useVideoQuality();
 	const { isCameraEnabled } = useLocalParticipant();
-	const styleAttrs = useStyleAttrs(props, () => [
-		'lk-list',
-		'lk-media-device-select',
-		'lk-video-quality-select',
-	]);
-
-	const isSend = computed<boolean>(() => props.kind === VIDEO_QUALITY_KIND.SEND);
-
-	const options = computed<readonly VideoQualityItem[]>(() => {
-		return isSend.value
-			? SEND_OPTIONS.map(({ value, label }) => ({ value, label, select: () => send(value) }))
-			: RECEIVE_OPTIONS.map(({ value, label }) => ({
-					value,
-					label,
-					select: () => setReceiveQuality(value),
-				}));
-	});
-
-	const activeValue = computed<ReceiveQuality | SendResolution>(() => {
-		if (isSend.value) {
-			return sendResolution.value;
-		}
-
-		return receiveQuality.value === RECEIVE_QUALITY.HIGH
-			? RECEIVE_QUALITY.AUTO
-			: receiveQuality.value;
-	});
-
-	const disabled = computed<boolean>(() => isSend.value && !isCameraEnabled.value);
 
 	function send(resolution: SendResolution): void {
 		setSendResolution(resolution).catch((error: unknown) => {

@@ -8,7 +8,7 @@ import {
 	type Room,
 	type VideoResolution,
 } from 'livekit-client';
-import { onScopeDispose, ref, type Ref } from 'vue';
+import { ref, type Ref } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
 
@@ -40,6 +40,12 @@ export const VIDEO_QUALITY_KIND = {
 
 export type VideoQualityKind = (typeof VIDEO_QUALITY_KIND)[keyof typeof VIDEO_QUALITY_KIND];
 
+/** The video quality to start a room with. A missing value is `auto`. */
+export interface VideoQualityChoices {
+	readonly receive?: ReceiveQuality;
+	readonly send?: SendResolution;
+}
+
 export interface UseVideoQualityProps {
 	readonly room?: Room;
 }
@@ -49,13 +55,6 @@ export interface UseVideoQuality {
 	readonly sendResolution: Ref<SendResolution>;
 	readonly setReceiveQuality: (quality: ReceiveQuality) => void;
 	readonly setSendResolution: (resolution: SendResolution) => Promise<void>;
-}
-
-interface VideoQualityState {
-	readonly receive: Ref<ReceiveQuality>;
-	readonly send: Ref<SendResolution>;
-	/** The capture resolution of the room before a fixed one replaces it. */
-	readonly autoResolution: VideoResolution | undefined;
 }
 
 const RECEIVE_LAYERS: Record<ReceiveQuality, VideoQuality> = {
@@ -71,54 +70,41 @@ const SEND_SIZES: Record<Exclude<SendResolution, 'auto'>, VideoResolution> = {
 	[SEND_RESOLUTION.SD]: VideoPresets.h360.resolution,
 };
 
-const states = new WeakMap<Room, VideoQualityState>();
+const states = new WeakMap<Room, UseVideoQuality>();
 
-function stateOf(room: Room): VideoQualityState {
+function apply(publication: RemoteTrackPublication, quality: ReceiveQuality): void {
+	if (publication.source === Track.Source.Camera && publication.isSubscribed) {
+		publication.setVideoQuality(RECEIVE_LAYERS[quality]);
+	}
+}
+
+/** The video quality of a room, the same one for every caller. */
+export function getVideoQuality(room: Room): UseVideoQuality {
 	const existing = states.get(room);
 
 	if (existing !== undefined) {
 		return existing;
 	}
 
-	const state: VideoQualityState = {
-		receive: ref<ReceiveQuality>(RECEIVE_QUALITY.AUTO),
-		send: ref<SendResolution>(SEND_RESOLUTION.AUTO),
-		autoResolution: room.options.videoCaptureDefaults?.resolution,
-	};
-	states.set(room, state);
-
-	return state;
-}
-
-export function useVideoQuality(props: UseVideoQualityProps = {}): UseVideoQuality {
-	const room = useEnsureRoomContext(props.room).value;
-	const state = stateOf(room);
-
-	function apply(publication: RemoteTrackPublication): void {
-		if (publication.source === Track.Source.Camera && publication.isSubscribed) {
-			publication.setVideoQuality(RECEIVE_LAYERS[state.receive.value]);
-		}
-	}
-
-	function onTrackSubscribed(_track: RemoteTrack, publication: RemoteTrackPublication): void {
-		apply(publication);
-	}
+	// The capture resolution of the room before a fixed one replaces it.
+	const autoResolution = room.options.videoCaptureDefaults?.resolution;
+	const receiveQuality = ref<ReceiveQuality>(RECEIVE_QUALITY.AUTO);
+	const sendResolution = ref<SendResolution>(SEND_RESOLUTION.AUTO);
 
 	function setReceiveQuality(quality: ReceiveQuality): void {
-		state.receive.value = quality;
+		receiveQuality.value = quality;
 
 		for (const participant of room.remoteParticipants.values()) {
 			for (const publication of participant.videoTrackPublications.values()) {
-				apply(publication);
+				apply(publication, quality);
 			}
 		}
 	}
 
 	async function setSendResolution(resolution: SendResolution): Promise<void> {
-		const size =
-			resolution === SEND_RESOLUTION.AUTO ? state.autoResolution : SEND_SIZES[resolution];
+		const size = resolution === SEND_RESOLUTION.AUTO ? autoResolution : SEND_SIZES[resolution];
 		room.options.videoCaptureDefaults = { ...room.options.videoCaptureDefaults, resolution: size };
-		state.send.value = resolution;
+		sendResolution.value = resolution;
 
 		const track = room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack;
 
@@ -130,18 +116,22 @@ export function useVideoQuality(props: UseVideoQualityProps = {}): UseVideoQuali
 		await track.restartTrack({ ...room.options.videoCaptureDefaults, deviceId, resolution: size });
 	}
 
-	room.on(RoomEvent.TrackSubscribed, onTrackSubscribed);
-
-	onScopeDispose(() => {
-		room.off(RoomEvent.TrackSubscribed, onTrackSubscribed);
+	// The room keeps the listener, so that a limit holds also while no component shows it.
+	room.on(RoomEvent.TrackSubscribed, (_track: RemoteTrack, publication: RemoteTrackPublication) => {
+		apply(publication, receiveQuality.value);
 	});
 
 	const videoQuality: UseVideoQuality = {
-		receiveQuality: state.receive,
-		sendResolution: state.send,
+		receiveQuality,
+		sendResolution,
 		setReceiveQuality,
 		setSendResolution,
 	};
+	states.set(room, videoQuality);
 
 	return videoQuality;
+}
+
+export function useVideoQuality(props: UseVideoQualityProps = {}): UseVideoQuality {
+	return getVideoQuality(useEnsureRoomContext(props.room).value);
 }

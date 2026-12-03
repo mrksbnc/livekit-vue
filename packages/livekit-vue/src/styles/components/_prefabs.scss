@@ -598,16 +598,18 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	position: relative;
 	inline-size: 100%;
 	aspect-ratio: 16 / 10;
-	overflow: hidden;
 	background-color: #000;
 	border-radius: var(--vlk-radius);
 }
 
+// The preview clips itself, so that the settings menu can be larger than the preview.
 :where(.lk-prejoin .lk-video-container video, .lk-prejoin .lk-camera-off-note) {
 	display: block;
 	inline-size: 100%;
 	block-size: 100%;
+	overflow: hidden;
 	object-fit: cover;
+	border-radius: inherit;
 }
 
 :where(.lk-prejoin .lk-video-container video[data-lk-facing-mode='user']) {
@@ -630,6 +632,18 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 
 :where(.lk-prejoin .lk-camera-off-note > .lk-participant-avatar) {
 	block-size: auto;
+}
+
+:where(.lk-prejoin .lk-prejoin-settings) {
+	position: absolute;
+	inset-block-end: 0.5rem;
+	inset-inline-end: 0.5rem;
+	inline-size: var(--vlk-control-height);
+	padding: 0;
+	color: var(--vlk-tile-badge-fg);
+	background-color: var(--vlk-tile-badge-bg);
+	border-color: transparent;
+	backdrop-filter: blur(12px);
 }
 
 // The device buttons share one row, and a long device name ends in an ellipsis.
