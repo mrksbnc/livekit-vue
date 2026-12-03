@@ -12,8 +12,15 @@
 				<CameraIcon v-if="kind === 'video'" />
 				<MicIcon v-else />
 			</RouterLink>
-			<ChevronIcon class="call-header-chevron" />
-			<span class="call-header-room">{{ room }}</span>
+			<template v-if="room !== undefined">
+				<ChevronIcon class="call-header-chevron" />
+				<span class="call-header-name">{{ room }}</span>
+			</template>
+			<span
+				v-else
+				class="call-header-name call-header-label"
+				>{{ CALL_KINDS[kind].label }}</span
+			>
 		</nav>
 		<div class="call-header-end">
 			<slot />
@@ -26,7 +33,8 @@
 
 	import { CALL_KINDS, type CallKind } from '../lib/calls';
 
-	defineProps<{ kind: CallKind; room: string }>();
+	/** Without a room, the header shows the kind of the call: `RoomHeader` shows the name. */
+	defineProps<{ kind: CallKind; room?: string }>();
 </script>
 
 <style scoped>
@@ -66,7 +74,7 @@
 		color: var(--vlk-fg-subtle);
 	}
 
-	.call-header-room {
+	.call-header-name {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -74,10 +82,31 @@
 
 	.call-header-end {
 		display: flex;
-		flex: none;
-		gap: 0.75rem;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
 		align-items: center;
+		justify-content: flex-end;
+		margin-inline-start: auto;
 		font-size: var(--vlk-font-size-sm);
 		color: var(--vlk-fg-muted);
+	}
+
+	@media (width <= 480px) {
+		.call-header {
+			gap: 0.5rem;
+			padding: 0.5rem;
+		}
+
+		/* The navigation of the app shows the kind of the call already. */
+		.call-header-path:has(.call-header-label) {
+			display: none;
+		}
+
+		.call-header-end {
+			--vlk-control-padding-x: 0.5rem;
+			--vlk-font-size: 0.8125rem;
+
+			gap: 0.375rem;
+		}
 	}
 </style>

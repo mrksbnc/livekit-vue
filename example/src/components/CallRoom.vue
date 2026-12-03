@@ -1,14 +1,5 @@
 <template>
-	<CallHeader
-		:kind="kind"
-		:room="room"
-	>
-		<span
-			v-if="startedAt !== undefined"
-			class="call-time"
-		>
-			{{ elapsed }}
-		</span>
+	<CallHeader :kind="kind">
 		<TestPeopleButton :room="room" />
 		<RouterLink
 			class="lk-button call-team-chat"
@@ -28,7 +19,6 @@
 		:audio="audio"
 		:video="video"
 		:persist-user-choices="false"
-		@connected="startedAt = Date.now()"
 		@disconnected="emits('leave')"
 		@error="(cause: Error) => emits('error', cause.message)"
 	>
@@ -56,7 +46,7 @@
 
 <script setup lang="ts">
 	import type { AudioCaptureOptions, VideoCaptureOptions } from 'livekit-client';
-	import { computed, onBeforeUnmount, ref } from 'vue';
+	import { computed } from 'vue';
 
 	import {
 		AudioConference,
@@ -104,10 +94,6 @@
 		teamChat.post(message, props.choices.username, 'call');
 	}
 
-	const startedAt = ref<number>();
-	const now = ref<number>(Date.now());
-	const timer = setInterval(() => (now.value = Date.now()), 1000);
-
 	const audio = computed<AudioCaptureOptions | false>(() => {
 		return props.choices.audioEnabled ? { deviceId: props.choices.audioDeviceId } : false;
 	});
@@ -117,15 +103,6 @@
 			? { deviceId: props.choices.videoDeviceId }
 			: false;
 	});
-
-	const elapsed = computed<string>(() => {
-		const seconds = Math.max(0, Math.floor((now.value - (startedAt.value ?? now.value)) / 1000));
-		const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
-
-		return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
-	});
-
-	onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <style scoped>
@@ -136,10 +113,5 @@
 
 	.call-team-chat {
 		text-decoration: none;
-	}
-
-	.call-time {
-		font-family: var(--vlk-font-mono);
-		font-variant-numeric: tabular-nums;
 	}
 </style>
