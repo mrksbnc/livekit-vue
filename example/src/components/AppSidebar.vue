@@ -189,19 +189,40 @@
 	@media (width <= 720px) {
 		.sidebar {
 			flex-direction: row;
-			flex-wrap: wrap;
+			gap: 0.5rem;
 			align-items: center;
+			padding-block: 0.5rem;
+			overflow-x: auto;
+			scrollbar-width: none;
 			border-inline-end: 0;
 			border-block-end: 1px solid var(--vlk-border-color);
+		}
+
+		.sidebar-brand,
+		.sidebar-link {
+			white-space: nowrap;
 		}
 
 		.sidebar-section {
 			flex-direction: row;
 		}
 
+		.sidebar-tag,
 		.sidebar-heading,
 		.sidebar-footer,
 		.sidebar-section[aria-label='Recent rooms'] {
+			display: none;
+		}
+	}
+
+	@media (width <= 480px) {
+		.sidebar-brand {
+			display: none;
+		}
+	}
+
+	@media (width <= 360px) {
+		.sidebar-link svg {
 			display: none;
 		}
 	}

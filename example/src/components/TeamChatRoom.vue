@@ -152,4 +152,15 @@
 		flex: 1;
 		min-inline-size: 0;
 	}
+
+	@media (width <= 480px) {
+		.team-chat-form {
+			flex-wrap: wrap;
+			padding-inline: 1rem;
+		}
+
+		.team-chat-name {
+			inline-size: 100%;
+		}
+	}
 </style>
