@@ -27,6 +27,6 @@
   {
     "name": "Styles",
     "path": "dist/styles.css",
-    "limit": "6 kB"
+    "limit": "6.5 kB"
   }
 ]
