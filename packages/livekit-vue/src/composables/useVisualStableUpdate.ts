@@ -1,10 +1,14 @@
-import { log, updatePages, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import {
+	log,
+	sortTrackReferences,
+	updatePages,
+	type TrackReferenceOrPlaceholder,
+} from '@livekit/components-core';
 import {
 	computed,
 	ref,
 	shallowRef,
 	watch,
-	watchEffect,
 	type ComputedRef,
 	type MaybeRef,
 	type ShallowRef,
@@ -13,6 +17,7 @@ import {
 export interface UseVisualStableUpdateProps {
 	readonly trackReferences: TrackReferenceOrPlaceholder[] | MaybeRef<TrackReferenceOrPlaceholder[]>;
 	readonly maxItemsOnPage: number;
+	/** Orders the tracks. Default: `sortTrackReferences` of `@livekit/components-core`. */
 	readonly customSortFunction?: (
 		trackReferences: TrackReferenceOrPlaceholder[],
 	) => TrackReferenceOrPlaceholder[];
@@ -26,7 +31,6 @@ export interface UseVisualStableUpdate {
 
 export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVisualStableUpdate {
 	const lastMaxItemsOnPage = ref<number>(-1);
-	const lastTrackRefs = shallowRef<TrackReferenceOrPlaceholder[]>([]);
 
 	const trackReferences = computed<TrackReferenceOrPlaceholder[]>(() => {
 		return 'value' in props.trackReferences ? props.trackReferences.value : props.trackReferences;
@@ -37,9 +41,9 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 	});
 
 	const sortedTrackReferences = computed<TrackReferenceOrPlaceholder[]>(() => {
-		return props.customSortFunction === undefined
-			? trackReferences.value
-			: props.customSortFunction(trackReferences.value);
+		const sort = props.customSortFunction ?? sortTrackReferences;
+
+		return sort(trackReferences.value);
 	});
 
 	const updatedTrackReferences = shallowRef<TrackReferenceOrPlaceholder[]>([
@@ -47,10 +51,12 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 	]);
 
 	function updateTrackReferences(): void {
-		if (!isLayoutChanged.value) {
+		if (isLayoutChanged.value) {
+			updatedTrackReferences.value = sortedTrackReferences.value;
+		} else {
 			try {
 				updatedTrackReferences.value = updatePages(
-					lastTrackRefs.value,
+					updatedTrackReferences.value,
 					sortedTrackReferences.value,
 					props.maxItemsOnPage,
 				);
@@ -59,23 +65,11 @@ export function useVisualStableUpdate(props: UseVisualStableUpdateProps): UseVis
 			}
 		}
 
-		if (isLayoutChanged.value) {
-			lastTrackRefs.value = sortedTrackReferences.value;
-		} else {
-			lastTrackRefs.value = updatedTrackReferences.value;
-		}
-
 		lastMaxItemsOnPage.value = props.maxItemsOnPage;
 	}
 
-	watchEffect(() => {
-		if (isLayoutChanged.value) {
-			updateTrackReferences();
-		}
-	});
-
-	watch([() => props.maxItemsOnPage, trackReferences], () => {
-		updateTrackReferences();
+	watch([() => props.maxItemsOnPage, sortedTrackReferences], updateTrackReferences, {
+		immediate: true,
 	});
 
 	const result: UseVisualStableUpdate = {
