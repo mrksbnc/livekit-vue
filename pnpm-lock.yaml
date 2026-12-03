@@ -262,6 +262,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
         version: 6.1.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.2))(vue@3.5.46(typescript@6.0.3))
+      livekit-server-sdk:
+        specifier: ^2.20.1
+        version: 2.20.1
       sass-embedded:
         specifier: ^1.108.2
         version: 1.108.2

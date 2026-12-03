@@ -1,15 +1,15 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { loadEnv, type Plugin } from 'vite';
+import { AccessToken } from 'livekit-server-sdk';
+import { loadEnv, type Connect, type Plugin } from 'vite';
 
 export const LIVEKIT_TOKEN_PATH = '/livekit-token';
 
 const TOKEN = {
 	ROOM: 'livekit-vue-playground',
 	IDENTITY_PREFIX: 'playground-',
-	TTL_SECONDS: 6 * 60 * 60,
-	CLOCK_SKEW_SECONDS: 10,
+	TTL: '6h',
 } as const;
 
 export interface LiveKitCredentials {
@@ -25,38 +25,26 @@ export interface LiveKitTokenResponse {
 	readonly room: string;
 }
 
-function base64Url(value: string): string {
-	return Buffer.from(value).toString('base64url');
-}
-
 export function signParticipantToken(
 	credentials: LiveKitCredentials,
 	identity: string,
 	room: string,
-	now: number = Math.floor(Date.now() / 1000),
-): string {
-	const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-	const payload = base64Url(
-		JSON.stringify({
-			iss: credentials.apiKey,
-			sub: identity,
-			name: identity,
-			nbf: now - TOKEN.CLOCK_SKEW_SECONDS,
-			exp: now + TOKEN.TTL_SECONDS,
-			video: {
-				room,
-				roomJoin: true,
-				canPublish: true,
-				canSubscribe: true,
-				canPublishData: true,
-			},
-		}),
-	);
-	const signature = createHmac('sha256', credentials.apiSecret)
-		.update(`${header}.${payload}`)
-		.digest('base64url');
+): Promise<string> {
+	const token = new AccessToken(credentials.apiKey, credentials.apiSecret, {
+		identity,
+		name: identity,
+		ttl: TOKEN.TTL,
+	});
 
-	return `${header}.${payload}.${signature}`;
+	token.addGrant({
+		room,
+		roomJoin: true,
+		canPublish: true,
+		canSubscribe: true,
+		canPublishData: true,
+	});
+
+	return token.toJwt();
 }
 
 export function readCredentials(
@@ -73,9 +61,9 @@ export function readCredentials(
 	return { serverUrl, apiKey, apiSecret };
 }
 
-function createTokenResponse(credentials: LiveKitCredentials): LiveKitTokenResponse {
+async function createTokenResponse(credentials: LiveKitCredentials): Promise<LiveKitTokenResponse> {
 	const identity = `${TOKEN.IDENTITY_PREFIX}${randomUUID().slice(0, 8)}`;
-	const token = signParticipantToken(credentials, identity, TOKEN.ROOM);
+	const token = await signParticipantToken(credentials, identity, TOKEN.ROOM);
 
 	return { serverUrl: credentials.serverUrl, token, identity, room: TOKEN.ROOM };
 }
@@ -102,16 +90,20 @@ export function liveKitToken(envDir: string): Plugin {
 		configureServer(server) {
 			server.middlewares.use(
 				LIVEKIT_TOKEN_PATH,
-				(request: IncomingMessage, response: ServerResponse) => {
+				(request: IncomingMessage, response: ServerResponse, next: Connect.NextFunction) => {
 					if (credentials === undefined || request.method !== 'GET') {
 						response.statusCode = 404;
 						response.end();
 						return;
 					}
 
-					response.setHeader('Content-Type', 'application/json');
-					response.setHeader('Cache-Control', 'no-store');
-					response.end(JSON.stringify(createTokenResponse(credentials)));
+					createTokenResponse(credentials)
+						.then((body) => {
+							response.setHeader('Content-Type', 'application/json');
+							response.setHeader('Cache-Control', 'no-store');
+							response.end(JSON.stringify(body));
+						})
+						.catch(next);
 				},
 			);
 		},

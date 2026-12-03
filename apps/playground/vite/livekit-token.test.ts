@@ -1,6 +1,5 @@
-import { createHmac } from 'node:crypto';
-
-import { describe, expect, it } from 'vitest';
+import { TokenVerifier } from 'livekit-server-sdk';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readCredentials, signParticipantToken, type LiveKitCredentials } from './livekit-token';
 
@@ -10,23 +9,24 @@ const CREDENTIALS: LiveKitCredentials = {
 	apiSecret: 'secret',
 };
 
-function decode(part: string | undefined): unknown {
-	const value: unknown = JSON.parse(Buffer.from(part ?? '', 'base64url').toString());
-
-	return value;
-}
-
 describe('signParticipantToken', () => {
-	it('signs an HS256 token with the room grants', () => {
-		const token = signParticipantToken(CREDENTIALS, 'alice', 'room-a', 1000);
-		const [header, payload, signature] = token.split('.');
+	beforeEach(() => {
+		vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+	});
 
-		expect(decode(header)).toEqual({ alg: 'HS256', typ: 'JWT' });
-		expect(decode(payload)).toEqual({
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('signs a six-hour token with the room grants', async () => {
+		const token = await signParticipantToken(CREDENTIALS, 'alice', 'room-a');
+		const claims = await new TokenVerifier('APIkey', 'secret').verify(token);
+
+		expect(claims).toEqual({
 			iss: 'APIkey',
 			sub: 'alice',
 			name: 'alice',
-			nbf: 990,
+			nbf: 1000,
 			exp: 1000 + 6 * 60 * 60,
 			video: {
 				room: 'room-a',
@@ -36,8 +36,13 @@ describe('signParticipantToken', () => {
 				canPublishData: true,
 			},
 		});
-		expect(signature).toBe(
-			createHmac('sha256', 'secret').update(`${header}.${payload}`).digest('base64url'),
+	});
+
+	it('signs with the API secret', async () => {
+		const token = await signParticipantToken(CREDENTIALS, 'alice', 'room-a');
+
+		await expect(new TokenVerifier('APIkey', 'other').verify(token)).rejects.toThrow(
+			'signature verification failed',
 		);
 	});
 });
