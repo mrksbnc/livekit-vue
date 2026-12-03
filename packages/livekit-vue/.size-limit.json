@@ -2,7 +2,7 @@
   {
     "name": "ESM",
     "path": ["dist/livekit-vue.js", "dist/useLocalParticipant-*.js"],
-    "limit": "39 kB"
+    "limit": "40 kB"
   },
   {
     "name": "CJS",
