@@ -1,11 +1,13 @@
 import type { ReceivedChatMessage, TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef } from 'vue';
 
 import { RoomContextProvider, VideoConference } from '@/components';
 import type * as TracksModule from '@/composables/useTracks';
+
+import { createParticipant } from '../../../test/participant';
 
 const conference = vi.hoisted(() => ({
 	width: 800,
@@ -55,7 +57,7 @@ vi.mock('@/composables/useChat', async () => {
 	};
 });
 
-const people = Array.from({ length: 20 }, (_, i) => new Participant(`PA_${i}`, `user-${i}`));
+const people = Array.from({ length: 20 }, (_, i) => createParticipant(i));
 
 function cameras(count: number): TrackReferenceOrPlaceholder[] {
 	return people.slice(0, count).map((participant) => ({
@@ -127,13 +129,34 @@ describe('VideoConference pinning', () => {
 			wrapper
 				.get('.lk-focus-layout > .lk-participant-tile .lk-focus-toggle')
 				.attributes('aria-label'),
-		).toBe('Leave focus');
+		).toBe('Unpin');
 
 		await click(wrapper, '.lk-focus-layout > .lk-participant-tile .lk-focus-toggle');
 
 		expect(wrapper.find('.lk-focus-layout').exists()).toBe(false);
 		expect(names(wrapper, '.lk-grid-layout')).toHaveLength(9);
 		expect(wrapper.get('.lk-pagination-count').text()).toBe('1 of 2');
+	});
+
+	it('moves the pin to another participant and unpins them', async () => {
+		const wrapper = mountConference();
+		await nextTick();
+		await tileOf(wrapper, 'user-3').get('.lk-focus-toggle').trigger('click');
+		await nextTick();
+		await tileOf(wrapper, 'user-5').get('.lk-focus-toggle').trigger('click');
+		await nextTick();
+
+		expect(names(wrapper, '.lk-focus-layout > .lk-participant-tile')).toEqual(['user-5']);
+		expect(names(wrapper, '.lk-carousel')).toContain('user-3');
+
+		const button = wrapper.get('.lk-focus-layout > .lk-participant-tile .lk-focus-toggle');
+
+		expect(button.attributes('aria-label')).toBe('Unpin');
+
+		await button.trigger('click');
+		await nextTick();
+
+		expect(wrapper.find('.lk-focus-layout').exists()).toBe(false);
 	});
 
 	it('keeps the pin while participants join', async () => {

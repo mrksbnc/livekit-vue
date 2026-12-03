@@ -8,6 +8,7 @@ import {
 	BarVisualizer,
 	ConnectionQualityIndicator,
 	FocusToggle,
+	LayoutContextProvider,
 	ParticipantAudioTile,
 	ParticipantContextProvider,
 	ParticipantName,
@@ -42,8 +43,29 @@ describe('ParticipantTile', () => {
 		expect(tile.attributes('data-lk-speaking')).toBe('false');
 		expect(wrapper.find('.lk-participant-placeholder').exists()).toBe(true);
 		expect(wrapper.get('.lk-participant-name').text()).toBe('Ada');
-		expect(wrapper.find('.lk-focus-toggle').exists()).toBe(true);
+		expect(wrapper.find('.lk-focus-toggle').exists()).toBe(false);
 		expect(wrapper.find('video').exists()).toBe(false);
+	});
+
+	it('renders the pin button inside a layout context', async () => {
+		const wrapper = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: {
+				default: () =>
+					h(LayoutContextProvider, null, {
+						default: () => h(ParticipantTile, { trackRef: camera(participant('ada', 'Ada')) }),
+					}),
+			},
+		});
+		const button = wrapper.get('.lk-focus-toggle');
+
+		expect(button.attributes('aria-label')).toBe('Pin');
+		expect(button.attributes('title')).toBe('Pin');
+
+		await button.trigger('click');
+
+		expect(button.attributes('aria-label')).toBe('Unpin');
+		expect(button.attributes('aria-pressed')).toBe('true');
 	});
 
 	it('names a screen share after its owner', () => {
@@ -126,7 +148,7 @@ describe('participant indicators', () => {
 	it('FocusToggle labels its state', () => {
 		const wrapper = mount(FocusToggle, { props: { trackRef: camera(participant('ada')) } });
 		expect(wrapper.attributes('aria-pressed')).toBe('false');
-		expect(wrapper.attributes('aria-label')).toBe('Focus');
+		expect(wrapper.attributes('aria-label')).toBe('Pin');
 	});
 });
 

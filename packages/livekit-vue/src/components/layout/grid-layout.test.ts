@@ -1,10 +1,12 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef, type ShallowRef } from 'vue';
 
 import { GridLayout, RoomContextProvider } from '@/components';
+
+import { createParticipant } from '../../../test/participant';
 
 const size = vi.hoisted(() => ({ width: 1280, height: 720 }));
 
@@ -42,7 +44,7 @@ const LANDSCAPE_GRIDS: readonly GridCase[] = [
 
 function tracks(count: number): TrackReferenceOrPlaceholder[] {
 	return Array.from({ length: count }, (_, i) => ({
-		participant: new Participant(`PA_${i}`, `user-${i}`),
+		participant: createParticipant(i),
 		source: Track.Source.Camera,
 	}));
 }

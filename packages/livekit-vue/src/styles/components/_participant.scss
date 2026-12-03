@@ -157,14 +157,14 @@
 	position: absolute;
 	inset-block-start: 0.5rem;
 	inset-inline-end: 0.5rem;
+	min-block-size: 0;
+	inline-size: 2rem;
+	padding: 0;
 	color: var(--vlk-tile-badge-fg);
 	background-color: var(--vlk-tile-badge-bg);
 	border-color: transparent;
 	border-radius: var(--vlk-radius);
 	backdrop-filter: blur(12px);
-	opacity: 0;
-	transition: opacity var(--vlk-transition);
-	transition-delay: 0.2s;
 }
 
 :where(.lk-participant-tile .lk-connection-quality) {
@@ -174,7 +174,7 @@
 }
 
 :where(.lk-participant-tile:hover, .lk-participant-tile:focus-within)
-	:where(.lk-focus-toggle, .lk-connection-quality),
+	:where(.lk-connection-quality),
 :where(.lk-participant-tile .lk-connection-quality[data-lk-quality='poor']) {
 	opacity: 1;
 	transition-delay: 0s;
