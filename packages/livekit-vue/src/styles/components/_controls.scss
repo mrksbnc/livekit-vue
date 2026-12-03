@@ -87,7 +87,11 @@
 	transform: translateX(-50%);
 }
 
-:where(.lk-pagination-control[data-lk-user-interaction='true'], .lk-pagination-control:hover) {
+:where(
+	.lk-pagination-control[data-lk-user-interaction='true'],
+	.lk-pagination-control:hover,
+	.lk-pagination-control:focus-within
+) {
 	opacity: 1;
 }
 
