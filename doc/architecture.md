@@ -272,11 +272,11 @@ expects `Vue` and `LivekitClient` as globals.
 
 `pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit  |
-| ---------- | ------ |
-| ESM        | 39 kB  |
-| CommonJS   | 37 kB  |
-| UMD        | 58 kB  |
-| Krisp      | 1 kB   |
-| Background | 3.5 kB |
-| Styles     | 6 kB   |
+| Build      | Limit   |
+| ---------- | ------- |
+| ESM        | 40 kB   |
+| CommonJS   | 37.5 kB |
+| UMD        | 58 kB   |
+| Krisp      | 1 kB    |
+| Background | 3.5 kB  |
+| Styles     | 6.5 kB  |
