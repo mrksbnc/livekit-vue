@@ -339,7 +339,7 @@
 		}
 
 		.playground-rail {
-			padding: 1rem var(--site-gutter);
+			padding: 0.5rem var(--site-gutter);
 			border-inline-end: 0;
 			border-bottom: 1px solid var(--site-line);
 		}
@@ -351,10 +351,22 @@
 		.playground-rail ol {
 			flex-direction: row;
 			overflow-x: auto;
+			scrollbar-width: none;
 		}
 
 		.playground-rail a {
 			white-space: nowrap;
+		}
+	}
+
+	@media (pointer: coarse) {
+		/* iOS zooms the page in on a field with a smaller text. */
+		.playground-field input {
+			font-size: 1rem;
+		}
+
+		.playground-checkbox {
+			min-height: 2.5rem;
 		}
 	}
 </style>
