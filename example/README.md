@@ -11,8 +11,8 @@ The app has three steps:
    who are already in the room, and asks for your name. The camera menu blurs your background or
    replaces it with an image, and the call keeps that choice. For an audio call, the page shows the
    microphone only.
-3. **Join.** The call page shows the room with `VideoConference` or `AudioConference`, and the time
-   since you joined.
+3. **Join.** The call page shows the room with `VideoConference` or `AudioConference`, which show the
+   name of the room, how many people are in the call and the time since you joined.
 
 The sidebar lists the last five rooms you joined. To invite someone, select **Copy link** in the
 top bar and send them the link.
@@ -27,9 +27,9 @@ reload the page.
 Select **Add 4 test people** in the top bar of a call. Each click connects four more participants
 from your tab, up to 28, and **Remove** disconnects them. Each one takes a token from `/api/token`
 like any participant, and two of every three send a video drawn on a canvas, so the grid shows
-video and avatars. They subscribe to nothing, so they cost little bandwidth. The grid fits 25 tiles
-on a wide screen: with 28 test people, or with the chat open, it makes pages. The test people leave
-when you leave the call.
+video and avatars. They subscribe to nothing, so they cost little bandwidth. A page of the grid
+shows up to nine tiles, so with more people the grid makes pages. The test people leave when you
+leave the call.
 
 ## Connect an outside chat
 
@@ -46,7 +46,7 @@ call with their source, and what people type in the call shows on the page:
 
 The page keeps the messages of a room in `localStorage`, so it only reaches the tabs of one
 browser. In your app, a bridge on your server relays the messages between the other chat and the
-call. The library's external chat needs a release after 1.0.1.
+call.
 
 ## Prerequisites
 
