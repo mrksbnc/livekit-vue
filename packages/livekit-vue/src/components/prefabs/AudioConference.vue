@@ -22,7 +22,16 @@
 						<ParticipantAudioTile />
 					</TrackLoop>
 				</div>
-				<ControlBar :controls="{ microphone: true, camera: false, screenShare: false, chat: true }">
+				<ControlBar
+					:controls="{
+						microphone: true,
+						camera: false,
+						screenShare: false,
+						chat: true,
+						raiseHand: raiseHandButton,
+					}"
+					@raise-hand-error="(error) => emits('raiseHandError', error)"
+				>
 					<template
 						v-if="slots['microphone-menu'] !== undefined"
 						#microphone-menu="menu"
@@ -89,6 +98,8 @@
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
 		callStartedAt?: Date | number;
+		/** Shows the raise hand button in the control bar. Needs `canUpdateOwnMetadata` in the token. */
+		raiseHandButton?: boolean;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
@@ -101,6 +112,7 @@
 		roomHeader: true,
 		callDuration: true,
 		callStartedAt: undefined,
+		raiseHandButton: true,
 	});
 
 	const emits = defineEmits<{
@@ -108,6 +120,8 @@
 		participantNotice: [notice: ParticipantNotice];
 		/** You sent a chat message. */
 		chatSend: [message: string];
+		/** The server did not accept the change of the raised hand, or did not answer. */
+		raiseHandError: [error: unknown];
 	}>();
 
 	const slots = defineSlots<{

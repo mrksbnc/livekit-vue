@@ -2,7 +2,7 @@ import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
-import { effectScope, h, type Component } from 'vue';
+import { effectScope, h, nextTick, type Component } from 'vue';
 
 import {
 	BarVisualizer,
@@ -13,11 +13,14 @@ import {
 	ParticipantContextProvider,
 	ParticipantName,
 	ParticipantTile,
+	RaisedHandIndicator,
 	RoomContextProvider,
 	TrackMutedIndicator,
 } from '@/components';
 import type { BarVisualizerBarAttrs } from '@/components';
 import { useBarAnimator } from '@/composables/useBarAnimator';
+
+import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
 
 function participant(identity: string, name?: string): Participant {
 	return new Participant(`PA_${identity}`, identity, name);
@@ -149,6 +152,52 @@ describe('participant indicators', () => {
 		const wrapper = mount(FocusToggle, { props: { trackRef: camera(participant('ada')) } });
 		expect(wrapper.attributes('aria-pressed')).toBe('false');
 		expect(wrapper.attributes('aria-label')).toBe('Pin');
+	});
+});
+
+describe('RaisedHandIndicator', () => {
+	it('shows only while the hand is up', async () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada');
+		const wrapper = mount(RaisedHandIndicator, { props: { participant: ada } });
+
+		expect(wrapper.find('.lk-raised-hand-indicator').exists()).toBe(false);
+
+		raiseHandOf(room, ada, 1);
+		await nextTick();
+
+		expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe('Raised hand');
+
+		lowerHandOf(room, ada);
+		await nextTick();
+
+		expect(wrapper.find('.lk-raised-hand-indicator').exists()).toBe(false);
+	});
+
+	it('takes its name from the label', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada');
+
+		raiseHandOf(room, ada, 1);
+
+		const wrapper = mount(RaisedHandIndicator, { props: { participant: ada, label: 'Hand' } });
+
+		expect(wrapper.attributes('aria-label')).toBe('Hand');
+	});
+
+	it.each([
+		[ParticipantTile, Track.Source.Camera, 1],
+		[ParticipantTile, Track.Source.ScreenShare, 0],
+		[ParticipantAudioTile, Track.Source.Microphone, 1],
+	])('shows in a tile (%#)', (tile, source, count) => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada');
+
+		raiseHandOf(room, ada, 1);
+
+		const wrapper = inRoom(tile, { trackRef: { participant: ada, source } });
+
+		expect(wrapper.findAll('.lk-raised-hand-indicator')).toHaveLength(count);
 	});
 });
 

@@ -21,6 +21,7 @@ import {
 	MediaDeviceSelect,
 	PaginationControl,
 	PaginationIndicator,
+	RaiseHandToggle,
 	RoomContextProvider,
 	SettingsMenuToggle,
 	StartAudio,
@@ -31,6 +32,8 @@ import { getAudioOutputState } from '@/composables/useAudioOutput';
 import { useVideoQuality } from '@/composables/useVideoQuality';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
+
+import { allowRaisedHand } from '../../../test/raised-hand';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -202,6 +205,84 @@ describe('layout toggles', () => {
 
 		await button.trigger('click');
 		expect(layout().pin.state.value).toEqual([]);
+	});
+});
+
+describe('RaiseHandToggle', () => {
+	it('raises and lowers the hand, with the name of what it does', async () => {
+		const room = new Room();
+		const answer = Promise.withResolvers<void>();
+
+		allowRaisedHand(room, answer.promise);
+
+		const button = inRoom(RaiseHandToggle, {}, room).get('button');
+
+		expect(button.attributes()).toMatchObject({
+			'aria-label': 'Raise hand',
+			'data-lk-raised': 'false',
+			title: 'Raise hand',
+		});
+
+		await button.trigger('click');
+
+		expect(button.attributes()).toMatchObject({
+			'aria-busy': 'true',
+			'aria-label': 'Lower hand',
+			'data-lk-raised': 'true',
+		});
+
+		answer.resolve();
+		await flushPromises();
+
+		expect(button.attributes('aria-busy')).toBe('false');
+		expect(button.attributes('data-lk-raised')).toBe('true');
+
+		await button.trigger('click');
+		await flushPromises();
+
+		expect(button.attributes('data-lk-raised')).toBe('false');
+	});
+
+	it('is disabled without the permission', () => {
+		expect(inRoom(RaiseHandToggle).get('button').attributes('disabled')).toBeDefined();
+	});
+
+	it('emits the error of a change that fails', async () => {
+		const room = new Room();
+		const error = new Error('no permission');
+		const onError = vi.fn();
+
+		allowRaisedHand(room).mockRejectedValueOnce(error);
+
+		await inRoom(RaiseHandToggle, { onError }, room).get('button').trigger('click');
+		await flushPromises();
+
+		expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+	});
+
+	it('takes its name from the slot', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () =>
+					h(
+						RaiseHandToggle,
+						{ showIcon: false },
+						{
+							default: ({ isRaised }: { isRaised: boolean }) => (isRaised ? 'Down' : 'Up'),
+						},
+					),
+			},
+		});
+		const button = wrapper.get('button');
+
+		expect(button.text()).toBe('Up');
+		expect(button.attributes('aria-label')).toBeUndefined();
+		expect(button.find('svg').exists()).toBe(false);
 	});
 });
 

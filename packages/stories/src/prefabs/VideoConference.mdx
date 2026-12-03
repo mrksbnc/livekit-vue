@@ -56,6 +56,10 @@ The settings button opens the quality of the incoming video and the resolution o
 `VideoQualitySelect`. Escape or a click outside closes it. To show your own settings, use the
 `settings` slot. To hide the button, set `:settings-button="false"`.
 
+The raise hand button shows a badge on your tile. Everyone in the call sees it, also people who join
+later. The hand goes down after you speak for 4 seconds. The button shows only when the access token
+has the `canUpdateOwnMetadata` grant. To hide it, set `:raise-hand-button="false"`.
+
 ### Use the whole screen of a phone
 
 By default, the browser keeps your page out of the notch and the home indicator of a phone. A page

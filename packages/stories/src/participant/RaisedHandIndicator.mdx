@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RaisedHandIndicatorStories from './RaisedHandIndicator.stories';
+
+<Meta of={RaisedHandIndicatorStories} />
+
+# RaisedHandIndicator
+
+`RaisedHandIndicator` shows that one participant has a raised hand. With a lowered hand, it does not
+render.
+
+<Canvas of={RaisedHandIndicatorStories.Default} />
+
+## Usage
+
+Pass `participant`, or place it inside a `ParticipantContextProvider`. `ParticipantTile` and
+`ParticipantAudioTile` show the indicator. `ParticipantTile` shows it on the camera and not on the
+screen share of the participant.
+
+```vue
+<template>
+  <RaisedHandIndicator :participant="localParticipant" />
+</template>
+
+<script setup lang="ts">
+  import { RaisedHandIndicator, useLocalParticipant } from '@mrksbnc/livekit-vue';
+
+  const { localParticipant } = useLocalParticipant();
+</script>
+```
+
+`useRaisedHand` returns the state without markup. `useRaisedHands` returns all raised hands of the
+room, the one that is up longest first.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

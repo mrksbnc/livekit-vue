@@ -53,6 +53,11 @@ const meta = {
 			control: 'date',
 			table: { type: { summary: 'Date | number' } },
 		},
+		raiseHandButton: {
+			description:
+				'Shows the button that raises the hand in the control bar. Needs the `canUpdateOwnMetadata` grant.',
+			control: 'boolean',
+		},
 		size: { description: 'The size of the controls.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		controls: {
@@ -71,6 +76,8 @@ const meta = {
 			participantNotice:
 				'Emitted when someone joins or leaves, also when `participantNotices` is `false`.',
 			chatSend: 'Emitted with the text when you send a chat message.',
+			raiseHandError:
+				'Emitted with the error when the server does not accept a raised or lowered hand.',
 		}),
 	},
 	args: {
@@ -78,8 +85,10 @@ const meta = {
 		participantNotices: true,
 		roomHeader: true,
 		callDuration: true,
+		raiseHandButton: true,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
+		onRaiseHandError: fn(),
 	},
 } satisfies Meta<typeof AudioConference>;
 
@@ -93,6 +102,16 @@ export const Default: Story = {};
 /** Links in chat messages render as anchors. */
 export const WithLinkFormatter: Story = {
 	args: { chatMessageFormatter: formatChatMessageLinks },
+};
+
+/** Two participants have a raised hand. The badge is on each tile. */
+export const RaisedHands: Story = {
+	parameters: { raisedHands: [1, 0] },
+	play: async ({ canvas }) => {
+		await waitFor(() =>
+			expect(canvas.getAllByRole('img', { name: 'Raised hand' })).toHaveLength(2),
+		);
+	},
 };
 
 /** On a phone, the tiles keep their size, and the stage scrolls to the ones that do not fit. */

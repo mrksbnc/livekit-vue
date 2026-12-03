@@ -202,6 +202,45 @@ To hide the button, set `:settings-button="false"`.
 >
 ```
 
+## Raise a hand
+
+A participant with a raised hand has the participant attribute `vlk.raised_hand`
+(`RAISED_HAND_ATTRIBUTE`). Its value is the time of the raise in milliseconds. A lowered hand has no
+attribute. The server keeps the attributes, so people who join later see the hands that are up.
+
+A new hand gets a time after every hand that is up, also when the clocks of the participants differ.
+The order is therefore the same for everyone.
+
+| Part                  | Use                                                                            |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `RaiseHandToggle`     | The button that raises and lowers the hand of the local participant            |
+| `RaisedHandIndicator` | The badge on the tile of a participant                                         |
+| `useRaiseHandToggle`  | The state of the button, with `raise`, `lower` and `toggle`                    |
+| `useRaisedHand`       | The raised hand of one participant                                             |
+| `useRaisedHands`      | All raised hands, the one that is up longest first, with an `onRaise` callback |
+
+`VideoConference` and `AudioConference` show the button. `:raise-hand-button="false"` hides it. In
+`ControlBar`, set `controls.raiseHand`.
+
+To change an attribute, a participant needs the `canUpdateOwnMetadata` grant in the access token:
+
+```ts
+token.addGrant({ room, roomJoin: true, canUpdateOwnMetadata: true });
+```
+
+Without the grant, `ControlBar` does not show the button, and `RaiseHandToggle` is disabled. With it,
+a participant can also change their own name, metadata and other attributes.
+
+The hand goes down after the participant speaks for 4 seconds. `lower-after-speaking` of
+`RaiseHandToggle` changes the time, and `0` turns it off.
+
+A client can only lower its own hand. To lower the hand of someone else, such as from a moderator
+view, set the attribute to an empty string with the server API:
+
+```ts
+await roomService.updateParticipant(room, identity, { attributes: { 'vlk.raised_hand': '' } });
+```
+
 ## Join and leave notices
 
 `VideoConference` and `AudioConference` show a short notice when someone joins or leaves, above the
@@ -306,9 +345,9 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 41 kB  |
-| CommonJS   | 38 kB  |
-| UMD        | 58 kB  |
+| ESM        | 43 kB  |
+| CommonJS   | 40 kB  |
+| UMD        | 60 kB  |
 | Krisp      | 1 kB   |
 | Background | 3.5 kB |
-| Styles     | 6.5 kB |
+| Styles     | 7 kB   |

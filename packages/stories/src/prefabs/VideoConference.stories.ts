@@ -57,6 +57,11 @@ const meta = {
 			description: 'Shows the settings button in the control bar.',
 			control: 'boolean',
 		},
+		raiseHandButton: {
+			description:
+				'Shows the button that raises the hand in the control bar. Needs the `canUpdateOwnMetadata` grant.',
+			control: 'boolean',
+		},
 		maxTilesPerPage: {
 			description:
 				'The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny.',
@@ -86,6 +91,8 @@ const meta = {
 			chatSend: 'Emitted with the text when you send a chat message.',
 			deviceError:
 				'Emitted with the `source` and the `error` when a device does not start, or when the camera cannot restart with a resolution.',
+			raiseHandError:
+				'Emitted with the error when the server does not accept a raised or lowered hand.',
 		}),
 	},
 	args: {
@@ -94,9 +101,11 @@ const meta = {
 		roomHeader: true,
 		callDuration: true,
 		settingsButton: true,
+		raiseHandButton: true,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
 		onDeviceError: fn(),
+		onRaiseHandError: fn(),
 	},
 } satisfies Meta<typeof VideoConference>;
 
@@ -159,6 +168,19 @@ export const Settings: Story = {
 		await expect(settings).not.toBeVisible();
 		await expect(toggle).toHaveFocus();
 		await userEvent.click(toggle);
+	},
+};
+
+/** Two participants and you have a raised hand. The badge is on each tile. */
+export const RaisedHands: Story = {
+	parameters: { raisedHands: [1, 0] },
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Raise hand' }));
+
+		await expect(await canvas.findByRole('button', { name: 'Lower hand' })).toBeVisible();
+		await waitFor(() =>
+			expect(canvas.getAllByRole('img', { name: 'Raised hand' })).toHaveLength(3),
+		);
 	},
 };
 

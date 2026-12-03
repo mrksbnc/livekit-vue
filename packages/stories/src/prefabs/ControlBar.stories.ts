@@ -37,16 +37,20 @@ const meta = {
 		},
 		...eventArgTypes({
 			deviceError: 'Emitted with the `source` and the `error` when a device fails.',
+			raiseHandError:
+				'Emitted with the error when the server does not accept a raised or lowered hand.',
 		}),
 	},
 	args: {
 		variation: 'minimal',
 		saveUserChoices: false,
 		onDeviceError: fn(),
+		onRaiseHandError: fn(),
 		controls: {
 			microphone: true,
 			camera: true,
 			screenShare: true,
+			raiseHand: false,
 			chat: true,
 			settings: false,
 			leave: true,
@@ -87,6 +91,15 @@ export const NarrowVerbose: Story = {
 		await expect(Math.min(...buttons.map(({ left }) => left))).toBeGreaterThanOrEqual(area.left);
 		await expect(Math.max(...buttons.map(({ right }) => right))).toBeLessThanOrEqual(area.right);
 		await expect(Math.max(...buttons.map(({ bottom }) => bottom))).toBeLessThanOrEqual(area.bottom);
+	},
+};
+
+/** With the button that raises the hand. */
+export const RaiseHand: Story = {
+	args: { controls: { raiseHand: true, chat: true } },
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Raise hand' }));
+		await expect(await canvas.findByRole('button', { name: 'Lower hand' })).toBeVisible();
 	},
 };
 

@@ -38,8 +38,9 @@
 					</FocusLayoutContainer>
 				</div>
 				<ControlBar
-					:controls="{ chat: true, settings: settingsButton }"
+					:controls="{ chat: true, raiseHand: raiseHandButton, settings: settingsButton }"
 					@device-error="(payload) => emits('deviceError', payload)"
+					@raise-hand-error="(error) => emits('raiseHandError', error)"
 				>
 					<template
 						v-if="slots['microphone-menu'] !== undefined"
@@ -146,6 +147,8 @@
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
 		callStartedAt?: Date | number;
+		/** Shows the raise hand button in the control bar. Needs `canUpdateOwnMetadata` in the token. */
+		raiseHandButton?: boolean;
 		/** Shows the settings button in the control bar. */
 		settingsButton?: boolean;
 		/** The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny. Default: 9. */
@@ -162,6 +165,7 @@
 		roomHeader: true,
 		callDuration: true,
 		callStartedAt: undefined,
+		raiseHandButton: true,
 		settingsButton: true,
 		maxTilesPerPage: undefined,
 	});
@@ -173,6 +177,8 @@
 		chatSend: [message: string];
 		/** A microphone, a camera or a screen share did not start, or the camera did not restart. */
 		deviceError: [payload: { source: Track.Source; error: unknown }];
+		/** The server did not accept the change of the raised hand, or did not answer. */
+		raiseHandError: [error: unknown];
 	}>();
 
 	const slots = defineSlots<{

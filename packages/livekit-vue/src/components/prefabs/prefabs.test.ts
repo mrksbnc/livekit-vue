@@ -25,6 +25,8 @@ import type * as UseChatModule from '@/composables/useChat';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
+import { allowRaisedHand } from '../../../test/raised-hand';
+
 function remote(identity: string, name: string): RemoteParticipant {
 	return { identity, name } as unknown as RemoteParticipant;
 }
@@ -258,6 +260,12 @@ describe('Chat', () => {
 	});
 });
 
+function hasRaiseHandButton(raiseHand: boolean | undefined, inside: Room): boolean {
+	const { wrapper } = inRoom(ControlBar, { controls: { raiseHand } }, inside);
+
+	return wrapper.find('.lk-raise-hand-toggle').exists();
+}
+
 describe('ControlBar', () => {
 	it('shows only the leave button without publish permissions', () => {
 		const { wrapper } = inRoom(ControlBar);
@@ -277,6 +285,39 @@ describe('ControlBar', () => {
 		expect(toggles[0]!.attributes('data-lk-source')).toBe('microphone');
 		expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
 		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+	});
+
+	it('shows the raise hand button on request and with the permission', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		expect(hasRaiseHandButton(true, room)).toBe(true);
+		expect(hasRaiseHandButton(undefined, room)).toBe(false);
+		expect(hasRaiseHandButton(true, new Room())).toBe(false);
+
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canUpdateMetadata: false },
+		});
+
+		expect(hasRaiseHandButton(true, room)).toBe(false);
+	});
+
+	it.each([
+		['minimal', '', 'Raise hand'],
+		['verbose', 'Raise hand', undefined],
+		['textOnly', 'Raise hand', undefined],
+	])('names the raise hand button in the %s variation', (variation, text, label) => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const { wrapper } = inRoom(ControlBar, { controls: { raiseHand: true }, variation }, room);
+		const button = wrapper.get('.lk-raise-hand-toggle');
+
+		expect(button.text()).toBe(text);
+		expect(button.attributes('aria-label')).toBe(label);
+		expect(button.find('svg').exists()).toBe(variation !== 'textOnly');
 	});
 
 	it('renders the device menu slots in the microphone and camera menus', async () => {
@@ -740,6 +781,44 @@ describe('VideoConference', () => {
 
 		expect(wrapper.find('.lk-control-bar .lk-device-menu .camera-extra').exists()).toBe(true);
 		expect(wrapper.find('.lk-control-bar .custom-control').exists()).toBe(true);
+	});
+});
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('the raised hand in %s', (_name, conference) => {
+	it('has a button', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		expect(inRoom(conference, {}, room).wrapper.find('.lk-raise-hand-toggle').exists()).toBe(true);
+	});
+
+	it('hides the button on request', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const { wrapper } = inRoom(conference, { raiseHandButton: false }, room);
+
+		expect(wrapper.find('.lk-raise-hand-toggle').exists()).toBe(false);
+	});
+
+	it('emits the error of a change that fails', async () => {
+		const room = new Room();
+		const error = new Error('no permission');
+		const onRaiseHandError = vi.fn();
+
+		allowRaisedHand(room).mockRejectedValueOnce(error);
+
+		const { wrapper } = inRoom(conference, { onRaiseHandError }, room);
+
+		await wrapper.get('.lk-raise-hand-toggle').trigger('click');
+		await flushPromises();
+
+		expect(onRaiseHandError).toHaveBeenCalledExactlyOnceWith(error);
 	});
 });
 

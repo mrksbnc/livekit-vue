@@ -21,6 +21,10 @@
 	transform: translate(25%, -25%);
 }
 
+:where(.lk-raise-hand-toggle[data-lk-raised='true'] > .lk-icon) {
+	color: var(--vlk-warning);
+}
+
 :where(.lk-list) {
 	display: flex;
 	flex-direction: column;

@@ -201,6 +201,24 @@ export {
 	type UsePreviewTracksProps,
 } from './usePreviewTracks';
 export {
+	RAISED_HAND_ATTRIBUTE,
+	useRaisedHand,
+	type UseRaisedHand,
+	type UseRaisedHandProps,
+} from './useRaisedHand';
+export {
+	useRaisedHands,
+	type RaisedHand,
+	type UseRaisedHands,
+	type UseRaisedHandsProps,
+} from './useRaisedHands';
+export {
+	DEFAULT_LOWER_HAND_AFTER_SPEAKING,
+	useRaiseHandToggle,
+	type UseRaiseHandToggle,
+	type UseRaiseHandToggleProps,
+} from './useRaiseHandToggle';
+export {
 	useRemoteParticipant,
 	type UseRemoteParticipant,
 	type UseRemoteParticipantOptions,

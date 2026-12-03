@@ -14,6 +14,8 @@ export { default as PaginationControl } from './PaginationControl.vue';
 export type { PaginationControlProps } from './PaginationControl.vue';
 export { default as PaginationIndicator } from './PaginationIndicator.vue';
 export type { PaginationIndicatorProps } from './PaginationIndicator.vue';
+export { default as RaiseHandToggle } from './RaiseHandToggle.vue';
+export type { RaiseHandToggleProps } from './RaiseHandToggle.vue';
 export { default as SettingsMenuToggle } from './SettingsMenuToggle.vue';
 export type { SettingsMenuToggleProps } from './SettingsMenuToggle.vue';
 export { default as StartAudio } from './StartAudio.vue';
