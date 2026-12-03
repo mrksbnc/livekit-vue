@@ -25,6 +25,7 @@ describe('useGridLayout', () => {
 		style: {
 			setProperty: vi.fn(),
 		},
+		dataset: {},
 	} as unknown as HTMLDivElement;
 
 	const mockLayoutResult: coreModule.GridLayoutInfo = {
@@ -146,6 +147,7 @@ describe('useGridLayout', () => {
 
 		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-col-count', '2');
 		expect(mockGridElement.style.setProperty).toHaveBeenCalledWith('--vlk-row-count', '2');
+		expect(mockGridElement.dataset.lkColumns).toBe('2');
 	});
 
 	it('should not set CSS variables when grid element is undefined', () => {

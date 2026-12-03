@@ -3,11 +3,12 @@
 	--vlk-row-count: 1;
 
 	position: relative;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+
+	/* A column is two tracks, so that a last row with fewer tiles can start at half a column. */
+	grid-template-columns: repeat(var(--vlk-col-count), auto auto);
 	gap: var(--vlk-grid-gap, var(--vlk-gap));
-	align-content: center;
-	justify-content: center;
+	place-content: center;
 	inline-size: 100%;
 	block-size: 100%;
 	max-inline-size: 100%;
@@ -23,19 +24,33 @@
 :where(.lk-grid-layout > :not(.lk-pagination-control, .lk-pagination-indicator)) {
 	--vlk-tile-inline-size: calc(
 		(100cqw - (var(--vlk-col-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
-			var(--vlk-col-count) - 0.1px
+			var(--vlk-col-count)
 	);
 	--vlk-tile-block-size: calc(
 		(100cqh - (var(--vlk-row-count) - 1) * var(--vlk-grid-gap, var(--vlk-gap))) /
 			var(--vlk-row-count)
 	);
 
-	flex: none;
+	grid-column-end: span 2;
 	inline-size: min(
 		var(--vlk-tile-inline-size),
 		var(--vlk-tile-block-size) * var(--vlk-tile-aspect-ratio, 16 / 9)
 	);
 	aspect-ratio: var(--vlk-tile-aspect-ratio, 16 / 9);
+}
+
+/* Centers the tiles of a last row with fewer tiles than columns. */
+@for $columns from 2 through 5 {
+	@for $rest from 1 to $columns {
+		:where(
+			.lk-grid-layout[data-lk-columns='#{$columns}']
+				> :nth-child(#{$columns}n + 1):nth-last-child(
+					#{$rest} of :not(.lk-pagination-control, .lk-pagination-indicator)
+				)
+		) {
+			grid-column-start: #{$columns - $rest + 1};
+		}
+	}
 }
 
 @container (orientation: portrait) {

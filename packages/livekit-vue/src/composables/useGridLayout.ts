@@ -61,6 +61,7 @@ export function useGridLayout(props: UseGridLayoutProps): UseGridLayout {
 		if (element !== null && element !== undefined) {
 			element.style.setProperty('--vlk-col-count', pageColumns.value.toString());
 			element.style.setProperty('--vlk-row-count', pageRows.value.toString());
+			element.dataset.lkColumns = pageColumns.value.toString();
 		}
 	});
 

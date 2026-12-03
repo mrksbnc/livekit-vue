@@ -108,6 +108,7 @@ describe('GridLayout grids', () => {
 			expect(grid.attributes('data-lk-pagination')).toBe('false');
 			expect(grid.attributes('style')).toContain(`--vlk-col-count: ${columns}`);
 			expect(grid.attributes('style')).toContain(`--vlk-row-count: ${rows}`);
+			expect(grid.attributes('data-lk-columns')).toBe(`${columns}`);
 			expect(wrapper.find('.lk-pagination-control').exists()).toBe(false);
 		},
 	);
