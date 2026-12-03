@@ -3,6 +3,7 @@
   "include": [
     ".storybook/main.ts",
     ".storybook/vite.config.ts",
+    "vitest.config.ts",
     "../livekit-vue/source-aliases.ts"
   ],
   "compilerOptions": {

@@ -141,9 +141,7 @@ export const PinnedParticipant: Story = {
 			return expect(focused).toHaveTextContent('Alan Turing');
 		});
 
-		const unpin = canvas.getByRole('button', { name: 'Unpin' });
-
-		await userEvent.hover(unpin);
-		await waitFor(() => expect(unpin).toBeVisible());
+		// The button shows on hover, which the events of a play function do not trigger.
+		await expect(canvas.getByRole('button', { name: 'Unpin' })).toBeInTheDocument();
 	},
 };

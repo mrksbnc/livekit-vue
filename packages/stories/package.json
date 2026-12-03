@@ -5,6 +5,7 @@
   "scripts": {
     "build": "storybook build --quiet",
     "dev": "storybook dev -p 6006 --ci --quiet",
+    "test": "vitest run",
     "type-check": "vue-tsc --build --force"
   },
   "dependencies": {
@@ -20,12 +21,16 @@
     "@storybook/addon-a11y": "^11.0.1",
     "@storybook/addon-docs": "^11.0.1",
     "@storybook/addon-themes": "^11.0.1",
+    "@storybook/addon-vitest": "^11.0.0",
     "@storybook/vue3-vite": "^11.0.1",
     "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.65.2",
     "sass-embedded": "^1.108.2",
     "storybook": "^11.0.1",
     "typescript": "6.0.3",
     "vite": "^8.4.1",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14"
   }
 }

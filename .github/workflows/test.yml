@@ -105,6 +105,34 @@ jobs:
             echo "Download the HTML report: [coverage-report]($ARTIFACT_URL). Open \`index.html\` in a browser."
           } >> "$GITHUB_STEP_SUMMARY"
 
+  stories:
+    name: Story tests
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter stories exec playwright install --with-deps --only-shell chromium
+
+      - name: Run the story tests
+        run: pnpm --filter stories test
+
   build:
     name: Build
     needs: lint

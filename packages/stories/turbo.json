@@ -17,6 +17,14 @@
         "$TURBO_ROOT$/packages/livekit-vue/source-aliases.ts",
         "$TURBO_ROOT$/tsconfig.base.json"
       ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/livekit-vue/src/**",
+        "$TURBO_ROOT$/packages/livekit-vue/source-aliases.ts",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ]
     }
   }
 }
