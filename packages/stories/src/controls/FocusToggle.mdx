@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as FocusToggleStories from './FocusToggle.stories';
+
+<Meta of={FocusToggleStories} />
+
+# FocusToggle
+
+`FocusToggle` pins a track in the layout context, and unpins it. The label is `Pin` or `Unpin`.
+
+<Canvas of={FocusToggleStories.Default} />
+
+## Usage
+
+Place it inside `LayoutContextProvider`, and pass `trackRef`. Inside `TrackRefContextProvider`, you
+can omit `trackRef`.
+
+```vue
+<template>
+  <FocusToggle :track-ref="trackRef" />
+</template>
+
+<script setup lang="ts">
+  import { FocusToggle, type TrackReferenceOrPlaceholder } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ trackRef: TrackReferenceOrPlaceholder }>();
+</script>
+```
+
+`ParticipantTile` includes the button when it has a layout context. Inside a tile, the button shows
+while you hover over the tile or focus the button.
+
+The default slot replaces the icon. Fill it with an icon and not with text, because the button keeps
+the label `Pin` or `Unpin`.
+
+One track is pinned at a time, so a pin replaces the previous one. To clear the pin from another
+place, use `ClearPinButton`. `usePinnedTracks` returns the pinned track.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

@@ -1,0 +1,55 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as PaginationControlStories from './PaginationControl.stories';
+
+<Meta of={PaginationControlStories} />
+
+# PaginationControl
+
+`PaginationControl` shows a button for the previous page and one for the next page. It does not hold
+the current page.
+
+<Canvas of={PaginationControlStories.Default} />
+
+## Usage
+
+Place it in an element with `position: relative`, above the items. Change `currentPage` when the
+component emits `next` or `prev`. `GridLayout` includes it.
+
+```vue
+<template>
+  <div style="position: relative">
+    <PaginationControl
+      :total-page-count="3"
+      :current-page="page"
+      @next="page += 1"
+      @prev="page -= 1"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { PaginationControl } from '@mrksbnc/livekit-vue';
+
+  const page = ref(1);
+</script>
+```
+
+Each button shows `label`, and `prevCount` or `nextCount` when you pass it. The first page has no
+button for the previous page, and the last page has none for the next page. When the button that has
+the focus disappears, the focus moves to the other one.
+
+`usePagination` splits a list of tracks into pages. It returns `totalPageCount` and `currentPage`, and
+`nextPage` and `prevPage` for the events. `firstItemIndex` is the number of tracks on the previous
+pages.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

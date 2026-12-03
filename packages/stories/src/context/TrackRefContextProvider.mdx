@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as TrackRefContextProviderStories from './TrackRefContextProvider.stories';
+
+<Meta of={TrackRefContextProviderStories} />
+
+# TrackRefContextProvider
+
+`TrackRefContextProvider` provides a track to the components and the composables in its slot. It has
+no element of its own.
+
+<Canvas of={TrackRefContextProviderStories.Default} />
+
+## Usage
+
+Use it to set the track once for a group of components. `TrackLoop`, `ParticipantTile` and
+`ParticipantAudioTile` provide the track reference context too.
+
+```vue
+<template>
+  <TrackRefContextProvider :track-ref="trackRef">
+    <VideoTrack />
+    <TrackMutedIndicator :track-ref="trackRef" />
+  </TrackRefContextProvider>
+</template>
+
+<script setup lang="ts">
+  import {
+    TrackMutedIndicator,
+    TrackRefContextProvider,
+    VideoTrack,
+    type TrackReference,
+  } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ trackRef: TrackReference }>();
+</script>
+```
+
+To read the track in a component in the slot, use `useTrackRefContext`. It throws an error without a
+provider. `useMaybeTrackRefContext` returns `undefined` instead.
+
+## API
+
+<Controls />

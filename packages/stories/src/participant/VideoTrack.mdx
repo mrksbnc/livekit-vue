@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as VideoTrackStories from './VideoTrack.stories';
+
+<Meta of={VideoTrackStories} />
+
+# VideoTrack
+
+`VideoTrack` plays the camera or the screen share of a participant in a `video` element. The element
+has no sound, because `AudioTrack` plays the audio.
+
+<Canvas of={VideoTrackStories.Default} />
+
+## Usage
+
+Pass `trackRef`. Inside `TrackRefContextProvider`, you can omit it. Without both, the component
+throws an error.
+
+```vue
+<template>
+  <VideoTrack
+    v-for="trackRef in cameras"
+    :key="trackRef.publication.trackSid"
+    :track-ref="trackRef"
+  />
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+  import { computed } from 'vue';
+
+  import { isTrackReference, useTracks, VideoTrack } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([Track.Source.Camera]);
+  const cameras = computed(() => trackReferences.value.filter(isTrackReference));
+</script>
+```
+
+`ParticipantTile` includes it, and adds the name, the avatar and the indicators.
+
+Set `manageSubscription` to save bandwidth in a long list. The component then subscribes to a remote
+track while the element is in view, and unsubscribes 3 seconds after the element leaves the view and
+on unmount.
+
+The element has `data-lk-local-participant`, `data-lk-source` and `data-lk-orientation` for your CSS.
+
+## API
+
+<Controls />

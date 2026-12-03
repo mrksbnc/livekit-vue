@@ -1,0 +1,83 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as LiveKitRoomStories from './LiveKitRoom.stories';
+
+<Meta of={LiveKitRoomStories} />
+
+# LiveKitRoom
+
+`LiveKitRoom` connects to a LiveKit server and provides the room context to its slot. The stories do
+not connect to a server.
+
+<Canvas of={LiveKitRoomStories.Default} />
+
+## Usage
+
+Create the access token on your server. Don't put the API secret into the browser.
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+    audio
+    video
+    @disconnected="leave"
+    @error="(error) => (message = error.message)"
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { LiveKitRoom, VideoConference } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ serverUrl: string; token: string }>();
+
+  const emits = defineEmits<{ leave: [] }>();
+
+  const message = ref('');
+
+  function leave(): void {
+    emits('leave');
+  }
+</script>
+```
+
+The room connects when `connect` is `true` and `token` is set. It disconnects when `connect` becomes
+`false` and on unmount.
+
+The component uses the first of these rooms:
+
+1. The `room` prop.
+2. The room of the room context.
+3. A new room with `options`.
+
+With a room of your own, set the options when you create the room. The component then ignores
+`options` and logs a warning.
+
+`audio`, `video` and `screen` publish the local tracks after the connection starts. With
+`persistUserChoices`, a user who turned off the microphone or the camera joins the next room with it
+turned off.
+
+The root element has the state of the connection in `data-lk-connection-state`:
+
+| Value          | Meaning                                                   |
+| -------------- | --------------------------------------------------------- |
+| `disconnected` | The room is not connected.                                |
+| `connecting`   | The room is connecting.                                   |
+| `connected`    | The room is connected.                                    |
+| `failed`       | The connection failed. The component has emitted `error`. |
+
+To create a room without the component, use `useLiveKitRoom`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

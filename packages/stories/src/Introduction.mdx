@@ -49,7 +49,8 @@ classes, so you can style the element yourself.
 The stories do not connect to a LiveKit server. A decorator creates a `Room` and calls
 `room.simulateParticipants`. The local participant has a generated camera and a silent microphone.
 The remote participants show a placeholder, because current browsers do not let the simulation
-create remote media receivers. The stories do not ask for camera or microphone access.
+create remote media receivers. The stories of `AudioTrack` and `RoomAudioRenderer` add a silent
+microphone to one remote participant. The stories do not ask for camera or microphone access.
 
 The toolbar sets:
 

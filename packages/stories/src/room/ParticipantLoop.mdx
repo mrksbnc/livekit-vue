@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantLoopStories from './ParticipantLoop.stories';
+
+<Meta of={ParticipantLoopStories} />
+
+# ParticipantLoop
+
+`ParticipantLoop` renders its slot for each participant, and provides the participant context to it.
+It has no element of its own.
+
+<Canvas of={ParticipantLoopStories.Default} />
+
+## Usage
+
+Pass `participants`, for example from `useParticipants`. The components in the slot read the
+participant from the context.
+
+```vue
+<template>
+  <ParticipantLoop :participants="participants">
+    <ParticipantName />
+  </ParticipantLoop>
+</template>
+
+<script setup lang="ts">
+  import { ParticipantLoop, ParticipantName, useParticipants } from '@mrksbnc/livekit-vue';
+
+  const { participants } = useParticipants();
+</script>
+```
+
+The key of each item is the `identity` of the participant, so identities must be unique in the list.
+
+To render the tracks of the participants, use `TrackLoop`.
+
+## API
+
+<Controls />

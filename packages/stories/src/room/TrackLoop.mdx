@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as TrackLoopStories from './TrackLoop.stories';
+
+<Meta of={TrackLoopStories} />
+
+# TrackLoop
+
+`TrackLoop` renders its slot for each track, and provides the track reference context to it. It has
+no element of its own.
+
+<Canvas of={TrackLoopStories.Default} />
+
+## Usage
+
+Pass `tracks`, for example from `useTracks`. The components in the slot read the track from the
+context.
+
+```vue
+<template>
+  <TrackLoop :tracks="trackReferences">
+    <ParticipantTile />
+  </TrackLoop>
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { ParticipantTile, TrackLoop, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }]);
+</script>
+```
+
+When a track replaces a placeholder, `TrackLoop` renders the slot for it again, with a new state.
+
+To get a layout with pages, use `GridLayout`. To render the participants without their tracks, use
+`ParticipantLoop`.
+
+## API
+
+<Controls />

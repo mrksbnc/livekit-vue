@@ -1,0 +1,45 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ParticipantAudioTileStories from './ParticipantAudioTile.stories';
+
+<Meta of={ParticipantAudioTileStories} />
+
+# ParticipantAudioTile
+
+`ParticipantAudioTile` shows a participant without video: a `BarVisualizer` for the microphone, the
+name, and the connection quality. It also plays the audio of a remote participant.
+
+<Canvas of={ParticipantAudioTileStories.Default} />
+
+## Usage
+
+Place it inside `TrackLoop`, or pass `trackRef`. `AudioConference` uses it.
+
+```vue
+<template>
+  <TrackLoop :tracks="trackReferences">
+    <ParticipantAudioTile />
+  </TrackLoop>
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { ParticipantAudioTile, TrackLoop, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { trackReferences } = useTracks([
+    { source: Track.Source.Microphone, withPlaceholder: true },
+  ]);
+</script>
+```
+
+Don't use it together with `RoomAudioRenderer`, because the audio then plays twice.
+
+Change the `key` of the tile to show the track of another participant. `TrackLoop` does this for you.
+
+The default slot replaces the content, the audio included. Components in the slot read the track
+reference context and the participant context of the tile.
+
+## API
+
+<Controls />

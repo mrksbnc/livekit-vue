@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as StartMediaButtonStories from './StartMediaButton.stories';
+
+<Meta of={StartMediaButtonStories} />
+
+# StartMediaButton
+
+`StartMediaButton` starts the audio and the video of the room after the browser blocks autoplay.
+While the browser plays both, the component renders nothing.
+
+<Canvas of={StartMediaButtonStories.Audio} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `ControlBar` and `VoiceAssistantControlBar` include
+it.
+
+```vue
+<template>
+  <StartMediaButton />
+</template>
+
+<script setup lang="ts">
+  import { StartMediaButton } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+A browser starts blocked media only after a user gesture, so show the button where people can click
+it. For a button that starts the audio only, use `StartAudio`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
