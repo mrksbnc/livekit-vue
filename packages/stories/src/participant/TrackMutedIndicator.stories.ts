@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Participant, Track } from 'livekit-client';
+import { markRaw } from 'vue';
 
 import { MOCK_PARTICIPANT } from '#stories/support/decorators';
 import { TrackMutedIndicator } from '@mrksbnc/livekit-vue';
 
-const participant = new Participant(
-	MOCK_PARTICIPANT.sid,
-	MOCK_PARTICIPANT.identity,
-	MOCK_PARTICIPANT.name,
+// Storybook makes the args reactive. A reactive participant triggers the effects that listen to it.
+const participant = markRaw(
+	new Participant(MOCK_PARTICIPANT.sid, MOCK_PARTICIPANT.identity, MOCK_PARTICIPANT.name),
 );
 
 const meta = {
