@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as ChatToggleStories from './ChatToggle.stories';
+
+<Meta of={ChatToggleStories} />
+
+# ChatToggle
+
+`ChatToggle` shows and hides the chat of the layout context. A badge shows the number of unread
+messages.
+
+<Canvas of={ChatToggleStories.Unread} />
+
+## Usage
+
+Place it inside `LayoutContextProvider`, and show `Chat` while `showChat` is `true`. `Chat` sets the
+number of unread messages. `ControlBar` includes the button.
+
+```vue
+<template>
+  <LayoutContextProvider @widget-change="(state) => (showChat = state.showChat)">
+    <ChatToggle>Chat</ChatToggle>
+    <Chat v-show="showChat" />
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import { Chat, ChatToggle, LayoutContextProvider } from '@mrksbnc/livekit-vue';
+
+  const showChat = ref(false);
+</script>
+```
+
+While the chat is shown, the button has `aria-pressed="true"`. The badge shows `9+` above nine
+unread messages, and hides when no message is unread.
+
+`useChatToggle` returns the state without markup, and also has `show` and `hide`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

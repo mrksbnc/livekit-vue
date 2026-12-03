@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as PaginationIndicatorStories from './PaginationIndicator.stories';
+
+<Meta of={PaginationIndicatorStories} />
+
+# PaginationIndicator
+
+`PaginationIndicator` shows a dot for each page, and marks the current one.
+
+<Canvas of={PaginationIndicatorStories.Default} />
+
+## Usage
+
+Place it in an element with `position: relative`. The dots are at the bottom of the element.
+`GridLayout` includes it.
+
+```vue
+<template>
+  <div style="position: relative">
+    <PaginationIndicator
+      :total-page-count="5"
+      :current-page="2"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+  import { PaginationIndicator } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The dots are not buttons. To change the page, use `PaginationControl`.
+
+## API
+
+<Controls />

@@ -1,0 +1,52 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as SettingsMenuToggleStories from './SettingsMenuToggle.stories';
+
+<Meta of={SettingsMenuToggleStories} />
+
+# SettingsMenuToggle
+
+`SettingsMenuToggle` shows and hides the settings of the layout context. It renders the button, and
+not the settings.
+
+<Canvas of={SettingsMenuToggleStories.Default} />
+
+## Usage
+
+Place it inside `LayoutContextProvider`, and show your settings while `showSettings` is `true`.
+
+```vue
+<template>
+  <LayoutContextProvider @widget-change="(state) => (showSettings = state.showSettings ?? false)">
+    <SettingsMenuToggle>Settings</SettingsMenuToggle>
+    <MediaDeviceSelect
+      v-if="showSettings"
+      kind="audioinput"
+    />
+  </LayoutContextProvider>
+</template>
+
+<script setup lang="ts">
+  import { ref } from 'vue';
+
+  import {
+    LayoutContextProvider,
+    MediaDeviceSelect,
+    SettingsMenuToggle,
+  } from '@mrksbnc/livekit-vue';
+
+  const showSettings = ref(false);
+</script>
+```
+
+`VideoConference` shows the button in its `ControlBar` when you fill the `settings` slot. While the
+settings are shown, the button has `aria-pressed="true"`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>
