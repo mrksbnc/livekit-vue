@@ -401,7 +401,7 @@ const LAYOUT: CssVariableGroup = {
 			name: '--vlk-control-bar-height',
 			value: '69px',
 			description:
-				'Height kept free for the control bar below the conference layout and the chat panel.',
+				'Height of the agent control bar, and height kept free below a chat or the notices outside of a conference.',
 		},
 		{
 			name: '--vlk-control-bar-radius',

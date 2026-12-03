@@ -166,6 +166,44 @@ export const PhoneChat: Story = {
 	},
 };
 
+/** When the controls need two rows, the chat and the settings end above both of them. */
+export const TwoRowsOfControls: Story = {
+	args: { settings: 'The settings' },
+	decorators: [
+		() => ({
+			template:
+				'<div style="block-size: 35rem; inline-size: 13rem; max-inline-size: 100%"><story /></div>',
+		}),
+	],
+	play: async ({ canvas, canvasElement, userEvent }) => {
+		const microphone = await canvas.findByRole('button', { name: 'Microphone' });
+		const leave = canvas.getByRole('button', { name: 'Leave' });
+
+		await expect(leave.getBoundingClientRect().top).toBeGreaterThan(
+			microphone.getBoundingClientRect().top,
+		);
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+
+		const settings = await canvas.findByRole('dialog', { name: 'Settings' });
+
+		await expect(settings.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+			microphone.getBoundingClientRect().top,
+		);
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Chat' }));
+
+		const [chat] = canvasElement.getElementsByClassName('lk-chat');
+
+		await waitFor(() =>
+			expect(chat?.getBoundingClientRect().bottom).toBe(
+				canvasElement.querySelector('.lk-control-bar')?.getBoundingClientRect().top,
+			),
+		);
+	},
+};
+
 /** In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. */
 export const TabletChat: Story = {
 	decorators: [
