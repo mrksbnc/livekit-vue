@@ -1,4 +1,11 @@
 export { TypedEmitter, waitForValue, type EventMap } from './emitter';
+export {
+	createEncryptedRoom,
+	isEmptyKey,
+	isSharedKey,
+	type EncryptedRoom,
+	type SharedKey,
+} from './encryption';
 export { useObservableState } from './observable';
 export { isBrowser } from './refs';
 export { usePermissionsOf } from './permissions';

@@ -36,6 +36,7 @@ describe('LiveKitRoom', () => {
 	it('forwards its props to useLiveKitRoom', () => {
 		const options = { adaptiveStream: true };
 		const connectOptions = { autoSubscribe: false };
+		const encryption = { key: 'passphrase', worker: vi.fn<() => Worker>() };
 
 		mount(LiveKitRoom, {
 			props: {
@@ -48,6 +49,7 @@ describe('LiveKitRoom', () => {
 				connect: false,
 				options,
 				connectOptions,
+				encryption,
 				room,
 				simulateParticipants: 3,
 			},
@@ -65,6 +67,7 @@ describe('LiveKitRoom', () => {
 			connect: props.connect,
 			options: props.options,
 			connectOptions: props.connectOptions,
+			encryption: props.encryption,
 			room: props.room,
 			simulateParticipants: props.simulateParticipants,
 		}).toEqual({
@@ -77,6 +80,7 @@ describe('LiveKitRoom', () => {
 			connect: false,
 			options,
 			connectOptions,
+			encryption,
 			room,
 			simulateParticipants: 3,
 		});

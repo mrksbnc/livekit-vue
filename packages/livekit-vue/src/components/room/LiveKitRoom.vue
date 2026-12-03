@@ -28,6 +28,7 @@
 	import RoomContextProvider from '@/components/context/RoomContextProvider.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useLiveKitRoom } from '@/composables/useLiveKitRoom';
+	import type { RoomEncryptionOptions } from '@/types/encryption.types';
 
 	export interface LiveKitRoomComponentProps extends LkStyleProps {
 		serverUrl?: string;
@@ -40,6 +41,7 @@
 		connect?: boolean;
 		options?: RoomOptions;
 		connectOptions?: RoomConnectOptions;
+		encryption?: RoomEncryptionOptions;
 		room?: Room;
 		simulateParticipants?: number;
 	}
@@ -93,6 +95,9 @@
 		},
 		get connectOptions() {
 			return props.connectOptions;
+		},
+		get encryption() {
+			return props.encryption;
 		},
 		get room() {
 			return props.room;
