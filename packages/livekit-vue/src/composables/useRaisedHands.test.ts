@@ -1,4 +1,5 @@
-import { ConnectionState, Room, RoomEvent } from 'livekit-client';
+import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import { ConnectionState, Room, RoomEvent, Track, type Participant } from 'livekit-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useRaisedHands, type UseRaisedHands } from '@/composables/useRaisedHands';
@@ -8,6 +9,18 @@ import { runInScope, stopScopes } from '../../test/scope';
 
 function identities({ raisedHands }: UseRaisedHands): string[] {
 	return raisedHands.value.map(({ participant }) => participant.identity);
+}
+
+function camera(participant: Participant): TrackReferenceOrPlaceholder {
+	return { participant, source: Track.Source.Camera };
+}
+
+function screenShare(participant: Participant): TrackReferenceOrPlaceholder {
+	return { participant, source: Track.Source.ScreenShare };
+}
+
+function order({ sortTracks }: UseRaisedHands, tracks: TrackReferenceOrPlaceholder[]): string[] {
+	return sortTracks(tracks).map(({ participant, source }) => `${participant.identity} ${source}`);
 }
 
 function setState(room: Room, state: ConnectionState): void {
@@ -125,6 +138,74 @@ describe('useRaisedHands', () => {
 		raiseHandOf(room, ada, 40);
 
 		expect(onRaise).toHaveBeenCalledTimes(2);
+	});
+
+	it('sorts the raised hands after the local camera, the screen shares and the speakers', () => {
+		const room = new Room();
+		const [ada, bob, cy, dan] = ['ada', 'bob', 'cy', 'dan'].map((name) => addRemote(room, name));
+		const { result } = runInScope(() => useRaisedHands({ room }));
+
+		Object.assign(room.localParticipant, { identity: 'me' });
+		cy!.isSpeaking = true;
+
+		const tracks = [
+			camera(ada!),
+			camera(bob!),
+			camera(cy!),
+			camera(dan!),
+			screenShare(dan!),
+			camera(room.localParticipant),
+		];
+
+		expect(order(result, tracks)).toEqual([
+			'me camera',
+			'dan screen_share',
+			'cy camera',
+			'ada camera',
+			'bob camera',
+			'dan camera',
+		]);
+
+		raiseHandOf(room, dan!, 10);
+		raiseHandOf(room, bob!, 20);
+		raiseHandOf(room, cy!, 30);
+
+		expect(order(result, tracks)).toEqual([
+			'me camera',
+			'dan screen_share',
+			'cy camera',
+			'dan camera',
+			'bob camera',
+			'ada camera',
+		]);
+
+		cy!.isSpeaking = false;
+
+		expect(order(result, tracks)).toEqual([
+			'me camera',
+			'dan screen_share',
+			'dan camera',
+			'bob camera',
+			'cy camera',
+			'ada camera',
+		]);
+	});
+
+	it('does not move a track that is not a camera', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada');
+		const bob = addRemote(room, 'bob');
+		const { result } = runInScope(() => useRaisedHands({ room }));
+
+		raiseHandOf(room, bob, 10);
+
+		expect(
+			order(result, [
+				{ participant: bob, source: Track.Source.Microphone },
+				camera(ada),
+				camera(bob),
+			]),
+		).toEqual(['bob camera', 'ada camera', 'bob microphone']);
 	});
 
 	it('keeps the same list when another attribute changes', () => {

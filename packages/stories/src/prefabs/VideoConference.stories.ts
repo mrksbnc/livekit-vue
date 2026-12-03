@@ -62,6 +62,11 @@ const meta = {
 				'Shows the button that raises the hand in the control bar. Needs the `canUpdateOwnMetadata` grant.',
 			control: 'boolean',
 		},
+		raisedHandSound: {
+			description:
+				'Plays a short sound when someone raises a hand. It is silent while the audio is muted.',
+			control: 'boolean',
+		},
 		maxTilesPerPage: {
 			description:
 				'The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny.',
@@ -91,6 +96,7 @@ const meta = {
 			chatSend: 'Emitted with the text when you send a chat message.',
 			deviceError:
 				'Emitted with the `source` and the `error` when a device does not start, or when the camera cannot restart with a resolution.',
+			handRaised: 'Emitted when someone raises a hand, with the `participant` and `raisedAt`.',
 			raiseHandError:
 				'Emitted with the error when the server does not accept a raised or lowered hand.',
 		}),
@@ -102,9 +108,11 @@ const meta = {
 		callDuration: true,
 		settingsButton: true,
 		raiseHandButton: true,
+		raisedHandSound: false,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
 		onDeviceError: fn(),
+		onHandRaised: fn(),
 		onRaiseHandError: fn(),
 	},
 } satisfies Meta<typeof VideoConference>;
@@ -171,7 +179,7 @@ export const Settings: Story = {
 	},
 };
 
-/** Two participants and you have a raised hand. The badge is on each tile. */
+/** Two participants and you have a raised hand. The badge is on each tile, and the header shows the queue. */
 export const RaisedHands: Story = {
 	parameters: { raisedHands: [1, 0] },
 	play: async ({ canvas, userEvent }) => {
@@ -181,6 +189,32 @@ export const RaisedHands: Story = {
 		await waitFor(() =>
 			expect(canvas.getAllByRole('img', { name: 'Raised hand' })).toHaveLength(3),
 		);
+
+		// The header names the participant whose hand is up longest, and opens the queue.
+		const button = canvas.getByRole('button', { name: /^Raised hands/u });
+
+		await userEvent.click(button);
+
+		const queue = await canvas.findByRole('group', { name: 'Raised hands' });
+		const names = within(queue)
+			.getAllByRole('listitem')
+			.map((item) => item.textContent.trim());
+
+		await expect(names).toHaveLength(3);
+		await expect(names[2]).toBe('You');
+		await expect(button).toHaveTextContent(names[0] ?? '');
+	},
+};
+
+/** A participant on another page raises a hand, and moves to the first page. */
+export const RaisedHandOnAnotherPage: Story = {
+	globals: { participantCount: '37' },
+	parameters: { raisedHands: [30] },
+	play: async ({ canvas }) => {
+		await waitFor(() =>
+			expect(canvas.getAllByRole('img', { name: 'Raised hand' })).toHaveLength(1),
+		);
+		await expect(await canvas.findByRole('button', { name: /^Next page/u })).toBeVisible();
 	},
 };
 

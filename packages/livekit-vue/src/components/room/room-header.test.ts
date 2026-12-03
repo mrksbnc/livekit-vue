@@ -5,8 +5,10 @@ import { h, nextTick } from 'vue';
 
 import { ParticipantCount, RoomContextProvider, RoomHeader } from '@/components';
 
+import { addRemote, raiseHandOf } from '../../../test/raised-hand';
+
 function join(room: Room, identity: string): void {
-	const participant = { identity, name: identity } as unknown as RemoteParticipant;
+	const participant = { identity, name: identity, attributes: {} } as unknown as RemoteParticipant;
 
 	room.remoteParticipants.set(identity, participant);
 	room.emit(RoomEvent.ParticipantConnected, participant);
@@ -56,14 +58,29 @@ describe('RoomHeader', () => {
 		expect(wrapper.get('.lk-room-header-end .lk-call-duration').text()).toBe('00:00:00');
 	});
 
-	it('leaves out an empty name, the count and the duration', () => {
+	it('leaves out an empty name, the count, the raised hands and the duration', () => {
 		const wrapper = inRoom(new Room(), () =>
-			h(RoomHeader, { participantCount: false, callDuration: false }),
+			h(RoomHeader, { participantCount: false, raisedHands: false, callDuration: false }),
 		);
 
 		expect(wrapper.find('.lk-room-header-name').exists()).toBe(false);
 		expect(wrapper.find('.lk-participant-count').exists()).toBe(false);
 		expect(wrapper.find('.lk-room-header-end').exists()).toBe(false);
+	});
+
+	it('shows who has a raised hand before the duration', async () => {
+		const room = new Room();
+		const wrapper = inRoom(room, () => h(RoomHeader));
+
+		expect(wrapper.find('.lk-raised-hands-button').exists()).toBe(false);
+
+		raiseHandOf(room, addRemote(room, 'ada', 'Ada'), 10);
+		await nextTick();
+
+		expect(
+			wrapper.find('.lk-room-header-end > .lk-raised-hands + .lk-call-duration').exists(),
+		).toBe(true);
+		expect(wrapper.get('.lk-raised-hands-name').text()).toBe('Ada');
 	});
 
 	it('renders its slots', () => {

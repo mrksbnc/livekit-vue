@@ -6,8 +6,8 @@ import * as RoomHeaderStories from './RoomHeader.stories';
 
 # RoomHeader
 
-`RoomHeader` shows the name of the room, the number of participants and the duration of the call. A
-long name ends in an ellipsis.
+`RoomHeader` shows the name of the room, the number of participants, who has a raised hand and the
+duration of the call. A long name ends in an ellipsis.
 
 <Canvas of={RoomHeaderStories.Default} />
 
@@ -30,6 +30,8 @@ header.
 
 The duration counts from the time you joined. To count from the start of the call, pass
 `callStartedAt`. To hide the duration, set `callDuration` to `false`.
+
+When someone raises a hand, the header shows `RaisedHands`. To hide it, set `raisedHands` to `false`.
 
 ## API
 

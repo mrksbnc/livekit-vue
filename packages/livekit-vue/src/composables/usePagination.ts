@@ -84,7 +84,9 @@ export function usePagination(
 		get visiblePage() {
 			return currentPage.value;
 		},
-		customSortFunction: options.customSortFunction,
+		get customSortFunction() {
+			return options.customSortFunction;
+		},
 	});
 
 	const tracksOnPage = computed<TrackReferenceOrPlaceholder[]>(() => {

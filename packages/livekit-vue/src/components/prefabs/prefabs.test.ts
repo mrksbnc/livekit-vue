@@ -25,10 +25,10 @@ import type * as UseChatModule from '@/composables/useChat';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
-import { allowRaisedHand } from '../../../test/raised-hand';
+import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
 
 function remote(identity: string, name: string): RemoteParticipant {
-	return { identity, name } as unknown as RemoteParticipant;
+	return { identity, name, attributes: {} } as unknown as RemoteParticipant;
 }
 
 function author(name: string): Record<string, unknown> {
@@ -68,6 +68,10 @@ vi.mock('@/composables/useChat', async (importOriginal) => {
 		},
 	};
 });
+
+const chime = vi.hoisted(() => ({ play: vi.fn() }));
+
+vi.mock('@/internal/chime', () => ({ useChime: () => chime }));
 
 function sendMock(): Mock<(message: string) => Promise<void>> {
 	return chat.send as Mock<(message: string) => Promise<void>>;
@@ -819,6 +823,34 @@ describe.each([
 		await flushPromises();
 
 		expect(onRaiseHandError).toHaveBeenCalledExactlyOnceWith(error);
+	});
+
+	it('emits a hand that goes up, also without the header', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada', 'Ada');
+		const onHandRaised = vi.fn();
+
+		inRoom(conference, { roomHeader: false, onHandRaised }, room);
+		raiseHandOf(room, ada, 10);
+
+		expect(onHandRaised).toHaveBeenCalledExactlyOnceWith({ participant: ada, raisedAt: 10 });
+	});
+
+	it('plays a sound for a hand that goes up, on request', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada', 'Ada');
+
+		chime.play.mockClear();
+		inRoom(conference, {}, room);
+		raiseHandOf(room, ada, 10);
+
+		expect(chime.play).not.toHaveBeenCalled();
+
+		lowerHandOf(room, ada);
+		inRoom(conference, { raisedHandSound: true }, room);
+		raiseHandOf(room, ada, 20);
+
+		expect(chime.play).toHaveBeenCalledOnce();
 	});
 });
 

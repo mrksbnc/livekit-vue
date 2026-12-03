@@ -58,6 +58,11 @@ const meta = {
 				'Shows the button that raises the hand in the control bar. Needs the `canUpdateOwnMetadata` grant.',
 			control: 'boolean',
 		},
+		raisedHandSound: {
+			description:
+				'Plays a short sound when someone raises a hand. It is silent while the audio is muted.',
+			control: 'boolean',
+		},
 		size: { description: 'The size of the controls.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		controls: {
@@ -76,6 +81,7 @@ const meta = {
 			participantNotice:
 				'Emitted when someone joins or leaves, also when `participantNotices` is `false`.',
 			chatSend: 'Emitted with the text when you send a chat message.',
+			handRaised: 'Emitted when someone raises a hand, with the `participant` and `raisedAt`.',
 			raiseHandError:
 				'Emitted with the error when the server does not accept a raised or lowered hand.',
 		}),
@@ -86,8 +92,10 @@ const meta = {
 		roomHeader: true,
 		callDuration: true,
 		raiseHandButton: true,
+		raisedHandSound: false,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
+		onHandRaised: fn(),
 		onRaiseHandError: fn(),
 	},
 } satisfies Meta<typeof AudioConference>;
@@ -104,13 +112,14 @@ export const WithLinkFormatter: Story = {
 	args: { chatMessageFormatter: formatChatMessageLinks },
 };
 
-/** Two participants have a raised hand. The badge is on each tile. */
+/** Two participants have a raised hand. The badge is on each tile, and the header shows the queue. */
 export const RaisedHands: Story = {
 	parameters: { raisedHands: [1, 0] },
 	play: async ({ canvas }) => {
 		await waitFor(() =>
 			expect(canvas.getAllByRole('img', { name: 'Raised hand' })).toHaveLength(2),
 		);
+		await expect(canvas.getByRole('button', { name: /^Raised hands/u })).toBeVisible();
 	},
 };
 

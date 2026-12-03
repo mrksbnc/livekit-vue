@@ -12,6 +12,8 @@ export { default as ParticipantLoop } from './ParticipantLoop.vue';
 export type { ParticipantLoopProps } from './ParticipantLoop.vue';
 export { default as ParticipantNotices } from './ParticipantNotices.vue';
 export type { ParticipantNoticeSlotProps, ParticipantNoticesProps } from './ParticipantNotices.vue';
+export { default as RaisedHands } from './RaisedHands.vue';
+export type { RaisedHandsProps } from './RaisedHands.vue';
 export { default as RoomAudioRenderer } from './RoomAudioRenderer.vue';
 export type { RoomAudioRendererProps } from './RoomAudioRenderer.vue';
 export { default as RoomHeader } from './RoomHeader.vue';

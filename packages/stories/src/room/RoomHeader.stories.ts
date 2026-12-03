@@ -23,6 +23,10 @@ const meta = {
 			description: 'Shows how many participants are in the room.',
 			control: 'boolean',
 		},
+		raisedHands: {
+			description: 'Shows who has a raised hand.',
+			control: 'boolean',
+		},
 		callDuration: {
 			description: 'Shows how long the call lasts.',
 			control: 'boolean',
@@ -44,7 +48,13 @@ const meta = {
 			control: false,
 		},
 	},
-	args: { name: 'Weekly standup', participantCount: true, callDuration: true, unstyled: false },
+	args: {
+		name: 'Weekly standup',
+		participantCount: true,
+		raisedHands: true,
+		callDuration: true,
+		unstyled: false,
+	},
 } satisfies Meta<typeof RoomHeader>;
 
 export default meta;
@@ -64,6 +74,14 @@ export const WithActions: Story = {
 				});
 		},
 	}),
+};
+
+/** Participants with a raised hand. The button opens the queue. */
+export const RaisedHands: Story = {
+	parameters: { raisedHands: [1, 0] },
+	play: async ({ canvas }) => {
+		await expect(await canvas.findByRole('button', { name: /^Raised hands/u })).toBeVisible();
+	},
 };
 
 /** In a narrow parent, the title ends in an ellipsis. The other items keep their width. */

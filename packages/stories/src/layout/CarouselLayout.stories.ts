@@ -21,6 +21,12 @@ const meta = {
 			control: 'inline-radio',
 			options: ['horizontal', 'vertical'],
 		},
+		customSortFunction: {
+			description:
+				'Orders the tracks. Tracks that come first show in view. Without it, the order is the one of `sortTrackReferences`.',
+			control: false,
+			table: { type: { summary: '(tracks) => TrackReferenceOrPlaceholder[]' } },
+		},
 		manageSubscription: {
 			description: 'Unsubscribes from a track while its tile is out of view.',
 			control: 'boolean',

@@ -1,4 +1,5 @@
-import { ConnectionState, RoomEvent, type Participant, type Room } from 'livekit-client';
+import { sortTrackReferences, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import { ConnectionState, RoomEvent, Track, type Participant, type Room } from 'livekit-client';
 import { shallowRef, watch, type ShallowRef } from 'vue';
 
 import { useEnsureRoomContext } from '@/context/room.context';
@@ -24,6 +25,11 @@ export interface UseRaisedHandsProps {
 export interface UseRaisedHands {
 	/** The raised hands, the one that is up longest first. */
 	readonly raisedHands: Readonly<ShallowRef<readonly RaisedHand[]>>;
+	/**
+	 * Orders the tracks of a grid: the local camera, the screen shares, the cameras of the people who
+	 * speak, the ones with a raised hand, and the rest in the order of `sortTrackReferences`.
+	 */
+	readonly sortTracks: (tracks: TrackReferenceOrPlaceholder[]) => TrackReferenceOrPlaceholder[];
 }
 
 function participantsIn(room: Room): Participant[] {
@@ -79,6 +85,33 @@ export function useRaisedHands(props: UseRaisedHandsProps = {}): UseRaisedHands 
 		return raisedHands.value.some((hand) => hand.participant === participant);
 	}
 
+	function sortTracks(tracks: TrackReferenceOrPlaceholder[]): TrackReferenceOrPlaceholder[] {
+		const hands = raisedHands.value;
+		const sorted = sortTrackReferences(tracks);
+
+		if (hands.length === 0) {
+			return sorted;
+		}
+
+		const places = new Map(hands.map(({ participant }, place) => [participant.identity, place]));
+
+		function placeOf({ participant, source }: TrackReferenceOrPlaceholder): number {
+			if (source === Track.Source.ScreenShare) {
+				return -1;
+			}
+
+			if (source !== Track.Source.Camera) {
+				return hands.length;
+			}
+
+			return participant.isLocal || participant.isSpeaking
+				? -1
+				: (places.get(participant.identity) ?? hands.length);
+		}
+
+		return sorted.toSorted((a, b) => placeOf(a) - placeOf(b));
+	}
+
 	useEvents(room, RoomEvent.ParticipantAttributesChanged, (_changed, participant) => {
 		const wasRaised = hasRaisedHand(participant);
 
@@ -98,6 +131,7 @@ export function useRaisedHands(props: UseRaisedHandsProps = {}): UseRaisedHands 
 
 	const result: UseRaisedHands = {
 		raisedHands,
+		sortTracks,
 	};
 
 	return result;

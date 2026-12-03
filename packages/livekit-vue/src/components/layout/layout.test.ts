@@ -1,7 +1,7 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { Room, Track } from 'livekit-client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, effectScope, h, nextTick, ref, type Component, type VNode } from 'vue';
 
 import {
@@ -95,6 +95,19 @@ describe('CarouselLayout', () => {
 		expect(aside.attributes('data-lk-orientation')).toBe('horizontal');
 		expect(aside.attributes('style')).toContain('--vlk-max-visible-tiles');
 		expect(aside.findAll('.tile')).toHaveLength(2);
+	});
+
+	it('asks a custom function for the order', () => {
+		const all = tracks(3);
+		const customSortFunction = vi.fn((refs: TrackReferenceOrPlaceholder[]) => refs);
+
+		inRoom(
+			CarouselLayout,
+			{ tracks: all, customSortFunction },
+			{ default: () => h('div', { class: 'tile' }) },
+		);
+
+		expect(customSortFunction).toHaveBeenCalledWith(all);
 	});
 });
 

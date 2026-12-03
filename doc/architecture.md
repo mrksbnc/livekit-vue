@@ -215,12 +215,21 @@ The order is therefore the same for everyone.
 | --------------------- | ------------------------------------------------------------------------------ |
 | `RaiseHandToggle`     | The button that raises and lowers the hand of the local participant            |
 | `RaisedHandIndicator` | The badge on the tile of a participant                                         |
+| `RaisedHands`         | Who has a raised hand, with the queue. `RoomHeader` includes it                |
 | `useRaiseHandToggle`  | The state of the button, with `raise`, `lower` and `toggle`                    |
 | `useRaisedHand`       | The raised hand of one participant                                             |
 | `useRaisedHands`      | All raised hands, the one that is up longest first, with an `onRaise` callback |
 
 `VideoConference` and `AudioConference` show the button. `:raise-hand-button="false"` hides it. In
 `ControlBar`, set `controls.raiseHand`.
+
+Both show the queue in the room header, and emit `hand-raised` when a remote participant raises a
+hand. `raised-hand-sound` also plays a short sound on the speaker of the call. The sound is off by
+default, and silent while the audio of the call is muted.
+
+`VideoConference` orders its tiles with `sortTracks` of `useRaisedHands`: the local camera, the screen
+shares, the participants who speak, the raised hands in their order, and the others. For your own
+grid, pass it as `customSortFunction` to `GridLayout` or `CarouselLayout`.
 
 To change an attribute, a participant needs the `canUpdateOwnMetadata` grant in the access token:
 
@@ -262,7 +271,7 @@ time (`max`). The local participant never gets one, and leaving the room clears 
 ## Room header
 
 `VideoConference` and `AudioConference` show a header above the stage, with the name of the room,
-how many people are in the call and how long it lasts. `:room-header="false"` hides it, and the
+how many people are in the call, who has a raised hand and how long it lasts. `:room-header="false"` hides it, and the
 `room-header` slot adds items at its end, such as an invite button.
 
 ```vue
@@ -275,7 +284,7 @@ how many people are in the call and how long it lasts. `:room-header="false"` hi
 
 Outside the prefabs, `RoomHeader` renders the same header, and `ParticipantCount` renders the count
 alone. The count includes you. `RoomHeader` takes a `name` to show instead of the name of the room,
-and its `title` slot replaces the name.
+and its `title` slot replaces the name. `:raised-hands="false"` hides the raised hands.
 
 The duration starts when the room connects, keeps counting while it reconnects, and resets when it
 disconnects. It counts from the time you joined. To count from the start of the call, pass
@@ -345,9 +354,9 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 43 kB  |
-| CommonJS   | 40 kB  |
-| UMD        | 60 kB  |
+| ESM        | 44 kB  |
+| CommonJS   | 41 kB  |
+| UMD        | 61 kB  |
 | Krisp      | 1 kB   |
 | Background | 3.5 kB |
 | Styles     | 7 kB   |

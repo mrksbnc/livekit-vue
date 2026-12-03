@@ -26,6 +26,7 @@
 						v-model:page="gridPage"
 						:tracks="tracks"
 						:max-tiles-per-page="maxTilesPerPage"
+						:custom-sort-function="sortTracks"
 					/>
 				</div>
 				<div
@@ -33,7 +34,10 @@
 					class="lk-focus-layout-wrapper"
 				>
 					<FocusLayoutContainer>
-						<CarouselLayout :tracks="carouselTracks" />
+						<CarouselLayout
+							:tracks="carouselTracks"
+							:custom-sort-function="sortTracks"
+						/>
 						<FocusLayout :track-ref="focusTrack" />
 					</FocusLayoutContainer>
 				</div>
@@ -121,8 +125,11 @@
 	import type { ExternalChatMessage } from '@/composables/useChat';
 	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
 	import { usePinnedTracks } from '@/composables/usePinnedTracks';
+	import { useRaisedHands, type RaisedHand } from '@/composables/useRaisedHands';
 	import { useTracks } from '@/composables/useTracks';
 	import { createLayoutContext } from '@/context/layout.context';
+	import { useRoomContext } from '@/context/room.context';
+	import { useChime } from '@/internal';
 
 	import Chat from './Chat.vue';
 	import ControlBar, {
@@ -149,6 +156,8 @@
 		callStartedAt?: Date | number;
 		/** Shows the raise hand button in the control bar. Needs `canUpdateOwnMetadata` in the token. */
 		raiseHandButton?: boolean;
+		/** Plays a short sound when someone raises a hand. It is silent while the audio is muted. */
+		raisedHandSound?: boolean;
 		/** Shows the settings button in the control bar. */
 		settingsButton?: boolean;
 		/** The most tiles on a page of the grid. A page shows fewer when they would be flat or tiny. Default: 9. */
@@ -166,6 +175,7 @@
 		callDuration: true,
 		callStartedAt: undefined,
 		raiseHandButton: true,
+		raisedHandSound: false,
 		settingsButton: true,
 		maxTilesPerPage: undefined,
 	});
@@ -177,6 +187,8 @@
 		chatSend: [message: string];
 		/** A microphone, a camera or a screen share did not start, or the camera did not restart. */
 		deviceError: [payload: { source: Track.Source; error: unknown }];
+		/** Someone raised a hand. */
+		handRaised: [hand: RaisedHand];
 		/** The server did not accept the change of the raised hand, or did not answer. */
 		raiseHandError: [error: unknown];
 	}>();
@@ -200,6 +212,17 @@
 		],
 		{ updateOnlyOn: [RoomEvent.ActiveSpeakersChanged], onlySubscribed: false },
 	);
+	const room = useRoomContext();
+	const { play } = useChime(() => room.value);
+	const { sortTracks } = useRaisedHands({
+		onRaise: (hand) => {
+			emits('handRaised', hand);
+
+			if (props.raisedHandSound) {
+				play();
+			}
+		},
+	});
 	const layoutContext = createLayoutContext();
 	const { pinnedTracks } = usePinnedTracks({ context: layoutContext });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-video-conference']);

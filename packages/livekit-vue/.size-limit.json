@@ -2,17 +2,17 @@
   {
     "name": "ESM",
     "path": ["dist/livekit-vue.js", "dist/useLocalParticipant-*.js"],
-    "limit": "43 kB"
+    "limit": "44 kB"
   },
   {
     "name": "CJS",
     "path": ["dist/livekit-vue.cjs", "dist/useLocalParticipant-*.cjs"],
-    "limit": "40 kB"
+    "limit": "41 kB"
   },
   {
     "name": "UMD",
     "path": "dist/livekit-vue.umd.js",
-    "limit": "60 kB"
+    "limit": "61 kB"
   },
   {
     "name": "Krisp (ESM)",

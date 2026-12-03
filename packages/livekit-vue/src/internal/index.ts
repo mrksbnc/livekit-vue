@@ -1,3 +1,4 @@
+export { useChime, type UseChime } from './chime';
 export { TypedEmitter, waitForValue, type EventMap } from './emitter';
 export {
 	createEncryptedRoom,

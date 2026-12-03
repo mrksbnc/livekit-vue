@@ -294,6 +294,29 @@ describe('GridLayout pages', () => {
 		expect(visible(wrapper)).toContain('user-20');
 	});
 
+	it('puts the tracks of a custom order on the first page, and keeps the other tiles', async () => {
+		const order = shallowRef<readonly string[]>([]);
+		const { wrapper } = await mountGrid(tracks(27), {
+			customSortFunction: (refs: TrackReferenceOrPlaceholder[]) =>
+				refs.toSorted(
+					(a, b) =>
+						Number(order.value.includes(b.participant.identity)) -
+						Number(order.value.includes(a.participant.identity)),
+				),
+		});
+
+		expect(visible(wrapper)).toEqual(names(0, 9));
+
+		order.value = ['user-20'];
+		await nextTick();
+
+		const shown = visible(wrapper);
+
+		expect(shown).toHaveLength(9);
+		expect(shown).toContain('user-20');
+		expect(shown.slice(0, 8)).toEqual(names(0, 8));
+	});
+
 	it('starts on the page of its model, and reports the page it moves to', async () => {
 		const pages: number[] = [];
 		const { wrapper } = await mountGrid(tracks(27), {

@@ -12,6 +12,12 @@
 		padding-block: calc((var(--vlk-control-height) - 1em - 2px) / 2);
 	}
 
+	// The larger area of the button is above the layout below the header.
+	:where(.lk-raised-hands-button) {
+		z-index: 1;
+	}
+
+	:where(.lk-raised-hands-button)::before,
 	:where(.lk-participant-tile .lk-focus-toggle)::before {
 		position: absolute;
 		inset: -0.5rem;

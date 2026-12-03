@@ -29,11 +29,14 @@
 	export interface CarouselLayoutProps extends LkStyleProps {
 		tracks: TrackReferenceOrPlaceholder[];
 		orientation?: 'vertical' | 'horizontal';
+		/** Orders the tracks. Default: `sortTrackReferences` of `@livekit/components-core`. */
+		customSortFunction?: (tracks: TrackReferenceOrPlaceholder[]) => TrackReferenceOrPlaceholder[];
 		manageSubscription?: boolean;
 	}
 
 	const props = withDefaults(defineProps<CarouselLayoutProps>(), {
 		orientation: undefined,
+		customSortFunction: undefined,
 		manageSubscription: false,
 	});
 
@@ -84,6 +87,9 @@
 		}),
 		get maxItemsOnPage() {
 			return maxVisibleTiles.value;
+		},
+		get customSortFunction() {
+			return props.customSortFunction;
 		},
 	});
 
