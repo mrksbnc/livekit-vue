@@ -22,6 +22,16 @@ const meta = {
 			description: 'Shows how many participants are in the room.',
 			control: 'boolean',
 		},
+		callDuration: {
+			description: 'Shows how long the call lasts.',
+			control: 'boolean',
+		},
+		callStartedAt: {
+			description:
+				'When the call started, as a date or in milliseconds. Without it, the duration counts from the time you joined.',
+			control: 'date',
+			table: { type: { summary: 'Date | number' } },
+		},
 		size: { description: 'The size of the header.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		title: {
@@ -29,18 +39,18 @@ const meta = {
 			control: false,
 		},
 		default: {
-			description: 'Items at the end of the header, such as a timer or a button.',
+			description: 'Items at the end of the header, such as a button.',
 			control: false,
 		},
 	},
-	args: { name: 'Weekly standup', participantCount: true, unstyled: false },
+	args: { name: 'Weekly standup', participantCount: true, callDuration: true, unstyled: false },
 } satisfies Meta<typeof RoomHeader>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The title and the participant count. */
+/** The title, the participant count and the duration of the call. */
 export const Default: Story = {};
 
 /** A button at the end of the header, through the default slot. */

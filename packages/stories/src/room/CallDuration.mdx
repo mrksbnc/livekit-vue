@@ -1,0 +1,41 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as CallDurationStories from './CallDuration.stories';
+
+<Meta of={CallDurationStories} />
+
+# CallDuration
+
+`CallDuration` shows how long the call lasts as `HH:MM:SS`, and updates each second.
+
+<Canvas of={CallDurationStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. To show your own text, use the default slot.
+
+```vue
+<template>
+  <CallDuration v-slot="{ seconds }">{{ Math.floor(seconds / 60) }} min</CallDuration>
+</template>
+
+<script setup lang="ts">
+  import { CallDuration } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+The duration starts when the room connects, and counts from the time you joined. To count from the
+start of the call, pass `startedAt`. The duration keeps counting while the room reconnects, and
+resets when the room disconnects.
+
+`RoomHeader`, `VideoConference` and `AudioConference` show the duration. To hide it there, set
+`callDuration` to `false`. `useCallDuration` returns the duration without markup.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

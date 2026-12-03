@@ -43,6 +43,16 @@ const meta = {
 			description: 'Shows the room name and the number of participants above the stage.',
 			control: 'boolean',
 		},
+		callDuration: {
+			description: 'Shows how long the call lasts in the room header.',
+			control: 'boolean',
+		},
+		callStartedAt: {
+			description:
+				'When the call started, as a date or in milliseconds. Without it, the duration counts from the time you joined.',
+			control: 'date',
+			table: { type: { summary: 'Date | number' } },
+		},
 		size: { description: 'The size of the controls.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		controls: {
@@ -67,6 +77,7 @@ const meta = {
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		callDuration: true,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
 	},

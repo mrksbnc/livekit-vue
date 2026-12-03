@@ -43,6 +43,16 @@ const meta = {
 			description: 'Shows the room name and the number of participants above the stage.',
 			control: 'boolean',
 		},
+		callDuration: {
+			description: 'Shows how long the call lasts in the room header.',
+			control: 'boolean',
+		},
+		callStartedAt: {
+			description:
+				'When the call started, as a date or in milliseconds. Without it, the duration counts from the time you joined.',
+			control: 'date',
+			table: { type: { summary: 'Date | number' } },
+		},
 		maxTilesPerPage: {
 			description: 'The most tiles on a page of the grid. A small grid shows fewer.',
 			control: { type: 'number', min: 1 },
@@ -75,6 +85,7 @@ const meta = {
 		chatSendToRoom: true,
 		participantNotices: true,
 		roomHeader: true,
+		callDuration: true,
 		onParticipantNotice: fn(),
 		onChatSend: fn(),
 	},

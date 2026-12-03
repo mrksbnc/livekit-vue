@@ -6,7 +6,7 @@ import * as RoomHeaderStories from './RoomHeader.stories';
 
 # RoomHeader
 
-`RoomHeader` shows the name of the room and the number of participants.
+`RoomHeader` shows the name of the room, the number of participants and the duration of the call.
 
 <Canvas of={RoomHeaderStories.Default} />
 
@@ -26,6 +26,9 @@ header.
   import { RoomHeader } from '@mrksbnc/livekit-vue';
 </script>
 ```
+
+The duration counts from the time you joined. To count from the start of the call, pass
+`callStartedAt`. To hide the duration, set `callDuration` to `false`.
 
 ## API
 
