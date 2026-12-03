@@ -1,3 +1,32 @@
+## [1.2.0](https://github.com/mrksbnc/livekit-vue/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+### Features
+
+* **layout:** show at most nine tiles on a page and move the page buttons to the top ([7d3cf9f](https://github.com/mrksbnc/livekit-vue/commit/7d3cf9f07c223486d9196dde48e69d6c0c6189f5))
+* **participant:** show a pin button on each tile ([93397c7](https://github.com/mrksbnc/livekit-vue/commit/93397c7c6f36b4ed0c2271111d33e26366fe82e0))
+* **participant:** show the pin button while the pointer is over the tile ([0bea5c5](https://github.com/mrksbnc/livekit-vue/commit/0bea5c542ce94c194934bed1faa41b085648e0dc))
+* **participant:** take the avatar color from the name ([68f5dd9](https://github.com/mrksbnc/livekit-vue/commit/68f5dd9f656a11f380ab4f0d897729d13ea40dbf))
+* **room:** show the duration of the call in the room header ([f49758a](https://github.com/mrksbnc/livekit-vue/commit/f49758a7538f63283636a1ce5ebf6ff9350ad624))
+
+### Bug Fixes
+
+* **components:** fix the accessibility violations that the stories found ([e77d748](https://github.com/mrksbnc/livekit-vue/commit/e77d7484216edd9a72323cf335c4d6ea3be3428c))
+* **controls:** show the page control on keyboard focus ([341c270](https://github.com/mrksbnc/livekit-vue/commit/341c270b85aeeab58df3d9eaae2e05b32291aa81))
+* **layout:** keep the columns of the grid in a wide and short container ([cd5b62f](https://github.com/mrksbnc/livekit-vue/commit/cd5b62f5afdd90d65482929a70c8e3b4afa6962b))
+* **layout:** keep the page on screen when someone on another page speaks ([7d6059d](https://github.com/mrksbnc/livekit-vue/commit/7d6059dc60128b5f39356a9db0e1d4deac6cfaef))
+* **layout:** keep the tiles of the grid in a 16:9 ratio ([6badb2c](https://github.com/mrksbnc/livekit-vue/commit/6badb2c51d46bffd973e5edbad579d16aa7f46fb))
+* **layout:** let --vlk-tile-aspect-ratio set the ratio of the grid tiles ([6a440a1](https://github.com/mrksbnc/livekit-vue/commit/6a440a164b7f671cb88e9750f6f46830b2f66dd7))
+* **layout:** move the speaking participant to the first page ([8f6bd6b](https://github.com/mrksbnc/livekit-vue/commit/8f6bd6b37683a233c1587811fb9cdb25a8aa4107))
+
+### Documentation
+
+* **stories:** add CallDuration ([8820d34](https://github.com/mrksbnc/livekit-vue/commit/8820d3458f0435218b7a57114d341a1c731836a8))
+* **stories:** describe the page model, the tile ratio and the pin button ([ce23ea3](https://github.com/mrksbnc/livekit-vue/commit/ce23ea30dbef5626b6f8ed3afa4cc8de0fcc1a63))
+* **stories:** give every story controls and descriptions ([db138fe](https://github.com/mrksbnc/livekit-vue/commit/db138fe7227a6a34c31245686c86ae1c1a9e1be7))
+* **stories:** show avatar images and colors ([16e61c0](https://github.com/mrksbnc/livekit-vue/commit/16e61c00baa3c011c0e22d3fc92d266069807582))
+* **stories:** show the pages of the grid ([fd2c8c1](https://github.com/mrksbnc/livekit-vue/commit/fd2c8c1ddc45ff30adaa970b08192cd92879118d))
+* **stories:** write a documentation page for each component ([bc93974](https://github.com/mrksbnc/livekit-vue/commit/bc9397434f132be1593f3f29e860d149e6b781bb))
+
 ## [1.1.0](https://github.com/mrksbnc/livekit-vue/compare/v1.0.1...v1.1.0) (2026-12-03)
 
 ### Features
