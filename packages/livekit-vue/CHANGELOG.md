@@ -1,3 +1,15 @@
+## [1.5.0](https://github.com/mrksbnc/livekit-vue/compare/v1.4.0...v1.5.0) (2026-12-04)
+
+### Features
+
+* **example:** turn on auto video quality ([0386030](https://github.com/mrksbnc/livekit-vue/commit/03860301253968462d14d702f4c6bafba5b1e2a1))
+* **playground:** turn on auto video quality and raised hands ([329e9e7](https://github.com/mrksbnc/livekit-vue/commit/329e9e71bd66ee14ede4c561d57f7bbe2088bfa7))
+* **prejoin:** choose the video quality before the call ([5057e4d](https://github.com/mrksbnc/livekit-vue/commit/5057e4dd931a0f7df1984c177e620c20cc064015))
+* **raise-hand:** raise a hand in the call ([5e5d43f](https://github.com/mrksbnc/livekit-vue/commit/5e5d43fc5bc934924d1047d0f344d60c1304c3bf))
+* **raised-hands:** show the queue of raised hands ([61f235d](https://github.com/mrksbnc/livekit-vue/commit/61f235dac6ead6b40b2e2cd23f16ba5f5aecff3f))
+* **video-conference:** open the video quality with the settings button ([cdd0c16](https://github.com/mrksbnc/livekit-vue/commit/cdd0c16e2992f48864a7f4fbdf9552f8cb13582c))
+* **video-quality:** add auto for receive and send ([530b4f9](https://github.com/mrksbnc/livekit-vue/commit/530b4f9c459bc235671dd21073b4f5bbb6279b40))
+
 ## [1.4.0](https://github.com/mrksbnc/livekit-vue/compare/v1.3.0...v1.4.0) (2026-12-03)
 
 ### Features
