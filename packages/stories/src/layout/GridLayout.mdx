@@ -72,6 +72,30 @@ orders the tracks by these rules, in this order:
 5. Participants with the camera on.
 6. The time when the participant joined.
 
+To change the order, set `customSortFunction`. A track that the function moves up takes a place on
+the first page. `sortTracks` of `useRaisedHands` puts the raised hands after the participants who
+speak:
+
+```vue
+<template>
+  <GridLayout
+    :tracks="trackReferences"
+    :custom-sort-function="sortTracks"
+  />
+</template>
+
+<script setup lang="ts">
+  import { Track } from 'livekit-client';
+
+  import { GridLayout, useRaisedHands, useTracks } from '@mrksbnc/livekit-vue';
+
+  const { sortTracks } = useRaisedHands();
+  const { trackReferences } = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }], {
+    onlySubscribed: false,
+  });
+</script>
+```
+
 The default slot replaces the tile of each track. Without it, the grid renders `ParticipantTile`.
 
 ## API

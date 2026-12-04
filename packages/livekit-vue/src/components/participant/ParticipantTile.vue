@@ -20,6 +20,7 @@
 					<div class="lk-participant-placeholder">
 						<ParticipantAvatar />
 					</div>
+					<RaisedHandIndicator v-if="trackReference.source === Track.Source.Camera" />
 					<div class="lk-participant-metadata">
 						<div class="lk-participant-metadata-item">
 							<template v-if="trackReference.source === Track.Source.Camera">
@@ -76,6 +77,7 @@
 	import ConnectionQualityIndicator from './ConnectionQualityIndicator.vue';
 	import ParticipantAvatar from './ParticipantAvatar.vue';
 	import ParticipantName from './ParticipantName.vue';
+	import RaisedHandIndicator from './RaisedHandIndicator.vue';
 	import TrackMutedIndicator from './TrackMutedIndicator.vue';
 	import VideoTrack from './VideoTrack.vue';
 

@@ -30,15 +30,17 @@
 		:server-url="serverUrl"
 		:token="token"
 		:encryption="encryption"
+		:options="ROOM_OPTIONS"
 		:audio="audio"
 		:video="video"
 		:audio-output="audioOutput"
+		:video-quality="videoQuality"
 		@connected="room.onConnected"
 		@disconnected="room.onDisconnected"
 		@error="room.onError"
 		@encryption-error="room.onEncryptionError"
 	>
-		<VideoConference>
+		<VideoConference raised-hand-sound>
 			<template #camera-menu="{ track }">
 				<BackgroundEffectSelect
 					v-model:effect="effect"
@@ -58,11 +60,18 @@
 	} from 'livekit-client';
 	import { computed, ref, shallowRef } from 'vue';
 
-	import { LiveKitRoom, PreJoin, VideoConference, type PreJoinChoices } from '@mrksbnc/livekit-vue';
+	import {
+		LiveKitRoom,
+		PreJoin,
+		VideoConference,
+		type PreJoinChoices,
+		type VideoQualityChoices,
+	} from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
 	import { BACKGROUND_IMAGES } from '../backgrounds';
 	import { useDemoRoomEvents } from '../room-events';
+	import { ROOM_OPTIONS } from '../room-options';
 	import type { DemoEmits, DemoProps } from '../types';
 
 	defineProps<DemoProps>();
@@ -94,6 +103,11 @@
 			? false
 			: { deviceId: current?.audioOutputDeviceId };
 	});
+
+	const videoQuality = computed<VideoQualityChoices>(() => ({
+		receive: choices.value?.receiveQuality,
+		send: choices.value?.sendResolution,
+	}));
 
 	function onSubmit(values: PreJoinChoices): void {
 		choices.value = values;

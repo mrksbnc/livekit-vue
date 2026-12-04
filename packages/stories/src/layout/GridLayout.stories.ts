@@ -34,6 +34,12 @@ const meta = {
 			description: 'The page that the grid shows, from 1. Bind it with `v-model:page`.',
 			control: { type: 'number', min: 1 },
 		},
+		customSortFunction: {
+			description:
+				'Orders the tracks. Tracks that come first show on the first page. Without it, the order is the one of `sortTrackReferences`.',
+			control: false,
+			table: { type: { summary: '(tracks) => TrackReferenceOrPlaceholder[]' } },
+		},
 		manageSubscription: {
 			description: 'Unsubscribes from the tracks of the other pages.',
 			control: 'boolean',

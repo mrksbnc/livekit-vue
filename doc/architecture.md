@@ -149,15 +149,34 @@ not flicker. It reports `isSupported`, `isPending` and the last `error`.
 
 `useVideoQuality` sets two qualities for a room. All callers in one room share them.
 
-| Setting         | Values                  | Effect                                                                  |
-| --------------- | ----------------------- | ----------------------------------------------------------------------- |
-| Receive quality | `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
-| Send resolution | `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+| Setting         | Values                          | Effect                                                                  |
+| --------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| Receive quality | `auto`, `high`, `medium`, `low` | The highest simulcast layer the client subscribes to on remote cameras  |
+| Send resolution | `auto`, `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
+
+Both start at `auto`. The receive quality `auto` sets no limit. A limit does not force a layer, so
+`high` is the same as `auto`, and `VideoQualitySelect` lists `auto` only. The send resolution `auto`
+is the one that the room was created with, and it restores this resolution after a fixed one.
+
+Without a limit, the server lowers the layer of a camera on a slow connection. Two options of the
+room add to this, and both are off by default:
+
+- `adaptiveStream` requests the layer that fits the size of each video, and pauses a video that is
+  not visible.
+- `dynacast` stops encoding and sending a layer that no participant receives.
+
+```vue
+<LiveKitRoom :options="{ adaptiveStream: true, dynacast: true }" />
+```
+
+A change of `options` creates a new room, so set them before you connect.
 
 `VideoQualitySelect` lists one of the two settings, `kind="receive"` or `kind="send"`, as a menu
-with the active item checked. The send list is disabled while the camera is off. Pass both to the
-`settings` slot of `VideoConference`: the control bar then shows a settings button that opens them,
-and Escape closes them.
+with the active item checked. The send list is disabled while the camera is off. The settings button
+of `VideoConference` opens both lists, and Escape or a click outside closes them. A camera that
+cannot restart emits `device-error`.
+
+The `settings` slot replaces the lists. To keep them, add them to the slot:
 
 ```vue
 <VideoConference>
@@ -166,8 +185,69 @@ and Escape closes them.
         <VideoQualitySelect />
         <div class="lk-device-menu-heading">Camera resolution</div>
         <VideoQualitySelect kind="send" />
+        <MySettings />
     </template>
 </VideoConference>
+```
+
+To hide the button, set `:settings-button="false"`.
+
+`PreJoin` has the same settings on its preview. Its choices are `receiveQuality` and
+`sendResolution` of `PreJoinChoices`, which it does not save to `localStorage`. Pass them to
+`LiveKitRoom`, which applies them before the room connects:
+
+```vue
+<LiveKitRoom
+    :video-quality="{ receive: choices.receiveQuality, send: choices.sendResolution }"
+>
+```
+
+## Raise a hand
+
+A participant with a raised hand has the participant attribute `vlk.raised_hand`
+(`RAISED_HAND_ATTRIBUTE`). Its value is the time of the raise in milliseconds. A lowered hand has no
+attribute. The server keeps the attributes, so people who join later see the hands that are up.
+
+A new hand gets a time after every hand that is up, also when the clocks of the participants differ.
+The order is therefore the same for everyone.
+
+| Part                  | Use                                                                            |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `RaiseHandToggle`     | The button that raises and lowers the hand of the local participant            |
+| `RaisedHandIndicator` | The badge on the tile of a participant                                         |
+| `RaisedHands`         | Who has a raised hand, with the queue. `RoomHeader` includes it                |
+| `useRaiseHandToggle`  | The state of the button, with `raise`, `lower` and `toggle`                    |
+| `useRaisedHand`       | The raised hand of one participant                                             |
+| `useRaisedHands`      | All raised hands, the one that is up longest first, with an `onRaise` callback |
+
+`VideoConference` and `AudioConference` show the button. `:raise-hand-button="false"` hides it. In
+`ControlBar`, set `controls.raiseHand`.
+
+Both show the queue in the room header, and emit `hand-raised` when a remote participant raises a
+hand. `raised-hand-sound` also plays a short sound on the speaker of the call. The sound is off by
+default, and silent while the audio of the call is muted.
+
+`VideoConference` orders its tiles with `sortTracks` of `useRaisedHands`: the local camera, the screen
+shares, the participants who speak, the raised hands in their order, and the others. For your own
+grid, pass it as `customSortFunction` to `GridLayout` or `CarouselLayout`.
+
+To change an attribute, a participant needs the `canUpdateOwnMetadata` grant in the access token:
+
+```ts
+token.addGrant({ room, roomJoin: true, canUpdateOwnMetadata: true });
+```
+
+Without the grant, `ControlBar` does not show the button, and `RaiseHandToggle` is disabled. With it,
+a participant can also change their own name, metadata and other attributes.
+
+The hand goes down after the participant speaks for 4 seconds. `lower-after-speaking` of
+`RaiseHandToggle` changes the time, and `0` turns it off.
+
+A client can only lower its own hand. To lower the hand of someone else, such as from a moderator
+view, set the attribute to an empty string with the server API:
+
+```ts
+await roomService.updateParticipant(room, identity, { attributes: { 'vlk.raised_hand': '' } });
 ```
 
 ## Join and leave notices
@@ -191,7 +271,7 @@ time (`max`). The local participant never gets one, and leaving the room clears 
 ## Room header
 
 `VideoConference` and `AudioConference` show a header above the stage, with the name of the room,
-how many people are in the call and how long it lasts. `:room-header="false"` hides it, and the
+how many people are in the call, who has a raised hand and how long it lasts. `:room-header="false"` hides it, and the
 `room-header` slot adds items at its end, such as an invite button.
 
 ```vue
@@ -204,7 +284,7 @@ how many people are in the call and how long it lasts. `:room-header="false"` hi
 
 Outside the prefabs, `RoomHeader` renders the same header, and `ParticipantCount` renders the count
 alone. The count includes you. `RoomHeader` takes a `name` to show instead of the name of the room,
-and its `title` slot replaces the name.
+and its `title` slot replaces the name. `:raised-hands="false"` hides the raised hands.
 
 The duration starts when the room connects, keeps counting while it reconnects, and resets when it
 disconnects. It counts from the time you joined. To count from the start of the call, pass
@@ -272,11 +352,11 @@ expects `Vue` and `LivekitClient` as globals.
 
 `pnpm size` checks each build against `packages/livekit-vue/.size-limit.json`:
 
-| Build      | Limit   |
-| ---------- | ------- |
-| ESM        | 40 kB   |
-| CommonJS   | 37.5 kB |
-| UMD        | 58 kB   |
-| Krisp      | 1 kB    |
-| Background | 3.5 kB  |
-| Styles     | 6.5 kB  |
+| Build      | Limit  |
+| ---------- | ------ |
+| ESM        | 44 kB  |
+| CommonJS   | 41 kB  |
+| UMD        | 61 kB  |
+| Krisp      | 1 kB   |
+| Background | 3.5 kB |
+| Styles     | 7 kB   |

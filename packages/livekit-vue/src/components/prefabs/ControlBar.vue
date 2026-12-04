@@ -107,6 +107,18 @@
 		>
 			<template v-if="showText">{{ screenShareLabel }}</template>
 		</TrackToggle>
+		<RaiseHandToggle
+			v-if="visibleControls.raiseHand"
+			:show-icon="showIcon"
+			@error="(error) => emits('raiseHandError', error)"
+		>
+			<template
+				v-if="showText"
+				#default="{ isRaised }"
+			>
+				{{ isRaised ? 'Lower hand' : 'Raise hand' }}
+			</template>
+		</RaiseHandToggle>
 		<ChatToggle
 			v-if="visibleControls.chat"
 			:aria-label="iconLabel('Chat')"
@@ -144,6 +156,7 @@
 	import AudioOutputToggle from '@/components/controls/AudioOutputToggle.vue';
 	import ChatToggle from '@/components/controls/ChatToggle.vue';
 	import DisconnectButton from '@/components/controls/DisconnectButton.vue';
+	import RaiseHandToggle from '@/components/controls/RaiseHandToggle.vue';
 	import SettingsMenuToggle from '@/components/controls/SettingsMenuToggle.vue';
 	import StartMediaButton from '@/components/controls/StartMediaButton.vue';
 	import TrackToggle from '@/components/controls/TrackToggle.vue';
@@ -167,6 +180,8 @@
 		screenShare?: boolean;
 		leave?: boolean;
 		settings?: boolean;
+		/** The raise hand button. It shows only when the token has `canUpdateOwnMetadata`. */
+		raiseHand?: boolean;
 		/** The speaker: an output mute toggle and, where the browser can pick one, a speaker menu. */
 		speaker?: boolean;
 	}
@@ -195,7 +210,11 @@
 		saveUserChoices: true,
 	});
 
-	const emits = defineEmits<{ deviceError: [payload: { source: Track.Source; error: unknown }] }>();
+	const emits = defineEmits<{
+		deviceError: [payload: { source: Track.Source; error: unknown }];
+		/** The server did not accept the change of the raised hand, or did not answer. */
+		raiseHandError: [error: unknown];
+	}>();
 
 	const slots = defineSlots<{
 		default?: () => unknown;
@@ -270,7 +289,14 @@
 		const local = permissions.value;
 
 		if (local === undefined) {
-			return { ...visible, camera: false, chat: false, microphone: false, screenShare: false };
+			return {
+				...visible,
+				camera: false,
+				chat: false,
+				microphone: false,
+				raiseHand: false,
+				screenShare: false,
+			};
 		}
 
 		function canPublish(source: Track.Source): boolean {
@@ -288,6 +314,7 @@
 		visible.microphone ??= canPublish(Track.Source.Microphone);
 		visible.screenShare ??= canPublish(Track.Source.ScreenShare);
 		visible.chat ??= local.canPublishData && props.controls?.chat;
+		visible.raiseHand = visible.raiseHand === true && local.canUpdateMetadata;
 
 		return visible;
 	});

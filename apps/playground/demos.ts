@@ -6,7 +6,7 @@ export const DEFAULT_DEMO: Demo = {
 	id: DEMO_ID.videoConference,
 	title: 'Video conference',
 	description:
-		'The VideoConference prefab, with the grid and focus layouts, the chat, the control bar, background effects in the camera menu, and video quality settings.',
+		'The VideoConference prefab, with the grid and focus layouts, the chat, raised hands, the control bar, background effects in the camera menu, and video quality settings.',
 	component: defineAsyncComponent(() => import('./demos/VideoConferenceDemo.vue')),
 	canEncrypt: true,
 };
@@ -17,7 +17,7 @@ export const DEMOS: readonly Demo[] = [
 		id: DEMO_ID.audioConference,
 		title: 'Audio conference',
 		description:
-			'The AudioConference prefab, with a tile for each participant, an audio-only control bar and the chat.',
+			'The AudioConference prefab, with a tile for each participant, raised hands, an audio-only control bar and the chat.',
 		component: defineAsyncComponent(() => import('./demos/AudioConferenceDemo.vue')),
 		canEncrypt: true,
 	},
@@ -25,7 +25,7 @@ export const DEMOS: readonly Demo[] = [
 		id: DEMO_ID.preJoin,
 		title: 'Pre-join',
 		description:
-			'PreJoin lets the participant choose a name and devices. The room then joins with those choices.',
+			'PreJoin lets the participant choose a name, devices and the video quality. The room then joins with those choices.',
 		component: defineAsyncComponent(() => import('./demos/PreJoinDemo.vue')),
 		canEncrypt: true,
 	},

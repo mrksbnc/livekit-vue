@@ -23,6 +23,7 @@ import {
 } from 'vue';
 
 import { getAudioOutputState } from '@/composables/useAudioOutput';
+import { getVideoQuality } from '@/composables/useVideoQuality';
 import { useMaybeRoomContext } from '@/context/room.context';
 import {
 	createEncryptedRoom,
@@ -344,6 +345,34 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 			currentRoom.switchActiveDevice('audiooutput', deviceId).catch((e: unknown) => {
 				log.warn('Failed to switch the audio output:', e);
 			});
+		},
+		{ immediate: true },
+	);
+
+	// The resolution is set before the room connects, so that the camera starts with it.
+	watch(
+		[() => room.value, () => props.videoQuality?.send] as const,
+		([currentRoom, resolution]) => {
+			if (currentRoom === undefined || resolution === undefined) {
+				return;
+			}
+
+			getVideoQuality(currentRoom)
+				.setSendResolution(resolution)
+				.catch((e: unknown) => {
+					log.warn('Failed to set the send resolution:', e);
+					props.onError?.(toError(e));
+				});
+		},
+		{ immediate: true },
+	);
+
+	watch(
+		[() => room.value, () => props.videoQuality?.receive] as const,
+		([currentRoom, quality]) => {
+			if (currentRoom !== undefined && quality !== undefined) {
+				getVideoQuality(currentRoom).setReceiveQuality(quality);
+			}
 		},
 		{ immediate: true },
 	);

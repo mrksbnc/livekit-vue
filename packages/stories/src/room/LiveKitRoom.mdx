@@ -65,6 +65,10 @@ With a room of your own, set the options when you create the room. The component
 `persistUserChoices`, a user who turned off the microphone or the camera joins the next room with it
 turned off.
 
+`videoQuality` sets the video quality to start with, such as the choices of `PreJoin`. It applies
+before the room connects, so the camera starts with the resolution. The user can change it later
+with `VideoQualitySelect`.
+
 The root element has the state of the connection in `data-lk-connection-state`:
 
 | Value          | Meaning                                                                        |

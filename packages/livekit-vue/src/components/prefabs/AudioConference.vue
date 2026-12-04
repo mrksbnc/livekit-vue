@@ -22,7 +22,16 @@
 						<ParticipantAudioTile />
 					</TrackLoop>
 				</div>
-				<ControlBar :controls="{ microphone: true, camera: false, screenShare: false, chat: true }">
+				<ControlBar
+					:controls="{
+						microphone: true,
+						camera: false,
+						screenShare: false,
+						chat: true,
+						raiseHand: raiseHandButton,
+					}"
+					@raise-hand-error="(error) => emits('raiseHandError', error)"
+				>
 					<template
 						v-if="slots['microphone-menu'] !== undefined"
 						#microphone-menu="menu"
@@ -68,7 +77,10 @@
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import type { ExternalChatMessage } from '@/composables/useChat';
 	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
+	import { useRaisedHands, type RaisedHand } from '@/composables/useRaisedHands';
 	import { useTracks } from '@/composables/useTracks';
+	import { useRoomContext } from '@/context/room.context';
+	import { useChime } from '@/internal';
 
 	import Chat from './Chat.vue';
 	import ControlBar, { type MicrophoneMenuSlotProps } from './ControlBar.vue';
@@ -89,6 +101,10 @@
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
 		callStartedAt?: Date | number;
+		/** Shows the raise hand button in the control bar. Needs `canUpdateOwnMetadata` in the token. */
+		raiseHandButton?: boolean;
+		/** Plays a short sound when someone raises a hand. It is silent while the audio is muted. */
+		raisedHandSound?: boolean;
 	}
 
 	const props = withDefaults(defineProps<AudioConferenceProps>(), {
@@ -101,6 +117,8 @@
 		roomHeader: true,
 		callDuration: true,
 		callStartedAt: undefined,
+		raiseHandButton: true,
+		raisedHandSound: false,
 	});
 
 	const emits = defineEmits<{
@@ -108,6 +126,10 @@
 		participantNotice: [notice: ParticipantNotice];
 		/** You sent a chat message. */
 		chatSend: [message: string];
+		/** Someone raised a hand. */
+		handRaised: [hand: RaisedHand];
+		/** The server did not accept the change of the raised hand, or did not answer. */
+		raiseHandError: [error: unknown];
 	}>();
 
 	const slots = defineSlots<{
@@ -118,6 +140,18 @@
 	}>();
 
 	const { trackReferences: audioTracks } = useTracks([Track.Source.Microphone]);
+	const room = useRoomContext();
+	const { play } = useChime(() => room.value);
+	useRaisedHands({
+		onRaise: (hand) => {
+			emits('handRaised', hand);
+
+			if (props.raisedHandSound) {
+				play();
+			}
+		},
+	});
+
 	const styleAttrs = useStyleAttrs(props, () => ['lk-audio-conference']);
 
 	const widgetState = ref<WidgetState>({ showChat: false, unreadMessages: 0 });

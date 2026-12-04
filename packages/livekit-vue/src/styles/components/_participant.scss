@@ -237,6 +237,34 @@
 	color: var(--vlk-danger-text);
 }
 
+:where(.lk-raised-hand-indicator) {
+	display: inline-flex;
+	align-items: center;
+	color: var(--vlk-warning);
+}
+
+:where(.lk-participant-tile .lk-raised-hand-indicator) {
+	position: absolute;
+	inset-block-start: 0.5rem;
+	inset-inline-start: 0.5rem;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	background-color: var(--vlk-tile-badge-bg);
+	border-radius: var(--vlk-radius);
+	backdrop-filter: blur(12px);
+}
+
+// A small tile keeps the badge clear of the avatar.
+@container (max-width: 8rem) {
+	:where(.lk-participant-tile .lk-raised-hand-indicator) {
+		inset-block-start: 0.25rem;
+		inset-inline-start: 0.25rem;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+	}
+}
+
 :where(.lk-participant-encrypted, .lk-participant-screen-share) {
 	margin-inline-end: 0.25rem;
 }

@@ -14,8 +14,15 @@ and a toast when the connection changes.
 
 ## Usage
 
-Place it inside `LiveKitRoom`. The control bar shows the microphone and the chat, and never the
-camera or the screen share.
+Place it inside `LiveKitRoom`. The control bar shows the microphone, the raised hand and the chat,
+and never the camera or the screen share.
+
+The raise hand button shows a badge on your tile. Everyone in the call sees it, also people who join
+later. The hand goes down after you speak for 4 seconds. The button shows only when the access token
+has the `canUpdateOwnMetadata` grant. To hide it, set `:raise-hand-button="false"`.
+
+The room header shows who has a raised hand, and opens the queue. To play a short sound when someone raises a hand, set
+`raised-hand-sound`. The event `hand-raised` carries the participant, for your own notice.
 
 When the tiles do not fit, the area of the tiles scrolls. It takes the focus, so the arrow keys
 scroll it.

@@ -17,6 +17,8 @@ export { default as ParticipantName } from './ParticipantName.vue';
 export type { ParticipantNameProps } from './ParticipantName.vue';
 export { default as ParticipantTile } from './ParticipantTile.vue';
 export type { ParticipantTileProps } from './ParticipantTile.vue';
+export { default as RaisedHandIndicator } from './RaisedHandIndicator.vue';
+export type { RaisedHandIndicatorProps } from './RaisedHandIndicator.vue';
 export { default as TrackMutedIndicator } from './TrackMutedIndicator.vue';
 export type { TrackMutedIndicatorProps } from './TrackMutedIndicator.vue';
 export { default as VideoTrack } from './VideoTrack.vue';

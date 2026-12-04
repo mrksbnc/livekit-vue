@@ -16,9 +16,14 @@
 			:unstyled="unstyled"
 		/>
 		<div
-			v-if="callDuration || slots.default !== undefined"
+			v-if="raisedHands || callDuration || slots.default !== undefined"
 			:class="unstyled ? undefined : 'lk-room-header-end'"
 		>
+			<RaisedHands
+				v-if="raisedHands"
+				:room="room"
+				:unstyled="unstyled"
+			/>
 			<CallDuration
 				v-if="callDuration"
 				:room="room"
@@ -39,6 +44,7 @@
 
 	import CallDuration from './CallDuration.vue';
 	import ParticipantCount from './ParticipantCount.vue';
+	import RaisedHands from './RaisedHands.vue';
 
 	export interface RoomHeaderProps extends LkStyleProps {
 		room?: Room;
@@ -46,6 +52,8 @@
 		name?: string;
 		/** Shows how many people are in the call. */
 		participantCount?: boolean;
+		/** Shows who has a raised hand. */
+		raisedHands?: boolean;
 		/** Shows how long the call lasts. */
 		callDuration?: boolean;
 		/** When the call started, as a date or in milliseconds. Default: the time you joined. */
@@ -61,6 +69,7 @@
 		room: undefined,
 		name: undefined,
 		participantCount: true,
+		raisedHands: true,
 		callDuration: true,
 		callStartedAt: undefined,
 	});

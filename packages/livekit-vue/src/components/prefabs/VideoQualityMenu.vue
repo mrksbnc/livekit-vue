@@ -1,0 +1,53 @@
+<template>
+	<button
+		ref="button"
+		type="button"
+		v-bind="$attrs"
+		class="lk-button"
+		:aria-expanded="open"
+		@click="open = !open"
+	>
+		<GearIcon />
+	</button>
+	<div
+		ref="menu"
+		class="lk-device-menu"
+		:data-lk-open="open"
+		:style="{ visibility: open ? 'visible' : 'hidden' }"
+	>
+		<div class="lk-device-menu-heading">Incoming video</div>
+		<VideoQualityList
+			v-model:receive="receive"
+			:kind="VIDEO_QUALITY_KIND.RECEIVE"
+		/>
+		<div class="lk-device-menu-heading">Camera resolution</div>
+		<VideoQualityList
+			v-model:send="send"
+			:kind="VIDEO_QUALITY_KIND.SEND"
+		/>
+	</div>
+</template>
+
+<script setup lang="ts">
+	import { ref, useTemplateRef } from 'vue';
+
+	import VideoQualityList from '@/components/controls/VideoQualityList.vue';
+	import GearIcon from '@/components/icons/GearIcon.vue';
+	import {
+		VIDEO_QUALITY_KIND,
+		type ReceiveQuality,
+		type SendResolution,
+	} from '@/composables/useVideoQuality';
+	import { useMenu } from '@/internal';
+
+	const receive = defineModel<ReceiveQuality>('receive', { required: true });
+	const send = defineModel<SendResolution>('send', { required: true });
+
+	defineOptions({ inheritAttrs: false });
+
+	const open = ref<boolean>(false);
+	const button = useTemplateRef<HTMLButtonElement>('button');
+	const menu = useTemplateRef<HTMLDivElement>('menu');
+
+	useMenu({ button, menu, open });
+</script>

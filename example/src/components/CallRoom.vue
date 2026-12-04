@@ -19,6 +19,7 @@
 		:audio="audio"
 		:video="video"
 		:persist-user-choices="false"
+		:options="ROOM_OPTIONS"
 		@disconnected="emits('leave')"
 		@error="(cause: Error) => emits('error', cause.message)"
 	>
@@ -45,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-	import type { AudioCaptureOptions, VideoCaptureOptions } from 'livekit-client';
+	import type { AudioCaptureOptions, RoomOptions, VideoCaptureOptions } from 'livekit-client';
 	import { computed } from 'vue';
 
 	import {
@@ -63,6 +64,9 @@
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
 	import TestPeopleButton from './TestPeopleButton.vue';
+
+	/** Receives the quality that each tile needs, and pauses the layers of the camera that nobody uses. */
+	const ROOM_OPTIONS: RoomOptions = { adaptiveStream: true, dynacast: true };
 
 	const props = defineProps<{
 		kind: CallKind;

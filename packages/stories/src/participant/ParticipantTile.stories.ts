@@ -51,6 +51,29 @@ type Story = StoryObj<typeof meta>;
 /** The camera of the local participant. */
 export const Default: Story = {};
 
+/** The participant has a raised hand. */
+export const RaisedHand: Story = {
+	render: (args) => ({
+		setup() {
+			const tracks = useCameraTracks();
+
+			return () => {
+				const trackRef = tracks.value[1];
+
+				return trackRef === undefined
+					? null
+					: h('div', { style: { width: 'min(480px, 90vw)' } }, [
+							h(ParticipantTile, { ...args, trackRef }),
+						]);
+			};
+		},
+	}),
+	parameters: { raisedHands: [0] },
+	play: async ({ canvas }) => {
+		await expect(await canvas.findByRole('img', { name: 'Raised hand' })).toBeVisible();
+	},
+};
+
 /** A small tile. */
 export const Small: Story = {
 	args: { size: 'sm' },

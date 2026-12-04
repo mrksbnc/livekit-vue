@@ -52,6 +52,18 @@ panel of your page. The conference fills its parent. Give the parent a height. I
 is up to 720 pixels wide, the chat covers the tiles. The keyboard and the screen reader skip what it
 covers.
 
+The settings button opens the quality of the incoming video and the resolution of your camera, with
+`VideoQualitySelect`. Escape or a click outside closes it. To show your own settings, use the
+`settings` slot. To hide the button, set `:settings-button="false"`.
+
+The raise hand button shows a badge on your tile. Everyone in the call sees it, also people who join
+later. The hand goes down after you speak for 4 seconds. The button shows only when the access token
+has the `canUpdateOwnMetadata` grant. To hide it, set `:raise-hand-button="false"`.
+
+The room header shows who has a raised hand, and opens the queue. Participants with a raised hand move
+to the first page, after the ones who speak. To play a short sound when someone raises a hand, set
+`raised-hand-sound`. The event `hand-raised` carries the participant, for your own notice.
+
 ### Use the whole screen of a phone
 
 By default, the browser keeps your page out of the notch and the home indicator of a phone. A page

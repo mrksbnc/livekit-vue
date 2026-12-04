@@ -39,6 +39,12 @@ const meta = {
 			control: false,
 			table: { type: { summary: 'AudioOutputOptions | boolean' } },
 		},
+		videoQuality: {
+			description:
+				'The video quality to start with: `receive` limits the video of the others, and `send` is the resolution of the camera.',
+			control: false,
+			table: { type: { summary: 'VideoQualityChoices' } },
+		},
 		persistUserChoices: {
 			description:
 				'Saves whether the microphone and the camera are on, and uses it for the next connection.',

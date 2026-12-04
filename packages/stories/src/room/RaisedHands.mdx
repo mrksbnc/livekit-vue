@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RaisedHandsStories from './RaisedHands.stories';
+
+<Meta of={RaisedHandsStories} />
+
+# RaisedHands
+
+`RaisedHands` shows who has a raised hand. It names the participant whose hand is up longest, and
+counts the others. The button opens the queue.
+
+<Canvas of={RaisedHandsStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`, or pass `room`. `RoomHeader` includes it.
+
+```vue
+<template>
+  <RaisedHands />
+</template>
+
+<script setup lang="ts">
+  import { RaisedHands } from '@mrksbnc/livekit-vue';
+</script>
+```
+
+In a window or a conference that is up to 480 pixels wide, the button shows the number of hands
+instead of a name. Without a raised hand, the component shows nothing.
+
+A screen reader reads who raises a hand. To change or translate the texts, set `label`, `youLabel`
+and `raisedLabel`.
+
+To build your own queue, use `useRaisedHands`:
+
+```ts
+const { raisedHands, sortTracks } = useRaisedHands({
+  onRaise: ({ participant }) => notify(`${participant.identity} raised a hand`),
+});
+```
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

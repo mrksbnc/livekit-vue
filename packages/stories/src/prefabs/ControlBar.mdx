@@ -7,7 +7,7 @@ import * as ControlBarStories from './ControlBar.stories';
 # ControlBar
 
 `ControlBar` renders the controls of a call: the microphone, the camera, the speaker, the screen
-share, the chat, the settings and the button that leaves the room.
+share, the raised hand, the chat, the settings and the button that leaves the room.
 
 <Canvas of={ControlBarStories.Minimal} />
 
@@ -34,12 +34,13 @@ The default of each key of `controls`:
 | ------------------------------------- | ----------------------------------------------------------- |
 | `microphone`, `camera`, `screenShare` | Shows when the participant has the permission to publish it |
 | `leave`, `speaker`                    | Shows                                                       |
-| `chat`, `settings`                    | Does not show                                               |
+| `raiseHand`, `chat`, `settings`       | Does not show                                               |
 
 Until the permissions of the local participant are known, the microphone, the camera, the screen
-share and the chat do not show. The screen share shows only in a browser that supports it.
+share, the raised hand and the chat do not show. The screen share shows only in a browser that
+supports it. The raised hand needs the `canUpdateOwnMetadata` grant of the access token.
 
-In a narrow conference or window, the bar reduces its spacing. Seven controls without labels fit in a
+In a narrow conference or window, the bar reduces its spacing. Eight controls without labels fit in a
 row of 320 px. The controls that still do not fit go to the next row.
 
 ## API

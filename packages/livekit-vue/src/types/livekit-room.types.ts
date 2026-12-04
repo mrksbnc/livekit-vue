@@ -10,6 +10,8 @@ import type {
 	VideoCaptureOptions,
 } from 'livekit-client';
 
+import type { VideoQualityChoices } from '@/composables/useVideoQuality';
+
 import type { RoomEncryptionOptions } from './encryption.types';
 
 export interface LiveKitRoomProps {
@@ -20,6 +22,8 @@ export interface LiveKitRoomProps {
 	screen?: ScreenShareCaptureOptions | boolean;
 	/** `false` mutes the audio of the room, and `{ deviceId }` picks the speaker that plays it. */
 	audioOutput?: AudioOutputOptions | boolean;
+	/** The video quality to start with, such as the choices of `PreJoin`. A change applies at once. */
+	videoQuality?: VideoQualityChoices;
 	persistUserChoices?: boolean;
 	connect?: boolean;
 	options?: RoomOptions;

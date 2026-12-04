@@ -1,3 +1,4 @@
+@use '@mrksbnc/livekit-vue-styles/responsive';
 @use '@mrksbnc/livekit-vue-styles/text';
 
 :where(.lk-room-container) {
@@ -152,9 +153,11 @@
 	color: var(--vlk-fg);
 }
 
+// The name of the room shrinks before the end of the header does.
 :where(.lk-room-header-name) {
 	@include text.one-line;
 
+	flex-shrink: 100;
 	min-inline-size: 0;
 	font-weight: 600;
 }
@@ -164,6 +167,88 @@
 	gap: 0.5rem;
 	align-items: center;
 	margin-inline-start: auto;
+}
+
+:where(.lk-raised-hands) {
+	min-inline-size: 0;
+}
+
+// The button is larger than the line of the header, which keeps its height.
+:where(.lk-raised-hands-button) {
+	position: relative;
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+	min-inline-size: 0;
+	max-inline-size: 14rem;
+	padding: 0.25rem 0.5rem;
+	margin-block: -0.25rem;
+	font: inherit;
+	font-weight: 500;
+	color: var(--vlk-fg);
+	cursor: pointer;
+	background-color: color-mix(in srgb, var(--vlk-warning) 12%, transparent);
+	border: 0;
+	border-radius: var(--vlk-radius);
+	transition: background-color var(--vlk-transition);
+}
+
+:where(.lk-raised-hands-button:hover, .lk-raised-hands-button[aria-expanded='true']) {
+	background-color: color-mix(in srgb, var(--vlk-warning) 20%, transparent);
+}
+
+:where(.lk-raised-hands-button > .lk-icon) {
+	flex-shrink: 0;
+	color: var(--vlk-warning);
+}
+
+:where(.lk-raised-hands-name) {
+	@include text.one-line;
+
+	min-inline-size: 0;
+}
+
+:where(.lk-raised-hands-more, .lk-raised-hands-count) {
+	color: var(--vlk-fg-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+:where(.lk-raised-hands-count) {
+	display: none;
+}
+
+@include responsive.narrow(480px) {
+	:where(.lk-raised-hands-name, .lk-raised-hands-more) {
+		display: none;
+	}
+
+	:where(.lk-raised-hands-count) {
+		display: inline;
+	}
+}
+
+// The number in front of a name is the place in the queue.
+:where(.lk-raised-hands-list) {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	counter-reset: lk-raised-hand;
+}
+
+:where(.lk-raised-hands-list > li) {
+	display: flex;
+	gap: 0.5rem;
+	padding: 0.375rem 0.5rem;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	counter-increment: lk-raised-hand;
+}
+
+:where(.lk-raised-hands-list > li)::before {
+	min-inline-size: 1.25rem;
+	color: var(--vlk-fg-muted);
+	font-variant-numeric: tabular-nums;
+	content: counter(lk-raised-hand);
 }
 
 :where(.lk-call-duration) {

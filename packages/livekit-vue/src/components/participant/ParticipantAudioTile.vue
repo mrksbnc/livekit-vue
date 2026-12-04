@@ -14,6 +14,7 @@
 						:bar-count="7"
 						:options="{ minHeight: 8 }"
 					/>
+					<RaisedHandIndicator />
 					<div class="lk-participant-metadata">
 						<div class="lk-participant-metadata-item">
 							<TrackMutedIndicator :track-ref="trackReference" />
@@ -46,6 +47,7 @@
 	import ConnectionQualityIndicator from './ConnectionQualityIndicator.vue';
 	import ParticipantName from './ParticipantName.vue';
 	import type { ParticipantTileProps } from './ParticipantTile.vue';
+	import RaisedHandIndicator from './RaisedHandIndicator.vue';
 	import TrackMutedIndicator from './TrackMutedIndicator.vue';
 
 	const props = withDefaults(defineProps<ParticipantTileProps>(), {

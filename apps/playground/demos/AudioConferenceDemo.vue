@@ -10,7 +10,7 @@
 		@error="onError"
 		@encryption-error="onEncryptionError"
 	>
-		<AudioConference />
+		<AudioConference raised-hand-sound />
 	</LiveKitRoom>
 </template>
 

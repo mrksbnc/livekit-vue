@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import * as RaiseHandToggleStories from './RaiseHandToggle.stories';
+
+<Meta of={RaiseHandToggleStories} />
+
+# RaiseHandToggle
+
+`RaiseHandToggle` raises and lowers the hand of the local participant.
+
+<Canvas of={RaiseHandToggleStories.Default} />
+
+## Usage
+
+Place it inside `LiveKitRoom`. `VideoConference` and `AudioConference` include the button. In
+`ControlBar`, set `controls.raiseHand`.
+
+```vue
+<template>
+  <RaiseHandToggle @error="onError" />
+</template>
+
+<script setup lang="ts">
+  import { RaiseHandToggle } from '@mrksbnc/livekit-vue';
+
+  function onError(error: unknown): void {
+    console.error(error);
+  }
+</script>
+```
+
+The access token needs the `canUpdateOwnMetadata` grant. Without the grant, the button is disabled.
+
+The button is a toggle without `aria-pressed`, because its name changes: `Raise hand` or
+`Lower hand`. To name it with visible text, use the slot. While the server has not answered, the
+button shows the new state and has `aria-busy="true"`. If the server does not accept the change, the
+button shows the previous state again and emits `error`.
+
+The hand goes down after you speak for 4 seconds. Pauses of up to one second do not interrupt the
+time. To change the time, set `lower-after-speaking` in milliseconds. With `0`, the hand stays up.
+
+`useRaiseHandToggle` returns the state without markup, and also has `raise` and `lower`.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

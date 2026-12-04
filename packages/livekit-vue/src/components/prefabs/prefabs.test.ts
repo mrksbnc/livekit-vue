@@ -1,6 +1,13 @@
 import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
+import {
+	Participant,
+	Room,
+	RoomEvent,
+	Track,
+	type LocalTrackPublication,
+	type RemoteParticipant,
+} from 'livekit-client';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
@@ -18,8 +25,10 @@ import type * as UseChatModule from '@/composables/useChat';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
 
+import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
+
 function remote(identity: string, name: string): RemoteParticipant {
-	return { identity, name } as unknown as RemoteParticipant;
+	return { identity, name, attributes: {} } as unknown as RemoteParticipant;
 }
 
 function author(name: string): Record<string, unknown> {
@@ -60,6 +69,10 @@ vi.mock('@/composables/useChat', async (importOriginal) => {
 	};
 });
 
+const chime = vi.hoisted(() => ({ play: vi.fn() }));
+
+vi.mock('@/internal/chime', () => ({ useChime: () => chime }));
+
 function sendMock(): Mock<(message: string) => Promise<void>> {
 	return chat.send as Mock<(message: string) => Promise<void>>;
 }
@@ -72,7 +85,11 @@ function message(id: string, from: Participant, timestamp: number): ReceivedChat
 	return { id, from, timestamp, message: `message ${id}` };
 }
 
-function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): MountedInRoom {
+function mountInRoom(
+	child: () => ReturnType<typeof h>,
+	room = new Room(),
+	attachTo?: HTMLElement,
+): MountedInRoom {
 	let layout!: ShallowRef<LayoutContext>;
 	const Host = defineComponent({
 		setup() {
@@ -83,6 +100,7 @@ function mountInRoom(child: () => ReturnType<typeof h>, room = new Room()): Moun
 	const wrapper = mount(RoomContextProvider, {
 		props: { room },
 		slots: { default: () => h(Host) },
+		attachTo,
 	});
 	const mounted: MountedInRoom = { wrapper, layout: () => layout.value };
 
@@ -93,8 +111,9 @@ function inRoom(
 	component: Component,
 	props: Record<string, unknown> = {},
 	room = new Room(),
+	attachTo?: HTMLElement,
 ): MountedInRoom {
-	return mountInRoom(() => h(component, props), room);
+	return mountInRoom(() => h(component, props), room, attachTo);
 }
 
 describe('Chat', () => {
@@ -245,6 +264,12 @@ describe('Chat', () => {
 	});
 });
 
+function hasRaiseHandButton(raiseHand: boolean | undefined, inside: Room): boolean {
+	const { wrapper } = inRoom(ControlBar, { controls: { raiseHand } }, inside);
+
+	return wrapper.find('.lk-raise-hand-toggle').exists();
+}
+
 describe('ControlBar', () => {
 	it('shows only the leave button without publish permissions', () => {
 		const { wrapper } = inRoom(ControlBar);
@@ -264,6 +289,39 @@ describe('ControlBar', () => {
 		expect(toggles[0]!.attributes('data-lk-source')).toBe('microphone');
 		expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
 		expect(wrapper.find('.lk-button-menu').exists()).toBe(true);
+	});
+
+	it('shows the raise hand button on request and with the permission', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		expect(hasRaiseHandButton(true, room)).toBe(true);
+		expect(hasRaiseHandButton(undefined, room)).toBe(false);
+		expect(hasRaiseHandButton(true, new Room())).toBe(false);
+
+		Object.assign(room.localParticipant, {
+			permissions: { canPublish: true, canPublishSources: [], canUpdateMetadata: false },
+		});
+
+		expect(hasRaiseHandButton(true, room)).toBe(false);
+	});
+
+	it.each([
+		['minimal', '', 'Raise hand'],
+		['verbose', 'Raise hand', undefined],
+		['textOnly', 'Raise hand', undefined],
+	])('names the raise hand button in the %s variation', (variation, text, label) => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const { wrapper } = inRoom(ControlBar, { controls: { raiseHand: true }, variation }, room);
+		const button = wrapper.get('.lk-raise-hand-toggle');
+
+		expect(button.text()).toBe(text);
+		expect(button.attributes('aria-label')).toBe(label);
+		expect(button.find('svg').exists()).toBe(variation !== 'textOnly');
 	});
 
 	it('renders the device menu slots in the microphone and camera menus', async () => {
@@ -419,6 +477,28 @@ describe('MediaDeviceMenu', () => {
 		expect(wrapper.get('.lk-device-menu').attributes('data-lk-open')).toBe('true');
 	});
 
+	it('closes on Escape and on a click outside, and returns the focus', async () => {
+		const { wrapper } = inRoom(MediaDeviceMenu, { kind: 'audioinput' }, undefined, document.body);
+		const toggle = wrapper.get<HTMLButtonElement>('.lk-button-menu');
+		const menu = wrapper.get<HTMLDivElement>('.lk-device-menu');
+		menu.element.tabIndex = -1;
+
+		await toggle.trigger('click');
+		menu.element.focus();
+		await menu.trigger('keydown', { key: 'Escape' });
+		expect(menu.attributes('data-lk-open')).toBe('false');
+		expect(document.activeElement).toBe(toggle.element);
+
+		await toggle.trigger('click');
+		await menu.trigger('click');
+		expect(menu.attributes('data-lk-open')).toBe('true');
+
+		document.body.click();
+		await nextTick();
+		expect(menu.attributes('data-lk-open')).toBe('false');
+		wrapper.unmount();
+	});
+
 	it('renders the prepend and append slots around the devices', () => {
 		const prepend = vi.fn(() => h('p', { class: 'menu-start' }, 'Start'));
 		const { wrapper } = mountInRoom(() =>
@@ -494,6 +574,53 @@ describe('PreJoin', () => {
 		});
 	});
 
+	it('submits the video quality of the settings', async () => {
+		const wrapper = mount(PreJoin, {
+			attachTo: document.body,
+			props: {
+				persistUserChoices: false,
+				defaults: {
+					username: 'ada',
+					videoEnabled: false,
+					audioEnabled: false,
+					sendResolution: '720p',
+				},
+			},
+		});
+		const toggle = wrapper.get('.lk-prejoin-settings');
+		const menu = wrapper.get('.lk-video-container .lk-device-menu');
+
+		expect(menu.get('[aria-label="Send resolution"] [aria-current]').text()).toBe('720p');
+
+		await toggle.trigger('click');
+		expect(toggle.attributes('aria-expanded')).toBe('true');
+		expect(menu.attributes('data-lk-open')).toBe('true');
+
+		await menu.findAll('[aria-label="Receive quality"] button')[2]!.trigger('click');
+		await menu.trigger('keydown', { key: 'Escape' });
+		expect(menu.attributes('data-lk-open')).toBe('false');
+
+		await wrapper.get('form').trigger('submit');
+		expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+			receiveQuality: 'low',
+			sendResolution: '720p',
+		});
+		wrapper.unmount();
+	});
+
+	it('hides the settings button', () => {
+		const wrapper = mount(PreJoin, {
+			props: {
+				persistUserChoices: false,
+				settingsButton: false,
+				defaults: { videoEnabled: false, audioEnabled: false },
+			},
+		});
+
+		expect(wrapper.find('.lk-prejoin-settings').exists()).toBe(false);
+		expect(wrapper.find('.lk-video-container .lk-device-menu').exists()).toBe(false);
+	});
+
 	it('names each device, and falls back to the labels', async () => {
 		const devices = [
 			{ deviceId: 'default', kind: 'audiooutput', label: 'Default - Desk Speakers', groupId: '' },
@@ -548,11 +675,83 @@ describe('VideoConference', () => {
 		expect(wrapper.get('.lk-chat').attributes('data-lk-open')).toBe('false');
 	});
 
-	it('renders the settings slot in a modal', () => {
+	it('renders the video quality in the settings', () => {
+		const { wrapper } = inRoom(VideoConference);
+
+		expect(wrapper.find('.lk-control-bar .lk-settings-toggle').exists()).toBe(true);
+		expect(
+			wrapper.findAll('.lk-settings-menu-modal ul').map((list) => list.attributes('aria-label')),
+		).toEqual(['Receive quality', 'Send resolution']);
+	});
+
+	it('replaces the video quality with the settings slot', () => {
 		const { wrapper } = mountInRoom(() =>
 			h(VideoConference, null, { settings: () => h('p', { class: 'settings' }, 'Settings') }),
 		);
 		expect(wrapper.find('.lk-settings-menu-modal .settings').exists()).toBe(true);
+		expect(wrapper.find('.lk-settings-menu-modal .lk-video-quality-select').exists()).toBe(false);
+	});
+
+	it('has no settings without the settings button', () => {
+		const { wrapper } = inRoom(VideoConference, { settingsButton: false });
+
+		expect(wrapper.find('.lk-settings-toggle').exists()).toBe(false);
+		expect(wrapper.find('.lk-settings-menu-modal').exists()).toBe(false);
+	});
+
+	it('closes the settings on a click outside', async () => {
+		const { wrapper } = inRoom(VideoConference, {}, undefined, document.body);
+		const modal = wrapper.get('.lk-settings-menu-modal');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modal.attributes('style')).toContain('display: block');
+
+		await modal.trigger('click');
+		expect(modal.attributes('style')).toContain('display: block');
+
+		await wrapper.get('.lk-video-conference').trigger('click');
+		expect(modal.attributes('style')).toContain('display: none');
+
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		await wrapper.get('.lk-settings-toggle').trigger('click');
+		expect(modal.attributes('style')).toContain('display: none');
+		wrapper.unmount();
+	});
+
+	it('moves the focus to the settings and back', async () => {
+		const { wrapper } = inRoom(VideoConference, {}, undefined, document.body);
+		const toggle = wrapper.get<HTMLButtonElement>('.lk-settings-toggle');
+		const modal = wrapper.get('.lk-settings-menu-modal');
+
+		toggle.element.focus();
+		await toggle.trigger('click');
+		expect(document.activeElement).toBe(modal.element);
+
+		await modal.trigger('keydown', { key: 'Escape' });
+		expect(document.activeElement).toBe(toggle.element);
+		wrapper.unmount();
+	});
+
+	it('emits the error of a failed camera restart', async () => {
+		const room = new Room();
+		Object.defineProperty(room.localParticipant, 'isCameraEnabled', { value: true });
+		vi.spyOn(room.localParticipant, 'getTrackPublication').mockReturnValue({
+			videoTrack: {
+				isMuted: false,
+				getDeviceId: vi.fn().mockResolvedValue('cam'),
+				restartTrack: vi.fn().mockRejectedValue(new Error('busy')),
+			},
+		} as unknown as LocalTrackPublication);
+		const onDeviceError = vi.fn();
+		const { wrapper } = mountInRoom(() => h(VideoConference, { onDeviceError }), room);
+
+		await wrapper.get('[aria-label="Send resolution"] button').trigger('click');
+		await flushPromises();
+
+		expect(onDeviceError).toHaveBeenCalledExactlyOnceWith({
+			source: Track.Source.Camera,
+			error: new Error('busy'),
+		});
 	});
 
 	it('opens the settings from the control bar and closes them on Escape', async () => {
@@ -586,6 +785,72 @@ describe('VideoConference', () => {
 
 		expect(wrapper.find('.lk-control-bar .lk-device-menu .camera-extra').exists()).toBe(true);
 		expect(wrapper.find('.lk-control-bar .custom-control').exists()).toBe(true);
+	});
+});
+
+describe.each([
+	['VideoConference', VideoConference],
+	['AudioConference', AudioConference],
+])('the raised hand in %s', (_name, conference) => {
+	it('has a button', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		expect(inRoom(conference, {}, room).wrapper.find('.lk-raise-hand-toggle').exists()).toBe(true);
+	});
+
+	it('hides the button on request', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const { wrapper } = inRoom(conference, { raiseHandButton: false }, room);
+
+		expect(wrapper.find('.lk-raise-hand-toggle').exists()).toBe(false);
+	});
+
+	it('emits the error of a change that fails', async () => {
+		const room = new Room();
+		const error = new Error('no permission');
+		const onRaiseHandError = vi.fn();
+
+		allowRaisedHand(room).mockRejectedValueOnce(error);
+
+		const { wrapper } = inRoom(conference, { onRaiseHandError }, room);
+
+		await wrapper.get('.lk-raise-hand-toggle').trigger('click');
+		await flushPromises();
+
+		expect(onRaiseHandError).toHaveBeenCalledExactlyOnceWith(error);
+	});
+
+	it('emits a hand that goes up, also without the header', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada', 'Ada');
+		const onHandRaised = vi.fn();
+
+		inRoom(conference, { roomHeader: false, onHandRaised }, room);
+		raiseHandOf(room, ada, 10);
+
+		expect(onHandRaised).toHaveBeenCalledExactlyOnceWith({ participant: ada, raisedAt: 10 });
+	});
+
+	it('plays a sound for a hand that goes up, on request', () => {
+		const room = new Room();
+		const ada = addRemote(room, 'ada', 'Ada');
+
+		chime.play.mockClear();
+		inRoom(conference, {}, room);
+		raiseHandOf(room, ada, 10);
+
+		expect(chime.play).not.toHaveBeenCalled();
+
+		lowerHandOf(room, ada);
+		inRoom(conference, { raisedHandSound: true }, room);
+		raiseHandOf(room, ada, 20);
+
+		expect(chime.play).toHaveBeenCalledOnce();
 	});
 });
 

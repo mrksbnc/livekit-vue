@@ -50,6 +50,8 @@
 		 * the size of the largest layout when `layouts` is set.
 		 */
 		maxTilesPerPage?: number;
+		/** Orders the tracks. Default: `sortTrackReferences` of `@livekit/components-core`. */
+		customSortFunction?: (tracks: TrackReferenceOrPlaceholder[]) => TrackReferenceOrPlaceholder[];
 		manageSubscription?: boolean;
 	}
 
@@ -58,6 +60,7 @@
 	const props = withDefaults(defineProps<GridLayoutProps>(), {
 		layouts: undefined,
 		maxTilesPerPage: undefined,
+		customSortFunction: undefined,
 		manageSubscription: false,
 	});
 
@@ -98,7 +101,12 @@
 	} = usePagination(
 		() => Math.min(layout.value.maxTiles, maxTiles.value),
 		() => props.tracks,
-		{ initialPage: page.value },
+		{
+			initialPage: page.value,
+			get customSortFunction() {
+				return props.customSortFunction;
+			},
+		},
 	);
 
 	useSwipe({ element: grid, options: { onLeftSwipe: nextPage, onRightSwipe: prevPage } });

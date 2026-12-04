@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
@@ -46,6 +46,11 @@ const meta = {
 			control: 'text',
 		},
 		userLabel: { description: 'The label of the username field.', control: 'text' },
+		settingsLabel: { description: 'The label of the settings button.', control: 'text' },
+		settingsButton: {
+			description: 'Shows the settings button on the preview, for the video quality.',
+			control: 'boolean',
+		},
 		persistUserChoices: {
 			description: 'Saves the choices for the next visit.',
 			control: 'boolean',
@@ -82,6 +87,8 @@ const meta = {
 		camLabel: 'Camera',
 		speakerLabel: 'Speaker',
 		userLabel: 'Username',
+		settingsLabel: 'Settings',
+		settingsButton: true,
 		onSubmit: fn(),
 		onError: fn(),
 	},
@@ -98,6 +105,39 @@ export const Default: Story = {};
 export const WithUsername: Story = {
 	args: {
 		defaults: { username: 'Ada', audioEnabled: false, videoEnabled: false },
+	},
+};
+
+/** The settings button on the preview opens the video quality for the call. */
+export const Settings: Story = {
+	...WithUsername,
+	play: async ({ args, canvas, userEvent }) => {
+		const toggle = await canvas.findByRole('button', { name: 'Settings' });
+
+		await userEvent.click(toggle);
+
+		const receive = await canvas.findByRole('list', { name: 'Receive quality' });
+		const send = canvas.getByRole('list', { name: 'Send resolution' });
+
+		await userEvent.click(within(receive).getByRole('button', { name: 'Low' }));
+		await userEvent.click(within(send).getByRole('button', { name: '720p' }));
+
+		// The whole menu is in the window, also where it is larger than the preview.
+		const menu = receive.closest('.lk-device-menu')?.getBoundingClientRect();
+
+		await expect(menu?.top).toBeGreaterThanOrEqual(0);
+		await expect(menu?.right).toBeLessThanOrEqual(window.innerWidth);
+
+		// Escape closes the menu, and the focus returns to the button.
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(receive).not.toBeVisible());
+		await expect(toggle).toHaveFocus();
+
+		await userEvent.click(canvas.getByRole('button', { name: 'Join room' }));
+		await expect(args.onSubmit).toHaveBeenCalledWith(
+			expect.objectContaining({ receiveQuality: 'low', sendResolution: '720p' }),
+		);
+		await userEvent.click(toggle);
 	},
 };
 

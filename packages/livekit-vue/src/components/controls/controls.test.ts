@@ -3,7 +3,15 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track, type LocalTrackPublication } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
+import {
+	defineComponent,
+	effectScope,
+	h,
+	nextTick,
+	ref,
+	type Component,
+	type ShallowRef,
+} from 'vue';
 
 import {
 	AudioOutputToggle,
@@ -13,6 +21,7 @@ import {
 	MediaDeviceSelect,
 	PaginationControl,
 	PaginationIndicator,
+	RaiseHandToggle,
 	RoomContextProvider,
 	SettingsMenuToggle,
 	StartAudio,
@@ -20,8 +29,11 @@ import {
 	VideoQualitySelect,
 } from '@/components';
 import { getAudioOutputState } from '@/composables/useAudioOutput';
+import { useVideoQuality } from '@/composables/useVideoQuality';
 import type { LayoutContext } from '@/context/layout.context';
 import { useProvideLayoutContext } from '@/context/layout.context';
+
+import { allowRaisedHand } from '../../../test/raised-hand';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -196,6 +208,84 @@ describe('layout toggles', () => {
 	});
 });
 
+describe('RaiseHandToggle', () => {
+	it('raises and lowers the hand, with the name of what it does', async () => {
+		const room = new Room();
+		const answer = Promise.withResolvers<void>();
+
+		allowRaisedHand(room, answer.promise);
+
+		const button = inRoom(RaiseHandToggle, {}, room).get('button');
+
+		expect(button.attributes()).toMatchObject({
+			'aria-label': 'Raise hand',
+			'data-lk-raised': 'false',
+			title: 'Raise hand',
+		});
+
+		await button.trigger('click');
+
+		expect(button.attributes()).toMatchObject({
+			'aria-busy': 'true',
+			'aria-label': 'Lower hand',
+			'data-lk-raised': 'true',
+		});
+
+		answer.resolve();
+		await flushPromises();
+
+		expect(button.attributes('aria-busy')).toBe('false');
+		expect(button.attributes('data-lk-raised')).toBe('true');
+
+		await button.trigger('click');
+		await flushPromises();
+
+		expect(button.attributes('data-lk-raised')).toBe('false');
+	});
+
+	it('is disabled without the permission', () => {
+		expect(inRoom(RaiseHandToggle).get('button').attributes('disabled')).toBeDefined();
+	});
+
+	it('emits the error of a change that fails', async () => {
+		const room = new Room();
+		const error = new Error('no permission');
+		const onError = vi.fn();
+
+		allowRaisedHand(room).mockRejectedValueOnce(error);
+
+		await inRoom(RaiseHandToggle, { onError }, room).get('button').trigger('click');
+		await flushPromises();
+
+		expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+	});
+
+	it('takes its name from the slot', () => {
+		const room = new Room();
+
+		allowRaisedHand(room);
+
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () =>
+					h(
+						RaiseHandToggle,
+						{ showIcon: false },
+						{
+							default: ({ isRaised }: { isRaised: boolean }) => (isRaised ? 'Down' : 'Up'),
+						},
+					),
+			},
+		});
+		const button = wrapper.get('button');
+
+		expect(button.text()).toBe('Up');
+		expect(button.attributes('aria-label')).toBeUndefined();
+		expect(button.find('svg').exists()).toBe(false);
+	});
+});
+
 describe('DisconnectButton', () => {
 	it('is disabled while the room is disconnected', () => {
 		const wrapper = inRoom(DisconnectButton);
@@ -288,7 +378,7 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect);
 
 		const items = wrapper.findAll('li');
-		expect(items.map((item) => item.text())).toEqual(['High', 'Medium', 'Low']);
+		expect(items.map((item) => item.text())).toEqual(['Auto', 'Medium', 'Low']);
 		expect(items[0]?.attributes('data-lk-active')).toBe('true');
 		expect(wrapper.get('ul').classes()).toContain('lk-video-quality-select');
 	});
@@ -299,13 +389,45 @@ describe('VideoQualitySelect', () => {
 		await wrapper.findAll('button')[2]!.trigger('click');
 
 		expect(wrapper.findAll('button')[2]?.attributes('aria-current')).toBe('true');
+
+		await wrapper.findAll('button')[0]!.trigger('click');
+
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
+	});
+
+	it('marks auto for the high quality', () => {
+		const room = new Room();
+		const scope = effectScope();
+		scope.run(() => {
+			useVideoQuality({ room }).setReceiveQuality('high');
+		});
+
+		const wrapper = inRoom(VideoQualitySelect, {}, room);
+
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
+		scope.stop();
+	});
+
+	it('restores the resolution of the room with auto', async () => {
+		const room = new Room();
+		Object.defineProperty(room.localParticipant, 'isCameraEnabled', { value: true });
+		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' }, room);
+
+		await wrapper.findAll('button')[1]!.trigger('click');
+
+		expect(room.options.videoCaptureDefaults?.resolution?.height).toBe(1080);
+
+		await wrapper.findAll('button')[0]!.trigger('click');
+
+		expect(room.options.videoCaptureDefaults?.resolution?.height).toBe(720);
+		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
 	});
 
 	it('disables the send resolutions while the camera is off', () => {
 		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' });
 
 		const buttons = wrapper.findAll('button');
-		expect(buttons.map((button) => button.text())).toEqual(['1080p', '720p', '360p']);
+		expect(buttons.map((button) => button.text())).toEqual(['Auto', '1080p', '720p', '360p']);
 		expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
 	});
 

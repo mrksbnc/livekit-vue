@@ -18,6 +18,14 @@
 					<ParticipantAvatar :name="username" />
 				</slot>
 			</div>
+			<VideoQualityMenu
+				v-if="settingsButton"
+				v-model:receive="receiveQuality"
+				v-model:send="sendResolution"
+				class="lk-prejoin-settings"
+				:aria-label="settingsLabel"
+				:title="settingsLabel"
+			/>
 		</div>
 		<div class="lk-button-group-container">
 			<div
@@ -142,6 +150,8 @@
 				<li>Audio Device: {{ userChoices.audioDeviceId }}</li>
 				<li>Audio Output Enabled: {{ userChoices.audioOutputEnabled }}</li>
 				<li>Audio Output Device: {{ userChoices.audioOutputDeviceId }}</li>
+				<li>Receive Quality: {{ userChoices.receiveQuality }}</li>
+				<li>Send Resolution: {{ userChoices.sendResolution }}</li>
 			</ul>
 		</template>
 	</div>
@@ -160,17 +170,28 @@
 	import { supportsAudioOutputSelection } from '@/composables/useAudioOutput';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
 	import { usePreviewTracks } from '@/composables/usePreviewTracks';
+	import {
+		RECEIVE_QUALITY,
+		SEND_RESOLUTION,
+		type ReceiveQuality,
+		type SendResolution,
+	} from '@/composables/useVideoQuality';
 	import { deviceName, deviceNameById } from '@/utils/device.utils';
 
 	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
+	import VideoQualityMenu from './VideoQualityMenu.vue';
 
-	/** The choices of `PreJoin`: the user choices and the speaker. */
+	/** The choices of `PreJoin`: the user choices, the speaker and the video quality. */
 	export interface PreJoinChoices extends LocalUserChoices {
 		/** Whether the call plays the audio of the others. */
 		audioOutputEnabled: boolean;
 		/** The speaker, `default` for the speaker of the system. */
 		audioOutputDeviceId: string;
+		/** The limit for the video of the others. */
+		receiveQuality: ReceiveQuality;
+		/** The resolution of the camera. */
+		sendResolution: SendResolution;
 	}
 
 	export interface PreJoinProps extends LkStyleProps {
@@ -182,6 +203,9 @@
 		camLabel?: string;
 		speakerLabel?: string;
 		userLabel?: string;
+		settingsLabel?: string;
+		/** Shows the settings button on the preview, for the video quality. */
+		settingsButton?: boolean;
 		persistUserChoices?: boolean;
 		videoProcessor?: TrackProcessor<Track.Kind.Video>;
 	}
@@ -195,6 +219,8 @@
 		camLabel: 'Camera',
 		speakerLabel: 'Speaker',
 		userLabel: 'Username',
+		settingsLabel: 'Settings',
+		settingsButton: true,
 		persistUserChoices: true,
 		videoProcessor: undefined,
 	});
@@ -233,6 +259,8 @@
 	const username = ref<string>(initial.username);
 	const audioOutputEnabled = ref<boolean>(props.defaults.audioOutputEnabled ?? true);
 	const audioOutputDeviceId = ref<string>(props.defaults.audioOutputDeviceId ?? 'default');
+	const receiveQuality = ref<ReceiveQuality>(props.defaults.receiveQuality ?? RECEIVE_QUALITY.AUTO);
+	const sendResolution = ref<SendResolution>(props.defaults.sendResolution ?? SEND_RESOLUTION.AUTO);
 	const devices = shallowRef<MediaDeviceInfo[]>([]);
 	const canSelectAudioOutput = supportsAudioOutputSelection();
 
@@ -263,6 +291,8 @@
 			audioDeviceId: audioDeviceId.value,
 			audioOutputEnabled: audioOutputEnabled.value,
 			audioOutputDeviceId: audioOutputDeviceId.value,
+			receiveQuality: receiveQuality.value,
+			sendResolution: sendResolution.value,
 		};
 	});
 

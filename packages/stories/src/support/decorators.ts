@@ -1,9 +1,10 @@
 import { log } from '@livekit/components-core';
-import type { Decorator } from '@storybook/vue3-vite';
+import type { Decorator, Parameters } from '@storybook/vue3-vite';
 import { Participant, ParticipantEvent, Room, RoomEvent, Track } from 'livekit-client';
 import { defineComponent, h, onBeforeUnmount, onMounted } from 'vue';
 
 import { person } from '#stories/support/people';
+import { acceptAttributes, raiseHands } from '#stories/support/raised-hands';
 import {
 	LayoutContextProvider,
 	ParticipantContextProvider,
@@ -112,7 +113,18 @@ function allowReceivers(): void {
 	});
 }
 
-async function simulate(room: Room, count: number, audio: boolean): Promise<void> {
+interface SimulationOptions {
+	/** Whether the participants publish a microphone. */
+	readonly audio?: boolean;
+	/** The positions of the remote participants with a raised hand, the first one first. */
+	readonly raisedHands?: readonly number[];
+}
+
+async function simulate(
+	room: Room,
+	count: number,
+	{ audio = false, raisedHands = [] }: SimulationOptions,
+): Promise<void> {
 	if (audio) {
 		allowReceivers();
 	}
@@ -123,18 +135,26 @@ async function simulate(room: Room, count: number, audio: boolean): Promise<void
 	});
 	introduce(room);
 	paintCamera(room);
+	acceptAttributes(room);
+	raiseHands(room, raisedHands);
 	Object.assign(room.localParticipant, { permissions: FULL_PERMISSIONS });
 	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
 }
 
-/**
- * A room with `count` simulated participants, which leaves them when the story unmounts. With
- * `audio`, they publish a microphone.
- */
-export function useSimulatedRoom(count: number, audio = false): Room {
+function simulationOptions(parameters: Parameters): SimulationOptions {
+	const { participantAudio, raisedHands } = parameters;
+
+	return {
+		audio: participantAudio === true,
+		raisedHands: Array.isArray(raisedHands) ? raisedHands.map(Number) : [],
+	};
+}
+
+/** A room with `count` simulated participants, which leaves them when the story unmounts. */
+export function useSimulatedRoom(count: number, options: SimulationOptions = {}): Room {
 	const room = new Room();
 
-	simulate(room, count, audio).catch((error: unknown) => {
+	simulate(room, count, options).catch((error: unknown) => {
 		log.error('Failed to simulate the room', error);
 	});
 
@@ -151,7 +171,7 @@ export const withRoom: Decorator = (story, context) => {
 	return defineComponent({
 		name: 'SimulatedRoom',
 		setup() {
-			const room = useSimulatedRoom(count, context.parameters.participantAudio === true);
+			const room = useSimulatedRoom(count, simulationOptions(context.parameters));
 
 			return () => h(RoomContextProvider, { room }, { default: () => h(story()) });
 		},

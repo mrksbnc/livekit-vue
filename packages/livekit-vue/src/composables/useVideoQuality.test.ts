@@ -82,23 +82,26 @@ afterEach(() => {
 });
 
 describe('useVideoQuality', () => {
-	it('starts at high quality and the room capture resolution', () => {
+	it('starts at auto', () => {
 		const quality = inScope(new Room());
 
-		expect(quality.receiveQuality.value).toBe(RECEIVE_QUALITY.HIGH);
-		expect(quality.sendResolution.value).toBe(SEND_RESOLUTION.HD);
+		expect(quality.receiveQuality.value).toBe(RECEIVE_QUALITY.AUTO);
+		expect(quality.sendResolution.value).toBe(SEND_RESOLUTION.AUTO);
 	});
 
-	it('reads the send resolution from the capture defaults', () => {
-		const room = new Room({ videoCaptureDefaults: { resolution: VideoPresets.h1080.resolution } });
+	it.each([
+		[RECEIVE_QUALITY.AUTO, VideoQuality.HIGH],
+		[RECEIVE_QUALITY.HIGH, VideoQuality.HIGH],
+		[RECEIVE_QUALITY.MEDIUM, VideoQuality.MEDIUM],
+		[RECEIVE_QUALITY.LOW, VideoQuality.LOW],
+	])('limits the cameras for the receive quality %s', (receive, layer) => {
+		const room = new Room();
+		const camera = publication(Track.Source.Camera);
+		withRemote(room, [camera]);
 
-		expect(inScope(room).sendResolution.value).toBe(SEND_RESOLUTION.FULL_HD);
-	});
+		inScope(room).setReceiveQuality(receive);
 
-	it('has no send resolution for a custom capture size', () => {
-		const room = new Room({ videoCaptureDefaults: { resolution: VideoPresets.h540.resolution } });
-
-		expect(inScope(room).sendResolution.value).toBeUndefined();
+		expect(camera.setVideoQuality).toHaveBeenCalledExactlyOnceWith(layer);
 	});
 
 	it('applies the receive quality to subscribed remote cameras', () => {
@@ -137,13 +140,29 @@ describe('useVideoQuality', () => {
 		expect(camera.setVideoQuality).toHaveBeenCalledWith(VideoQuality.MEDIUM);
 	});
 
-	it('stops listening when its scope stops', () => {
+	it('keeps the receive quality after its scope stops', () => {
+		const room = new Room();
+		const on = vi.spyOn(room, 'on');
+		inScope(room).setReceiveQuality(RECEIVE_QUALITY.LOW);
+		const onSubscribed = on.mock.lastCall?.[1] as
+			| ((track: RemoteVideoTrack, pub: FakePublication) => void)
+			| undefined;
+		stopScopes();
+		const camera = publication(Track.Source.Camera);
+
+		onSubscribed?.(remoteTrack(), camera);
+
+		expect(room.listeners(RoomEvent.TrackSubscribed)).toContain(onSubscribed);
+		expect(camera.setVideoQuality).toHaveBeenCalledExactlyOnceWith(VideoQuality.LOW);
+	});
+
+	it('listens once per room', () => {
 		const room = new Room();
 		const before = room.listenerCount(RoomEvent.TrackSubscribed);
 		inScope(room);
-		stopScopes();
+		inScope(room);
 
-		expect(room.listenerCount(RoomEvent.TrackSubscribed)).toBe(before);
+		expect(room.listenerCount(RoomEvent.TrackSubscribed)).toBe(before + 1);
 	});
 
 	it('restarts the local camera at the chosen resolution', async () => {
@@ -160,6 +179,24 @@ describe('useVideoQuality', () => {
 		expect(room.options.videoCaptureDefaults?.resolution).toEqual(VideoPresets.h360.resolution);
 		expect(restartTrack).toHaveBeenCalledWith(
 			expect.objectContaining({ deviceId: 'cam', resolution: VideoPresets.h360.resolution }),
+		);
+	});
+
+	it('restores the resolution of the room on auto', async () => {
+		const room = new Room({ videoCaptureDefaults: { resolution: VideoPresets.h540.resolution } });
+		const restartTrack = vi.fn().mockResolvedValue(undefined);
+		vi.spyOn(room.localParticipant, 'getTrackPublication').mockReturnValue({
+			videoTrack: { isMuted: false, getDeviceId: vi.fn().mockResolvedValue('cam'), restartTrack },
+		} as unknown as LocalTrackPublication);
+
+		await inScope(room).setSendResolution(SEND_RESOLUTION.SD);
+		const later = inScope(room);
+		await later.setSendResolution(SEND_RESOLUTION.AUTO);
+
+		expect(later.sendResolution.value).toBe(SEND_RESOLUTION.AUTO);
+		expect(room.options.videoCaptureDefaults?.resolution).toEqual(VideoPresets.h540.resolution);
+		expect(restartTrack).toHaveBeenLastCalledWith(
+			expect.objectContaining({ deviceId: 'cam', resolution: VideoPresets.h540.resolution }),
 		);
 	});
 
