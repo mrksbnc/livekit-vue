@@ -1,3 +1,38 @@
+## [1.6.0](https://github.com/mrksbnc/livekit-vue/compare/v1.5.0...v1.6.0) (2026-12-05)
+
+### Features
+
+* **avatar:** check the picture that a participant sets ([58590ed](https://github.com/mrksbnc/livekit-vue/commit/58590ed1fe82e31bf3cee4c9dbfdb77f43f108f7))
+* **background:** compile the effect on a worker and show that it starts ([b8e0845](https://github.com/mrksbnc/livekit-vue/commit/b8e08457141f9f2851470406d339c971e8eadd49))
+* **i18n:** take the text of the pre-built components from a catalog ([9844d57](https://github.com/mrksbnc/livekit-vue/commit/9844d57a42c1e30e4fbffcd807cbe5564d6fa2c9))
+* **site:** add a logo and a favicon ([df01098](https://github.com/mrksbnc/livekit-vue/commit/df01098fb67699b591324f6ffba28c69b592e0ff))
+
+### Bug Fixes
+
+* **agent:** reject the start when the agent does not join ([4511c39](https://github.com/mrksbnc/livekit-vue/commit/4511c39faab3cabf4fb6dc9d29dffafd55c44a1e))
+* **chat:** keep the chat working when the room connects again ([2462630](https://github.com/mrksbnc/livekit-vue/commit/24626306ddc24b039bcf183ae7a17ba0efe336c4))
+* **participant:** follow the participant or track that a prop changes to ([1fce3a4](https://github.com/mrksbnc/livekit-vue/commit/1fce3a43e3181fa4424337f712ecbf46dd2a0582))
+* **prefabs:** keep the chat as high as the tiles and the controls on one row ([81c9e0c](https://github.com/mrksbnc/livekit-vue/commit/81c9e0cccd0d6eb0b9d67d74139399734f33c780))
+* **room:** keep the connection when the token is refreshed ([478ef1c](https://github.com/mrksbnc/livekit-vue/commit/478ef1c3822a1ddae87317bfb6098bf27dd89b59))
+* **room:** keep the height of the header when a hand goes up ([c16b96f](https://github.com/mrksbnc/livekit-vue/commit/c16b96f18a80b5597e1005418132d447a3d17f8f))
+* **session:** forget the messages of a session that ended ([2cea790](https://github.com/mrksbnc/livekit-vue/commit/2cea79060d613e4e1be7eb2e95b0a04a493bef8c))
+* **session:** refresh the token once after a failed start ([9ec359c](https://github.com/mrksbnc/livekit-vue/commit/9ec359c425967b0d0dacfecb356e1ef55f25fedf))
+* **token:** fetch a new token when the room or the user changes ([78a6b02](https://github.com/mrksbnc/livekit-vue/commit/78a6b0288e20a4ec567ea0b71896e5945904df10))
+* **track-toggle:** report each change once and follow the published track ([74a0fea](https://github.com/mrksbnc/livekit-vue/commit/74a0fea2d7d2152fa58a999007b203b8187e2c13))
+* **user-choices:** keep the choices that another writer saved ([5c83e61](https://github.com/mrksbnc/livekit-vue/commit/5c83e61216740967fe719ffc08949e2ff858178f))
+
+### Documentation
+
+* **raise-hand:** say who sets the order of the hands ([ecdf930](https://github.com/mrksbnc/livekit-vue/commit/ecdf93061575414d836838dc90575552f18ec4b1))
+* **room:** list the video quality and the saved choices of the room ([7ede629](https://github.com/mrksbnc/livekit-vue/commit/7ede6295973e2401e923fe1acdc63fd9def012cd))
+* **security:** describe the supported versions and how to report ([e5d1a00](https://github.com/mrksbnc/livekit-vue/commit/e5d1a00a58de52eccffe19cc3004bdd9ba11217d))
+
+### Build and CI
+
+* **codeql:** run the analysis on ubuntu only ([7744e7d](https://github.com/mrksbnc/livekit-vue/commit/7744e7d9c57446c779dad15a295c49fedcf57433))
+* **deps:** let dependabot watch the example ([f2eb3ea](https://github.com/mrksbnc/livekit-vue/commit/f2eb3eaac9395d7d517b5ceaa21b586f53b92c10))
+* **library:** drop an external that the library never imports ([0132034](https://github.com/mrksbnc/livekit-vue/commit/0132034910f16ee7ba90a4eadd373631368b1ca7))
+
 ## [1.5.0](https://github.com/mrksbnc/livekit-vue/compare/v1.4.0...v1.5.0) (2026-12-04)
 
 ### Features
