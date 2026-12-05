@@ -24,7 +24,7 @@ function getInitialMuted(trackReference: TrackReferenceOrPlaceholder): boolean {
 }
 
 export function useTrackMutedIndicator(props: UseTrackMutedIndicatorProps): UseTrackMutedIndicator {
-	const trackReference = useEnsureTrackRef(props.trackRef);
+	const trackReference = useEnsureTrackRef(() => props.trackRef);
 
 	const isMuted = ref<boolean>(getInitialMuted(trackReference.value));
 

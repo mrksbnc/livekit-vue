@@ -1,21 +1,28 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security fixes go into the latest release of `@mrksbnc/livekit-vue`. Update to it before you report
+a problem.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version          | Supported |
+| ---------------- | --------- |
+| Latest `1.x`     | Yes       |
+| Earlier releases | No        |
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Do not open a public issue for a vulnerability.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Report it in private on GitHub: open the **Security** tab of this repository, and select **Report a
+vulnerability**. Include:
+
+- The version of `@mrksbnc/livekit-vue`, and of `livekit-client`.
+- The steps to reproduce the problem, or a proof of concept.
+- What an attacker can do with it.
+
+You get an answer in the report. When the problem is confirmed, the fix is released, and the report
+becomes a public advisory that credits you, unless you ask to stay anonymous.
+
+A problem in the LiveKit server or in `livekit-client` belongs to the
+[LiveKit security policy](https://github.com/livekit/livekit/security/policy).

@@ -20,6 +20,7 @@
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useStartAudio } from '@/composables/useStartAudio';
 	import { useStartVideo } from '@/composables/useStartVideo';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface StartMediaButtonProps extends LkStyleProps {
 		label?: string;
@@ -38,9 +39,10 @@
 	const canPlayAudio = audio.canPlayAudio;
 	const canPlayVideo = video.canPlayVideo;
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-media-button']);
+	const { t } = useMessages();
 
 	const text = computed<string>(() => {
-		return props.label ?? `Start ${canPlayAudio.value ? 'Video' : 'Audio'}`;
+		return props.label ?? (canPlayAudio.value ? t('control.startVideo') : t('control.startAudio'));
 	});
 
 	async function onClick(): Promise<void> {

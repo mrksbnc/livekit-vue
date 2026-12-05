@@ -44,8 +44,9 @@
 					/>
 				</svg>
 				<span>
-					<span class="lk-participant-notice-name">{{ notice.name }}</span>
-					{{ notice.kind === PARTICIPANT_NOTICE_KIND.JOINED ? joinedLabel : leftLabel }}
+					{{ textAround(notice)[0]
+					}}<span class="lk-participant-notice-name">{{ notice.name }}</span
+					>{{ textAround(notice)[1] }}
 				</span>
 			</slot>
 		</li>
@@ -61,6 +62,7 @@
 		useParticipantNotices,
 		type ParticipantNotice,
 	} from '@/composables/useParticipantNotices';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface ParticipantNoticesProps extends LkStyleProps {
 		room?: Room;
@@ -83,8 +85,8 @@
 		room: undefined,
 		duration: undefined,
 		max: undefined,
-		joinedLabel: 'joined',
-		leftLabel: 'left',
+		joinedLabel: undefined,
+		leftLabel: undefined,
 	});
 
 	const emits = defineEmits<{
@@ -105,4 +107,17 @@
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-notices']);
+	const { parts } = useMessages();
+
+	/** The text before and after the name, which has an element of its own. */
+	function textAround(notice: ParticipantNotice): [before: string, after: string] {
+		const isJoined = notice.kind === PARTICIPANT_NOTICE_KIND.JOINED;
+		const label = isJoined ? props.joinedLabel : props.leftLabel;
+
+		if (label !== undefined) {
+			return ['', ` ${label}`];
+		}
+
+		return parts(isJoined ? 'participant.joined' : 'participant.left', 'name');
+	}
 </script>

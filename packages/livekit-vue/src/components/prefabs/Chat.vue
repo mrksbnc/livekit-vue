@@ -1,11 +1,11 @@
 <template>
 	<div v-bind="styleAttrs">
 		<div class="lk-chat-header">
-			<slot name="header">Messages</slot>
+			<slot name="header">{{ t('chat.title') }}</slot>
 			<ChatToggle
 				v-if="layout !== undefined"
 				class="lk-close-button"
-				aria-label="Close chat"
+				:aria-label="t('chat.close')"
 			>
 				<ChatCloseIcon />
 			</ChatToggle>
@@ -59,10 +59,8 @@
 						<path d="M8 8.5h8M8 12h5" />
 					</svg>
 				</span>
-				<p class="lk-chat-empty-title">No messages yet</p>
-				<p class="lk-chat-empty-hint">
-					Everyone in the room sees what you send. Press Enter to send, Shift+Enter for a new line.
-				</p>
+				<p class="lk-chat-empty-title">{{ t('chat.empty') }}</p>
+				<p class="lk-chat-empty-hint">{{ t('chat.emptyHint') }}</p>
 			</slot>
 		</div>
 		<form
@@ -75,8 +73,8 @@
 				v-model="draft"
 				class="lk-form-control lk-chat-form-input"
 				rows="1"
-				aria-label="Message"
-				:placeholder="placeholder"
+				:aria-label="t('chat.message')"
+				:placeholder="placeholder ?? t('chat.placeholder')"
 				:disabled="isSending"
 				@keydown="onKeydown"
 				@keyup.stop
@@ -85,8 +83,8 @@
 			<button
 				type="submit"
 				class="lk-button lk-chat-form-button"
-				aria-label="Send"
-				title="Send"
+				:aria-label="t('chat.send')"
+				:title="t('chat.send')"
 				:disabled="isSending || draft.trim() === ''"
 			>
 				<svg
@@ -125,9 +123,11 @@
 		type ExternalChatMessageInput,
 	} from '@/composables/useChat';
 	import { useMaybeLayoutContext } from '@/context/layout.context';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface ChatProps extends LkStyleProps, ChatOptions {
 		messageFormatter?: MessageFormatter;
+		/** The placeholder of the input. Default: the text of `chat.placeholder`. */
 		placeholder?: string;
 		/** Messages from outside the room, such as a Slack channel, shown among the others by time. */
 		externalMessages?: readonly ExternalChatMessage[];
@@ -148,7 +148,7 @@
 		messageDecoder: undefined,
 		messageEncoder: undefined,
 		channelTopic: undefined,
-		placeholder: 'Enter a message...',
+		placeholder: undefined,
 		externalMessages: undefined,
 		sendToRoom: true,
 	});
@@ -187,6 +187,7 @@
 	});
 	const layout = useMaybeLayoutContext();
 	const styleAttrs = useStyleAttrs(props, () => ['lk-chat']);
+	const { t } = useMessages();
 
 	const draft = ref<string>('');
 

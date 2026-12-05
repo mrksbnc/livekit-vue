@@ -381,6 +381,9 @@ export function useSession(
 		const stopAbortListener =
 			signal === undefined ? undefined : useEventListener(signal, 'abort', disconnect);
 
+		// A start that failed before the room connected left its listener. Two listeners would
+		// refresh the token twice.
+		room.off(RoomEvent.Disconnected, onDisconnected);
 		room.once(RoomEvent.Disconnected, onDisconnected);
 
 		try {

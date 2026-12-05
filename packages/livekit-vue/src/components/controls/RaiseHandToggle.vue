@@ -27,6 +27,7 @@
 		DEFAULT_LOWER_HAND_AFTER_SPEAKING,
 		useRaiseHandToggle,
 	} from '@/composables/useRaiseHandToggle';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface RaiseHandToggleProps extends LkStyleProps {
 		/** Lowers the hand after you speak for this long, in milliseconds. `0` keeps it up. */
@@ -41,8 +42,8 @@
 	const props = withDefaults(defineProps<RaiseHandToggleProps>(), {
 		lowerAfterSpeaking: DEFAULT_LOWER_HAND_AFTER_SPEAKING,
 		showIcon: true,
-		raiseLabel: 'Raise hand',
-		lowerLabel: 'Lower hand',
+		raiseLabel: undefined,
+		lowerLabel: undefined,
 	});
 
 	const emits = defineEmits<{
@@ -59,8 +60,11 @@
 		onError: (error) => emits('error', error),
 	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-raise-hand-toggle']);
+	const { t } = useMessages();
 
 	const label = computed<string>(() => {
-		return isRaised.value ? props.lowerLabel : props.raiseLabel;
+		return isRaised.value
+			? (props.lowerLabel ?? t('control.lowerHand'))
+			: (props.raiseLabel ?? t('control.raiseHand'));
 	});
 </script>

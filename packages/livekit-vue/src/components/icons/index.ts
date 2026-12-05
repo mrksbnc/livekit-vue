@@ -7,6 +7,7 @@ export { default as FocusToggleIcon } from './FocusToggleIcon.vue';
 export { default as GearIcon } from './GearIcon.vue';
 export { default as HandIcon } from './HandIcon.vue';
 export { default as LeaveIcon } from './LeaveIcon.vue';
+export { default as LoadingDots } from './LoadingDots.vue';
 export { default as LockLockedIcon } from './LockLockedIcon.vue';
 export { default as MicDisabledIcon } from './MicDisabledIcon.vue';
 export { default as MicIcon } from './MicIcon.vue';

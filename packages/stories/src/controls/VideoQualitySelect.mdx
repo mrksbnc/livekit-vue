@@ -38,7 +38,11 @@ Both start at `Auto`:
 - With `send`, `Auto` is the resolution that the room was created with, 720p by default.
 
 The button of the active option has `aria-current="true"`. The `send` options are disabled while
-the camera is off.
+the camera is off, and the list then says so.
+
+Each option shows its name and a hint under it, such as **Medium** and "Uses less data". The list
+is named "Video you receive" or "Video you send". To change these texts, use the `quality.*` keys of
+`MessagesProvider`.
 
 ## Adaptive quality
 

@@ -346,8 +346,12 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	}
 }
 
+// The chat is next to the tiles, and as high as they are. It is above the inner grid, which
+// covers its column as well.
 :where(.lk-video-conference .lk-chat, .lk-audio-conference .lk-chat) {
-	grid-row: 1 / 3;
+	z-index: 1;
+	grid-row: 2;
+	grid-column: 2;
 	margin: var(--vlk-grid-gap, var(--vlk-gap));
 	margin-inline-start: 0;
 }
@@ -486,6 +490,7 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	:where(.lk-chat) {
 		position: absolute;
 		inset: 0;
+		grid-row: 1 / 3;
 		grid-column: 1 / -1;
 
 		@include chat-overlay;
@@ -512,8 +517,8 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	}
 }
 
-// The rows hold the header, the tiles and the control bar. The chat, the settings and the notices
-// take the rows above the control bar, whatever its height.
+// The rows hold the header, the tiles and the control bar. The settings and the notices take the
+// rows above the control bar, whatever its height. The second column holds the chat.
 :where(.lk-video-conference, .lk-audio-conference) {
 	position: relative;
 	display: grid;
@@ -530,20 +535,26 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	position: relative;
 	display: grid;
 	grid-row: 1 / -1;
+	grid-column: 1 / -1;
 	grid-template-rows: subgrid;
-	grid-template-columns: minmax(0, 1fr);
+	grid-template-columns: subgrid;
 }
 
 :where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > *) {
 	grid-row: 2;
+	grid-column: 1;
 }
 
+// The header and the control bar are as wide as the tiles and the chat together, so the controls
+// keep one row when the chat opens next to the tiles.
 :where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > .lk-room-header) {
 	grid-row: 1;
+	grid-column: 1 / -1;
 }
 
 :where(:is(.lk-video-conference-inner, .lk-audio-conference-inner) > .lk-control-bar) {
 	grid-row: 3;
+	grid-column: 1 / -1;
 }
 
 :where(:is(.lk-video-conference, .lk-audio-conference) > .lk-participant-notices) {
@@ -571,6 +582,7 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 :where(.lk-settings-menu-modal) {
 	position: absolute;
 	grid-row: 1 / 3;
+	grid-column: 1 / -1;
 	inset-block-end: -0.25rem;
 	inset-inline-start: 50%;
 	z-index: 5;

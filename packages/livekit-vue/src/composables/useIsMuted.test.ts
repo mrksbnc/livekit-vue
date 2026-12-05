@@ -3,7 +3,7 @@ import * as componentsCore from '@livekit/components-core';
 import type { Participant, TrackPublication } from 'livekit-client';
 import { Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, nextTick, shallowRef } from 'vue';
+import { effectScope, nextTick, shallowRef, toValue } from 'vue';
 
 import { useIsMuted } from '@/composables/useIsMuted';
 import * as participantContext from '@/context/participant.context';
@@ -122,7 +122,9 @@ describe('useIsMuted', () => {
 		});
 
 		expect(isMuted.value).toBe(true);
-		expect(participantContext.useEnsureParticipant).toHaveBeenCalledWith(mockParticipant);
+		expect(toValue(vi.mocked(participantContext.useEnsureParticipant).mock.lastCall?.[0])).toBe(
+			mockParticipant,
+		);
 
 		expect(componentsCore.mutedObserver).toHaveBeenCalledWith(
 			expect.objectContaining({
@@ -143,7 +145,9 @@ describe('useIsMuted', () => {
 
 		useIsMuted({ sourceOrTrackRef: Track.Source.Microphone });
 
-		expect(participantContext.useEnsureParticipant).toHaveBeenCalledWith(undefined);
+		expect(
+			toValue(vi.mocked(participantContext.useEnsureParticipant).mock.lastCall?.[0]),
+		).toBeUndefined();
 		expect(componentsCore.mutedObserver).toHaveBeenCalledWith(
 			expect.objectContaining({
 				participant: contextParticipant,
@@ -173,7 +177,9 @@ describe('useIsMuted', () => {
 
 		useIsMuted({ participant: propParticipant, sourceOrTrackRef: trackRef });
 
-		expect(participantContext.useEnsureParticipant).toHaveBeenCalledWith(trackRefParticipant);
+		expect(toValue(vi.mocked(participantContext.useEnsureParticipant).mock.lastCall?.[0])).toBe(
+			trackRefParticipant,
+		);
 
 		expect(componentsCore.mutedObserver).toHaveBeenCalledWith(trackRef);
 	});

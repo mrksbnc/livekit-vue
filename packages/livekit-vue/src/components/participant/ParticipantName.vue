@@ -2,7 +2,7 @@
 	<span
 		v-bind="styleAttrs"
 		:data-lk-participant-name="info?.name"
-		>{{ name }}<slot
+		><slot name="before" />{{ name }}<slot
 	/></span>
 </template>
 
@@ -19,9 +19,18 @@
 
 	const props = defineProps<ParticipantNameProps>();
 
-	defineSlots<{ default?: () => unknown }>();
+	defineSlots<{
+		/** Text after the name. */
+		default?: () => unknown;
+		/** Text before the name, for a language that puts it there. */
+		before?: () => unknown;
+	}>();
 
-	const { info } = useParticipantInfo({ participant: props.participant });
+	const { info } = useParticipantInfo({
+		get participant() {
+			return props.participant;
+		},
+	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-name']);
 
 	const name = computed<string>(() => {

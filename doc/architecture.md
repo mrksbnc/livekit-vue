@@ -45,7 +45,29 @@ Each context has three functions:
 
 `LiveKitRoom` provides the room context. `TrackLoop`, `ParticipantLoop` and `ParticipantTile` provide the
 participant and track reference contexts. `SessionProvider` provides the session context and the room context
-of a `useSession` session.
+of a `useSession` session. `MessagesProvider` provides the text of the pre-built components.
+
+## Translate the text
+
+Every text of the pre-built components has a key, such as `control.leave` or `chat.title`.
+`defaultMessages` has the English texts. `MessagesProvider` changes the texts of the components in
+its slot:
+
+```vue
+<MessagesProvider
+    :messages="{ 'control.leave': 'Verlassen', 'participant.joined': '{name} ist beigetreten' }"
+    locale="de-DE"
+>
+    <VideoConference />
+</MessagesProvider>
+```
+
+A key that you leave out keeps its English text. A text is a string with placeholders in braces, or
+a function that gets the values. `locale` sets the language of the times in the chat and of the
+plurals. A label prop of a component, such as `joinLabel` of `PreJoin`, wins over the provider.
+
+In your own components, `useMessages()` returns `t(key, values)`. The Storybook page of
+`MessagesProvider` lists every key.
 
 ## Styles and themes
 
@@ -126,6 +148,21 @@ blur without a radius is the strong blur.
 `useBackgroundEffect` switches between blur and images on the same processor, so the video does
 not flicker. It reports `isSupported`, `isPending` and the last `error`.
 
+The first effect of a page takes the longest, because the browser compiles the model for the GPU.
+`useBackgroundEffect` does that on a worker thread, so the page stays usable, and starts the effect
+when the model is ready. Until then, `isPending` is `true`, the camera keeps the effect it had, and
+`BackgroundEffectSelect` shows three dots on the chosen option.
+
+| Option or function             | Use                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `prepare()`                    | Starts the compile now, such as when the menu opens. The picker calls it    |
+| `warmUp: false`                | Compiles on the main thread, as the processor does on its own               |
+| `processorOptions.assetPaths`  | Where the processor and the worker load MediaPipe and the model from        |
+| `assetPaths.tasksVisionModule` | The URL of `vision_bundle.mjs`, when it is not next to `tasksVisionFileSet` |
+
+After `{ mode: 'none' }`, the processor stays on the camera for 30 seconds and passes the frames on
+unchanged. The next effect within that time starts at once.
+
 ```vue
 <script setup lang="ts">
     import { BackgroundEffectSelect, type BackgroundImage } from '@mrksbnc/livekit-vue/background';
@@ -181,9 +218,9 @@ The `settings` slot replaces the lists. To keep them, add them to the slot:
 ```vue
 <VideoConference>
     <template #settings>
-        <div class="lk-device-menu-heading">Incoming video</div>
+        <div class="lk-device-menu-heading">Video you receive</div>
         <VideoQualitySelect />
-        <div class="lk-device-menu-heading">Camera resolution</div>
+        <div class="lk-device-menu-heading">Video you send</div>
         <VideoQualitySelect kind="send" />
         <MySettings />
     </template>
@@ -210,6 +247,10 @@ attribute. The server keeps the attributes, so people who join later see the han
 
 A new hand gets a time after every hand that is up, also when the clocks of the participants differ.
 The order is therefore the same for everyone.
+
+The client of each participant sets the time. A participant who changes the attribute by hand can
+set an earlier time, and move to the front of the queue. If the order must hold against that, set
+the attribute from your server instead, and do not give the `canUpdateOwnMetadata` grant.
 
 | Part                  | Use                                                                            |
 | --------------------- | ------------------------------------------------------------------------------ |
@@ -249,6 +290,28 @@ view, set the attribute to an empty string with the server API:
 ```ts
 await roomService.updateParticipant(room, identity, { attributes: { 'vlk.raised_hand': '' } });
 ```
+
+## Show an avatar
+
+A tile without video shows `ParticipantAvatar`. It reads the picture from the `avatar`, `avatarUrl`,
+`avatar_url` or `picture` key of the attributes of the participant, and then of the JSON metadata.
+Without a picture, it shows the initials of the name.
+
+A participant with the `canUpdateOwnMetadata` grant can change those values, and could point the
+picture at a host of their own, which every browser in the room would then call. For such a
+participant, the avatar loads only a `data:image/` or a `blob:` URL. For a participant without the
+grant, only your server sets the values, and the avatar loads every URL.
+
+To load pictures from a host that you trust, give a check. With a check, the avatar asks it for
+every participant:
+
+```ts
+useProvideAvatarContext({
+    allowUrl: (url) => url.startsWith('https://cdn.example.com/avatars/'),
+});
+```
+
+Call it in the component that renders the room. `allowUrl` is also a prop of `ParticipantAvatar`.
 
 ## Join and leave notices
 
@@ -354,9 +417,9 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 44 kB  |
-| CommonJS   | 41 kB  |
-| UMD        | 61 kB  |
+| ESM        | 47 kB  |
+| CommonJS   | 44 kB  |
+| UMD        | 63 kB  |
 | Krisp      | 1 kB   |
-| Background | 3.5 kB |
+| Background | 4.5 kB |
 | Styles     | 7 kB   |

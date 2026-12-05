@@ -189,6 +189,22 @@ describe('useSession', () => {
 		expect(fetch).toHaveBeenCalledOnce();
 		scope.stop();
 	});
+
+	it('refreshes the token once after a start that failed and one that worked', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+
+		vi.mocked(room.connect).mockRejectedValueOnce(new Error('no route'));
+		await expect(session.start()).rejects.toThrow('no route');
+		await session.start();
+		await flushPromises();
+		fetch.mockClear();
+
+		room.emit(RoomEvent.Disconnected);
+		await flushPromises();
+		expect(fetch).toHaveBeenCalledOnce();
+		scope.stop();
+	});
 });
 
 describe('useSession with encryption', () => {
@@ -351,6 +367,24 @@ describe('useAgent', () => {
 		scope.stop();
 	});
 
+	it('rejects the start of a session whose agent does not join', async () => {
+		vi.useFakeTimers();
+		const room = fakeRoom();
+		const { session, scope } = createSession(room, 1);
+		const started = session.start();
+		const outcome = vi.fn();
+
+		started.then(() => {
+			outcome('started');
+		}, outcome);
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(outcome).toHaveBeenCalledWith(
+			new Error('useAgent().waitUntilConnected - Agent did not join the room.'),
+		);
+		scope.stop();
+	});
+
 	it('reads the session from a SessionProvider', () => {
 		const room = fakeRoom();
 		const { session } = createSession(room);
@@ -403,6 +437,34 @@ describe('useSessionMessages', () => {
 			['agentTranscript', 'hi there'],
 		]);
 		expect(messages.value[0]?.from).toBe(room.localParticipant);
+		expect(received).toHaveBeenCalledTimes(2);
+		scope.stop();
+	});
+
+	it('announces a message again when its id comes back after the list was empty', async () => {
+		const room = fakeRoom();
+
+		Object.defineProperty(room, 'state', { value: ConnectionState.Connected, configurable: true });
+
+		const subject = new BehaviorSubject<TextStreamData[]>([transcript('agent', 's1', 'hello')]);
+
+		vi.mocked(componentsCore.setupTextStream).mockReturnValue(subject);
+
+		const { session, scope } = createSession(room);
+		const received = vi.fn();
+
+		scope.run(() => {
+			useEvents(useSessionMessages(session), MESSAGES_EVENT.MESSAGE_RECEIVED, received);
+		});
+		await nextTick();
+		expect(received).toHaveBeenCalledTimes(1);
+
+		// The session ends, and the next one starts its ids from the beginning.
+		subject.next([]);
+		await nextTick();
+		subject.next([transcript('agent', 's1', 'hello again')]);
+		await nextTick();
+
 		expect(received).toHaveBeenCalledTimes(2);
 		scope.stop();
 	});

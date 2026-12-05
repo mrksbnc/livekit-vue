@@ -116,7 +116,29 @@ export function useSessionMessages(session?: UseSession): UseSessionMessages {
 		});
 	});
 
-	watch(messages, announce);
+	/**
+	 * Forgets the messages that are gone. The lists are empty again after a disconnect, and without
+	 * this, the ids of every session would stay for as long as the composable lives.
+	 */
+	function prune(list: ReceivedMessage[]): void {
+		if (firstReceivedAt.size <= list.length) {
+			return;
+		}
+
+		const current = new Set<string>(list.map((message) => message.id));
+
+		for (const id of firstReceivedAt.keys()) {
+			if (!current.has(id)) {
+				firstReceivedAt.delete(id);
+				announced.delete(id);
+			}
+		}
+	}
+
+	watch(messages, (list) => {
+		announce(list);
+		prune(list);
+	});
 
 	nextTick(() => {
 		announce(messages.value);

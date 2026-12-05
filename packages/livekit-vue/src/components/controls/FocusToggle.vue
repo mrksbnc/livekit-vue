@@ -22,6 +22,7 @@
 	import UnpinIcon from '@/components/icons/UnpinIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useFocusToggle } from '@/composables/useFocusToggle';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface FocusToggleComponentProps extends LkStyleProps {
 		trackRef?: TrackReferenceOrPlaceholder;
@@ -31,10 +32,16 @@
 
 	defineSlots<{ default?: (props: { inFocus: boolean }) => unknown }>();
 
-	const { inFocus, attributes, onClick } = useFocusToggle({ trackRef: props.trackRef });
+	const { inFocus, attributes, onClick } = useFocusToggle({
+		get trackRef() {
+			return props.trackRef;
+		},
+	});
+
+	const { t } = useMessages();
 
 	const label = computed<string>(() => {
-		return inFocus.value ? 'Unpin' : 'Pin';
+		return inFocus.value ? t('control.unpin') : t('control.pin');
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => [

@@ -78,7 +78,9 @@
 	});
 
 	const { attributes, onClick } = useParticipantTile({
-		trackRef: trackReference.value,
+		get trackRef() {
+			return trackReference.value;
+		},
 		get disableSpeakingIndicator() {
 			return props.disableSpeakingIndicator;
 		},

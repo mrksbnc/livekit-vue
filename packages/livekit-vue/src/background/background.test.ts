@@ -19,6 +19,16 @@ vi.mock('@livekit/track-processors', () => ({
 	},
 }));
 
+const warmUp = vi.hoisted(() => ({ calls: 0 }));
+
+vi.mock('@/internal/background-warm-up', () => ({
+	warmUpBackgroundEffect: () => {
+		warmUp.calls += 1;
+
+		return Promise.resolve(true);
+	},
+}));
+
 function fakeTrack(): LocalVideoTrack {
 	let processor: TrackProcessor<Track.Kind.Video> | undefined;
 
@@ -46,6 +56,7 @@ describe('BackgroundEffectSelect', () => {
 	beforeEach(() => {
 		processors.supported = true;
 		processors.created.length = 0;
+		warmUp.calls = 0;
 	});
 
 	it('lists the blur levels and the images in two groups', () => {
@@ -119,6 +130,85 @@ describe('BackgroundEffectSelect', () => {
 			blurRadius: background.DEFAULT_BLUR_RADIUS,
 		});
 		expect(active()).toBe('Blur');
+	});
+
+	it('shows three dots on the chosen effect until the camera has it', async () => {
+		const track = fakeTrack();
+		let applied!: () => void;
+
+		// The processor takes a while to start, as the first effect of a page does.
+		track.setProcessor = () =>
+			new Promise<void>((resolve) => {
+				applied = resolve;
+			});
+
+		const wrapper = mount(BackgroundEffectSelect, { props: { track } });
+		await flushPromises();
+
+		expect(wrapper.find('.lk-loading-dots').exists()).toBe(false);
+		expect(wrapper.attributes('aria-busy')).toBe('false');
+
+		await wrapper.find('button[aria-label="Blur"]').trigger('click');
+		await flushPromises();
+
+		const chosen = wrapper.find('button[aria-label="Blur"]');
+
+		expect(wrapper.findAll('.lk-loading-dots')).toHaveLength(1);
+		expect(chosen.find('.lk-loading-dots').exists()).toBe(true);
+		expect(chosen.attributes('data-lk-pending')).toBe('true');
+		expect(wrapper.attributes('aria-busy')).toBe('true');
+		// A screen reader hears what the dots show.
+		expect(wrapper.get('[role="status"]').text()).toBe('Applying the effect');
+
+		applied();
+		await flushPromises();
+
+		expect(wrapper.find('.lk-loading-dots').exists()).toBe(false);
+		expect(chosen.attributes('data-lk-pending')).toBe('false');
+		expect(wrapper.attributes('aria-busy')).toBe('false');
+		expect(wrapper.get('[role="status"]').text()).toBe('');
+	});
+
+	it('tells a custom option that its effect is pending', async () => {
+		const track = fakeTrack();
+
+		track.setProcessor = () => new Promise<void>(() => {});
+
+		const wrapper = mount(BackgroundEffectSelect, {
+			props: { track },
+			slots: {
+				option: `<template #option="{ label, pending, select }">
+					<button :data-pending="pending" @click="select">{{ label }}</button>
+				</template>`,
+			},
+		});
+
+		await wrapper.findAll('button')[2]?.trigger('click');
+		await flushPromises();
+
+		expect(wrapper.findAll('button').map((button) => button.attributes('data-pending'))).toEqual([
+			'false',
+			'false',
+			'true',
+		]);
+	});
+
+	it('prepares the effect when the pointer or the focus first enters the menu', async () => {
+		const wrapper = mount(BackgroundEffectSelect, { props: { track: fakeTrack() } });
+
+		await wrapper.trigger('pointerenter');
+		await wrapper.trigger('focusin');
+		await wrapper.trigger('pointerenter');
+
+		expect(warmUp.calls).toBe(2);
+	});
+
+	it('prepares nothing before a track exists', async () => {
+		const wrapper = mount(BackgroundEffectSelect);
+
+		await wrapper.trigger('pointerenter');
+
+		expect(warmUp.calls).toBe(0);
 	});
 
 	it('treats a blur without a radius as the strong blur', () => {

@@ -4,6 +4,15 @@
 			class="site-wordmark"
 			:href="href(PAGE.home)"
 		>
+			<svg
+				class="site-mark"
+				aria-hidden="true"
+				focusable="false"
+				viewBox="0 0 96 96"
+				fill="currentColor"
+			>
+				<path d="M6 30h23l19 30 19-30h23L56 90H40z M48 4l13 13-13 13-13-13z" />
+			</svg>
 			LiveKit Vue
 		</a>
 
@@ -116,12 +125,21 @@
 	}
 
 	.site-wordmark {
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
 		margin-inline-end: auto;
 		color: var(--site-fg);
 		font-weight: 600;
 		letter-spacing: -0.01em;
 		white-space: nowrap;
 		text-decoration: none;
+	}
+
+	.site-mark {
+		flex: none;
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
 	}
 
 	.site-nav {

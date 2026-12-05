@@ -158,11 +158,13 @@
 					own.
 				</p>
 				<p>
-					Set the attribute in the access token, or from the client when the participant may update
-					its own metadata:
+					Set the attribute in the access token. A participant who may update their own metadata, as
+					the raised hand needs, can change the attribute too. The avatar then loads only a
+					<code>data:</code> picture, so that nobody can point it at a host of their own. To load
+					pictures from a host that you trust, give a check:
 				</p>
 				<CodeBlock
-					label="src/components/AvatarPicker.vue"
+					label="src/components/CallRoom.vue"
 					:lang="CODE_LANGUAGE.VUE"
 					:code="AVATAR_SNIPPET"
 				/>

@@ -19,7 +19,7 @@ export interface UseFocusToggle {
 }
 
 export function useFocusToggle(props: FocusToggleProps): UseFocusToggle {
-	const trackReference = useEnsureTrackRef(props.trackRef);
+	const trackReference = useEnsureTrackRef(() => props.trackRef);
 	const layoutContext = useMaybeLayoutContext();
 
 	const inFocus = computed<boolean>(() => {

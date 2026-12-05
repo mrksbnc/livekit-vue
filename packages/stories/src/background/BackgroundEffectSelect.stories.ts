@@ -1,10 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { createLocalVideoTrack, type LocalVideoTrack } from 'livekit-client';
-import { fn } from 'storybook/test';
-import { onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue';
+import {
+	createLocalVideoTrack,
+	LocalVideoTrack,
+	type Track,
+	type TrackProcessor,
+} from 'livekit-client';
+import { expect, fn, waitFor } from 'storybook/test';
+import { markRaw, onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue';
 
 import { eventArgTypes } from '#stories/support/arg-types';
 import {
+	BACKGROUND_PROCESSOR_NAME,
 	BackgroundEffectSelect,
 	DEFAULT_BLUR_RADIUS,
 	LIGHT_BLUR_RADIUS,
@@ -42,6 +48,11 @@ const meta = {
 			description: 'The segmenter options and asset paths of the background processor.',
 			control: 'object',
 		},
+		warmUp: {
+			description:
+				'Compiles the effect on a worker thread before the first effect starts, so that the page does not freeze.',
+			control: 'boolean',
+		},
 		allowUpload: {
 			description: 'Shows a button that applies an image file from the device.',
 			control: 'boolean',
@@ -63,7 +74,7 @@ const meta = {
 		},
 		option: {
 			description:
-				'Replaces the button of each option. Gets `effect`, `label`, `active` and `select`.',
+				'Replaces the button of each option. Gets `effect`, `label`, `active`, `pending` and `select`.',
 			control: false,
 		},
 		...eventArgTypes({
@@ -142,6 +153,67 @@ export const WithCamera: Story = {
 			</div>
 		`,
 	}),
+};
+
+/** A background processor that never applies an effect. */
+const SLOW_PROCESSOR = {
+	name: BACKGROUND_PROCESSOR_NAME,
+	mode: 'disabled',
+	init: () => Promise.resolve(),
+	restart: () => Promise.resolve(),
+	destroy: () => Promise.resolve(),
+	switchTo: () => new Promise<void>(() => {}),
+} satisfies TrackProcessor<Track.Kind.Video> & Record<string, unknown>;
+
+/** A camera whose effect never starts, to show an option while its effect is on the way. */
+class SlowEffectCamera extends LocalVideoTrack {
+	override getProcessor(): TrackProcessor<Track.Kind.Video> {
+		return SLOW_PROCESSOR;
+	}
+}
+
+function cameraWithSlowEffect(): LocalVideoTrack {
+	const [mediaTrack] = document.createElement('canvas').captureStream().getVideoTracks();
+
+	if (mediaTrack === undefined) {
+		throw new Error('The browser can not capture a canvas.');
+	}
+
+	// Storybook and Vue make objects reactive, and a track of the LiveKit client must stay raw.
+	return markRaw(new SlowEffectCamera(mediaTrack));
+}
+
+/**
+ * While an effect starts, its option shows three dots, and the camera keeps the effect it had. The
+ * first effect of a page takes the longest: the browser compiles it, on a worker thread.
+ */
+export const Applying: Story = {
+	args: {
+		effect: { mode: 'blur' },
+		// Nothing to compile on the CPU, so the story loads no model.
+		processorOptions: { segmenterOptions: { delegate: 'CPU' } },
+	},
+	render: (args) => ({
+		components: { BackgroundEffectSelect },
+		setup() {
+			const track = cameraWithSlowEffect();
+
+			onBeforeUnmount(() => {
+				track.stop();
+			});
+
+			return { args, track };
+		},
+		template: '<BackgroundEffectSelect v-bind="args" :track="track" />',
+	}),
+	play: async ({ canvas }) => {
+		const option = await canvas.findByRole('button', { name: 'Blur' });
+
+		await expect(option).toHaveAttribute('data-lk-pending', 'true');
+		// The dots fade in after a moment, so that a quick effect does not flash them.
+		await waitFor(() => expect(option.querySelector('.lk-loading-dots')).toBeVisible());
+		await expect(canvas.getByRole('status')).toHaveTextContent('Applying the effect');
+	},
 };
 
 /** Replaces the heading and the option buttons through the slots. */

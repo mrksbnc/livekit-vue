@@ -2,7 +2,7 @@ import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import type { Participant, TrackPublication } from 'livekit-client';
 import { Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, toValue } from 'vue';
 
 import { useTrack } from '@/composables/useTrack';
 import { useTrackByName } from '@/composables/useTrackByName';
@@ -32,7 +32,7 @@ describe('useTrack and useTrackByName', () => {
 	it('looks up a track by source', () => {
 		useTrack({ source: Track.Source.Camera, participant });
 
-		expect(useEnsureParticipant).toHaveBeenCalledWith(participant);
+		expect(toValue(vi.mocked(useEnsureParticipant).mock.lastCall?.[0])).toBe(participant);
 		expect(useTrackRefBySourceOrName).toHaveBeenCalledWith({
 			source: Track.Source.Camera,
 			participant,
@@ -64,7 +64,7 @@ describe('useTrack and useTrackByName', () => {
 	it('looks up a track by name', () => {
 		const result = useTrackByName({ name: 'screen' });
 
-		expect(useEnsureParticipant).toHaveBeenCalledWith(undefined);
+		expect(toValue(vi.mocked(useEnsureParticipant).mock.lastCall?.[0])).toBeUndefined();
 		expect(useTrackRefBySourceOrName).toHaveBeenCalledWith({ name: 'screen', participant });
 		expect(result.trackReference.value).toBe(trackReference.value);
 	});

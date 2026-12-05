@@ -10,17 +10,17 @@
 			<TrackToggle
 				:source="Track.Source.Microphone"
 				:show-icon="showIcon"
-				:aria-label="iconLabel('Microphone')"
-				:title="deviceTitle('Microphone', microphoneName)"
+				:aria-label="iconLabel(t('device.microphone'))"
+				:title="deviceTitle(t('device.microphone'), microphoneName)"
 				@change="onMicrophoneChange"
 				@device-error="emits('deviceError', { source: Track.Source.Microphone, error: $event })"
 			>
-				<template v-if="showText">Microphone</template>
+				<template v-if="showText">{{ t('device.microphone') }}</template>
 			</TrackToggle>
 			<div class="lk-button-group-menu">
 				<MediaDeviceMenu
 					kind="audioinput"
-					aria-label="Choose a microphone"
+					:aria-label="t('device.chooseMicrophone')"
 					@active-device-change="(_kind, deviceId) => saveAudioInputDeviceId(deviceId ?? 'default')"
 				>
 					<template
@@ -43,17 +43,17 @@
 			<TrackToggle
 				:source="Track.Source.Camera"
 				:show-icon="showIcon"
-				:aria-label="iconLabel('Camera')"
-				:title="deviceTitle('Camera', cameraName)"
+				:aria-label="iconLabel(t('device.camera'))"
+				:title="deviceTitle(t('device.camera'), cameraName)"
 				@change="onCameraChange"
 				@device-error="emits('deviceError', { source: Track.Source.Camera, error: $event })"
 			>
-				<template v-if="showText">Camera</template>
+				<template v-if="showText">{{ t('device.camera') }}</template>
 			</TrackToggle>
 			<div class="lk-button-group-menu">
 				<MediaDeviceMenu
 					kind="videoinput"
-					aria-label="Choose a camera"
+					:aria-label="t('device.chooseCamera')"
 					@active-device-change="(_kind, deviceId) => saveVideoInputDeviceId(deviceId ?? 'default')"
 				>
 					<template
@@ -75,25 +75,25 @@
 		>
 			<AudioOutputToggle
 				:show-icon="showIcon"
-				:aria-label="iconLabel('Speaker')"
-				:title="deviceTitle('Speaker', speakerName)"
+				:aria-label="iconLabel(t('device.speaker'))"
+				:title="deviceTitle(t('device.speaker'), speakerName)"
 			>
-				<template v-if="showText">Speaker</template>
+				<template v-if="showText">{{ t('device.speaker') }}</template>
 			</AudioOutputToggle>
 			<div class="lk-button-group-menu">
 				<MediaDeviceMenu
 					kind="audiooutput"
-					aria-label="Choose a speaker"
+					:aria-label="t('device.chooseSpeaker')"
 				/>
 			</div>
 		</div>
 		<AudioOutputToggle
 			v-else-if="visibleControls.speaker"
 			:show-icon="showIcon"
-			:aria-label="iconLabel('Speaker')"
-			:title="iconLabel('Speaker')"
+			:aria-label="iconLabel(t('device.speaker'))"
+			:title="iconLabel(t('device.speaker'))"
 		>
-			<template v-if="showText">Speaker</template>
+			<template v-if="showText">{{ t('device.speaker') }}</template>
 		</AudioOutputToggle>
 		<TrackToggle
 			v-if="visibleControls.screenShare && browserSupportsScreenSharing"
@@ -116,32 +116,32 @@
 				v-if="showText"
 				#default="{ isRaised }"
 			>
-				{{ isRaised ? 'Lower hand' : 'Raise hand' }}
+				{{ isRaised ? t('control.lowerHand') : t('control.raiseHand') }}
 			</template>
 		</RaiseHandToggle>
 		<ChatToggle
 			v-if="visibleControls.chat"
-			:aria-label="iconLabel('Chat')"
-			:title="iconLabel('Chat')"
+			:aria-label="iconLabel(t('control.chat'))"
+			:title="iconLabel(t('control.chat'))"
 		>
 			<ChatIcon v-if="showIcon" />
-			<template v-if="showText">Chat</template>
+			<template v-if="showText">{{ t('control.chat') }}</template>
 		</ChatToggle>
 		<SettingsMenuToggle
 			v-if="visibleControls.settings"
-			:aria-label="iconLabel('Settings')"
-			:title="iconLabel('Settings')"
+			:aria-label="iconLabel(t('control.settings'))"
+			:title="iconLabel(t('control.settings'))"
 		>
 			<GearIcon v-if="showIcon" />
-			<template v-if="showText">Settings</template>
+			<template v-if="showText">{{ t('control.settings') }}</template>
 		</SettingsMenuToggle>
 		<DisconnectButton
 			v-if="visibleControls.leave"
-			:aria-label="iconLabel('Leave')"
-			:title="iconLabel('Leave')"
+			:aria-label="iconLabel(t('control.leave'))"
+			:title="iconLabel(t('control.leave'))"
 		>
 			<LeaveIcon v-if="showIcon" />
-			<template v-if="showText">Leave</template>
+			<template v-if="showText">{{ t('control.leave') }}</template>
 		</DisconnectButton>
 		<StartMediaButton />
 		<slot />
@@ -169,6 +169,7 @@
 	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
 	import { useMediaDeviceSelect } from '@/composables/useMediaDeviceSelect';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
+	import { useMessages } from '@/context/messages.context';
 	import { deviceNameById } from '@/utils/device.utils';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
@@ -234,6 +235,7 @@
 		saveVideoInputDeviceId,
 	} = usePersistentUserChoices({ preventSave: !props.saveUserChoices });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-control-bar']);
+	const { t } = useMessages();
 	const microphone = useMediaDeviceSelect({ kind: 'audioinput' });
 	const camera = useMediaDeviceSelect({ kind: 'videoinput' });
 	const speaker = useMediaDeviceSelect({ kind: 'audiooutput' });
@@ -261,7 +263,7 @@
 	});
 
 	const screenShareLabel = computed<string>(() => {
-		return isScreenShareEnabled.value ? 'Stop screen share' : 'Share screen';
+		return isScreenShareEnabled.value ? t('control.stopScreenShare') : t('control.shareScreen');
 	});
 
 	const microphoneName = computed<string | undefined>(() => {
@@ -281,7 +283,7 @@
 	}
 
 	function deviceTitle(label: string, name: string | undefined): string | undefined {
-		return name === undefined ? iconLabel(label) : `${label}: ${name}`;
+		return name === undefined ? iconLabel(label) : t('device.inUse', { kind: label, name });
 	}
 
 	const visibleControls = computed<ControlBarControls>(() => {

@@ -1,6 +1,12 @@
 import * as componentsCore from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track, type LocalTrackPublication } from 'livekit-client';
+import {
+	Participant,
+	ParticipantEvent,
+	Room,
+	Track,
+	type LocalTrackPublication,
+} from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -70,6 +76,10 @@ function inRoom(
 	});
 }
 
+function publication(): LocalTrackPublication {
+	return {} as unknown as LocalTrackPublication;
+}
+
 afterEach(() => {
 	vi.restoreAllMocks();
 });
@@ -125,6 +135,51 @@ describe('TrackToggle', () => {
 
 		expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
 		expect(onChange).toHaveBeenLastCalledWith(true, true);
+	});
+
+	it('emits one change for a click in a room, as started by the user', async () => {
+		const room = new Room();
+		let isEnabled = false;
+		vi.spyOn(room.localParticipant, 'isMicrophoneEnabled', 'get').mockImplementation(
+			() => isEnabled,
+		);
+		// The microphone turns on some time after the request, as a real one does.
+		vi.spyOn(room.localParticipant, 'setMicrophoneEnabled').mockImplementation(async (next) => {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			isEnabled = next;
+			room.localParticipant.emit(ParticipantEvent.LocalTrackPublished, publication());
+
+			return undefined;
+		});
+		const onChange = vi.fn();
+		const wrapper = inRoom(TrackToggle, { source: Track.Source.Microphone, onChange }, room);
+		await flushPromises();
+		onChange.mockClear();
+
+		await wrapper.get('button').trigger('click');
+		await vi.waitFor(() => {
+			expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
+		});
+
+		expect(onChange.mock.calls).toEqual([[true, true]]);
+	});
+
+	it('reports a change that the user did not start', async () => {
+		const room = new Room();
+		let isEnabled = true;
+		vi.spyOn(room.localParticipant, 'isMicrophoneEnabled', 'get').mockImplementation(
+			() => isEnabled,
+		);
+		const onChange = vi.fn();
+		inRoom(TrackToggle, { source: Track.Source.Microphone, onChange }, room);
+		await flushPromises();
+		onChange.mockClear();
+
+		isEnabled = false;
+		room.localParticipant.emit(ParticipantEvent.TrackMuted, publication());
+		await flushPromises();
+
+		expect(onChange.mock.calls).toEqual([[false, false]]);
 	});
 });
 
@@ -378,7 +433,18 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect);
 
 		const items = wrapper.findAll('li');
-		expect(items.map((item) => item.text())).toEqual(['Auto', 'Medium', 'Low']);
+		expect(items.map((item) => item.get('.lk-video-quality-label').text())).toEqual([
+			'Auto',
+			'Medium',
+			'Low',
+		]);
+		// Each quality says what it means, in the button.
+		expect(items.map((item) => item.get('.lk-video-quality-hint').text())).toEqual([
+			'Follows your connection',
+			'Uses less data',
+			'Uses the least data',
+		]);
+		expect(wrapper.get('ul').attributes('aria-label')).toBe('Video you receive');
 		expect(items[0]?.attributes('data-lk-active')).toBe('true');
 		expect(wrapper.get('ul').classes()).toContain('lk-video-quality-select');
 	});
@@ -427,8 +493,17 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' });
 
 		const buttons = wrapper.findAll('button');
-		expect(buttons.map((button) => button.text())).toEqual(['Auto', '1080p', '720p', '360p']);
+		expect(buttons.map((button) => button.get('.lk-video-quality-label').text())).toEqual([
+			'Auto',
+			'1080p',
+			'720p',
+			'360p',
+		]);
 		expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
+		// The list says why it can not be used.
+		expect(wrapper.get('.lk-video-quality-note').text()).toBe(
+			'Turn on your camera to change this.',
+		);
 	});
 
 	it('emits the error of a failed camera restart', async () => {

@@ -53,6 +53,23 @@ describe('usePersistentUserChoices', () => {
 		});
 	});
 
+	it('keeps what another writer saved since it loaded the choices', async () => {
+		const { result } = runInScope(() => usePersistentUserChoices());
+		await nextTick();
+
+		// The room remembers that the microphone was muted, outside of this composable.
+		componentsCore.saveUserChoices({ ...componentsCore.loadUserChoices(), audioEnabled: false });
+
+		result.saveAudioInputDeviceId('mic-2');
+		await nextTick();
+
+		expect(componentsCore.loadUserChoices()).toMatchObject({
+			audioEnabled: false,
+			audioDeviceId: 'mic-2',
+		});
+		expect(result.userChoices.value.audioEnabled).toBe(false);
+	});
+
 	it('does not save when saving is prevented', async () => {
 		const { result } = runInScope(() => usePersistentUserChoices({ preventSave: true }));
 

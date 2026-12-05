@@ -157,16 +157,16 @@ export const Settings: Story = {
 		await userEvent.click(toggle);
 
 		const settings = await canvas.findByRole('dialog', { name: 'Settings' });
-		const receive = within(settings).getByRole('list', { name: 'Receive quality' });
+		const receive = within(settings).getByRole('list', { name: 'Video you receive' });
 
 		await expect(settings).toHaveFocus();
-		await expect(within(receive).getByRole('button', { name: 'Auto' })).toHaveAttribute(
+		await expect(within(receive).getByRole('button', { name: /^Auto/u })).toHaveAttribute(
 			'aria-current',
 			'true',
 		);
 
-		await userEvent.click(within(receive).getByRole('button', { name: 'Medium' }));
-		await expect(within(receive).getByRole('button', { name: 'Medium' })).toHaveAttribute(
+		await userEvent.click(within(receive).getByRole('button', { name: /^Medium/u }));
+		await expect(within(receive).getByRole('button', { name: /^Medium/u })).toHaveAttribute(
 			'aria-current',
 			'true',
 		);
@@ -351,7 +351,10 @@ export const SafeArea: Story = {
 	},
 };
 
-/** In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. */
+/**
+ * In a call of medium width, such as on a tablet, the chat keeps its width next to the tiles. It is
+ * as high as the tiles, below the header, and the controls keep one row below both.
+ */
 export const TabletChat: Story = {
 	decorators: [
 		() => ({
@@ -359,13 +362,33 @@ export const TabletChat: Story = {
 				'<div style="block-size: 100%; inline-size: 48rem; max-inline-size: 100%"><story /></div>',
 		}),
 	],
-	play: async ({ canvas, userEvent }) => {
+	play: async ({ canvas, canvasElement, userEvent }) => {
 		await userEvent.click(await canvas.findByRole('button', { name: 'Chat' }));
 
 		const message = await canvas.findByRole('textbox', { name: 'Message' });
+		const chat = message.closest('.lk-chat');
+		const tiles = canvasElement.querySelector('.lk-grid-layout');
+		const header = canvasElement.querySelector('.lk-room-header');
 
-		await waitFor(() =>
-			expect(message.closest('.lk-chat')?.getBoundingClientRect().width).toBeCloseTo(288, 0),
+		if (chat === null || tiles === null || header === null) {
+			throw new Error('The story has no chat, no tiles or no header.');
+		}
+
+		await waitFor(() => expect(chat.getBoundingClientRect().width).toBeCloseTo(288, 0));
+
+		const firstTile = tiles.querySelector('.lk-participant-tile')?.getBoundingClientRect();
+
+		await expect(chat.getBoundingClientRect().top).toBe(firstTile?.top);
+		await expect(header.getBoundingClientRect().right).toBeGreaterThan(
+			chat.getBoundingClientRect().left,
+		);
+
+		const microphone = canvas.getByRole('button', { name: 'Microphone' });
+		const leave = canvas.getByRole('button', { name: 'Leave' });
+
+		await expect(leave.getBoundingClientRect().top).toBe(microphone.getBoundingClientRect().top);
+		await expect(chat.getBoundingClientRect().bottom).toBeLessThan(
+			microphone.getBoundingClientRect().top,
 		);
 	},
 };

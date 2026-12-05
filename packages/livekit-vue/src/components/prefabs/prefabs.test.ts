@@ -590,13 +590,15 @@ describe('PreJoin', () => {
 		const toggle = wrapper.get('.lk-prejoin-settings');
 		const menu = wrapper.get('.lk-video-container .lk-device-menu');
 
-		expect(menu.get('[aria-label="Send resolution"] [aria-current]').text()).toBe('720p');
+		expect(
+			menu.get('[aria-label="Video you send"] [aria-current] .lk-video-quality-label').text(),
+		).toBe('720p');
 
 		await toggle.trigger('click');
 		expect(toggle.attributes('aria-expanded')).toBe('true');
 		expect(menu.attributes('data-lk-open')).toBe('true');
 
-		await menu.findAll('[aria-label="Receive quality"] button')[2]!.trigger('click');
+		await menu.findAll('[aria-label="Video you receive"] button')[2]!.trigger('click');
 		await menu.trigger('keydown', { key: 'Escape' });
 		expect(menu.attributes('data-lk-open')).toBe('false');
 
@@ -681,7 +683,7 @@ describe('VideoConference', () => {
 		expect(wrapper.find('.lk-control-bar .lk-settings-toggle').exists()).toBe(true);
 		expect(
 			wrapper.findAll('.lk-settings-menu-modal ul').map((list) => list.attributes('aria-label')),
-		).toEqual(['Receive quality', 'Send resolution']);
+		).toEqual(['Video you receive', 'Video you send']);
 	});
 
 	it('replaces the video quality with the settings slot', () => {
@@ -745,7 +747,7 @@ describe('VideoConference', () => {
 		const onDeviceError = vi.fn();
 		const { wrapper } = mountInRoom(() => h(VideoConference, { onDeviceError }), room);
 
-		await wrapper.get('[aria-label="Send resolution"] button').trigger('click');
+		await wrapper.get('[aria-label="Video you send"] button').trigger('click');
 		await flushPromises();
 
 		expect(onDeviceError).toHaveBeenCalledExactlyOnceWith({

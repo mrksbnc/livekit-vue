@@ -18,6 +18,7 @@
 	import SpinnerIcon from '@/components/icons/SpinnerIcon.vue';
 	import type { LkStyleProps } from '@/components/style';
 	import { useConnectionState } from '@/composables/useConnectionState';
+	import { useMessages } from '@/context/messages.context';
 
 	import Toast from './Toast.vue';
 
@@ -28,16 +29,17 @@
 	const props = defineProps<ConnectionStateToastProps>();
 
 	const { connectionState } = useConnectionState({ room: props.room });
+	const { t } = useMessages();
 
 	const notification = computed<{ label: string; busy: boolean } | undefined>(() => {
 		switch (connectionState.value) {
 			case ConnectionState.Reconnecting:
 			case ConnectionState.SignalReconnecting:
-				return { label: 'Reconnecting', busy: true };
+				return { label: t('connection.reconnecting'), busy: true };
 			case ConnectionState.Connecting:
-				return { label: 'Connecting', busy: true };
+				return { label: t('connection.connecting'), busy: true };
 			case ConnectionState.Disconnected:
-				return { label: 'Disconnected', busy: false };
+				return { label: t('connection.disconnected'), busy: false };
 			default:
 				return undefined;
 		}

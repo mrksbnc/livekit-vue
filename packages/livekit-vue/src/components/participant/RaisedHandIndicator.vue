@@ -3,8 +3,8 @@
 		v-if="isRaised"
 		v-bind="styleAttrs"
 		role="img"
-		:aria-label="label"
-		:title="label"
+		:aria-label="label ?? t('raisedHand.label')"
+		:title="label ?? t('raisedHand.label')"
 	>
 		<slot>
 			<RaisedHandIcon />
@@ -18,6 +18,7 @@
 	import RaisedHandIcon from '@/components/icons/RaisedHandIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useRaisedHand } from '@/composables/useRaisedHand';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface RaisedHandIndicatorProps extends LkStyleProps {
 		/** The participant to watch. Default: the one of the participant context. */
@@ -28,7 +29,7 @@
 
 	const props = withDefaults(defineProps<RaisedHandIndicatorProps>(), {
 		participant: undefined,
-		label: 'Raised hand',
+		label: undefined,
 	});
 
 	defineSlots<{ default?: () => unknown }>();
@@ -39,4 +40,5 @@
 		},
 	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-raised-hand-indicator']);
+	const { t } = useMessages();
 </script>

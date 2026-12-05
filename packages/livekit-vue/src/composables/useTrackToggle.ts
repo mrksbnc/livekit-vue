@@ -12,7 +12,7 @@ import type {
 	TrackPublishOptions,
 	VideoCaptureOptions,
 } from 'livekit-client';
-import { computed, ref, watch, watchEffect, type ComputedRef, type Ref } from 'vue';
+import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
 
 import { useMaybeRoomContext } from '@/context/room.context';
 
@@ -54,10 +54,13 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
 
 	const enabled = ref<boolean>(props.initialState ?? false);
 	const pending = ref<boolean>(false);
-	const userInteraction = ref<boolean>(false);
+	const publication = shallowRef<LocalTrackPublication | undefined>(getPublication());
+
+	// Not a ref: the observers below must not run again when a click sets it.
+	let userInteraction = false;
 
 	const track = computed<LocalTrackPublication | undefined>(() => {
-		return room?.value.localParticipant.getTrackPublication(props.source);
+		return publication.value;
 	});
 
 	const mediaToggle = computed<MediaToggle>(() => {
@@ -92,51 +95,67 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
 		return pending.value;
 	});
 
-	function onClick(evt: MouseEvent): void {
-		userInteraction.value = true;
+	function getPublication(): LocalTrackPublication | undefined {
+		return room?.value.localParticipant.getTrackPublication(props.source);
+	}
 
-		mediaToggle.value.toggle().catch((error: unknown) => {
+	const toggle: ToggleFunction = (forceState, captureOptions) => {
+		return mediaToggle.value.toggle(forceState, captureOptions);
+	};
+
+	function onClick(evt: MouseEvent): void {
+		userInteraction = true;
+
+		toggle().catch((error: unknown) => {
 			log.error('Failed to toggle track:', error);
-			userInteraction.value = false;
+			userInteraction = false;
 		});
 
 		props.customOnClickHandler?.(evt);
 	}
 
-	watchEffect((onCleanup) => {
-		const subscription = mediaToggle.value.enabledObserver.subscribe({
-			next: (value) => {
-				enabled.value = value;
+	// A `watch` and not a `watchEffect`: the observers emit when they are subscribed, and what they
+	// read then must not become a dependency.
+	watch(
+		mediaToggle,
+		(current, _previous, onCleanup) => {
+			const enabledSubscription = current.enabledObserver.subscribe({
+				next: (value) => {
+					// The track is published and unpublished with the state of the toggle.
+					publication.value = getPublication();
+					enabled.value = value;
+				},
+				error: (error: unknown) => {
+					log.error('Error in enabled state observer:', error);
+				},
+			});
 
-				if (props.onChange !== undefined) {
-					props.onChange(value, userInteraction.value);
-					userInteraction.value = false;
-				}
-			},
-			error: (error: unknown) => {
-				log.error('Error in enabled state observer:', error);
-			},
-		});
+			const pendingSubscription = current.pendingObserver.subscribe({
+				next: (value) => {
+					pending.value = value;
+				},
+				error: (error: unknown) => {
+					log.error('Error in pending state observer:', error);
+				},
+			});
 
-		onCleanup(() => {
-			subscription.unsubscribe();
-		});
-	});
+			onCleanup(() => {
+				enabledSubscription.unsubscribe();
+				pendingSubscription.unsubscribe();
+			});
+		},
+		{ immediate: true },
+	);
 
-	watchEffect((onCleanup) => {
-		const subscription = mediaToggle.value.pendingObserver.subscribe({
-			next: (value) => {
-				pending.value = value;
-			},
-			error: (error: unknown) => {
-				log.error('Error in pending state observer:', error);
-			},
-		});
-
-		onCleanup(() => {
-			subscription.unsubscribe();
-		});
-	});
+	// One event for each change of the state, and one for the first state.
+	watch(
+		enabled,
+		(value) => {
+			props.onChange?.(value, userInteraction);
+			userInteraction = false;
+		},
+		{ immediate: true, flush: 'sync' },
+	);
 
 	watch(
 		mediaToggle,
@@ -147,14 +166,14 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
 
 			current.toggle(props.initialState).catch((error: unknown) => {
 				log.error('Failed to set initial state:', error);
-				userInteraction.value = false;
+				userInteraction = false;
 			});
 		},
 		{ immediate: true },
 	);
 
 	const result: UseTrackToggle = {
-		toggle: mediaToggle.value.toggle,
+		toggle,
 		enabled,
 		pending,
 		track,

@@ -1,5 +1,6 @@
 import * as componentsCore from '@livekit/components-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
 
 import { useToken } from '@/composables/useToken';
 
@@ -7,6 +8,15 @@ import { runInScope } from '../../test/scope';
 
 function respondWith(body: unknown, init: ResponseInit = {}): Response {
 	return new Response(JSON.stringify(body), { status: 200, ...init });
+}
+
+/** The URL of a request that the composable made with a URL string. */
+function urlOf(input: unknown): URL {
+	if (typeof input !== 'string') {
+		throw new TypeError('fetch was not called with a URL string');
+	}
+
+	return new URL(input, 'http://localhost');
 }
 
 describe('useToken', () => {
@@ -81,6 +91,54 @@ describe('useToken', () => {
 		await expect(result.getToken()).resolves.toBe('token-1');
 		await expect(result.getToken(true)).resolves.toBe('token-2');
 		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('fetches a new token when the room changes', async () => {
+		fetchMock.mockImplementation((input) => {
+			const room = urlOf(input).searchParams.get('roomName');
+
+			return Promise.resolve(respondWith({ accessToken: `token-for-${room}` }));
+		});
+		const props = reactive({
+			tokenEndpoint: '/token',
+			roomName: 'standup',
+			options: { userInfo: { identity: 'alice' } },
+		});
+		const { result } = runInScope(() => useToken(props));
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBe('token-for-standup');
+		});
+
+		props.roomName = 'retro';
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBe('token-for-retro');
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not send a field of the user that is undefined', async () => {
+		fetchMock.mockResolvedValue(respondWith({ accessToken: 'token-1' }));
+
+		const { result } = runInScope(() =>
+			useToken({
+				tokenEndpoint: '/token',
+				roomName: 'standup',
+				options: { userInfo: { identity: 'alice', name: undefined } },
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBe('token-1');
+		});
+
+		const url = urlOf(fetchMock.mock.calls[0]?.[0]);
+
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			identity: 'alice',
+			roomName: 'standup',
+		});
 	});
 
 	it('returns no token and logs when the endpoint fails', async () => {

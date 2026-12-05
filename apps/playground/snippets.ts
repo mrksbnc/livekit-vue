@@ -117,11 +117,10 @@ export const CSS_VARIABLES_SNIPPET = `/* Every room, in both themes */
 }`;
 
 export const AVATAR_SNIPPET = `<script setup lang="ts">
-	import { useLocalParticipant } from '@mrksbnc/livekit-vue';
+	import { useProvideAvatarContext } from '@mrksbnc/livekit-vue';
 
-	const { localParticipant } = useLocalParticipant();
-
-	async function setAvatar(url: string): Promise<void> {
-		await localParticipant.value?.setAttributes({ avatar: url });
-	}
+	// Every avatar below this component loads only the pictures of your own host.
+	useProvideAvatarContext({
+		allowUrl: (url) => url.startsWith('https://cdn.example.com/avatars/'),
+	});
 </script>`;

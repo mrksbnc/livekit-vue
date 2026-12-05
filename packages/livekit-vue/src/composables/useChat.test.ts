@@ -1,5 +1,6 @@
-import { Room } from 'livekit-client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { flushPromises } from '@vue/test-utils';
+import { ConnectionState, Room, RoomEvent, type TextStreamInfo } from 'livekit-client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { isExternalChatMessage, useChat, type ExternalChatMessage } from '@/composables/useChat';
@@ -38,6 +39,43 @@ describe('useChat', () => {
 			'hello',
 		]);
 		expect(result.chatMessages.value.every(isExternalChatMessage)).toBe(true);
+	});
+
+	it('keeps working when the same room connects again', async () => {
+		const room = new Room();
+		let id = 0;
+		vi.spyOn(room.localParticipant, 'sendText').mockImplementation(() => {
+			id += 1;
+
+			return Promise.resolve({ id: `m${id}`, timestamp: id } as unknown as TextStreamInfo);
+		});
+		vi.spyOn(room.localParticipant, 'publishData').mockResolvedValue(undefined);
+		const { result } = runInScope(() => useChat({ room }));
+
+		function connect(): void {
+			room.emit(RoomEvent.ConnectionStateChanged, ConnectionState.Connecting);
+			room.emit(RoomEvent.ConnectionStateChanged, ConnectionState.Connected);
+		}
+
+		connect();
+		await result.send('first');
+		await flushPromises();
+		expect(result.chatMessages.value.map((message) => message.message)).toEqual(['first']);
+
+		room.emit(RoomEvent.ConnectionStateChanged, ConnectionState.Disconnected);
+		room.emit(RoomEvent.Disconnected);
+		await flushPromises();
+		expect(result.chatMessages.value).toEqual([]);
+
+		connect();
+		await result.send('second');
+		await flushPromises();
+
+		expect(result.chatMessages.value.map((message) => message.message)).toEqual(['second']);
+		// The chat listens again for what the others send.
+		expect(() => {
+			room.registerTextStreamHandler('lk.chat', vi.fn());
+		}).toThrow();
 	});
 
 	it('tells a room message from an external one', () => {

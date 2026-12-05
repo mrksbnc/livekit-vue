@@ -1,8 +1,8 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, Room, Track } from 'livekit-client';
-import { describe, expect, it } from 'vitest';
-import { effectScope, h, nextTick, type Component } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import { effectScope, h, nextTick, shallowRef, type Component } from 'vue';
 
 import {
 	BarVisualizer,
@@ -69,6 +69,43 @@ describe('ParticipantTile', () => {
 
 		expect(button.attributes('aria-label')).toBe('Unpin');
 		expect(button.attributes('aria-pressed')).toBe('true');
+	});
+
+	it('shows the state of the new participant when the track reference changes', async () => {
+		const ada = participant('ada', 'Ada');
+		const bo = participant('bo', 'Bo');
+		const trackRef = shallowRef<TrackReferenceOrPlaceholder>(camera(ada));
+		const pinned = vi.fn();
+		const wrapper = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: {
+				default: () =>
+					h(
+						LayoutContextProvider,
+						{ onPinChange: pinned },
+						{
+							default: () => h(ParticipantTile, { trackRef: trackRef.value }),
+						},
+					),
+			},
+		});
+
+		trackRef.value = camera(bo);
+		await nextTick();
+		expect(wrapper.get('.lk-participant-name').text()).toBe('Bo');
+
+		// Only the participant of the tile speaks now, and not the one it showed before.
+		bo.setIsSpeaking(true);
+		await nextTick();
+		expect(wrapper.get('.lk-participant-tile').attributes('data-lk-speaking')).toBe('true');
+
+		ada.setIsSpeaking(true);
+		bo.setIsSpeaking(false);
+		await nextTick();
+		expect(wrapper.get('.lk-participant-tile').attributes('data-lk-speaking')).toBe('false');
+
+		await wrapper.get('.lk-focus-toggle').trigger('click');
+		expect(pinned).toHaveBeenLastCalledWith([expect.objectContaining({ participant: bo })]);
 	});
 
 	it('names a screen share after its owner', () => {

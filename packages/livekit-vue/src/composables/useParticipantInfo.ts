@@ -1,6 +1,6 @@
 import { log, participantInfoObserver } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
-import { ref, shallowRef, watchEffect, type Ref } from 'vue';
+import { computed, ref, watchEffect, type Ref } from 'vue';
 
 import { useMaybeParticipantContext } from '@/context';
 
@@ -34,17 +34,22 @@ function getParticipantInfo(participant: Participant | undefined): ParticipantIn
 
 export function useParticipantInfo(props: UseParticipantInfoProps = {}): UseParticipantInfo {
 	const contextParticipant = useMaybeParticipantContext();
-	const participant =
-		props.participant === undefined ? contextParticipant : shallowRef(props.participant);
+	const participant = computed<Participant | undefined>(() => {
+		return props.participant ?? contextParticipant?.value;
+	});
 
-	const info = ref<ParticipantInfo | undefined>(getParticipantInfo(participant?.value));
+	const info = ref<ParticipantInfo | undefined>(getParticipantInfo(participant.value));
 
 	watchEffect((onCleanup) => {
-		if (participant === undefined) {
+		const current = participant.value;
+
+		info.value = getParticipantInfo(current);
+
+		if (current === undefined) {
 			return;
 		}
 
-		const observer = participantInfoObserver(participant.value);
+		const observer = participantInfoObserver(current);
 
 		if (observer === undefined) {
 			return;

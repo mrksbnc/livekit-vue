@@ -2,8 +2,8 @@
 	<span
 		v-bind="styleAttrs"
 		role="timer"
-		:aria-label="label"
-		:title="label"
+		:aria-label="label ?? t('callDuration.label')"
+		:title="label ?? t('callDuration.label')"
 	>
 		<slot
 			:seconds="seconds"
@@ -18,6 +18,7 @@
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useCallDuration } from '@/composables/useCallDuration';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface CallDurationProps extends LkStyleProps {
 		room?: Room;
@@ -37,7 +38,7 @@
 	const props = withDefaults(defineProps<CallDurationProps>(), {
 		room: undefined,
 		startedAt: undefined,
-		label: 'Call duration',
+		label: undefined,
 	});
 
 	defineSlots<{ default?: (props: CallDurationSlotProps) => unknown }>();
@@ -48,4 +49,5 @@
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-call-duration']);
+	const { t } = useMessages();
 </script>

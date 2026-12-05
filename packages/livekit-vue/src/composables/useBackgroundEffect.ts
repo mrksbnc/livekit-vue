@@ -9,6 +9,8 @@ import {
 import type { LocalVideoTrack } from 'livekit-client';
 import { readonly, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 
+import { warmUpBackgroundEffect } from '@/internal/background-warm-up';
+
 export const BACKGROUND_EFFECT_MODE = {
 	NONE: 'none',
 	BLUR: 'blur',
@@ -45,6 +47,11 @@ export interface BackgroundEffectProcessorOptions {
 	readonly assetPaths?: {
 		readonly tasksVisionFileSet?: string;
 		readonly modelAssetPath?: string;
+		/**
+		 * The URL of the MediaPipe tasks-vision module, for the warm-up. The default is
+		 * `vision_bundle.mjs` next to the folder of the file set, where the package has it.
+		 */
+		readonly tasksVisionModule?: string;
 	};
 }
 
@@ -53,14 +60,26 @@ export interface UseBackgroundEffectProps {
 	readonly effect?: Ref<BackgroundEffect>;
 	readonly blurRadius?: number;
 	readonly processorOptions?: BackgroundEffectProcessorOptions;
+	/**
+	 * Compiles the effect on a worker thread before the first effect starts, so that the page does
+	 * not freeze while the GPU compiles the model. Default: `true`.
+	 */
+	readonly warmUp?: boolean;
 }
 
 export interface UseBackgroundEffect {
 	readonly effect: Ref<BackgroundEffect>;
 	readonly isSupported: boolean;
+	/** An effect is being prepared or applied. The camera shows the effect it had before. */
 	readonly isPending: Readonly<Ref<boolean>>;
 	readonly error: Readonly<Ref<Error | undefined>>;
 	readonly setEffect: (effect: BackgroundEffect) => Promise<void>;
+	/**
+	 * Starts the warm-up now. Call it when the user is likely to pick an effect, such as when the
+	 * menu opens: the first effect then starts without a wait. Without a call, the first effect
+	 * starts the warm-up and waits for it.
+	 */
+	readonly prepare: () => Promise<void>;
 }
 
 export const BACKGROUND_PROCESSOR_NAME = 'lk-background-effect';
@@ -70,6 +89,45 @@ export const DEFAULT_BLUR_RADIUS = 48;
 
 /** The radius of the light blur, in pixels: the shapes behind you stay readable. */
 export const LIGHT_BLUR_RADIUS = 12;
+
+/**
+ * How long a processor stays on the track after the effect is turned off. Until then it passes the
+ * frames on as they are, and the next effect starts at once.
+ */
+export const BACKGROUND_PROCESSOR_RELEASE_MILLISECONDS = 30_000;
+
+const DISABLED: SwitchBackgroundProcessorOptions = { mode: 'disabled' };
+
+/** One timer for each track, for every user of the composable. */
+const releases = new WeakMap<LocalVideoTrack, ReturnType<typeof setTimeout>>();
+
+function cancelRelease(track: LocalVideoTrack): void {
+	clearTimeout(releases.get(track));
+	releases.delete(track);
+}
+
+/**
+ * Removes the processor later. To stop and start a processor blocks the page for a moment each
+ * time, so a user who tries the effects in turn must not pay that for each click.
+ */
+function scheduleRelease(track: LocalVideoTrack): void {
+	cancelRelease(track);
+	releases.set(
+		track,
+		setTimeout(() => {
+			releases.delete(track);
+
+			const current = track.getProcessor();
+
+			// Another user of the composable may have turned an effect on in the meantime.
+			if (isBackgroundProcessor(current) && current.mode === DISABLED.mode) {
+				track.stopProcessor().catch((error: unknown) => {
+					log.warn('Background effect: error removing the processor', error);
+				});
+			}
+		}, BACKGROUND_PROCESSOR_RELEASE_MILLISECONDS),
+	);
+}
 
 function isBackgroundProcessor(processor: unknown): processor is BackgroundProcessorWrapper {
 	return (
@@ -102,12 +160,19 @@ export function useBackgroundEffect(props: UseBackgroundEffectProps): UseBackgro
 	let queue: Promise<void> = Promise.resolve();
 	let pendingCount = 0;
 
+	async function prepare(): Promise<void> {
+		if (isSupported && props.warmUp !== false) {
+			await warmUpBackgroundEffect(props.processorOptions);
+		}
+	}
+
 	async function apply(track: LocalVideoTrack, next: BackgroundEffect): Promise<void> {
 		const current = track.getProcessor();
 
 		if (next.mode === BACKGROUND_EFFECT_MODE.NONE) {
 			if (isBackgroundProcessor(current)) {
-				await track.stopProcessor();
+				await current.switchTo(DISABLED);
+				scheduleRelease(track);
 			}
 
 			return;
@@ -115,11 +180,16 @@ export function useBackgroundEffect(props: UseBackgroundEffectProps): UseBackgro
 
 		const options = toSwitchOptions(next, blurRadius);
 
+		cancelRelease(track);
+
 		if (isBackgroundProcessor(current)) {
 			await current.switchTo(options);
 
 			return;
 		}
+
+		// The camera stays as it is until the effect is ready to start without a freeze.
+		await prepare();
 
 		const processor = BackgroundProcessor(
 			{ ...props.processorOptions, ...options },
@@ -132,6 +202,10 @@ export function useBackgroundEffect(props: UseBackgroundEffectProps): UseBackgro
 	function schedule(track: LocalVideoTrack | undefined, next: BackgroundEffect): void {
 		if (track === undefined || !isSupported) {
 			return;
+		}
+
+		if (next.mode !== BACKGROUND_EFFECT_MODE.NONE) {
+			cancelRelease(track);
 		}
 
 		pendingCount += 1;
@@ -182,6 +256,7 @@ export function useBackgroundEffect(props: UseBackgroundEffectProps): UseBackgro
 		isPending: readonly(isPending),
 		error: readonly(error),
 		setEffect,
+		prepare,
 	};
 
 	return background;
