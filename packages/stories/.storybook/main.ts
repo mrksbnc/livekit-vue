@@ -14,8 +14,6 @@ const config: StorybookConfig = {
 		'@storybook/addon-vitest',
 	],
 	core: { disableTelemetry: true },
-	// The favicon of the site is the favicon of Storybook.
-	staticDirs: ['../../../apps/playground/public'],
 	framework: {
 		name: '@storybook/vue3-vite',
 		options: { builder: { viteConfigPath: '.storybook/vite.config.ts' } },
