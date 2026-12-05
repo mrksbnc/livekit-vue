@@ -83,6 +83,9 @@ export const defaultMessages = {
 
 	'prejoin.join': 'Join Room',
 	'prejoin.username': 'Username',
+	'prejoin.participants.none': 'No one else is here',
+	'prejoin.participants.one': '{count} person is in the room',
+	'prejoin.participants.other': '{count} people are in the room',
 
 	'background.title': 'Background',
 	'background.unsupported': "This browser can't apply background effects.",
@@ -123,6 +126,8 @@ export interface LkMessageValuesByKey {
 	'participant.left': { name: string };
 	'participants.one': { count: number };
 	'participants.other': { count: number };
+	'prejoin.participants.one': { count: number };
+	'prejoin.participants.other': { count: number };
 	'raisedHands.raised': { name: string };
 }
 
@@ -131,6 +136,14 @@ export type LkMessageArguments<Key extends LkMessageKey> = Key extends keyof LkM
 	: [];
 
 const PLACEHOLDER = /\{(\w+)\}/gu;
+
+/**
+ * Whether a count takes the singular text, by the plural rule of the language of the texts. Without
+ * a locale, the texts are English.
+ */
+export function isSingular(count: number, locale: string | undefined): boolean {
+	return locale === undefined ? count === 1 : new Intl.PluralRules(locale).select(count) === 'one';
+}
 
 /** Puts the values in the placeholders of a text. A placeholder without a value stays. */
 export function formatMessage(message: LkMessage, values: LkMessageValues = {}): string {

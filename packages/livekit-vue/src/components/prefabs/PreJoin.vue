@@ -1,145 +1,156 @@
 <template>
 	<div v-bind="styleAttrs">
-		<div class="lk-video-container">
-			<video
-				v-if="videoTrack !== undefined"
-				ref="video"
-				width="1280"
-				height="720"
-				muted
-				playsinline
-				:data-lk-facing-mode="facingMode"
-			/>
-			<div
-				v-if="videoTrack === undefined || !videoEnabled"
-				class="lk-camera-off-note"
-			>
-				<slot name="placeholder">
-					<ParticipantAvatar :name="username" />
-				</slot>
-			</div>
-			<VideoQualityMenu
-				v-if="settingsButton"
-				v-model:receive="receiveQuality"
-				v-model:send="sendResolution"
-				class="lk-prejoin-settings"
-				:aria-label="labels.settings"
-				:title="labels.settings"
-			/>
-		</div>
-		<div class="lk-button-group-container">
-			<div
-				class="lk-button-group"
-				data-lk-kind="audio"
-			>
-				<TrackToggle
-					:source="Track.Source.Microphone"
-					:initial-state="audioEnabled"
-					:title="microphoneName"
-					@change="(enabled: boolean) => (audioEnabled = enabled)"
-				>
-					<span class="lk-device-label">{{ microphoneName }}</span>
-				</TrackToggle>
-				<div class="lk-button-group-menu">
-					<MediaDeviceMenu
-						kind="audioinput"
-						:aria-label="t('device.chooseMicrophone')"
-						:initial-selection="audioDeviceId"
-						:disabled="audioTrack === undefined"
-						:tracks="{ audioinput: audioTrack }"
-						@active-device-change="(_kind, id) => (audioDeviceId = id)"
+		<div class="lk-prejoin-layout">
+			<div class="lk-prejoin-preview">
+				<div class="lk-video-container">
+					<video
+						v-if="videoTrack !== undefined"
+						ref="video"
+						width="1280"
+						height="720"
+						muted
+						playsinline
+						:data-lk-facing-mode="facingMode"
+					/>
+					<div
+						v-if="videoTrack === undefined || !videoEnabled"
+						class="lk-camera-off-note"
 					>
-						<template
-							v-if="slots['microphone-menu'] !== undefined"
-							#append="{ close }"
-						>
-							<slot
-								name="microphone-menu"
-								:track="audioTrack"
-								:close="close"
-							/>
-						</template>
-					</MediaDeviceMenu>
-				</div>
-			</div>
-			<div
-				class="lk-button-group"
-				data-lk-kind="video"
-			>
-				<TrackToggle
-					:source="Track.Source.Camera"
-					:initial-state="videoEnabled"
-					:title="cameraName"
-					@change="(enabled: boolean) => (videoEnabled = enabled)"
-				>
-					<span class="lk-device-label">{{ cameraName }}</span>
-				</TrackToggle>
-				<div class="lk-button-group-menu">
-					<MediaDeviceMenu
-						kind="videoinput"
-						:aria-label="t('device.chooseCamera')"
-						:initial-selection="videoDeviceId"
-						:disabled="videoTrack === undefined"
-						:tracks="{ videoinput: videoTrack }"
-						@active-device-change="(_kind, id) => (videoDeviceId = id)"
-					>
-						<template
-							v-if="slots['camera-menu'] !== undefined"
-							#append="{ close }"
-						>
-							<slot
-								name="camera-menu"
-								:track="videoTrack"
-								:close="close"
-							/>
-						</template>
-					</MediaDeviceMenu>
-				</div>
-			</div>
-			<div
-				class="lk-button-group"
-				data-lk-kind="audio-output"
-			>
-				<AudioOutputToggle
-					v-model:enabled="audioOutputEnabled"
-					:title="speakerName"
-				>
-					<span class="lk-device-label">{{ speakerName }}</span>
-				</AudioOutputToggle>
-				<div
-					v-if="canSelectAudioOutput"
-					class="lk-button-group-menu"
-				>
-					<MediaDeviceMenu
-						kind="audiooutput"
-						:aria-label="t('device.chooseSpeaker')"
-						:initial-selection="audioOutputDeviceId"
-						@active-device-change="(_kind, id) => (audioOutputDeviceId = id)"
+						<slot name="placeholder">
+							<ParticipantAvatar :name="username" />
+						</slot>
+					</div>
+					<VideoQualityMenu
+						v-if="settingsButton"
+						v-model:receive="receiveQuality"
+						v-model:send="sendResolution"
+						class="lk-prejoin-settings"
+						:aria-label="labels.settings"
+						:title="labels.settings"
 					/>
 				</div>
+				<div class="lk-button-group-container">
+					<div
+						class="lk-button-group"
+						data-lk-kind="audio"
+					>
+						<TrackToggle
+							:source="Track.Source.Microphone"
+							:initial-state="audioEnabled"
+							:title="microphoneName"
+							@change="(enabled: boolean) => (audioEnabled = enabled)"
+						>
+							<span class="lk-device-label">{{ microphoneName }}</span>
+						</TrackToggle>
+						<div class="lk-button-group-menu">
+							<MediaDeviceMenu
+								kind="audioinput"
+								:aria-label="t('device.chooseMicrophone')"
+								:initial-selection="audioDeviceId"
+								:disabled="audioTrack === undefined"
+								:tracks="{ audioinput: audioTrack }"
+								@active-device-change="(_kind, id) => (audioDeviceId = id)"
+							>
+								<template
+									v-if="slots['microphone-menu'] !== undefined"
+									#append="{ close }"
+								>
+									<slot
+										name="microphone-menu"
+										:track="audioTrack"
+										:close="close"
+									/>
+								</template>
+							</MediaDeviceMenu>
+						</div>
+					</div>
+					<div
+						class="lk-button-group"
+						data-lk-kind="video"
+					>
+						<TrackToggle
+							:source="Track.Source.Camera"
+							:initial-state="videoEnabled"
+							:title="cameraName"
+							@change="(enabled: boolean) => (videoEnabled = enabled)"
+						>
+							<span class="lk-device-label">{{ cameraName }}</span>
+						</TrackToggle>
+						<div class="lk-button-group-menu">
+							<MediaDeviceMenu
+								kind="videoinput"
+								:aria-label="t('device.chooseCamera')"
+								:initial-selection="videoDeviceId"
+								:disabled="videoTrack === undefined"
+								:tracks="{ videoinput: videoTrack }"
+								@active-device-change="(_kind, id) => (videoDeviceId = id)"
+							>
+								<template
+									v-if="slots['camera-menu'] !== undefined"
+									#append="{ close }"
+								>
+									<slot
+										name="camera-menu"
+										:track="videoTrack"
+										:close="close"
+									/>
+								</template>
+							</MediaDeviceMenu>
+						</div>
+					</div>
+					<div
+						class="lk-button-group"
+						data-lk-kind="audio-output"
+					>
+						<AudioOutputToggle
+							v-model:enabled="audioOutputEnabled"
+							:title="speakerName"
+						>
+							<span class="lk-device-label">{{ speakerName }}</span>
+						</AudioOutputToggle>
+						<div
+							v-if="canSelectAudioOutput"
+							class="lk-button-group-menu"
+						>
+							<MediaDeviceMenu
+								kind="audiooutput"
+								:aria-label="t('device.chooseSpeaker')"
+								:initial-selection="audioOutputDeviceId"
+								@active-device-change="(_kind, id) => (audioOutputDeviceId = id)"
+							/>
+						</div>
+					</div>
+				</div>
 			</div>
-		</div>
-		<form
-			class="lk-username-container"
-			@submit.prevent="handleSubmit"
-		>
-			<input
-				v-model="username"
-				class="lk-form-control"
-				name="username"
-				type="text"
-				autocomplete="off"
-				:aria-label="labels.username"
-				:placeholder="labels.username"
-			/>
-			<button
-				class="lk-button lk-join-button"
-				type="submit"
-				:disabled="!isValid"
+			<form
+				class="lk-username-container"
+				@submit.prevent="handleSubmit"
 			>
-				{{ labels.join }}
-			</button>
-		</form>
+				<p
+					v-if="participantsText !== undefined"
+					class="lk-prejoin-participants"
+				>
+					<ParticipantsIcon />
+					{{ participantsText }}
+				</p>
+				<input
+					v-model="username"
+					class="lk-form-control"
+					name="username"
+					type="text"
+					autocomplete="off"
+					:aria-label="labels.username"
+					:placeholder="labels.username"
+				/>
+				<button
+					class="lk-button lk-join-button"
+					type="submit"
+					:disabled="!isValid"
+				>
+					{{ labels.join }}
+				</button>
+			</form>
+		</div>
 		<template v-if="debug">
 			<strong>User Choices:</strong>
 			<ul class="lk-list lk-prejoin-debug">
@@ -165,6 +176,7 @@
 
 	import AudioOutputToggle from '#/components/controls/AudioOutputToggle.vue';
 	import TrackToggle from '#/components/controls/TrackToggle.vue';
+	import ParticipantsIcon from '#/components/icons/ParticipantsIcon.vue';
 	import ParticipantAvatar from '#/components/participant/ParticipantAvatar.vue';
 	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import { supportsAudioOutputSelection } from '#/composables/useAudioOutput.ts';
@@ -177,6 +189,7 @@
 		type SendResolution,
 	} from '#/composables/useVideoQuality.ts';
 	import { useMessages } from '#/context/messages.context.ts';
+	import { isSingular } from '#/i18n/messages.ts';
 	import { deviceName, deviceNameById } from '#/utils/device.utils.ts';
 
 	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
@@ -207,6 +220,11 @@
 		settingsLabel?: string;
 		/** Shows the settings button on the preview, for the video quality. */
 		settingsButton?: boolean;
+		/**
+		 * How many participants are in the room now. `PreJoin` shows the number above the name. The
+		 * room is not connected yet, so the number comes from your server.
+		 */
+		participantCount?: number;
 		persistUserChoices?: boolean;
 		videoProcessor?: TrackProcessor<Track.Kind.Video>;
 	}
@@ -222,6 +240,7 @@
 		userLabel: undefined,
 		settingsLabel: undefined,
 		settingsButton: true,
+		participantCount: undefined,
 		persistUserChoices: true,
 		videoProcessor: undefined,
 	});
@@ -252,7 +271,23 @@
 	const initial = initialUserChoices.value;
 	const video = useTemplateRef<HTMLVideoElement>('video');
 	const styleAttrs = useStyleAttrs(props, () => ['lk-prejoin']);
-	const { t } = useMessages();
+	const { t, locale } = useMessages();
+
+	const participantsText = computed<string | undefined>(() => {
+		const count = props.participantCount;
+
+		if (count === undefined) {
+			return undefined;
+		}
+
+		if (count <= 0) {
+			return t('prejoin.participants.none');
+		}
+
+		return isSingular(count, locale.value)
+			? t('prejoin.participants.one', { count })
+			: t('prejoin.participants.other', { count });
+	});
 
 	// A label prop wins over the text of the catalog.
 	const labels = computed(() => {

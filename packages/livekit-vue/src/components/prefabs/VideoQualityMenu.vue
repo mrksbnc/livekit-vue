@@ -51,5 +51,6 @@
 	const button = useTemplateRef<HTMLButtonElement>('button');
 	const menu = useTemplateRef<HTMLDivElement>('menu');
 
-	useMenu({ button, menu, open });
+	// The button is in a corner of the preview, and the menu stays over the preview.
+	useMenu({ button, menu, open, align: 'end' });
 </script>

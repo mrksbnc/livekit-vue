@@ -16,6 +16,7 @@ import {
 	Chat,
 	ControlBar,
 	MediaDeviceMenu,
+	MessagesProvider,
 	PreJoin,
 	RoomContextProvider,
 	VideoConference,
@@ -550,6 +551,51 @@ describe('PreJoin', () => {
 			videoEnabled: false,
 			audioEnabled: false,
 		});
+	});
+
+	it('has the preview with the devices next to the name and the join button', () => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false } });
+		const columns = wrapper.get('.lk-prejoin-layout').element.children;
+
+		expect([...columns].map((column) => column.className)).toEqual([
+			'lk-prejoin-preview',
+			'lk-username-container',
+		]);
+		expect(wrapper.get('.lk-prejoin-preview').find('.lk-button-group-container').exists()).toBe(
+			true,
+		);
+		expect(wrapper.get('.lk-username-container').find('.lk-join-button').exists()).toBe(true);
+	});
+
+	it.each([
+		[0, 'No one else is here'],
+		[1, '1 person is in the room'],
+		[4, '4 people are in the room'],
+	])('says how many participants are in the room: %i', (participantCount, text) => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false, participantCount } });
+
+		expect(wrapper.get('.lk-prejoin-participants').text()).toBe(text);
+	});
+
+	it('says nothing about the participants without a count', () => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false } });
+
+		expect(wrapper.find('.lk-prejoin-participants').exists()).toBe(false);
+	});
+
+	it('uses the plural rule of the language for the participants', () => {
+		const wrapper = mount(MessagesProvider, {
+			props: {
+				messages: { 'prejoin.participants.other': '{count}人が参加しています' },
+				locale: 'ja',
+			},
+			slots: {
+				default: () => h(PreJoin, { persistUserChoices: false, participantCount: 1 }),
+			},
+		});
+
+		// Japanese has one form for every count.
+		expect(wrapper.get('.lk-prejoin-participants').text()).toBe('1人が参加しています');
 	});
 
 	it('submits the speaker choices', async () => {

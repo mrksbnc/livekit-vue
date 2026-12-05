@@ -6,8 +6,8 @@ import * as PreJoinStories from './PreJoin.stories.ts';
 
 # PreJoin
 
-`PreJoin` is a form that the user fills in before they join a room: a camera preview, the devices
-and a username.
+`PreJoin` is a form that the user fills in before they join a room: a camera preview with the
+devices, and next to it a username and the join button.
 
 <Canvas of={PreJoinStories.Default} />
 
@@ -67,8 +67,41 @@ The speaker and the video quality are not saved for the next visit.
 
 The join button is disabled while the choices are not valid.
 
-On a low screen, such as a landscape phone, the preview is next to the form. On a screen up to 480
-pixels wide, each device has its own row.
+A device that is off is red, as in `ControlBar`.
+
+## Layout
+
+The layout follows the width of `PreJoin`, and not that of the window:
+
+- From 44rem, the username and the join button are next to the preview.
+- Below that, they are under the devices, and the join button has the width of the form.
+- Up to 26rem, each device has its own row.
+
+On a low screen, such as a landscape phone, the two columns start at 30rem.
+
+## Participants in the room
+
+`PreJoin` can say how many participants are in the room, above the username. The form is not
+connected to the room, so the count comes from your server. Pass it as `participantCount`:
+
+<Canvas of={PreJoinStories.WithParticipantCount} />
+
+```vue
+<PreJoin :participant-count="participantCount" @submit="choices = $event" />
+```
+
+On the server, the LiveKit server SDK has the count of a room:
+
+```ts
+import { RoomServiceClient } from 'livekit-server-sdk';
+
+const client = new RoomServiceClient('https://your-project.livekit.cloud', apiKey, apiSecret);
+const [room] = await client.listRooms(['my-room']);
+const participantCount = room?.numParticipants ?? 0;
+```
+
+Without `participantCount`, the form says nothing about the participants. To change the texts, use
+the `prejoin.participants.*` keys of `MessagesProvider`.
 
 ## API
 

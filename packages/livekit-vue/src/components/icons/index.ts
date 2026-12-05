@@ -12,6 +12,7 @@ export { default as LockLockedIcon } from './LockLockedIcon.vue';
 export { default as MicDisabledIcon } from './MicDisabledIcon.vue';
 export { default as MicIcon } from './MicIcon.vue';
 export { default as ParticipantPlaceholder } from './ParticipantPlaceholder.vue';
+export { default as ParticipantsIcon } from './ParticipantsIcon.vue';
 export { default as PinIcon } from './PinIcon.vue';
 export { default as QualityExcellentIcon } from './QualityExcellentIcon.vue';
 export { default as QualityGoodIcon } from './QualityGoodIcon.vue';

@@ -151,7 +151,7 @@
 }
 
 :where(
-	.lk-control-bar
+	:is(.lk-control-bar, .lk-prejoin)
 		:is(
 			.lk-track-toggle[data-lk-enabled='true']:not([data-lk-source='screen_share']),
 			.lk-audio-output-toggle[data-lk-enabled='true']
@@ -182,7 +182,7 @@
 }
 
 :where(
-	.lk-control-bar
+	:is(.lk-control-bar, .lk-prejoin)
 		:is(
 			.lk-track-toggle:is(
 					[data-lk-source='microphone'],
@@ -206,7 +206,7 @@
 }
 
 :where(
-	.lk-control-bar
+	:is(.lk-control-bar, .lk-prejoin)
 		:is(
 			.lk-track-toggle:is(
 					[data-lk-source='microphone'],
@@ -668,15 +668,64 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	aspect-ratio: 4 / 3;
 }
 
+// The preview with its devices, and next to it the name and the join button. In a narrow place,
+// the two are one column.
+//
+// The column of the grid gives the form a width where its parent has none of its own. The layout
+// inside is a size container, which gets no width from its content.
 :where(.lk-prejoin) {
-	display: flex;
-	flex-direction: column;
-	gap: 1rem;
-	align-items: stretch;
-	inline-size: min(100%, 480px);
+	display: grid;
+	grid-template-columns: minmax(0, 54rem);
+	justify-content: center;
+	inline-size: min(100%, 56rem);
 	padding: 1rem;
 	margin-inline: auto;
 	background-color: var(--vlk-bg);
+}
+
+:where(.lk-prejoin-layout) {
+	display: flex;
+	flex-flow: row wrap;
+	gap: 1rem 2.5rem;
+	align-items: center;
+	container: lk-prejoin / inline-size;
+}
+
+:where(.lk-prejoin-preview, .lk-prejoin .lk-username-container) {
+	flex: 0 0 100%;
+	min-inline-size: 0;
+	max-inline-size: 30rem;
+	margin-inline: auto;
+}
+
+:where(.lk-prejoin-preview) {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+@mixin prejoin-columns {
+	:where(.lk-prejoin-preview, .lk-prejoin .lk-username-container) {
+		max-inline-size: none;
+		margin-inline: 0;
+	}
+
+	:where(.lk-prejoin-preview) {
+		flex: 1.6 1 0;
+	}
+
+	:where(.lk-prejoin .lk-username-container) {
+		flex: 1 1 0;
+	}
+
+	:where(.lk-prejoin .lk-join-button) {
+		align-self: flex-start;
+		min-inline-size: 7.5rem;
+	}
+}
+
+@container lk-prejoin (width >= 44rem) {
+	@include prejoin-columns;
 }
 
 :where(.lk-prejoin .lk-video-container) {
@@ -771,32 +820,33 @@ $minimal-bar: ".lk-control-bar[data-lk-variation='minimal']";
 	}
 }
 
-@media (width <= 480px) {
+@container lk-prejoin (width <= 26rem) {
 	@include prejoin-device-rows;
 }
 
-// On a low screen, such as a landscape phone, the preview is next to the form.
-@media (height <= 480px) and (width >= 500px) {
-	:where(.lk-prejoin) {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		inline-size: min(100%, 48rem);
+// On a low screen, such as a landscape phone, the two columns start earlier.
+@media (height <= 480px) {
+	@container lk-prejoin (width >= 30rem) {
+		@include prejoin-columns;
 	}
-
-	:where(.lk-prejoin .lk-video-container) {
-		grid-row: span 2;
-		align-self: center;
-	}
-
-	@include prejoin-device-rows;
 }
 
 :where(.lk-prejoin .lk-username-container) {
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
-	inline-size: 100%;
-	max-inline-size: 100%;
+	min-inline-size: 0;
+}
+
+// How many participants are in the room, above the name.
+:where(.lk-prejoin-participants) {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0;
+	font-size: var(--vlk-font-size);
+	line-height: 1.25rem;
+	color: var(--vlk-fg-muted);
 }
 
 :where(.lk-prejoin-debug) {
