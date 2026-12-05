@@ -1,6 +1,12 @@
 import * as componentsCore from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track, type LocalTrackPublication } from 'livekit-client';
+import {
+	Participant,
+	ParticipantEvent,
+	Room,
+	Track,
+	type LocalTrackPublication,
+} from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -70,6 +76,10 @@ function inRoom(
 	});
 }
 
+function publication(): LocalTrackPublication {
+	return {} as unknown as LocalTrackPublication;
+}
+
 afterEach(() => {
 	vi.restoreAllMocks();
 });
@@ -125,6 +135,51 @@ describe('TrackToggle', () => {
 
 		expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
 		expect(onChange).toHaveBeenLastCalledWith(true, true);
+	});
+
+	it('emits one change for a click in a room, as started by the user', async () => {
+		const room = new Room();
+		let isEnabled = false;
+		vi.spyOn(room.localParticipant, 'isMicrophoneEnabled', 'get').mockImplementation(
+			() => isEnabled,
+		);
+		// The microphone turns on some time after the request, as a real one does.
+		vi.spyOn(room.localParticipant, 'setMicrophoneEnabled').mockImplementation(async (next) => {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			isEnabled = next;
+			room.localParticipant.emit(ParticipantEvent.LocalTrackPublished, publication());
+
+			return undefined;
+		});
+		const onChange = vi.fn();
+		const wrapper = inRoom(TrackToggle, { source: Track.Source.Microphone, onChange }, room);
+		await flushPromises();
+		onChange.mockClear();
+
+		await wrapper.get('button').trigger('click');
+		await vi.waitFor(() => {
+			expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
+		});
+
+		expect(onChange.mock.calls).toEqual([[true, true]]);
+	});
+
+	it('reports a change that the user did not start', async () => {
+		const room = new Room();
+		let isEnabled = true;
+		vi.spyOn(room.localParticipant, 'isMicrophoneEnabled', 'get').mockImplementation(
+			() => isEnabled,
+		);
+		const onChange = vi.fn();
+		inRoom(TrackToggle, { source: Track.Source.Microphone, onChange }, room);
+		await flushPromises();
+		onChange.mockClear();
+
+		isEnabled = false;
+		room.localParticipant.emit(ParticipantEvent.TrackMuted, publication());
+		await flushPromises();
+
+		expect(onChange.mock.calls).toEqual([[false, false]]);
 	});
 });
 

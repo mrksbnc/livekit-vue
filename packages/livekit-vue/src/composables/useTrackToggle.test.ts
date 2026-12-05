@@ -1,0 +1,61 @@
+import { ParticipantEvent, Room, Track, type LocalTrackPublication } from 'livekit-client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shallowRef } from 'vue';
+
+import { useTrackToggle } from '@/composables/useTrackToggle';
+import * as roomContext from '@/context/room.context';
+
+import { runInScope, stopScopes } from '../../test/scope';
+
+vi.mock('@/context/room.context');
+
+function inRoom(room: Room): void {
+	vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(shallowRef(room));
+}
+
+describe('useTrackToggle', () => {
+	afterEach(() => {
+		stopScopes();
+		vi.restoreAllMocks();
+	});
+
+	it('follows the publication of its source', () => {
+		const room = new Room();
+		const publication = { source: Track.Source.Microphone } as unknown as LocalTrackPublication;
+		const getTrackPublication = vi
+			.spyOn(room.localParticipant, 'getTrackPublication')
+			.mockReturnValue(undefined);
+		inRoom(room);
+		const { result } = runInScope(() => useTrackToggle({ source: Track.Source.Microphone }));
+
+		expect(result.track.value).toBeUndefined();
+
+		getTrackPublication.mockReturnValue(publication);
+		room.localParticipant.emit(ParticipantEvent.LocalTrackPublished, publication);
+		expect(result.track.value).toBe(publication);
+
+		getTrackPublication.mockReturnValue(undefined);
+		room.localParticipant.emit(ParticipantEvent.LocalTrackUnpublished, publication);
+		expect(result.track.value).toBeUndefined();
+	});
+
+	it('toggles with the room it has at the time of the call', async () => {
+		const first = new Room();
+		const second = new Room();
+		const current = shallowRef<Room>(first);
+		const setFirst = vi
+			.spyOn(first.localParticipant, 'setCameraEnabled')
+			.mockResolvedValue(undefined);
+		const setSecond = vi
+			.spyOn(second.localParticipant, 'setCameraEnabled')
+			.mockResolvedValue(undefined);
+		vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(current);
+		const { result } = runInScope(() => useTrackToggle({ source: Track.Source.Camera }));
+
+		current.value = second;
+		await result.toggle?.(true);
+
+		expect(setFirst).not.toHaveBeenCalled();
+		expect(setSecond).toHaveBeenCalledWith(true, undefined, undefined);
+	});
+});
