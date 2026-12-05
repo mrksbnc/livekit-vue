@@ -82,7 +82,6 @@ export default defineConfig(({ command, mode }): UserConfig => {
 					...peers,
 					'rxjs',
 					'@livekit/components-core',
-					'@livekit/protocol',
 					'@livekit/krisp-noise-filter',
 					'@livekit/track-processors',
 					'@vueuse/core',
