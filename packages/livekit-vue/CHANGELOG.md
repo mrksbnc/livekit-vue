@@ -1,3 +1,9 @@
+## [1.7.1](https://github.com/mrksbnc/livekit-vue/compare/v1.7.0...v1.7.1) (2026-12-05)
+
+### Build and CI
+
+* **repo:** require Node.js 24.14 ([d4a27af](https://github.com/mrksbnc/livekit-vue/commit/d4a27af55095880086d9b2ff30cf23f90b14254d))
+
 ## [1.7.0](https://github.com/mrksbnc/livekit-vue/compare/v1.6.3...v1.7.0) (2026-12-05)
 
 * **site:** remove the logo and the favicon ([bbf17b7](https://github.com/mrksbnc/livekit-vue/commit/bbf17b71087ffffa1ed65c06a6d8a44988331a60))
