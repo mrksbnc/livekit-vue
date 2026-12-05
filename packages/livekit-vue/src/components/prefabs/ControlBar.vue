@@ -177,6 +177,7 @@
 	export interface ControlBarControls {
 		microphone?: boolean;
 		camera?: boolean;
+		/** The chat button. It shows only when the token has `canPublishData`. */
 		chat?: boolean;
 		screenShare?: boolean;
 		leave?: boolean;
@@ -315,7 +316,7 @@
 		visible.camera ??= canPublish(Track.Source.Camera);
 		visible.microphone ??= canPublish(Track.Source.Microphone);
 		visible.screenShare ??= canPublish(Track.Source.ScreenShare);
-		visible.chat ??= local.canPublishData && props.controls?.chat;
+		visible.chat = visible.chat === true && local.canPublishData;
 		visible.raiseHand = visible.raiseHand === true && local.canUpdateMetadata;
 
 		return visible;

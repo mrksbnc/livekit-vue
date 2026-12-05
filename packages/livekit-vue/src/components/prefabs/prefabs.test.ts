@@ -482,6 +482,27 @@ describe('ControlBar', () => {
 			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(false);
 		});
 
+		it('has the chat button only with the permission to publish data', async () => {
+			const room = publisherRoom({ canPublishData: false });
+			const { wrapper } = inRoom(ControlBar, { controls: { chat: true } }, room);
+			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(false);
+			expect(trackButtons(wrapper)).toEqual(['microphone', 'camera']);
+
+			setPermissions(room, { canPublishData: true });
+			await nextTick();
+			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(true);
+
+			setPermissions(room, { canPublishData: false });
+			await nextTick();
+			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(false);
+		});
+
+		it('has no chat button on request to hide it, also with the permission', () => {
+			const { wrapper } = inRoom(ControlBar, { controls: { chat: false } }, publisherRoom());
+
+			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(false);
+		});
+
 		it('follows the permissions that the server changes', async () => {
 			const room = new Room();
 			const { wrapper } = inRoom(ControlBar, {}, room);
