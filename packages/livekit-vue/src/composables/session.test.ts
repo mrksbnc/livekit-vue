@@ -189,6 +189,22 @@ describe('useSession', () => {
 		expect(fetch).toHaveBeenCalledOnce();
 		scope.stop();
 	});
+
+	it('refreshes the token once after a start that failed and one that worked', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+
+		vi.mocked(room.connect).mockRejectedValueOnce(new Error('no route'));
+		await expect(session.start()).rejects.toThrow('no route');
+		await session.start();
+		await flushPromises();
+		fetch.mockClear();
+
+		room.emit(RoomEvent.Disconnected);
+		await flushPromises();
+		expect(fetch).toHaveBeenCalledOnce();
+		scope.stop();
+	});
 });
 
 describe('useSession with encryption', () => {
