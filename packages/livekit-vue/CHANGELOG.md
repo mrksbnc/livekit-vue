@@ -1,3 +1,14 @@
+## [1.7.3](https://github.com/mrksbnc/livekit-vue/compare/v1.7.2...v1.7.3) (2026-12-05)
+
+### Bug Fixes
+
+* **controls:** start the video when the audio can not start ([7841ca5](https://github.com/mrksbnc/livekit-vue/commit/7841ca5bb49db9a673a874e9331aed49fa8fefca))
+* **devices:** list the devices once for each change ([c90e878](https://github.com/mrksbnc/livekit-vue/commit/c90e878a68b8e8b453d7b20549b66f9fb302be1c))
+* **emitter:** keep a listener that on adds after once ([f0d435a](https://github.com/mrksbnc/livekit-vue/commit/f0d435a137cdfe5e688960e3c96865ed9a765f23))
+* **prefabs:** show the chat button only with the data permission ([0de2c83](https://github.com/mrksbnc/livekit-vue/commit/0de2c83d5242e001ace73b2e234ab62c71e4abd0))
+* **room:** reject the calls that a room change drops ([44eab0b](https://github.com/mrksbnc/livekit-vue/commit/44eab0bee4c8f77feee21f9503e43f848b0c2776))
+* **session:** do not connect after the signal of a start aborted ([4bbbf9c](https://github.com/mrksbnc/livekit-vue/commit/4bbbf9c0dbf95ed5da1321bdd12dcbe88c8dc0ed))
+
 ## [1.7.2](https://github.com/mrksbnc/livekit-vue/compare/v1.7.1...v1.7.2) (2026-12-05)
 
 * **controls:** cover the start, disconnect and control bar buttons ([9f5f0e8](https://github.com/mrksbnc/livekit-vue/commit/9f5f0e8f66116a3b5ee7260c74060667a0c0071a))
