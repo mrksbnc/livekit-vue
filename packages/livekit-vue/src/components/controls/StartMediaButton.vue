@@ -45,8 +45,9 @@
 		return props.label ?? (canPlayAudio.value ? t('control.startVideo') : t('control.startAudio'));
 	});
 
+	// Both start in the click, which is the user gesture that the browser waits for. An audio
+	// that can not start does not keep the video from starting.
 	async function onClick(): Promise<void> {
-		await audio.onClick();
-		await video.onClick();
+		await Promise.all([audio.onClick(), video.onClick()]);
 	}
 </script>
