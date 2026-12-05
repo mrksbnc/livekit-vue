@@ -2,13 +2,14 @@ import type { ReceivedChatMessage } from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import {
 	Participant,
+	ParticipantEvent,
 	Room,
 	RoomEvent,
 	Track,
 	type LocalTrackPublication,
 	type RemoteParticipant,
 } from 'livekit-client';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component, type ShallowRef } from 'vue';
 
 import {
@@ -19,6 +20,7 @@ import {
 	MessagesProvider,
 	PreJoin,
 	RoomContextProvider,
+	TrackToggle,
 	VideoConference,
 	VoiceAssistantControlBar,
 } from '#/components/index.ts';
@@ -265,6 +267,41 @@ describe('Chat', () => {
 	});
 });
 
+interface Permissions {
+	canPublish: boolean;
+	canPublishSources: number[];
+	canPublishData: boolean;
+}
+
+/** The server gives the local participant these permissions, and says so. */
+function setPermissions(room: Room, permissions: Partial<Permissions> = {}): void {
+	Object.assign(room.localParticipant, {
+		permissions: { canPublish: true, canPublishSources: [], canPublishData: true, ...permissions },
+	});
+	room.localParticipant.emit(ParticipantEvent.ParticipantPermissionsChanged, undefined);
+}
+
+/** A room whose local participant may publish every source. */
+function publisherRoom(permissions: Partial<Permissions> = {}): Room {
+	const room = new Room();
+
+	setPermissions(room, permissions);
+
+	return room;
+}
+
+function trackButtons(wrapper: VueWrapper): (string | undefined)[] {
+	return wrapper.findAll('.lk-track-toggle').map((button) => button.attributes('data-lk-source'));
+}
+
+function savedChoices(): Record<string, unknown> {
+	return JSON.parse(localStorage.getItem('lk-user-choices') ?? '{}') as Record<string, unknown>;
+}
+
+function mediaDevice(deviceId: string, kind: MediaDeviceKind, label: string): MediaDeviceInfo {
+	return { deviceId, kind, label, groupId: 'group' } as MediaDeviceInfo;
+}
+
 function hasRaiseHandButton(raiseHand: boolean | undefined, inside: Room): boolean {
 	const { wrapper } = inRoom(ControlBar, { controls: { raiseHand } }, inside);
 
@@ -407,6 +444,186 @@ describe('ControlBar', () => {
 		const leave = wrapper.get('.lk-disconnect-button');
 		expect(leave.text()).toBe('Leave');
 		expect(leave.find('svg').exists()).toBe(false);
+	});
+
+	describe('with permissions that restrict, and choices to save', () => {
+		beforeEach(() => {
+			localStorage.clear();
+		});
+
+		it('shows only the camera to a participant that may publish only a camera', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom({ canPublishSources: [1] }));
+
+			expect(trackButtons(wrapper)).toEqual(['camera']);
+		});
+
+		it('shows no track button to a participant that may not publish', () => {
+			const room = publisherRoom({ canPublish: false, canPublishSources: [1, 2, 3] });
+			const { wrapper } = inRoom(ControlBar, {}, room);
+
+			expect(trackButtons(wrapper)).toEqual([]);
+			expect(wrapper.find('.lk-disconnect-button').exists()).toBe(true);
+		});
+
+		it('hides the buttons that its props turn off, also with the permission', () => {
+			const { wrapper } = inRoom(
+				ControlBar,
+				{ controls: { microphone: false, leave: false } },
+				publisherRoom(),
+			);
+
+			expect(trackButtons(wrapper)).toEqual(['camera']);
+			expect(wrapper.find('.lk-disconnect-button').exists()).toBe(false);
+		});
+
+		it('has no chat button without a request for it', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+
+			expect(wrapper.find('.lk-chat-toggle').exists()).toBe(false);
+		});
+
+		it('follows the permissions that the server changes', async () => {
+			const room = new Room();
+			const { wrapper } = inRoom(ControlBar, {}, room);
+			expect(trackButtons(wrapper)).toEqual([]);
+
+			setPermissions(room);
+			await nextTick();
+			expect(trackButtons(wrapper)).toEqual(['microphone', 'camera']);
+
+			setPermissions(room, { canPublishSources: [2] });
+			await nextTick();
+			expect(trackButtons(wrapper)).toEqual(['microphone']);
+
+			setPermissions(room, { canPublish: false });
+			await nextTick();
+			expect(trackButtons(wrapper)).toEqual([]);
+		});
+
+		it('has no screen share button in a browser that can not share the screen', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom({ canPublishSources: [3] }));
+
+			expect(trackButtons(wrapper)).toEqual([]);
+		});
+
+		it('emits the error of the microphone and of the camera with its source', () => {
+			const failure = new Error('NotReadableError');
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+			const toggles = wrapper.findAllComponents(TrackToggle);
+			expect(toggles).toHaveLength(2);
+
+			toggles[0]!.vm.$emit('deviceError', failure);
+			toggles[1]!.vm.$emit('deviceError', failure);
+
+			expect(wrapper.findComponent(ControlBar).emitted('deviceError')).toEqual([
+				[{ source: Track.Source.Microphone, error: failure }],
+				[{ source: Track.Source.Camera, error: failure }],
+			]);
+		});
+
+		it('saves what the user turns off, and not what the room turns off', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+			const toggles = wrapper.findAllComponents(TrackToggle);
+			expect(toggles).toHaveLength(2);
+
+			toggles[0]!.vm.$emit('change', false, false);
+			toggles[1]!.vm.$emit('change', false, false);
+			expect(savedChoices()).toMatchObject({ audioEnabled: true, videoEnabled: true });
+
+			toggles[0]!.vm.$emit('change', false, true);
+			expect(savedChoices()).toMatchObject({ audioEnabled: false, videoEnabled: true });
+
+			toggles[1]!.vm.$emit('change', false, true);
+			expect(savedChoices()).toMatchObject({ audioEnabled: false, videoEnabled: false });
+		});
+
+		it('saves the devices that the user picks in its menus', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+			const menus = wrapper.findAllComponents(MediaDeviceMenu);
+			expect(menus).toHaveLength(2);
+
+			menus[0]!.vm.$emit('activeDeviceChange', 'audioinput', 'mic-2');
+			menus[1]!.vm.$emit('activeDeviceChange', 'videoinput', 'cam-2');
+
+			expect(savedChoices()).toMatchObject({ audioDeviceId: 'mic-2', videoDeviceId: 'cam-2' });
+		});
+
+		it('saves nothing with saveUserChoices off', () => {
+			const { wrapper } = inRoom(ControlBar, { saveUserChoices: false }, publisherRoom());
+
+			wrapper.findAllComponents(TrackToggle)[0]!.vm.$emit('change', false, true);
+			wrapper
+				.findAllComponents(MediaDeviceMenu)[0]!
+				.vm.$emit('activeDeviceChange', 'audioinput', 'mic-2');
+
+			expect(localStorage.getItem('lk-user-choices')).toBeNull();
+		});
+	});
+
+	describe('in a browser that has media devices and can share the screen', () => {
+		let devices: MediaDeviceInfo[];
+
+		beforeEach(() => {
+			devices = [];
+			Object.defineProperty(navigator, 'mediaDevices', {
+				configurable: true,
+				value: Object.assign(new EventTarget(), {
+					enumerateDevices: () => Promise.resolve(devices),
+					getDisplayMedia: vi.fn(),
+				}),
+			});
+		});
+
+		afterEach(() => {
+			Reflect.deleteProperty(navigator, 'mediaDevices');
+		});
+
+		it('has the screen share button after the microphone and the camera', () => {
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+
+			expect(trackButtons(wrapper)).toEqual(['microphone', 'camera', 'screen_share']);
+		});
+
+		it('names the screen share button after what a click does', async () => {
+			const { wrapper } = inRoom(ControlBar, { variation: 'verbose' }, publisherRoom());
+			const toggle = wrapper.findAllComponents(TrackToggle)[2]!;
+			expect(toggle.text()).toBe('Share screen');
+
+			toggle.vm.$emit('change', true, true);
+			await nextTick();
+			expect(toggle.text()).toBe('Stop screen share');
+
+			toggle.vm.$emit('change', false, false);
+			await nextTick();
+			expect(toggle.text()).toBe('Share screen');
+		});
+
+		it('emits the error of a screen share with its source', () => {
+			const failure = new Error('NotAllowedError');
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom({ canPublishSources: [3] }));
+
+			wrapper.findComponent(TrackToggle).vm.$emit('deviceError', failure);
+
+			expect(wrapper.findComponent(ControlBar).emitted('deviceError')).toEqual([
+				[{ source: Track.Source.ScreenShare, error: failure }],
+			]);
+		});
+
+		it('names the device in use in the title of its button, and only the kind without a name', async () => {
+			devices = [
+				mediaDevice('default', 'audioinput', 'Default - Studio microphone'),
+				mediaDevice('mic-2', 'audioinput', 'Headset'),
+				mediaDevice('cam-1', 'videoinput', ''),
+			];
+			const { wrapper } = inRoom(ControlBar, {}, publisherRoom());
+			await flushPromises();
+
+			const [microphone, camera] = wrapper.findAll('.lk-track-toggle');
+
+			expect(microphone!.attributes('title')).toBe('Microphone: Studio microphone');
+			expect(microphone!.attributes('aria-label')).toBe('Microphone');
+			expect(camera!.attributes('title')).toBe('Camera');
+		});
 	});
 });
 
