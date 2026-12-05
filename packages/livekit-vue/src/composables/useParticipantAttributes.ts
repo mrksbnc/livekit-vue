@@ -2,7 +2,7 @@ import { log, participantAttributesObserver } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureParticipant, useMaybeParticipantContext } from '@/context';
+import { useEnsureParticipant, useMaybeParticipantContext } from '#/context/index.ts';
 
 export interface UseParticipantAttributesProps {
 	readonly participant?: Participant;

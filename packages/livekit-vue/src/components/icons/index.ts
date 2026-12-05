@@ -25,4 +25,4 @@ export { default as SpeakerIcon } from './SpeakerIcon.vue';
 export { default as SpinnerIcon } from './SpinnerIcon.vue';
 export { default as UnfocusToggleIcon } from './UnfocusToggleIcon.vue';
 export { default as UnpinIcon } from './UnpinIcon.vue';
-export { getConnectionQualityIcon, getSourceIcon } from './utils';
+export { getConnectionQualityIcon, getSourceIcon } from './utils.ts';

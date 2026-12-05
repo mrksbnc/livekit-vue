@@ -12,9 +12,9 @@
 <script setup lang="ts">
 	import type { Room } from 'livekit-client';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useStartAudio } from '@/composables/useStartAudio';
-	import { useMessages } from '@/context/messages.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useStartAudio } from '#/composables/useStartAudio.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface StartAudioProps extends LkStyleProps {
 		label?: string;

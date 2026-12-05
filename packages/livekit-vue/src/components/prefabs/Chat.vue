@@ -111,19 +111,19 @@
 	import type { ChatOptions, ReceivedChatMessage } from '@livekit/components-core';
 	import { nextTick, ref, useTemplateRef, watch } from 'vue';
 
-	import type { MessageFormatter } from '@/components/chat/chat.utils';
-	import ChatEntry from '@/components/chat/ChatEntry.vue';
-	import ChatToggle from '@/components/controls/ChatToggle.vue';
-	import ChatCloseIcon from '@/components/icons/ChatCloseIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import type { MessageFormatter } from '#/components/chat/chat.utils.ts';
+	import ChatEntry from '#/components/chat/ChatEntry.vue';
+	import ChatToggle from '#/components/controls/ChatToggle.vue';
+	import ChatCloseIcon from '#/components/icons/ChatCloseIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		isExternalChatMessage,
 		useChat,
 		type ExternalChatMessage,
 		type ExternalChatMessageInput,
-	} from '@/composables/useChat';
-	import { useMaybeLayoutContext } from '@/context/layout.context';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useChat.ts';
+	import { useMaybeLayoutContext } from '#/context/layout.context.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface ChatProps extends LkStyleProps, ChatOptions {
 		messageFormatter?: MessageFormatter;

@@ -163,21 +163,21 @@
 	import { facingModeFromLocalTrack, Track, type TrackProcessor } from 'livekit-client';
 	import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
-	import AudioOutputToggle from '@/components/controls/AudioOutputToggle.vue';
-	import TrackToggle from '@/components/controls/TrackToggle.vue';
-	import ParticipantAvatar from '@/components/participant/ParticipantAvatar.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { supportsAudioOutputSelection } from '@/composables/useAudioOutput';
-	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
-	import { usePreviewTracks } from '@/composables/usePreviewTracks';
+	import AudioOutputToggle from '#/components/controls/AudioOutputToggle.vue';
+	import TrackToggle from '#/components/controls/TrackToggle.vue';
+	import ParticipantAvatar from '#/components/participant/ParticipantAvatar.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { supportsAudioOutputSelection } from '#/composables/useAudioOutput.ts';
+	import { usePersistentUserChoices } from '#/composables/usePersistentUserChoices.ts';
+	import { usePreviewTracks } from '#/composables/usePreviewTracks.ts';
 	import {
 		RECEIVE_QUALITY,
 		SEND_RESOLUTION,
 		type ReceiveQuality,
 		type SendResolution,
-	} from '@/composables/useVideoQuality';
-	import { useMessages } from '@/context/messages.context';
-	import { deviceName, deviceNameById } from '@/utils/device.utils';
+	} from '#/composables/useVideoQuality.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { deviceName, deviceNameById } from '#/utils/device.utils.ts';
 
 	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';

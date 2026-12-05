@@ -3,7 +3,7 @@ import type { LocalVideoTrack, Track, TrackProcessor } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BackgroundEffectSelect from './BackgroundEffectSelect.vue';
-import * as background from './index';
+import * as background from './index.ts';
 
 const processors = vi.hoisted(() => ({
 	supported: true,
@@ -21,7 +21,7 @@ vi.mock('@livekit/track-processors', () => ({
 
 const warmUp = vi.hoisted(() => ({ calls: 0 }));
 
-vi.mock('@/internal/background-warm-up', () => ({
+vi.mock('#/internal/background-warm-up.ts', () => ({
 	warmUpBackgroundEffect: () => {
 		warmUp.calls += 1;
 

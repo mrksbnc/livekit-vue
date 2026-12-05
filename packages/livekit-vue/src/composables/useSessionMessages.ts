@@ -8,12 +8,12 @@ import type {
 import type { Participant, SendTextOptions } from 'livekit-client';
 import { computed, nextTick, watch, type ComputedRef, type Ref } from 'vue';
 
-import { useEnsureSession } from '@/context/session.context';
-import { TypedEmitter } from '@/internal/emitter';
+import { useEnsureSession } from '#/context/session.context.ts';
+import { TypedEmitter } from '#/internal/emitter.ts';
 
-import { useChat } from './useChat';
-import type { UseSession } from './useSession';
-import { useTranscriptions } from './useTranscriptions';
+import { useChat } from './useChat.ts';
+import type { UseSession } from './useSession.ts';
+import { useTranscriptions } from './useTranscriptions.ts';
 
 export const MESSAGES_EVENT = {
 	MESSAGE_RECEIVED: 'messageReceived',

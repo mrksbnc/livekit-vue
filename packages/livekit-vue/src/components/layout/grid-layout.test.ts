@@ -4,9 +4,9 @@ import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef, type ShallowRef } from 'vue';
 
-import { GridLayout, RoomContextProvider } from '@/components';
+import { GridLayout, RoomContextProvider } from '#/components/index.ts';
 
-import { createParticipant } from '../../../test/participant';
+import { createParticipant } from '../../../test/participant.ts';
 
 const size = vi.hoisted(() => ({ width: 1280, height: 720 }));
 

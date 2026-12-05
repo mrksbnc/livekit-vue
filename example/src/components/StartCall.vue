@@ -73,7 +73,7 @@
 
 	import { CameraIcon, MicIcon } from '@mrksbnc/livekit-vue';
 
-	import { CALL_KINDS, createRoomName, toRoomName, type CallKind } from '../lib/calls';
+	import { CALL_KINDS, createRoomName, toRoomName, type CallKind } from '../lib/calls.ts';
 	import TokenBanner from './TokenBanner.vue';
 
 	defineProps<{ kind: CallKind }>();

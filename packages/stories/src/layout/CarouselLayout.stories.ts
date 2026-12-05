@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { h } from 'vue';
 
-import { withLayout, withRoom, withStage } from '#stories/support/decorators';
-import { useCameraTracks } from '#stories/support/tracks';
+import { withLayout, withRoom, withStage } from '#stories/support/decorators.ts';
+import { useCameraTracks } from '#stories/support/tracks.ts';
 import { CarouselLayout } from '@mrksbnc/livekit-vue';
 
 const meta = {

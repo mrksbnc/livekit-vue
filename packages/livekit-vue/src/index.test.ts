@@ -1,7 +1,7 @@
 import { Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 
-import * as library from './index';
+import * as library from './index.ts';
 
 describe('the package entry', () => {
 	it('re-exports the logging and track helpers of components-core', () => {

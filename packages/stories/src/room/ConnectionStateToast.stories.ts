@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { h, onMounted } from 'vue';
 
-import { withToastStage } from '#stories/support/decorators';
+import { withToastStage } from '#stories/support/decorators.ts';
 import { ConnectionStateToast } from '@mrksbnc/livekit-vue';
 
 const meta = {

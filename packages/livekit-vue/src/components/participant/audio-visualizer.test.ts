@@ -4,12 +4,12 @@ import { Participant, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef, toValue } from 'vue';
 
-import AudioVisualizer from '@/components/participant/AudioVisualizer.vue';
-import { useMultibandTrackVolume } from '@/composables/useTrackVolume';
-import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+import AudioVisualizer from '#/components/participant/AudioVisualizer.vue';
+import { useMultibandTrackVolume } from '#/composables/useTrackVolume.ts';
+import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
-vi.mock('@/composables/useTrackVolume', () => ({ useMultibandTrackVolume: vi.fn() }));
-vi.mock('@/context/track-reference.context', () => ({ useMaybeTrackRefContext: vi.fn() }));
+vi.mock('#/composables/useTrackVolume.ts', () => ({ useMultibandTrackVolume: vi.fn() }));
+vi.mock('#/context/track-reference.context.ts', () => ({ useMaybeTrackRefContext: vi.fn() }));
 
 describe('AudioVisualizer', () => {
 	const participant = new Participant('PA_ada', 'ada', 'Ada');

@@ -39,8 +39,8 @@
 	import type { Room } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useRoomInfo } from '@/composables/useRoomInfo';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useRoomInfo } from '#/composables/useRoomInfo.ts';
 
 	import CallDuration from './CallDuration.vue';
 	import ParticipantCount from './ParticipantCount.vue';

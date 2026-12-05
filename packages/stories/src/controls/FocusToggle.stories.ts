@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { withLayout, withRoom } from '#stories/support/decorators';
-import { useFirstCameraTrack } from '#stories/support/tracks';
+import { withLayout, withRoom } from '#stories/support/decorators.ts';
+import { useFirstCameraTrack } from '#stories/support/tracks.ts';
 import {
 	FocusToggle,
 	FocusToggleIcon,

@@ -87,8 +87,8 @@
 	import { useColorMode } from '@vueuse/core';
 	import { computed } from 'vue';
 
-	import { href, PAGE, type Page } from '../router';
-	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
+	import { href, PAGE, type Page } from '../router.ts';
+	import { REPOSITORY_URL, STORYBOOK_URL } from '../site.ts';
 
 	defineProps<{
 		page: Page;

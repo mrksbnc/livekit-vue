@@ -2,6 +2,9 @@
   "name": "stories",
   "private": true,
   "type": "module",
+  "imports": {
+    "#stories/*": "./src/*"
+  },
   "scripts": {
     "build": "storybook build --quiet",
     "dev": "storybook dev -p 6006 --ci --quiet",

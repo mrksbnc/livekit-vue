@@ -130,11 +130,11 @@
 	import type { RoomEncryptionOptions } from '@mrksbnc/livekit-vue';
 
 	import TokenBanner from '../components/TokenBanner.vue';
-	import { usePlaygroundConnection } from '../connection';
-	import { DEMOS, findDemo } from '../demos';
-	import { createEncryption } from '../encryption';
-	import { href, PAGE } from '../router';
-	import type { Demo } from '../types';
+	import { usePlaygroundConnection } from '../connection.ts';
+	import { DEMOS, findDemo } from '../demos.ts';
+	import { createEncryption } from '../encryption.ts';
+	import { href, PAGE } from '../router.ts';
+	import type { Demo } from '../types.ts';
 
 	const props = defineProps<{
 		demoId?: string;

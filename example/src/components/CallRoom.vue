@@ -57,10 +57,10 @@
 	} from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
-	import type { ConnectionDetails } from '../lib/api';
-	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
-	import type { CallKind } from '../lib/calls';
-	import { useTeamChat } from '../lib/team-chat';
+	import type { ConnectionDetails } from '../lib/api.ts';
+	import { BACKGROUND_IMAGES } from '../lib/backgrounds.ts';
+	import type { CallKind } from '../lib/calls.ts';
+	import { useTeamChat } from '../lib/team-chat.ts';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
 	import TestPeopleButton from './TestPeopleButton.vue';

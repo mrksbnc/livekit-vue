@@ -8,7 +8,7 @@ import {
 import type { Participant, Track } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureParticipant } from '@/context/participant.context';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
 
 export interface UseIsMutedProps {
 	readonly participant?: Participant;

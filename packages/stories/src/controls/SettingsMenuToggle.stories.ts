@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { withLayout } from '#stories/support/decorators';
+import { withLayout } from '#stories/support/decorators.ts';
 import { GearIcon, SettingsMenuToggle } from '@mrksbnc/livekit-vue';
 
 const meta = {

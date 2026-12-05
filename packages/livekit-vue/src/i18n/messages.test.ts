@@ -2,15 +2,15 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
-import { MessagesProvider } from '@/components';
-import { useMessages } from '@/context/messages.context';
+import { MessagesProvider } from '#/components/index.ts';
+import { useMessages } from '#/context/messages.context.ts';
 import {
 	defaultMessages,
 	formatMessage,
 	splitMessage,
 	type LkMessages,
 	type LkMessageValues,
-} from '@/i18n/messages';
+} from '#/i18n/messages.ts';
 
 const Texts = defineComponent({
 	setup() {

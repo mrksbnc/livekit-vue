@@ -98,10 +98,10 @@
 		CSS_VARIABLE_GROUPS,
 		type CssVariable,
 		type CssVariableGroup,
-	} from '../css-variables';
-	import { CODE_LANGUAGE } from '../highlight';
-	import { href, PAGE } from '../router';
-	import { CSS_VARIABLES_SNIPPET } from '../snippets';
+	} from '../css-variables.ts';
+	import { CODE_LANGUAGE } from '../highlight.ts';
+	import { href, PAGE } from '../router.ts';
+	import { CSS_VARIABLES_SNIPPET } from '../snippets.ts';
 
 	interface TocEntry {
 		readonly id: string;

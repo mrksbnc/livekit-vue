@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withLayout, withRoom, withStage } from '#stories/support/decorators';
-import { useCameraTracks } from '#stories/support/tracks';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withLayout, withRoom, withStage } from '#stories/support/decorators.ts';
+import { useCameraTracks } from '#stories/support/tracks.ts';
 import { GridLayout } from '@mrksbnc/livekit-vue';
 
 const meta = {

@@ -7,7 +7,7 @@ import {
 } from 'livekit-client';
 import { vi, type Mock } from 'vitest';
 
-import { RAISED_HAND_ATTRIBUTE } from '@/composables/useRaisedHand';
+import { RAISED_HAND_ATTRIBUTE } from '#/composables/useRaisedHand.ts';
 
 type SetAttributes = (attributes: Record<string, string>) => Promise<void>;
 

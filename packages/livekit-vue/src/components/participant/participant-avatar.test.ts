@@ -8,8 +8,8 @@ import {
 	ParticipantContextProvider,
 	ParticipantTile,
 	RoomContextProvider,
-} from '@/components';
-import { useProvideAvatarContext, type AvatarUrlFilter } from '@/context/avatar.context';
+} from '#/components/index.ts';
+import { useProvideAvatarContext, type AvatarUrlFilter } from '#/context/avatar.context.ts';
 
 interface ParticipantOptions {
 	readonly name?: string;

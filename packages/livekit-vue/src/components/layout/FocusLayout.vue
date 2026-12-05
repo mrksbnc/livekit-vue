@@ -16,8 +16,8 @@
 	} from '@livekit/components-core';
 	import { computed } from 'vue';
 
-	import ParticipantTile from '@/components/participant/ParticipantTile.vue';
-	import type { LkStyleProps } from '@/components/style';
+	import ParticipantTile from '#/components/participant/ParticipantTile.vue';
+	import type { LkStyleProps } from '#/components/style.ts';
 
 	export interface FocusLayoutProps extends LkStyleProps {
 		trackRef?: TrackReferenceOrPlaceholder;

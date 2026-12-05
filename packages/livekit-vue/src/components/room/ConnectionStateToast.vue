@@ -15,10 +15,10 @@
 	import { ConnectionState, type Room } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import SpinnerIcon from '@/components/icons/SpinnerIcon.vue';
-	import type { LkStyleProps } from '@/components/style';
-	import { useConnectionState } from '@/composables/useConnectionState';
-	import { useMessages } from '@/context/messages.context';
+	import SpinnerIcon from '#/components/icons/SpinnerIcon.vue';
+	import type { LkStyleProps } from '#/components/style.ts';
+	import { useConnectionState } from '#/composables/useConnectionState.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	import Toast from './Toast.vue';
 

@@ -3,14 +3,14 @@ import { Room } from 'livekit-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { RoomContextProvider } from '@/components';
+import { RoomContextProvider } from '#/components/index.ts';
 import {
 	getAudioOutputState,
 	supportsAudioOutputSelection,
 	useAudioOutput,
 	type UseAudioOutput,
 	type UseAudioOutputProps,
-} from '@/composables/useAudioOutput';
+} from '#/composables/useAudioOutput.ts';
 
 function setUp(props: UseAudioOutputProps = {}, room?: Room): UseAudioOutput {
 	let output!: UseAudioOutput;

@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 
 	export interface PaginationIndicatorProps extends LkStyleProps {
 		totalPageCount: number;

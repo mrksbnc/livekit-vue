@@ -3,10 +3,10 @@ import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useSortedParticipants } from '@/composables/useSortedParticipants';
-import { useSpeakingParticipants } from '@/composables/useSpeakingParticipants';
+import { useSortedParticipants } from '#/composables/useSortedParticipants.ts';
+import { useSpeakingParticipants } from '#/composables/useSpeakingParticipants.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -14,7 +14,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, sortParticipants: vi.fn((list: Participant[]) => list.toReversed()) };
 });
 
-vi.mock('@/composables/useSpeakingParticipants', () => ({ useSpeakingParticipants: vi.fn() }));
+vi.mock('#/composables/useSpeakingParticipants.ts', () => ({ useSpeakingParticipants: vi.fn() }));
 
 describe('useSortedParticipants', () => {
 	const alice = { identity: 'alice' } as unknown as Participant;

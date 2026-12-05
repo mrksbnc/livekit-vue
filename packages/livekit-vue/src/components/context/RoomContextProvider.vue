@@ -6,7 +6,7 @@
 	import type { Room } from 'livekit-client';
 	import { watch } from 'vue';
 
-	import { useProvideRoomContext } from '@/context/room.context';
+	import { useProvideRoomContext } from '#/context/room.context.ts';
 
 	interface RoomContextProviderProps {
 		room: Room;

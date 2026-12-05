@@ -4,10 +4,10 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useSpeakingParticipants } from '@/composables/useSpeakingParticipants';
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useSpeakingParticipants } from '#/composables/useSpeakingParticipants.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -15,7 +15,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, activeSpeakerObserver: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({ useEnsureRoomContext: vi.fn() }));
+vi.mock('#/context/room.context.ts', () => ({ useEnsureRoomContext: vi.fn() }));
 
 describe('useSpeakingParticipants', () => {
 	const alice = { identity: 'alice' } as unknown as Participant;

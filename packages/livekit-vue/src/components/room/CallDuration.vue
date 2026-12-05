@@ -16,9 +16,9 @@
 <script setup lang="ts">
 	import type { Room } from 'livekit-client';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useCallDuration } from '@/composables/useCallDuration';
-	import { useMessages } from '@/context/messages.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useCallDuration } from '#/composables/useCallDuration.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface CallDurationProps extends LkStyleProps {
 		room?: Room;

@@ -13,7 +13,7 @@ import {
 	type Ref,
 } from 'vue';
 
-import { selectGrid, selectLastPageColumns } from '@/utils/grid.utils';
+import { selectGrid, selectLastPageColumns } from '#/utils/grid.utils.ts';
 
 const DEFAULT_MAX_TILES = 25;
 

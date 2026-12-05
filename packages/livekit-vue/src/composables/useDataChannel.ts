@@ -2,7 +2,7 @@ import { setupDataMessageHandler, type ReceivedDataMessage } from '@livekit/comp
 import type { DataPublishOptions } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseDataChannelProps<T extends string | undefined = undefined> {
 	readonly topic?: T;

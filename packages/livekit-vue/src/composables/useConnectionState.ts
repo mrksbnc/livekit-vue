@@ -5,8 +5,8 @@ import { computed, watchEffect, type ComputedRef, type Ref } from 'vue';
 import {
 	createConnectionStateContext,
 	useMaybeConnectionStateContext,
-} from '@/context/connection-state.context';
-import { useEnsureRoomContext } from '@/context/room.context';
+} from '#/context/connection-state.context.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface ConnectionStateProps {
 	readonly room?: Room;

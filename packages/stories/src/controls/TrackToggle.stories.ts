@@ -3,8 +3,8 @@ import { Track } from 'livekit-client';
 import { fn } from 'storybook/test';
 import { h } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withRoom } from '#stories/support/decorators';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withRoom } from '#stories/support/decorators.ts';
 import { TrackToggle } from '@mrksbnc/livekit-vue';
 
 const meta = {

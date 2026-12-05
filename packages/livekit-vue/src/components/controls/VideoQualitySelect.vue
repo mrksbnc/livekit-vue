@@ -19,15 +19,15 @@
 </template>
 
 <script setup lang="ts">
-	import type { LkStyleProps } from '@/components/style';
-	import { useLocalParticipant } from '@/composables/useLocalParticipant';
+	import type { LkStyleProps } from '#/components/style.ts';
+	import { useLocalParticipant } from '#/composables/useLocalParticipant.ts';
 	import {
 		useVideoQuality,
 		VIDEO_QUALITY_KIND,
 		type ReceiveQuality,
 		type SendResolution,
 		type VideoQualityKind,
-	} from '@/composables/useVideoQuality';
+	} from '#/composables/useVideoQuality.ts';
 
 	import VideoQualityList from './VideoQualityList.vue';
 

@@ -3,9 +3,9 @@ import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, nextTick } from 'vue';
 
-import { RaisedHands, RoomContextProvider } from '@/components';
+import { RaisedHands, RoomContextProvider } from '#/components/index.ts';
 
-import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
+import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand.ts';
 
 const mounted: VueWrapper[] = [];
 

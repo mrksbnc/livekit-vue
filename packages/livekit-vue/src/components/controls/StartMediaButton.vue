@@ -17,10 +17,10 @@
 	import type { Room } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useStartAudio } from '@/composables/useStartAudio';
-	import { useStartVideo } from '@/composables/useStartVideo';
-	import { useMessages } from '@/context/messages.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useStartAudio } from '#/composables/useStartAudio.ts';
+	import { useStartVideo } from '#/composables/useStartVideo.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface StartMediaButtonProps extends LkStyleProps {
 		label?: string;

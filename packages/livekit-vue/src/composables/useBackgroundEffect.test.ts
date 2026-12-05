@@ -2,7 +2,7 @@ import type { LocalVideoTrack, Track, TrackProcessor } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue';
 
-import { warmUpBackgroundEffect } from '@/internal/background-warm-up';
+import { warmUpBackgroundEffect } from '#/internal/background-warm-up.ts';
 
 import {
 	BACKGROUND_PROCESSOR_NAME,
@@ -12,7 +12,7 @@ import {
 	type BackgroundEffect,
 	type UseBackgroundEffect,
 	type UseBackgroundEffectProps,
-} from './useBackgroundEffect';
+} from './useBackgroundEffect.ts';
 
 interface FakeProcessor {
 	readonly name: string;
@@ -52,7 +52,7 @@ vi.mock('@livekit/track-processors', () => ({
 	},
 }));
 
-vi.mock('@/internal/background-warm-up', () => ({
+vi.mock('#/internal/background-warm-up.ts', () => ({
 	warmUpBackgroundEffect: vi.fn(() => Promise.resolve(true)),
 }));
 

@@ -5,10 +5,10 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useDataChannel } from '@/composables/useDataChannel';
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useDataChannel } from '#/composables/useDataChannel.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -16,7 +16,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, setupDataMessageHandler: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({ useEnsureRoomContext: vi.fn() }));
+vi.mock('#/context/room.context.ts', () => ({ useEnsureRoomContext: vi.fn() }));
 
 describe('useDataChannel', () => {
 	const room = { name: 'room' } as unknown as Room;

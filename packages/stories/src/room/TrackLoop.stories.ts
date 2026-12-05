@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
-import { withLayout, withRoom } from '#stories/support/decorators';
-import { useCameraTracks } from '#stories/support/tracks';
+import { withLayout, withRoom } from '#stories/support/decorators.ts';
+import { useCameraTracks } from '#stories/support/tracks.ts';
 import { ParticipantTile, TrackLoop } from '@mrksbnc/livekit-vue';
 
 const meta = {

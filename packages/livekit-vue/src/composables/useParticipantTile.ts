@@ -2,11 +2,11 @@ import type { ParticipantClickEvent, TrackReferenceOrPlaceholder } from '@liveki
 import { Track } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
-import { useEnsureTrackRef } from '@/context/track-reference.context';
+import { useEnsureTrackRef } from '#/context/track-reference.context.ts';
 
-import { useFacingMode, type FacingMode } from './useFacingMode';
-import { useIsMuted } from './useIsMuted';
-import { useIsSpeaking } from './useIsSpeaking';
+import { useFacingMode, type FacingMode } from './useFacingMode.ts';
+import { useIsMuted } from './useIsMuted.ts';
+import { useIsSpeaking } from './useIsSpeaking.ts';
 
 export interface ParticipantTileAttributes {
 	readonly 'data-lk-audio-muted': boolean;

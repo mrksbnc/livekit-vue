@@ -77,10 +77,10 @@
 
 <script setup lang="ts">
 	import InstallCommand from '../components/InstallCommand.vue';
-	import { href, PAGE } from '../router';
-	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
-	import { LIBRARY_PACKAGES } from '../snippets';
-	import { DEMO_ID } from '../types';
+	import { href, PAGE } from '../router.ts';
+	import { REPOSITORY_URL, STORYBOOK_URL } from '../site.ts';
+	import { LIBRARY_PACKAGES } from '../snippets.ts';
+	import { DEMO_ID } from '../types.ts';
 
 	interface IndexItem {
 		readonly title: string;

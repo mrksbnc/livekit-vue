@@ -7,7 +7,7 @@ import {
 	parseExpression,
 	useAgentExpression,
 	type UseAgentExpressionProps,
-} from './useAgentExpression';
+} from './useAgentExpression.ts';
 
 const transcriptionMock = await vi.hoisted(async () => {
 	const { shallowRef } = await import('vue');
@@ -15,7 +15,7 @@ const transcriptionMock = await vi.hoisted(async () => {
 	return { segments: shallowRef<TextStreamData[]>([]) };
 });
 
-vi.mock('./useTranscriptions', async () => {
+vi.mock('./useTranscriptions.ts', async () => {
 	const { computed } = await import('vue');
 
 	return {

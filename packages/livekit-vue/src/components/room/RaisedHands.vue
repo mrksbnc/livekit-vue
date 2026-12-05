@@ -60,13 +60,13 @@
 	import { RoomEvent, type Participant, type Room } from 'livekit-client';
 	import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
-	import RaisedHandIcon from '@/components/icons/RaisedHandIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useEvents } from '@/composables/useEvents';
-	import { useRaisedHands } from '@/composables/useRaisedHands';
-	import { useMessages } from '@/context/messages.context';
-	import { useEnsureRoomContext } from '@/context/room.context';
-	import { useMenu } from '@/internal';
+	import RaisedHandIcon from '#/components/icons/RaisedHandIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useEvents } from '#/composables/useEvents.ts';
+	import { useRaisedHands } from '#/composables/useRaisedHands.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { useEnsureRoomContext } from '#/context/room.context.ts';
+	import { useMenu } from '#/internal/index.ts';
 
 	export interface RaisedHandsProps extends LkStyleProps {
 		room?: Room;

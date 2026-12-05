@@ -13,7 +13,7 @@ import {
 	type WatchStopHandle,
 } from 'vue';
 
-import type { EventMap, TypedEmitter } from '@/internal/emitter';
+import type { EventMap, TypedEmitter } from '#/internal/emitter.ts';
 
 export interface InternalEmitterHolder<Events extends EventMap<Events>> {
 	readonly internal: {

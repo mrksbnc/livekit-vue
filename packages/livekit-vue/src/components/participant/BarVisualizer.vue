@@ -24,11 +24,11 @@
 	import type { LocalAudioTrack, RemoteAudioTrack } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useBarAnimator } from '@/composables/useBarAnimator';
-	import { useMultibandTrackVolume } from '@/composables/useTrackVolume';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
-	import type { AgentState } from '@/types/agent.types';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useBarAnimator } from '#/composables/useBarAnimator.ts';
+	import { useMultibandTrackVolume } from '#/composables/useTrackVolume.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
+	import type { AgentState } from '#/types/agent.types.ts';
 
 	export interface BarVisualizerOptions {
 		maxHeight?: number;

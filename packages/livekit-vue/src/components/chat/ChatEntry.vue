@@ -45,12 +45,12 @@
 	import type { ReceivedChatMessage } from '@livekit/components-core';
 	import { computed, shallowRef, watch, type VNodeChild } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { isExternalChatMessage } from '@/composables/useChat';
-	import { useMessages } from '@/context/messages.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { isExternalChatMessage } from '#/composables/useChat.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
-	import type { MessageFormatter } from './chat.utils';
-	import { RenderNode } from './render-node';
+	import type { MessageFormatter } from './chat.utils.ts';
+	import { RenderNode } from './render-node.ts';
 
 	export interface ChatEntryProps extends LkStyleProps {
 		entry: ReceivedChatMessage;

@@ -4,8 +4,8 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 import vueDevTools from 'vite-plugin-vue-devtools';
 
-import { LIBRARY_SOURCE_ALIASES } from '../../packages/livekit-vue/source-aliases';
-import { liveKitToken } from './vite/livekit-token';
+import { LIBRARY_SOURCE_ALIASES } from '../../packages/livekit-vue/source-aliases.ts';
+import { liveKitToken } from './vite/livekit-token.ts';
 
 const envDir = fileURLToPath(new URL('../../', import.meta.url));
 

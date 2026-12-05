@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getTokenSession, roomOptionsStringifyReplacer } from '@/utils/room.utils';
+import { getTokenSession, roomOptionsStringifyReplacer } from '#/utils/room.utils.ts';
 
 describe('roomOptionsStringifyReplacer', () => {
 	it('replaces a processor with its name', () => {

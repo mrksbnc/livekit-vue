@@ -8,7 +8,7 @@ import {
 import { expect, fn, waitFor } from 'storybook/test';
 import { markRaw, onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
 import {
 	BACKGROUND_PROCESSOR_NAME,
 	BackgroundEffectSelect,

@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 
-import { useEnsureLayoutContext } from '@/context/layout.context';
+import { useEnsureLayoutContext } from '#/context/layout.context.ts';
 
 export interface ChatToggleAttributes {
 	readonly 'aria-pressed': string;

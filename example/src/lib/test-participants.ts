@@ -1,7 +1,7 @@
 import { Room, Track } from 'livekit-client';
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
-import { fetchConnectionDetails } from './api';
+import { fetchConnectionDetails } from './api.ts';
 
 /**
  * The most test participants at a time. The grid fits 25 tiles on a wide screen, so 28 and you

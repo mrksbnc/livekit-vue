@@ -36,15 +36,15 @@
 	import { Track } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import DisconnectButton from '@/components/controls/DisconnectButton.vue';
-	import StartMediaButton from '@/components/controls/StartMediaButton.vue';
-	import TrackToggle from '@/components/controls/TrackToggle.vue';
-	import BarVisualizer from '@/components/participant/BarVisualizer.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useLocalParticipant } from '@/composables/useLocalParticipant';
-	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
-	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
-	import { useMessages } from '@/context/messages.context';
+	import DisconnectButton from '#/components/controls/DisconnectButton.vue';
+	import StartMediaButton from '#/components/controls/StartMediaButton.vue';
+	import TrackToggle from '#/components/controls/TrackToggle.vue';
+	import BarVisualizer from '#/components/participant/BarVisualizer.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useLocalParticipant } from '#/composables/useLocalParticipant.ts';
+	import { useLocalParticipantPermissions } from '#/composables/useLocalParticipantPermissions.ts';
+	import { usePersistentUserChoices } from '#/composables/usePersistentUserChoices.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 

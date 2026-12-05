@@ -62,10 +62,10 @@
 	import { ParticipantAvatar, PreJoin, type LocalUserChoices } from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
-	import { fetchParticipants } from '../lib/api';
-	import { BACKGROUND_IMAGES } from '../lib/backgrounds';
-	import type { CallKind } from '../lib/calls';
-	import { describeDeviceError } from '../lib/device-errors';
+	import { fetchParticipants } from '../lib/api.ts';
+	import { BACKGROUND_IMAGES } from '../lib/backgrounds.ts';
+	import type { CallKind } from '../lib/calls.ts';
+	import { describeDeviceError } from '../lib/device-errors.ts';
 	import CallHeader from './CallHeader.vue';
 	import CopyLinkButton from './CopyLinkButton.vue';
 	import TokenBanner from './TokenBanner.vue';

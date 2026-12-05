@@ -77,7 +77,7 @@
 <script setup lang="ts">
 	import { CameraIcon, ChatIcon, MicIcon } from '@mrksbnc/livekit-vue';
 
-	import { CALL_KINDS, useRecentRooms, type CallKind } from '../lib/calls';
+	import { CALL_KINDS, useRecentRooms, type CallKind } from '../lib/calls.ts';
 
 	const kinds: CallKind[] = ['video', 'audio'];
 	const { recentRooms } = useRecentRooms();

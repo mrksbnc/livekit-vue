@@ -20,11 +20,11 @@
 	import { useElementSize } from '@vueuse/core';
 	import { computed, ref, useTemplateRef, watch } from 'vue';
 
-	import ParticipantTile from '@/components/participant/ParticipantTile.vue';
-	import TrackLoop from '@/components/room/TrackLoop.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useVisualStableUpdate } from '@/composables/useVisualStableUpdate';
-	import { useProvideFeatureContext } from '@/context/feature.context';
+	import ParticipantTile from '#/components/participant/ParticipantTile.vue';
+	import TrackLoop from '#/components/room/TrackLoop.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useVisualStableUpdate } from '#/composables/useVisualStableUpdate.ts';
+	import { useProvideFeatureContext } from '#/context/feature.context.ts';
 
 	export interface CarouselLayoutProps extends LkStyleProps {
 		tracks: TrackReferenceOrPlaceholder[];

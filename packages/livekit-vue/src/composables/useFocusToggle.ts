@@ -1,8 +1,8 @@
 import { isTrackReferencePinned, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { computed, type ComputedRef } from 'vue';
 
-import { useMaybeLayoutContext } from '@/context/layout.context';
-import { useEnsureTrackRef } from '@/context/track-reference.context';
+import { useMaybeLayoutContext } from '#/context/layout.context.ts';
+import { useEnsureTrackRef } from '#/context/track-reference.context.ts';
 
 export interface FocusToggleAttributes {
 	readonly 'data-lk-toggle-focused'?: boolean;

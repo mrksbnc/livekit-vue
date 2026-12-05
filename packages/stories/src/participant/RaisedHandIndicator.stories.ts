@@ -3,8 +3,8 @@ import { Participant } from 'livekit-client';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { MOCK_PARTICIPANT } from '#stories/support/decorators';
-import { setRaisedHand } from '#stories/support/raised-hands';
+import { MOCK_PARTICIPANT } from '#stories/support/decorators.ts';
+import { setRaisedHand } from '#stories/support/raised-hands.ts';
 import { RaisedHandIndicator } from '@mrksbnc/livekit-vue';
 
 const meta = {

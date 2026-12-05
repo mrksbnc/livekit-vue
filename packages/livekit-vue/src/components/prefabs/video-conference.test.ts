@@ -4,10 +4,10 @@ import { Room, Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, shallowRef } from 'vue';
 
-import { RoomContextProvider, VideoConference } from '@/components';
-import type * as TracksModule from '@/composables/useTracks';
+import { RoomContextProvider, VideoConference } from '#/components/index.ts';
+import type * as TracksModule from '#/composables/useTracks.ts';
 
-import { createParticipant } from '../../../test/participant';
+import { createParticipant } from '../../../test/participant.ts';
 
 const conference = vi.hoisted(() => ({
 	width: 800,
@@ -29,7 +29,7 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 	};
 });
 
-vi.mock('@/composables/useTracks', async (importOriginal) => {
+vi.mock('#/composables/useTracks.ts', async (importOriginal) => {
 	const actual = await importOriginal<typeof TracksModule>();
 
 	return {
@@ -45,7 +45,7 @@ vi.mock('@/composables/useTracks', async (importOriginal) => {
 	};
 });
 
-vi.mock('@/composables/useChat', async () => {
+vi.mock('#/composables/useChat.ts', async () => {
 	const { ref, shallowRef: vueShallowRef } = await import('vue');
 
 	return {

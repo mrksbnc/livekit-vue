@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 
-import { useSwipe } from '@/composables/useSwipe';
+import { useSwipe } from '#/composables/useSwipe.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 function touch(clientX: number | undefined): TouchEvent {
 	const targetTouches = clientX === undefined ? [] : [{ clientX }];

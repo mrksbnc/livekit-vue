@@ -9,7 +9,7 @@ import {
 import type { TranscriptionSegment } from 'livekit-client';
 import { ref, watchEffect, type Ref } from 'vue';
 
-import { useTrackSyncTime } from './useTrackSyncTime';
+import { useTrackSyncTime } from './useTrackSyncTime.ts';
 
 export interface TrackTranscriptionOptions {
 	readonly bufferSize?: number;

@@ -15,9 +15,9 @@
 	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 	import { computed } from 'vue';
 
-	import { getSourceIcon } from '@/components/icons/utils';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useTrackMutedIndicator } from '@/composables/useTrackMutedIndicator';
+	import { getSourceIcon } from '#/components/icons/utils.ts';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useTrackMutedIndicator } from '#/composables/useTrackMutedIndicator.ts';
 
 	export interface TrackMutedIndicatorProps extends LkStyleProps {
 		trackRef: TrackReferenceOrPlaceholder;

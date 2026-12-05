@@ -36,9 +36,9 @@
 	import type { Room } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useParticipants } from '@/composables/useParticipants';
-	import { useMessages } from '@/context/messages.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useParticipants } from '#/composables/useParticipants.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface ParticipantCountProps extends LkStyleProps {
 		room?: Room;

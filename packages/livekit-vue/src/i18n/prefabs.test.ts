@@ -3,7 +3,7 @@ import { ConnectionState, Participant, Room, Track } from 'livekit-client';
 import { describe, expect, it, vi } from 'vitest';
 import { h, nextTick, type Component, type VNode } from 'vue';
 
-import { BackgroundEffectSelect } from '@/background';
+import { BackgroundEffectSelect } from '#/background/index.ts';
 import {
 	CallDuration,
 	ConnectionQualityIndicator,
@@ -19,10 +19,10 @@ import {
 	StartAudio,
 	VideoConference,
 	VoiceAssistantControlBar,
-} from '@/components';
-import { defaultMessages, type LkMessageKey, type LkMessages } from '@/i18n/messages';
+} from '#/components/index.ts';
+import { defaultMessages, type LkMessageKey, type LkMessages } from '#/i18n/messages.ts';
 
-import { addRemote, allowRaisedHand, raiseHandOf } from '../../test/raised-hand';
+import { addRemote, allowRaisedHand, raiseHandOf } from '../../test/raised-hand.ts';
 
 vi.mock('@livekit/track-processors', () => ({
 	supportsBackgroundProcessors: () => true,

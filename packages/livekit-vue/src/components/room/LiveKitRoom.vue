@@ -25,11 +25,11 @@
 		VideoCaptureOptions,
 	} from 'livekit-client';
 
-	import RoomContextProvider from '@/components/context/RoomContextProvider.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useLiveKitRoom } from '@/composables/useLiveKitRoom';
-	import type { VideoQualityChoices } from '@/composables/useVideoQuality';
-	import type { RoomEncryptionOptions } from '@/types/encryption.types';
+	import RoomContextProvider from '#/components/context/RoomContextProvider.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useLiveKitRoom } from '#/composables/useLiveKitRoom.ts';
+	import type { VideoQualityChoices } from '#/composables/useVideoQuality.ts';
+	import type { RoomEncryptionOptions } from '#/types/encryption.types.ts';
 
 	export interface LiveKitRoomComponentProps extends LkStyleProps {
 		serverUrl?: string;

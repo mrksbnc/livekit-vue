@@ -1,7 +1,7 @@
 import { Participant, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 
-import { createLayoutContext } from '@/context/layout.context';
+import { createLayoutContext } from '#/context/layout.context.ts';
 
 describe('createLayoutContext', () => {
 	it('creates its own pin and widget state without a provider', () => {

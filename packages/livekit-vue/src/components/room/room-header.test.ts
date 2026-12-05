@@ -3,9 +3,9 @@ import { Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { h, nextTick } from 'vue';
 
-import { ParticipantCount, RoomContextProvider, RoomHeader } from '@/components';
+import { ParticipantCount, RoomContextProvider, RoomHeader } from '#/components/index.ts';
 
-import { addRemote, raiseHandOf } from '../../../test/raised-hand';
+import { addRemote, raiseHandOf } from '../../../test/raised-hand.ts';
 
 function join(room: Room, identity: string): void {
 	const participant = { identity, name: identity, attributes: {} } as unknown as RemoteParticipant;

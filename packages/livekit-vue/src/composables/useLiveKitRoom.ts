@@ -22,24 +22,24 @@ import {
 	type ShallowRef,
 } from 'vue';
 
-import { getAudioOutputState } from '@/composables/useAudioOutput';
-import { getVideoQuality } from '@/composables/useVideoQuality';
-import { useMaybeRoomContext } from '@/context/room.context';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
+import { getVideoQuality } from '#/composables/useVideoQuality.ts';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
 import {
 	createEncryptedRoom,
 	isBrowser,
 	isEmptyKey,
 	isSharedKey,
 	type EncryptedRoom,
-} from '@/internal';
-import type { RoomEncryptionOptions } from '@/types/encryption.types';
-import type { LiveKitRoomProps } from '@/types/livekit-room.types';
+} from '#/internal/index.ts';
+import type { RoomEncryptionOptions } from '#/types/encryption.types.ts';
+import type { LiveKitRoomProps } from '#/types/livekit-room.types.ts';
 import {
 	loadRememberedMediaState,
 	rememberMediaState,
 	type RememberedMediaState,
-} from '@/utils/media-choices.utils';
-import { getTokenSession, roomOptionsStringifyReplacer } from '@/utils/room.utils';
+} from '#/utils/media-choices.utils.ts';
+import { getTokenSession, roomOptionsStringifyReplacer } from '#/utils/room.utils.ts';
 
 export type RoomConnectionState =
 	(typeof ROOM_CONNECTION_STATE)[keyof typeof ROOM_CONNECTION_STATE];

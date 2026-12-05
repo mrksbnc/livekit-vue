@@ -6,7 +6,7 @@
 	import type { PinState, WidgetState } from '@livekit/components-core';
 	import { watch } from 'vue';
 
-	import { useProvideLayoutContext, type LayoutContext } from '@/context/layout.context';
+	import { useProvideLayoutContext, type LayoutContext } from '#/context/layout.context.ts';
 
 	export interface LayoutContextProviderProps {
 		value?: LayoutContext;

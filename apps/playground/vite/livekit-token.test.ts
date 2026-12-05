@@ -1,7 +1,7 @@
 import { TokenVerifier } from 'livekit-server-sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readCredentials, signParticipantToken, type LiveKitCredentials } from './livekit-token';
+import { readCredentials, signParticipantToken, type LiveKitCredentials } from './livekit-token.ts';
 
 const CREDENTIALS: LiveKitCredentials = {
 	serverUrl: 'wss://example.livekit.cloud',

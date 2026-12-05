@@ -20,12 +20,12 @@ import {
 	RoomContextProvider,
 	VideoConference,
 	VoiceAssistantControlBar,
-} from '@/components';
-import type * as UseChatModule from '@/composables/useChat';
-import type { LayoutContext } from '@/context/layout.context';
-import { useProvideLayoutContext } from '@/context/layout.context';
+} from '#/components/index.ts';
+import type * as UseChatModule from '#/composables/useChat.ts';
+import type { LayoutContext } from '#/context/layout.context.ts';
+import { useProvideLayoutContext } from '#/context/layout.context.ts';
 
-import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
+import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand.ts';
 
 function remote(identity: string, name: string): RemoteParticipant {
 	return { identity, name, attributes: {} } as unknown as RemoteParticipant;
@@ -50,7 +50,7 @@ const chat = vi.hoisted(() => ({
 	addMessage: undefined as unknown,
 }));
 
-vi.mock('@/composables/useChat', async (importOriginal) => {
+vi.mock('#/composables/useChat.ts', async (importOriginal) => {
 	const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
 	const actual = await importOriginal<typeof UseChatModule>();
 	return {
@@ -71,7 +71,7 @@ vi.mock('@/composables/useChat', async (importOriginal) => {
 
 const chime = vi.hoisted(() => ({ play: vi.fn() }));
 
-vi.mock('@/internal/chime', () => ({ useChime: () => chime }));
+vi.mock('#/internal/chime.ts', () => ({ useChime: () => chime }));
 
 function sendMock(): Mock<(message: string) => Promise<void>> {
 	return chat.send as Mock<(message: string) => Promise<void>>;

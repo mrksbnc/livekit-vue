@@ -17,10 +17,10 @@
 <script setup lang="ts">
 	import { watch } from 'vue';
 
-	import SpeakerDisabledIcon from '@/components/icons/SpeakerDisabledIcon.vue';
-	import SpeakerIcon from '@/components/icons/SpeakerIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useAudioOutput } from '@/composables/useAudioOutput';
+	import SpeakerDisabledIcon from '#/components/icons/SpeakerDisabledIcon.vue';
+	import SpeakerIcon from '#/components/icons/SpeakerIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useAudioOutput } from '#/composables/useAudioOutput.ts';
 
 	export interface AudioOutputToggleProps extends LkStyleProps {
 		showIcon?: boolean;

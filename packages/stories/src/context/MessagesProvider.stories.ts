@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { withLayout, withRoom } from '#stories/support/decorators';
+import { withLayout, withRoom } from '#stories/support/decorators.ts';
 import { ControlBar, MessagesProvider, type LkMessages } from '@mrksbnc/livekit-vue';
 
 const GERMAN: Partial<LkMessages> = {

@@ -1,7 +1,7 @@
 import { inject, pageview } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 
-import { PAGE, type Page } from './router';
+import { PAGE, type Page } from './router.ts';
 
 interface PageView {
 	/** The page with its section as a placeholder, which groups the sections of a page. */

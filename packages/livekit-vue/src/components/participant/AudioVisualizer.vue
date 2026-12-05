@@ -28,9 +28,9 @@
 	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useMultibandTrackVolume } from '@/composables/useTrackVolume';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useMultibandTrackVolume } from '#/composables/useTrackVolume.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
 	export interface AudioVisualizerProps extends LkStyleProps {
 		trackRef?: TrackReferenceOrPlaceholder;

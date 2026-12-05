@@ -2,7 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useObservableState } from '@/internal';
+import { useObservableState } from '#/internal/index.ts';
 
 describe('useObservableState', () => {
 	it('starts with the initial value and follows emissions', () => {

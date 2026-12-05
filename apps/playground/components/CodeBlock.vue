@@ -36,7 +36,7 @@
 	import { log } from '@livekit/components-core';
 	import { computedAsync, useClipboard } from '@vueuse/core';
 
-	import { highlight, type CodeLanguage } from '../highlight';
+	import { highlight, type CodeLanguage } from '../highlight.ts';
 
 	interface CodeBlockProps {
 		code: string;

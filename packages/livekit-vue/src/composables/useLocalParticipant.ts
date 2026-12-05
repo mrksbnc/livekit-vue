@@ -2,7 +2,7 @@ import { log, observeParticipantMedia, type ParticipantMedia } from '@livekit/co
 import type { LocalParticipant, Room, TrackPublication } from 'livekit-client';
 import { ref, shallowRef, watchEffect, type Ref, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseLocalParticipantProps {
 	readonly room?: Room;

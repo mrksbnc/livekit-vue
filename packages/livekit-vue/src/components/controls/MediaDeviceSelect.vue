@@ -28,11 +28,11 @@
 	import { RoomEvent, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 	import { computed, onMounted, watch } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useMediaDeviceSelect } from '@/composables/useMediaDeviceSelect';
-	import { useMessages } from '@/context/messages.context';
-	import { useMaybeRoomContext } from '@/context/room.context';
-	import type { LkMessageKey } from '@/i18n/messages';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useMediaDeviceSelect } from '#/composables/useMediaDeviceSelect.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { useMaybeRoomContext } from '#/context/room.context.ts';
+	import type { LkMessageKey } from '#/i18n/messages.ts';
 
 	export interface MediaDeviceSelectProps extends LkStyleProps {
 		kind: MediaDeviceKind;

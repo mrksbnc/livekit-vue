@@ -67,20 +67,20 @@
 	import { Track } from 'livekit-client';
 	import { ref } from 'vue';
 
-	import type { MessageFormatter } from '@/components/chat/chat.utils';
-	import LayoutContextProvider from '@/components/layout/LayoutContextProvider.vue';
-	import ParticipantAudioTile from '@/components/participant/ParticipantAudioTile.vue';
-	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
-	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
-	import RoomHeader from '@/components/room/RoomHeader.vue';
-	import TrackLoop from '@/components/room/TrackLoop.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import type { ExternalChatMessage } from '@/composables/useChat';
-	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
-	import { useRaisedHands, type RaisedHand } from '@/composables/useRaisedHands';
-	import { useTracks } from '@/composables/useTracks';
-	import { useRoomContext } from '@/context/room.context';
-	import { useChime } from '@/internal';
+	import type { MessageFormatter } from '#/components/chat/chat.utils.ts';
+	import LayoutContextProvider from '#/components/layout/LayoutContextProvider.vue';
+	import ParticipantAudioTile from '#/components/participant/ParticipantAudioTile.vue';
+	import ConnectionStateToast from '#/components/room/ConnectionStateToast.vue';
+	import ParticipantNotices from '#/components/room/ParticipantNotices.vue';
+	import RoomHeader from '#/components/room/RoomHeader.vue';
+	import TrackLoop from '#/components/room/TrackLoop.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import type { ExternalChatMessage } from '#/composables/useChat.ts';
+	import type { ParticipantNotice } from '#/composables/useParticipantNotices.ts';
+	import { useRaisedHands, type RaisedHand } from '#/composables/useRaisedHands.ts';
+	import { useTracks } from '#/composables/useTracks.ts';
+	import { useRoomContext } from '#/context/room.context.ts';
+	import { useChime } from '#/internal/index.ts';
 
 	import Chat from './Chat.vue';
 	import ControlBar, { type MicrophoneMenuSlotProps } from './ControlBar.vue';

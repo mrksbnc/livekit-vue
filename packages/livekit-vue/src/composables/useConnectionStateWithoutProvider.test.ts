@@ -3,9 +3,9 @@ import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 
-import type { UseConnectionState } from '@/composables/useConnectionState';
-import { useConnectionState } from '@/composables/useConnectionState';
-import { useProvideRoomContext } from '@/context/room.context';
+import type { UseConnectionState } from '#/composables/useConnectionState.ts';
+import { useConnectionState } from '#/composables/useConnectionState.ts';
+import { useProvideRoomContext } from '#/context/room.context.ts';
 
 describe('useConnectionState without a connection state provider', () => {
 	it('follows the room instead of throwing', async () => {

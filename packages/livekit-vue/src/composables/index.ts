@@ -11,7 +11,7 @@ export {
 	type AgentTimeoutStore,
 	type UseAgent,
 	type UseAgentInternal,
-} from './useAgent';
+} from './useAgent.ts';
 export {
 	AGENT_MOODS,
 	currentExpression,
@@ -23,16 +23,16 @@ export {
 	type AgentMood,
 	type UseAgentExpression,
 	type UseAgentExpressionProps,
-} from './useAgentExpression';
-export { useAudioOutput, type UseAudioOutput, type UseAudioOutputProps } from './useAudioOutput';
-export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback';
-export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator';
+} from './useAgentExpression.ts';
+export { useAudioOutput, type UseAudioOutput, type UseAudioOutputProps } from './useAudioOutput.ts';
+export { useAudioPlayback, type UseAudioPlayback } from './useAudioPlayback.ts';
+export { useBarAnimator, type UseBarAnimator, type UseBarAnimatorProps } from './useBarAnimator.ts';
 export {
 	formatCallDuration,
 	useCallDuration,
 	type UseCallDuration,
 	type UseCallDurationProps,
-} from './useCallDuration';
+} from './useCallDuration.ts';
 export {
 	isExternalChatMessage,
 	useChat,
@@ -41,80 +41,80 @@ export {
 	type ExternalChatMessageInput,
 	type UseChat,
 	type UseChatProps,
-} from './useChat';
-export { useChatToggle, type ChatToggleAttributes, type UseChatToggle } from './useChatToggle';
+} from './useChat.ts';
+export { useChatToggle, type ChatToggleAttributes, type UseChatToggle } from './useChatToggle.ts';
 export {
 	useClearPinButton,
 	type ClearPinButtonProps,
 	type UseClearPinButton,
-} from './useClearPinButton';
+} from './useClearPinButton.ts';
 export {
 	useConnectionQualityIndicator,
 	type ConnectionQualityIndicatorProps,
 	type UseConnectionQualityIndicator,
-} from './useConnectionQualityIndicator';
+} from './useConnectionQualityIndicator.ts';
 export {
 	useConnectionState,
 	type ConnectionStateProps,
 	type UseConnectionState,
-} from './useConnectionState';
+} from './useConnectionState.ts';
 export {
 	useConnectionStatus,
 	type ConnectionStatusProps,
 	type UseConnectionStatus,
-} from './useConnectionStatus';
-export { useDataChannel, type UseDataChannel, type UseDataChannelProps } from './useDataChannel';
+} from './useConnectionStatus.ts';
+export { useDataChannel, type UseDataChannel, type UseDataChannelProps } from './useDataChannel.ts';
 export {
 	useDisconnectButton,
 	type UseDisconnectButton,
 	type UseDisconnectButtonProps,
-} from './useDisconnectButton';
-export { useEvents, type EmitterTarget, type UseEvents } from './useEvents';
+} from './useDisconnectButton.ts';
+export { useEvents, type EmitterTarget, type UseEvents } from './useEvents.ts';
 export {
 	FACING_MODE,
 	type FacingMode,
 	useFacingMode,
 	type FacingModeProps,
 	type UseFacingMode,
-} from './useFacingMode';
+} from './useFacingMode.ts';
 export {
 	useFocusToggle,
 	type FocusToggleAttributes,
 	type FocusToggleProps,
 	type UseFocusToggle,
-} from './useFocusToggle';
-export { useGridLayout, type UseGridLayout, type UseGridLayoutProps } from './useGridLayout';
-export { useIsEncrypted, type UseIsEncrypted, type UseIsEncryptedProps } from './useIsEncrypted';
-export { useIsMuted, type UseIsMuted, type UseIsMutedProps } from './useIsMuted';
-export { useIsRecording, type UseIsRecording, type UseIsRecordingProps } from './useIsRecording';
-export { useIsSpeaking, type UseIsSpeaking, type UseIsSpeakingProps } from './useIsSpeaking';
+} from './useFocusToggle.ts';
+export { useGridLayout, type UseGridLayout, type UseGridLayoutProps } from './useGridLayout.ts';
+export { useIsEncrypted, type UseIsEncrypted, type UseIsEncryptedProps } from './useIsEncrypted.ts';
+export { useIsMuted, type UseIsMuted, type UseIsMutedProps } from './useIsMuted.ts';
+export { useIsRecording, type UseIsRecording, type UseIsRecordingProps } from './useIsRecording.ts';
+export { useIsSpeaking, type UseIsSpeaking, type UseIsSpeakingProps } from './useIsSpeaking.ts';
 export {
 	ROOM_CONNECTION_STATE,
 	useLiveKitRoom,
 	type RoomConnectionState,
 	type UseLiveKitRoom,
-} from './useLiveKitRoom';
+} from './useLiveKitRoom.ts';
 export {
 	useLocalParticipant,
 	type UseLocalParticipant,
 	type UseLocalParticipantProps,
-} from './useLocalParticipant';
+} from './useLocalParticipant.ts';
 export {
 	useLocalParticipantPermissions,
 	type UseLocalParticipantPermissions,
 	type UseLocalParticipantPermissionsOptions,
 	type UseLocalParticipantPermissionsProps,
-} from './useLocalParticipantPermissions';
+} from './useLocalParticipantPermissions.ts';
 export {
 	useMediaDevices,
 	type UseMediaDevices,
 	type UseMediaDevicesProps,
-} from './useMediaDevices';
+} from './useMediaDevices.ts';
 export {
 	useMediaDeviceSelect,
 	type UseMediaDeviceSelect,
 	type UseMediaDeviceSelectProps,
-} from './useMediaDeviceSelect';
+} from './useMediaDeviceSelect.ts';
 export {
 	TRACK_ORIENTATION,
 	type TrackOrientation,
@@ -123,21 +123,21 @@ export {
 	type UseMediaTrackBySourceOrName,
 	type UseMediaTrackBySourceOrNameProps,
 	type UseMediaTrackOptions,
-} from './useMediaTrackBySourceOrName';
+} from './useMediaTrackBySourceOrName.ts';
 export {
 	PAGINATION_DIRECTION,
 	type PaginationDirection,
 	usePagination,
 	type UsePagination,
 	type UsePaginationOptions,
-} from './usePagination';
+} from './usePagination.ts';
 export {
 	useParticipantAttribute,
 	useParticipantAttributes,
 	type UseParticipantAttribute,
 	type UseParticipantAttributes,
 	type UseParticipantAttributesProps,
-} from './useParticipantAttributes';
+} from './useParticipantAttributes.ts';
 export {
 	avatarFromMetadata,
 	avatarHue,
@@ -146,13 +146,13 @@ export {
 	useParticipantAvatar,
 	type UseParticipantAvatar,
 	type UseParticipantAvatarProps,
-} from './useParticipantAvatar';
+} from './useParticipantAvatar.ts';
 export {
 	useParticipantInfo,
 	type ParticipantInfo,
 	type UseParticipantInfo,
 	type UseParticipantInfoProps,
-} from './useParticipantInfo';
+} from './useParticipantInfo.ts';
 export {
 	DEFAULT_PARTICIPANT_NOTICE_DURATION,
 	DEFAULT_PARTICIPANT_NOTICE_MAX,
@@ -162,85 +162,90 @@ export {
 	type ParticipantNoticeKind,
 	type UseParticipantNotices,
 	type UseParticipantNoticesProps,
-} from './useParticipantNotices';
+} from './useParticipantNotices.ts';
 export {
 	useParticipantPermissions,
 	type UseParticipantPermissions,
 	type UseParticipantPermissionsProps,
-} from './useParticipantPermissions';
+} from './useParticipantPermissions.ts';
 export {
 	useParticipants,
 	type MixedParticipantArray,
 	type UseParticipants,
 	type UseParticipantsProps,
-} from './useParticipants';
+} from './useParticipants.ts';
 export {
 	useParticipantTile,
 	type ParticipantTileAttributes,
 	type UseParticipantTile,
 	type UseParticipantTileProps,
-} from './useParticipantTile';
+} from './useParticipantTile.ts';
 export {
 	useParticipantTracks,
 	type UseParticipantTracks,
 	type UseParticipantTracksProps,
-} from './useParticipantTracks';
+} from './useParticipantTracks.ts';
 export {
 	usePersistentUserChoices,
 	type UsePersistentUserChoices,
 	type UsePersistentUserChoicesProps,
-} from './usePersistentUserChoices';
+} from './usePersistentUserChoices.ts';
 export {
 	usePinnedTracks,
 	type UsePinnedTracks,
 	type UsePinnedTracksProps,
-} from './usePinnedTracks';
+} from './usePinnedTracks.ts';
 export {
 	usePreviewTracks,
 	type UsePreviewTracks,
 	type UsePreviewTracksProps,
-} from './usePreviewTracks';
+} from './usePreviewTracks.ts';
 export {
 	RAISED_HAND_ATTRIBUTE,
 	useRaisedHand,
 	type UseRaisedHand,
 	type UseRaisedHandProps,
-} from './useRaisedHand';
+} from './useRaisedHand.ts';
 export {
 	useRaisedHands,
 	type RaisedHand,
 	type UseRaisedHands,
 	type UseRaisedHandsProps,
-} from './useRaisedHands';
+} from './useRaisedHands.ts';
 export {
 	DEFAULT_LOWER_HAND_AFTER_SPEAKING,
 	useRaiseHandToggle,
 	type UseRaiseHandToggle,
 	type UseRaiseHandToggleProps,
-} from './useRaiseHandToggle';
+} from './useRaiseHandToggle.ts';
 export {
 	useRemoteParticipant,
 	type UseRemoteParticipant,
 	type UseRemoteParticipantOptions,
 	type UseRemoteParticipantProps,
-} from './useRemoteParticipant';
+} from './useRemoteParticipant.ts';
 export {
 	useRemoteParticipants,
 	type UseRemoteParticipants,
 	type UseRemoteParticipantsProps,
-} from './useRemoteParticipants';
-export { useRoomInfo, type RoomInfo, type UseRoomInfo, type UseRoomInfoProps } from './useRoomInfo';
+} from './useRemoteParticipants.ts';
+export {
+	useRoomInfo,
+	type RoomInfo,
+	type UseRoomInfo,
+	type UseRoomInfoProps,
+} from './useRoomInfo.ts';
 export {
 	useRpc,
 	type RpcCallParams,
 	type RpcHandler,
 	type UseRpc,
 	type UseRpcProps,
-} from './useRpc';
+} from './useRpc.ts';
 export {
 	useSequentialRoomConnectDisconnect,
 	type UseSequentialRoomConnectDisconnect,
-} from './useSequentialRoomConnectDisconnect';
+} from './useSequentialRoomConnectDisconnect.ts';
 export {
 	isUseSession,
 	SESSION_EVENT,
@@ -263,7 +268,7 @@ export {
 	type UseSessionManagerEncryptionOptions,
 	type UseSessionOptions,
 	type UseSessionRoomOptions,
-} from './useSession';
+} from './useSession.ts';
 export {
 	MESSAGES_EVENT,
 	useSessionMessages,
@@ -271,28 +276,31 @@ export {
 	type MessagesEvent,
 	type UseSessionMessages,
 	type UseSessionMessagesInternal,
-} from './useSessionMessages';
+} from './useSessionMessages.ts';
 export {
 	useSettingsToggle,
 	type SettingsToggleAttributes,
 	type UseSettingsToggle,
-} from './useSettingsToggle';
+} from './useSettingsToggle.ts';
 export {
 	useSortedParticipants,
 	type UseSortedParticipants,
 	type UseSortedParticipantsProps,
-} from './useSortedParticipants';
-export { useSpeakingParticipants, type UseSpeakingParticipants } from './useSpeakingParticipants';
-export { useStartAudio, type UseStartAudio, type UseStartAudioProps } from './useStartAudio';
-export { useStartVideo, type UseStartVideo, type UseStartVideoProps } from './useStartVideo';
-export { useSwipe, type UseSwipeOptions } from './useSwipe';
+} from './useSortedParticipants.ts';
+export {
+	useSpeakingParticipants,
+	type UseSpeakingParticipants,
+} from './useSpeakingParticipants.ts';
+export { useStartAudio, type UseStartAudio, type UseStartAudioProps } from './useStartAudio.ts';
+export { useStartVideo, type UseStartVideo, type UseStartVideoProps } from './useStartVideo.ts';
+export { useSwipe, type UseSwipeOptions } from './useSwipe.ts';
 export {
 	useTextStream,
 	type TextStreamInfo,
 	type UseTextStream,
 	type UseTextStreamProps,
-} from './useTextStream';
-export { useToast, type UseToast } from './useToast';
+} from './useTextStream.ts';
+export { useToast, type UseToast } from './useToast.ts';
 export {
 	useToken,
 	type UseToken,
@@ -300,45 +308,45 @@ export {
 	type UseTokenOptions,
 	type UseTokenProps,
 	type UserInfo,
-} from './useToken';
-export { useTrack, type UseTrack, type UseTrackProps } from './useTrack';
-export { useTrackByName, type UseTrackByName, type UseTrackByNameProps } from './useTrackByName';
+} from './useToken.ts';
+export { useTrack, type UseTrack, type UseTrackProps } from './useTrack.ts';
+export { useTrackByName, type UseTrackByName, type UseTrackByNameProps } from './useTrackByName.ts';
 export {
 	useTrackMutedIndicator,
 	type UseTrackMutedIndicator,
 	type UseTrackMutedIndicatorProps,
-} from './useTrackMutedIndicator';
+} from './useTrackMutedIndicator.ts';
 export {
 	useTrackRefBySource,
 	type UseTrackRefBySourceOrName,
 	type UseTrackRefBySourceOrNameProps,
-} from './useTrackRefBySource';
+} from './useTrackRefBySource.ts';
 export {
 	requiredPlaceholders,
 	useTracks,
 	type RequiredPlaceholdersProps,
 	type UseTracks,
 	type UseTracksOptions,
-} from './useTracks';
+} from './useTracks.ts';
 export {
 	useTrackSyncTime,
 	type UseTrackSyncTime,
 	type UseTrackSyncTimeData,
 	type UseTrackSyncTimeProps,
-} from './useTrackSyncTime';
+} from './useTrackSyncTime.ts';
 export {
 	useTrackToggle,
 	type ToggleButtonAttributes,
 	type ToggleFunction,
 	type UseTrackToggle,
 	type UseTrackToggleProps,
-} from './useTrackToggle';
+} from './useTrackToggle.ts';
 export {
 	useTrackTranscription,
 	type TrackTranscriptionOptions,
 	type UseTrackTranscription,
 	type UseTrackTranscriptionProps,
-} from './useTrackTranscription';
+} from './useTrackTranscription.ts';
 export {
 	useAudioWaveform,
 	useMultibandTrackVolume,
@@ -351,22 +359,22 @@ export {
 	type UseMultibandTrackVolumeProps,
 	type UseTrackVolume,
 	type UseTrackVolumeProps,
-} from './useTrackVolume';
+} from './useTrackVolume.ts';
 export {
 	useTranscriptions,
 	type UseTranscriptions,
 	type UseTranscriptionsProps,
-} from './useTranscriptions';
+} from './useTranscriptions.ts';
 export {
 	useVisualStableUpdate,
 	type UseVisualStableUpdate,
 	type UseVisualStableUpdateProps,
-} from './useVisualStableUpdate';
+} from './useVisualStableUpdate.ts';
 export {
 	useVoiceAssistant,
 	type UseVoiceAssistant,
 	type UseVoiceAssistantProps,
-} from './useVoiceAssistant';
+} from './useVoiceAssistant.ts';
 export {
 	RECEIVE_QUALITY,
 	SEND_RESOLUTION,
@@ -378,4 +386,4 @@ export {
 	type UseVideoQuality,
 	type UseVideoQualityProps,
 	type VideoQualityChoices,
-} from './useVideoQuality';
+} from './useVideoQuality.ts';

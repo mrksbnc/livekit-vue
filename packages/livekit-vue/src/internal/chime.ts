@@ -2,7 +2,7 @@ import { log } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { getCurrentScope, onScopeDispose } from 'vue';
 
-import { getAudioOutputState } from '@/composables/useAudioOutput';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
 
 export interface UseChime {
 	readonly play: () => void;

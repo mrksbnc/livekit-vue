@@ -5,8 +5,8 @@ import { Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef, toValue } from 'vue';
 
-import { useIsMuted } from '@/composables/useIsMuted';
-import * as participantContext from '@/context/participant.context';
+import { useIsMuted } from '#/composables/useIsMuted.ts';
+import * as participantContext from '#/context/participant.context.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -14,7 +14,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, mutedObserver: vi.fn() };
 });
 
-vi.mock('@/context/participant.context', () => ({
+vi.mock('#/context/participant.context.ts', () => ({
 	useEnsureParticipant: vi.fn(),
 }));
 

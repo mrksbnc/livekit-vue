@@ -3,9 +3,9 @@ import { ConnectionState, Room, RoomEvent, type TextStreamInfo } from 'livekit-c
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { isExternalChatMessage, useChat, type ExternalChatMessage } from '@/composables/useChat';
+import { isExternalChatMessage, useChat, type ExternalChatMessage } from '#/composables/useChat.ts';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 function external(id: string, timestamp: number, name: string): ExternalChatMessage {
 	return { id, timestamp, message: `message ${id}`, author: { name }, source: 'Slack' };

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withLastParticipantSpeaking, withRoom, withStage } from '#stories/support/decorators';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withLastParticipantSpeaking, withRoom, withStage } from '#stories/support/decorators.ts';
 import { formatChatMessageLinks, VideoConference } from '@mrksbnc/livekit-vue';
 
 const meta = {

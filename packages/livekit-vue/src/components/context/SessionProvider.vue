@@ -5,9 +5,9 @@
 <script setup lang="ts">
 	import { watch } from 'vue';
 
-	import type { UseSession } from '@/composables/useSession';
-	import { useProvideRoomContext } from '@/context/room.context';
-	import { useProvideSessionContext } from '@/context/session.context';
+	import type { UseSession } from '#/composables/useSession.ts';
+	import { useProvideRoomContext } from '#/context/room.context.ts';
+	import { useProvideSessionContext } from '#/context/session.context.ts';
 
 	interface SessionProviderProps {
 		session: UseSession;

@@ -16,10 +16,10 @@ import {
 	type ShallowRef,
 } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
-import { useObservableState } from '@/internal';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
+import { useObservableState } from '#/internal/index.ts';
 
-import { useConnectionState } from './useConnectionState';
+import { useConnectionState } from './useConnectionState.ts';
 
 export interface TextStreamInfo {
 	readonly id: string;

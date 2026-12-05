@@ -153,24 +153,24 @@
 	import { LocalAudioTrack, LocalVideoTrack, Track } from 'livekit-client';
 	import { computed, ref } from 'vue';
 
-	import AudioOutputToggle from '@/components/controls/AudioOutputToggle.vue';
-	import ChatToggle from '@/components/controls/ChatToggle.vue';
-	import DisconnectButton from '@/components/controls/DisconnectButton.vue';
-	import RaiseHandToggle from '@/components/controls/RaiseHandToggle.vue';
-	import SettingsMenuToggle from '@/components/controls/SettingsMenuToggle.vue';
-	import StartMediaButton from '@/components/controls/StartMediaButton.vue';
-	import TrackToggle from '@/components/controls/TrackToggle.vue';
-	import ChatIcon from '@/components/icons/ChatIcon.vue';
-	import GearIcon from '@/components/icons/GearIcon.vue';
-	import LeaveIcon from '@/components/icons/LeaveIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { supportsAudioOutputSelection } from '@/composables/useAudioOutput';
-	import { useLocalParticipant } from '@/composables/useLocalParticipant';
-	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
-	import { useMediaDeviceSelect } from '@/composables/useMediaDeviceSelect';
-	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
-	import { useMessages } from '@/context/messages.context';
-	import { deviceNameById } from '@/utils/device.utils';
+	import AudioOutputToggle from '#/components/controls/AudioOutputToggle.vue';
+	import ChatToggle from '#/components/controls/ChatToggle.vue';
+	import DisconnectButton from '#/components/controls/DisconnectButton.vue';
+	import RaiseHandToggle from '#/components/controls/RaiseHandToggle.vue';
+	import SettingsMenuToggle from '#/components/controls/SettingsMenuToggle.vue';
+	import StartMediaButton from '#/components/controls/StartMediaButton.vue';
+	import TrackToggle from '#/components/controls/TrackToggle.vue';
+	import ChatIcon from '#/components/icons/ChatIcon.vue';
+	import GearIcon from '#/components/icons/GearIcon.vue';
+	import LeaveIcon from '#/components/icons/LeaveIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { supportsAudioOutputSelection } from '#/composables/useAudioOutput.ts';
+	import { useLocalParticipant } from '#/composables/useLocalParticipant.ts';
+	import { useLocalParticipantPermissions } from '#/composables/useLocalParticipantPermissions.ts';
+	import { useMediaDeviceSelect } from '#/composables/useMediaDeviceSelect.ts';
+	import { usePersistentUserChoices } from '#/composables/usePersistentUserChoices.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { deviceNameById } from '#/utils/device.utils.ts';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 

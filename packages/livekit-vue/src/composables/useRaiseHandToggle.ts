@@ -10,13 +10,13 @@ import {
 	type Ref,
 } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
-import { usePermissionsOf } from '@/internal/permissions';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
+import { usePermissionsOf } from '#/internal/permissions.ts';
 import {
 	nextRaisedHandAt,
 	RAISED_HAND_ATTRIBUTE,
 	useRaisedHandAtOf,
-} from '@/internal/raised-hands';
+} from '#/internal/raised-hands.ts';
 
 /** How long the local participant speaks before their hand goes down, in milliseconds. */
 export const DEFAULT_LOWER_HAND_AFTER_SPEAKING = 4000;

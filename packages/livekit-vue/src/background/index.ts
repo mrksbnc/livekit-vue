@@ -20,4 +20,4 @@ export {
 	type BackgroundEffectProcessorOptions,
 	type UseBackgroundEffect,
 	type UseBackgroundEffectProps,
-} from '@/composables/useBackgroundEffect';
+} from '#/composables/useBackgroundEffect.ts';

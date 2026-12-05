@@ -7,9 +7,9 @@ import {
 } from 'livekit-client';
 import { getCurrentScope, onScopeDispose } from 'vue';
 
-import { useEnsureSession } from '@/context/session.context';
+import { useEnsureSession } from '#/context/session.context.ts';
 
-import type { UseSession } from './useSession';
+import type { UseSession } from './useSession.ts';
 
 export type RpcHandler<Input, Output> = (
 	payload: Input,

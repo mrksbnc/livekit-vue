@@ -9,7 +9,7 @@ import { nextTick, shallowRef } from 'vue';
 import {
 	TRACK_ORIENTATION,
 	useMediaTrackBySourceOrName,
-} from '@/composables/useMediaTrackBySourceOrName';
+} from '#/composables/useMediaTrackBySourceOrName.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();

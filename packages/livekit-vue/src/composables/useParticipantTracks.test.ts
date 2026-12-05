@@ -6,11 +6,11 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 
-import { useParticipantTracks } from '@/composables/useParticipantTracks';
-import { useMaybeParticipantContext } from '@/context/participant.context';
-import { useMaybeRoomContext } from '@/context/room.context';
+import { useParticipantTracks } from '#/composables/useParticipantTracks.ts';
+import { useMaybeParticipantContext } from '#/context/participant.context.ts';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -18,8 +18,8 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, participantTracksObservable: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({ useMaybeRoomContext: vi.fn() }));
-vi.mock('@/context/participant.context', () => ({ useMaybeParticipantContext: vi.fn() }));
+vi.mock('#/context/room.context.ts', () => ({ useMaybeRoomContext: vi.fn() }));
+vi.mock('#/context/participant.context.ts', () => ({ useMaybeParticipantContext: vi.fn() }));
 
 describe('useParticipantTracks', () => {
 	const contextParticipant = { identity: 'context' } as unknown as Participant;

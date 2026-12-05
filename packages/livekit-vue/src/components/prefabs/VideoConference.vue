@@ -111,25 +111,25 @@
 	import { RoomEvent, Track } from 'livekit-client';
 	import { computed, ref, shallowRef, watch } from 'vue';
 
-	import type { MessageFormatter } from '@/components/chat/chat.utils';
-	import CarouselLayout from '@/components/layout/CarouselLayout.vue';
-	import FocusLayout from '@/components/layout/FocusLayout.vue';
-	import FocusLayoutContainer from '@/components/layout/FocusLayoutContainer.vue';
-	import GridLayout from '@/components/layout/GridLayout.vue';
-	import LayoutContextProvider from '@/components/layout/LayoutContextProvider.vue';
-	import ConnectionStateToast from '@/components/room/ConnectionStateToast.vue';
-	import ParticipantNotices from '@/components/room/ParticipantNotices.vue';
-	import RoomAudioRenderer from '@/components/room/RoomAudioRenderer.vue';
-	import RoomHeader from '@/components/room/RoomHeader.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import type { ExternalChatMessage } from '@/composables/useChat';
-	import type { ParticipantNotice } from '@/composables/useParticipantNotices';
-	import { usePinnedTracks } from '@/composables/usePinnedTracks';
-	import { useRaisedHands, type RaisedHand } from '@/composables/useRaisedHands';
-	import { useTracks } from '@/composables/useTracks';
-	import { createLayoutContext } from '@/context/layout.context';
-	import { useRoomContext } from '@/context/room.context';
-	import { useChime } from '@/internal';
+	import type { MessageFormatter } from '#/components/chat/chat.utils.ts';
+	import CarouselLayout from '#/components/layout/CarouselLayout.vue';
+	import FocusLayout from '#/components/layout/FocusLayout.vue';
+	import FocusLayoutContainer from '#/components/layout/FocusLayoutContainer.vue';
+	import GridLayout from '#/components/layout/GridLayout.vue';
+	import LayoutContextProvider from '#/components/layout/LayoutContextProvider.vue';
+	import ConnectionStateToast from '#/components/room/ConnectionStateToast.vue';
+	import ParticipantNotices from '#/components/room/ParticipantNotices.vue';
+	import RoomAudioRenderer from '#/components/room/RoomAudioRenderer.vue';
+	import RoomHeader from '#/components/room/RoomHeader.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import type { ExternalChatMessage } from '#/composables/useChat.ts';
+	import type { ParticipantNotice } from '#/composables/useParticipantNotices.ts';
+	import { usePinnedTracks } from '#/composables/usePinnedTracks.ts';
+	import { useRaisedHands, type RaisedHand } from '#/composables/useRaisedHands.ts';
+	import { useTracks } from '#/composables/useTracks.ts';
+	import { createLayoutContext } from '#/context/layout.context.ts';
+	import { useRoomContext } from '#/context/room.context.ts';
+	import { useChime } from '#/internal/index.ts';
 
 	import Chat from './Chat.vue';
 	import ControlBar, {

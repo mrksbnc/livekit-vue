@@ -2,7 +2,7 @@ import { log, setupConnectionQualityIndicator } from '@livekit/components-core';
 import { ConnectionQuality, type Participant } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureParticipant } from '@/context/participant.context';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
 
 export interface ConnectionQualityIndicatorProps {
 	readonly participant?: Participant;

@@ -19,9 +19,9 @@
 <script setup lang="ts">
 	import { LiveKitRoom } from '@mrksbnc/livekit-vue';
 
-	import { useDemoRoomEvents } from '../room-events';
-	import { ROOM_OPTIONS } from '../room-options';
-	import type { DemoEmits, DemoProps } from '../types';
+	import { useDemoRoomEvents } from '../room-events.ts';
+	import { ROOM_OPTIONS } from '../room-options.ts';
+	import type { DemoEmits, DemoProps } from '../types.ts';
 	import CustomStage from './CustomStage.vue';
 
 	defineProps<DemoProps>();

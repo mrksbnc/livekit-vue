@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
-import { withRoom } from '#stories/support/decorators';
-import { useRemoteMicrophone } from '#stories/support/tracks';
+import { withRoom } from '#stories/support/decorators.ts';
+import { useRemoteMicrophone } from '#stories/support/tracks.ts';
 import { AudioOutputToggle, RoomAudioRenderer } from '@mrksbnc/livekit-vue';
 
 const meta = {

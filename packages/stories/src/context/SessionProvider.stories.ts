@@ -3,7 +3,7 @@ import { TokenSource, type TokenSourceResponseObject } from 'livekit-client';
 import { expect } from 'storybook/test';
 import { defineComponent, h } from 'vue';
 
-import { withRoom } from '#stories/support/decorators';
+import { withRoom } from '#stories/support/decorators.ts';
 import {
 	ParticipantCount,
 	SessionProvider,

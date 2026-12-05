@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
 import { PreJoin } from '@mrksbnc/livekit-vue';
 import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 

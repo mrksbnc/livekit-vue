@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { CSS_VARIABLE_GROUPS } from './css-variables';
+import { CSS_VARIABLE_GROUPS } from './css-variables.ts';
 
 const SOURCE_DIRS = ['livekit-vue', 'styles'].map((name) =>
 	join(import.meta.dirname, '../../packages', name, 'src'),

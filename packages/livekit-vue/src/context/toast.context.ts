@@ -1,7 +1,7 @@
 import { createInjectionState } from '@vueuse/core';
 import { ref, type Ref } from 'vue';
 
-import { NoContextDataProvidedError } from './error';
+import { NoContextDataProvidedError } from './error.ts';
 
 export interface ToastMessage {
 	readonly id: string;

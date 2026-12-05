@@ -8,7 +8,7 @@ import { useEventListener } from '@vueuse/core';
 import { Room, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
 
-import { useMaybeRoomContext } from '@/context';
+import { useMaybeRoomContext } from '#/context/index.ts';
 
 export interface UseMediaDeviceSelectProps {
 	readonly kind: MediaDeviceKind;

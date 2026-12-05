@@ -1,12 +1,12 @@
 import type { Participant } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
-import { useMaybeAvatarContext, type AvatarUrlFilter } from '@/context/avatar.context';
-import { useMaybeParticipantContext } from '@/context/participant.context';
-import { usePermissionsOf } from '@/internal/permissions';
+import { useMaybeAvatarContext, type AvatarUrlFilter } from '#/context/avatar.context.ts';
+import { useMaybeParticipantContext } from '#/context/participant.context.ts';
+import { usePermissionsOf } from '#/internal/permissions.ts';
 
-import { useParticipantAttributes } from './useParticipantAttributes';
-import { useParticipantInfo } from './useParticipantInfo';
+import { useParticipantAttributes } from './useParticipantAttributes.ts';
+import { useParticipantInfo } from './useParticipantInfo.ts';
 
 export interface UseParticipantAvatarProps {
 	readonly participant?: Participant;

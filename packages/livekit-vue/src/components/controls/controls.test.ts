@@ -33,13 +33,13 @@ import {
 	StartAudio,
 	TrackToggle,
 	VideoQualitySelect,
-} from '@/components';
-import { getAudioOutputState } from '@/composables/useAudioOutput';
-import { useVideoQuality } from '@/composables/useVideoQuality';
-import type { LayoutContext } from '@/context/layout.context';
-import { useProvideLayoutContext } from '@/context/layout.context';
+} from '#/components/index.ts';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
+import { useVideoQuality } from '#/composables/useVideoQuality.ts';
+import type { LayoutContext } from '#/context/layout.context.ts';
+import { useProvideLayoutContext } from '#/context/layout.context.ts';
 
-import { allowRaisedHand } from '../../../test/raised-hand';
+import { allowRaisedHand } from '../../../test/raised-hand.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();

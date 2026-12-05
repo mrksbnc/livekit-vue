@@ -2,7 +2,7 @@ import { createInjectionState } from '@vueuse/core';
 import type { Room } from 'livekit-client';
 import { shallowRef, type ShallowRef } from 'vue';
 
-import { NoContextDataProvidedError } from './error';
+import { NoContextDataProvidedError } from './error.ts';
 
 export type RoomContext = ShallowRef<Room>;
 

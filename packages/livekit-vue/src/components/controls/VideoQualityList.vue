@@ -40,7 +40,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		RECEIVE_QUALITY,
 		SEND_RESOLUTION,
@@ -48,8 +48,8 @@
 		type ReceiveQuality,
 		type SendResolution,
 		type VideoQualityKind,
-	} from '@/composables/useVideoQuality';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useVideoQuality.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	interface VideoQualityListProps extends LkStyleProps {
 		kind: VideoQualityKind;

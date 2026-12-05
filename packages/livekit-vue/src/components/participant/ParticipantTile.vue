@@ -64,18 +64,18 @@
 	import { Track } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import ParticipantContextProvider from '@/components/context/ParticipantContextProvider.vue';
-	import TrackRefContextProvider from '@/components/context/TrackRefContextProvider.vue';
-	import FocusToggle from '@/components/controls/FocusToggle.vue';
-	import LockLockedIcon from '@/components/icons/LockLockedIcon.vue';
-	import ScreenShareIcon from '@/components/icons/ScreenShareIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useIsEncrypted } from '@/composables/useIsEncrypted';
-	import { useParticipantTile } from '@/composables/useParticipantTile';
-	import { useMaybeFeatureContext } from '@/context/feature.context';
-	import { useMaybeLayoutContext } from '@/context/layout.context';
-	import { useMessages } from '@/context/messages.context';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+	import ParticipantContextProvider from '#/components/context/ParticipantContextProvider.vue';
+	import TrackRefContextProvider from '#/components/context/TrackRefContextProvider.vue';
+	import FocusToggle from '#/components/controls/FocusToggle.vue';
+	import LockLockedIcon from '#/components/icons/LockLockedIcon.vue';
+	import ScreenShareIcon from '#/components/icons/ScreenShareIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useIsEncrypted } from '#/composables/useIsEncrypted.ts';
+	import { useParticipantTile } from '#/composables/useParticipantTile.ts';
+	import { useMaybeFeatureContext } from '#/context/feature.context.ts';
+	import { useMaybeLayoutContext } from '#/context/layout.context.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
 	import AudioTrack from './AudioTrack.vue';
 	import ConnectionQualityIndicator from './ConnectionQualityIndicator.vue';

@@ -28,9 +28,9 @@
 <script setup lang="ts">
 	import { computed, nextTick, useTemplateRef, type MaybeRefOrGetter } from 'vue';
 
-	import ChevronIcon from '@/components/icons/ChevronIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useMessages } from '@/context/messages.context';
+	import ChevronIcon from '#/components/icons/ChevronIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface PaginationControlProps extends LkStyleProps {
 		totalPageCount: number;

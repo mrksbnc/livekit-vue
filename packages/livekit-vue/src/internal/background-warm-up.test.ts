@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TASKS_VISION_VERSION, warmUpBackgroundEffect } from '@/internal/background-warm-up';
+import { TASKS_VISION_VERSION, warmUpBackgroundEffect } from '#/internal/background-warm-up.ts';
 
 type Listener = (event: { data?: unknown; message?: string }) => void;
 

@@ -2,7 +2,7 @@ import { createIsSpeakingObserver, log } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureParticipant } from '@/context/participant.context';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
 
 export interface UseIsSpeaking {
 	readonly isSpeaking: Ref<boolean>;

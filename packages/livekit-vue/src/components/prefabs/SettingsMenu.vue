@@ -25,10 +25,10 @@
 	import { useEventListener } from '@vueuse/core';
 	import { computed, useTemplateRef, watch } from 'vue';
 
-	import VideoQualitySelect from '@/components/controls/VideoQualitySelect.vue';
-	import { VIDEO_QUALITY_KIND } from '@/composables/useVideoQuality';
-	import { useEnsureLayoutContext } from '@/context/layout.context';
-	import { useMessages } from '@/context/messages.context';
+	import VideoQualitySelect from '#/components/controls/VideoQualitySelect.vue';
+	import { VIDEO_QUALITY_KIND } from '#/composables/useVideoQuality.ts';
+	import { useEnsureLayoutContext } from '#/context/layout.context.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	const emits = defineEmits<{ error: [error: Error] }>();
 

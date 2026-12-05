@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-	import { PACKAGE_MANAGER, type PackageManager } from '../package-managers';
+	import { PACKAGE_MANAGER, type PackageManager } from '../package-managers.ts';
 
 	interface PnpmSquare {
 		readonly x: number;

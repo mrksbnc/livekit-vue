@@ -31,7 +31,7 @@
 <script setup lang="ts">
 	import { CameraIcon, ChevronIcon, MicIcon } from '@mrksbnc/livekit-vue';
 
-	import { CALL_KINDS, type CallKind } from '../lib/calls';
+	import { CALL_KINDS, type CallKind } from '../lib/calls.ts';
 
 	/** Without a room, the header shows the kind of the call: `RoomHeader` shows the name. */
 	defineProps<{ kind: CallKind; room?: string }>();

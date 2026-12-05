@@ -4,13 +4,13 @@ import { Track } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, shallowRef, toValue } from 'vue';
 
-import { useTrack } from '@/composables/useTrack';
-import { useTrackByName } from '@/composables/useTrackByName';
-import { useTrackRefBySourceOrName } from '@/composables/useTrackRefBySourceOrName';
-import { useEnsureParticipant } from '@/context/participant.context';
+import { useTrack } from '#/composables/useTrack.ts';
+import { useTrackByName } from '#/composables/useTrackByName.ts';
+import { useTrackRefBySourceOrName } from '#/composables/useTrackRefBySourceOrName.ts';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
 
-vi.mock('@/context/participant.context', () => ({ useEnsureParticipant: vi.fn() }));
-vi.mock('@/composables/useTrackRefBySourceOrName', () => ({
+vi.mock('#/context/participant.context.ts', () => ({ useEnsureParticipant: vi.fn() }));
+vi.mock('#/composables/useTrackRefBySourceOrName.ts', () => ({
 	useTrackRefBySourceOrName: vi.fn(),
 }));
 

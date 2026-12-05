@@ -15,10 +15,10 @@
 <script setup lang="ts">
 	import type { Participant } from 'livekit-client';
 
-	import RaisedHandIcon from '@/components/icons/RaisedHandIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useRaisedHand } from '@/composables/useRaisedHand';
-	import { useMessages } from '@/context/messages.context';
+	import RaisedHandIcon from '#/components/icons/RaisedHandIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useRaisedHand } from '#/composables/useRaisedHand.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface RaisedHandIndicatorProps extends LkStyleProps {
 		/** The participant to watch. Default: the one of the participant context. */

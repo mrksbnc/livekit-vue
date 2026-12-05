@@ -16,7 +16,7 @@ import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, effectScope, h, nextTick, shallowRef, type EffectScope } from 'vue';
 
-import { SessionProvider } from '@/components';
+import { SessionProvider } from '#/components/index.ts';
 import {
 	agentStateFlags,
 	MESSAGES_EVENT,
@@ -30,8 +30,8 @@ import {
 	type UseSession,
 	type UseSessionConfigurableOptions,
 	type UseSessionEncryptionOptions,
-} from '@/composables';
-import { useRoomContext } from '@/context';
+} from '#/composables/index.ts';
+import { useRoomContext } from '#/context/index.ts';
 
 interface TestSession {
 	readonly session: UseSession;

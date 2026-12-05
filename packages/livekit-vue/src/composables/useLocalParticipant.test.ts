@@ -4,8 +4,8 @@ import type { Room, LocalParticipant, TrackPublication } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useLocalParticipant } from '@/composables/useLocalParticipant';
-import * as roomContext from '@/context/room.context';
+import { useLocalParticipant } from '#/composables/useLocalParticipant.ts';
+import * as roomContext from '#/context/room.context.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -13,7 +13,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, observeParticipantMedia: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({
+vi.mock('#/context/room.context.ts', () => ({
 	useEnsureRoomContext: vi.fn(),
 }));
 

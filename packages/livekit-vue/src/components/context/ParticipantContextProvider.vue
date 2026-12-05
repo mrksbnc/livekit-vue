@@ -6,7 +6,7 @@
 	import type { Participant } from 'livekit-client';
 	import { watch } from 'vue';
 
-	import { useProvideParticipantContext } from '@/context/participant.context';
+	import { useProvideParticipantContext } from '#/context/participant.context.ts';
 
 	interface ParticipantContextProviderProps {
 		participant: Participant;

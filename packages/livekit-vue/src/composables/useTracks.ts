@@ -12,7 +12,7 @@ import {
 import { Track, type Participant, type Room, type RoomEvent } from 'livekit-client';
 import { computed, shallowRef, watchEffect, type ComputedRef, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseTracksOptions {
 	readonly updateOnlyOn?: RoomEvent[];

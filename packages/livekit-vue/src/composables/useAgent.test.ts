@@ -14,10 +14,10 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref, shallowRef } from 'vue';
 
-import { createAgentTimeoutStore, setupAgent, type UseAgent } from '@/composables/useAgent';
-import { useRemoteParticipants } from '@/composables/useRemoteParticipants';
+import { createAgentTimeoutStore, setupAgent, type UseAgent } from '#/composables/useAgent.ts';
+import { useRemoteParticipants } from '#/composables/useRemoteParticipants.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -30,7 +30,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	};
 });
 
-vi.mock('@/composables/useRemoteParticipants', () => ({ useRemoteParticipants: vi.fn() }));
+vi.mock('#/composables/useRemoteParticipants.ts', () => ({ useRemoteParticipants: vi.fn() }));
 
 interface AttributesEvent {
 	readonly changed: Readonly<Record<string, string>>;

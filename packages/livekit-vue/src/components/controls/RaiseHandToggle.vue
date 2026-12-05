@@ -20,14 +20,14 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 
-	import HandIcon from '@/components/icons/HandIcon.vue';
-	import RaisedHandIcon from '@/components/icons/RaisedHandIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import HandIcon from '#/components/icons/HandIcon.vue';
+	import RaisedHandIcon from '#/components/icons/RaisedHandIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		DEFAULT_LOWER_HAND_AFTER_SPEAKING,
 		useRaiseHandToggle,
-	} from '@/composables/useRaiseHandToggle';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useRaiseHandToggle.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface RaiseHandToggleProps extends LkStyleProps {
 		/** Lowers the hand after you speak for this long, in milliseconds. `0` keeps it up. */

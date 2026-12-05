@@ -2,9 +2,9 @@ import * as componentsCore from '@livekit/components-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 
-import { useToken } from '@/composables/useToken';
+import { useToken } from '#/composables/useToken.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 function respondWith(body: unknown, init: ResponseInit = {}): Response {
 	return new Response(JSON.stringify(body), { status: 200, ...init });

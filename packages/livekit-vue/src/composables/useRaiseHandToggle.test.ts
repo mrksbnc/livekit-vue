@@ -2,14 +2,14 @@ import { ParticipantEvent, Room } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import { RAISED_HAND_ATTRIBUTE } from '@/composables/useRaisedHand';
+import { RAISED_HAND_ATTRIBUTE } from '#/composables/useRaisedHand.ts';
 import {
 	DEFAULT_LOWER_HAND_AFTER_SPEAKING,
 	useRaiseHandToggle,
-} from '@/composables/useRaiseHandToggle';
+} from '#/composables/useRaiseHandToggle.ts';
 
-import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../test/raised-hand';
-import { runInScope, stopScopes } from '../../test/scope';
+import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../test/raised-hand.ts';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 function speak(room: Room, isSpeaking: boolean): void {
 	room.localParticipant.isSpeaking = isSpeaking;

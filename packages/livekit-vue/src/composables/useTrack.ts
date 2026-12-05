@@ -2,9 +2,9 @@ import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import type { Participant, Track } from 'livekit-client';
 import { computed, type ComputedRef, type Ref } from 'vue';
 
-import { useEnsureParticipant } from '@/context/participant.context';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
 
-import { useTrackRefBySourceOrName } from './useTrackRefBySourceOrName';
+import { useTrackRefBySourceOrName } from './useTrackRefBySourceOrName.ts';
 
 export interface UseTrack {
 	readonly trackReference: Ref<TrackReferenceOrPlaceholder>;

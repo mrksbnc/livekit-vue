@@ -32,15 +32,15 @@
 	import type { GridLayoutDefinition, TrackReferenceOrPlaceholder } from '@livekit/components-core';
 	import { computed, useTemplateRef, watch } from 'vue';
 
-	import PaginationControl from '@/components/controls/PaginationControl.vue';
-	import PaginationIndicator from '@/components/controls/PaginationIndicator.vue';
-	import ParticipantTile from '@/components/participant/ParticipantTile.vue';
-	import TrackLoop from '@/components/room/TrackLoop.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useGridLayout } from '@/composables/useGridLayout';
-	import { usePagination } from '@/composables/usePagination';
-	import { useSwipe } from '@/composables/useSwipe';
-	import { useProvideFeatureContext } from '@/context/feature.context';
+	import PaginationControl from '#/components/controls/PaginationControl.vue';
+	import PaginationIndicator from '#/components/controls/PaginationIndicator.vue';
+	import ParticipantTile from '#/components/participant/ParticipantTile.vue';
+	import TrackLoop from '#/components/room/TrackLoop.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useGridLayout } from '#/composables/useGridLayout.ts';
+	import { usePagination } from '#/composables/usePagination.ts';
+	import { useSwipe } from '#/composables/useSwipe.ts';
+	import { useProvideFeatureContext } from '#/context/feature.context.ts';
 
 	export interface GridLayoutProps extends LkStyleProps {
 		tracks: TrackReferenceOrPlaceholder[];
