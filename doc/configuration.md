@@ -12,6 +12,8 @@ Storybook: run `pnpm dev --filter stories`, and open the Docs page of a componen
 | `video`                | `boolean \| VideoCaptureOptions`       | `false`     | No       | Publishes the camera after the room connects.                                              |
 | `screen`               | `boolean \| ScreenShareCaptureOptions` | `false`     | No       | Publishes a screen share after the room connects.                                          |
 | `audioOutput`          | `boolean \| AudioOutputOptions`        | `undefined` | No       | `false` mutes the audio of the room, and `{ deviceId }` plays it on that speaker.          |
+| `videoQuality`         | `VideoQualityChoices`                  | `undefined` | No       | The quality to start with, as `{ receive, send }`. A change applies at once.               |
+| `persistUserChoices`   | `boolean`                              | `true`      | No       | Saves the devices, the name and the video quality in the browser, for the next call.       |
 | `options`              | `RoomOptions`                          | `undefined` | No       | The options of the new `Room`. Ignored when you pass `room`.                               |
 | `encryption`           | `RoomEncryptionOptions`                | `undefined` | No       | The key and the worker of the end-to-end encryption. Ignored when you pass `room`.         |
 | `connectOptions`       | `RoomConnectOptions`                   | `undefined` | No       | The options of `room.connect()`.                                                           |
