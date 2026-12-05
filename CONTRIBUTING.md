@@ -2,7 +2,7 @@
 
 ## Set up
 
-1. Install Node.js 22.12 or later.
+1. Install Node.js 24.14 or later.
 2. Install the dependencies, and the Chromium that the story tests run in. The repository allows
    only pnpm, at the version in the `packageManager` field of `package.json`:
 
@@ -87,7 +87,7 @@ Sign your commits.
     library with Are the Types Wrong. Turbo caches each task, so a second run
     repeats only the tasks whose inputs changed.
 
-CI runs the same checks, the unit tests on Node.js 22, 24 and 26, the story tests, the bundle size
+CI runs the same checks, the unit tests on Node.js 24 and 26, the story tests, the bundle size
 check and the Storybook build. It comments the coverage and the bundle size on the pull request, and
 attaches the HTML coverage report to the run as the `coverage-report` artifact. The run summary
 links to it.

@@ -61,7 +61,7 @@ call.
 
 ## Prerequisites
 
-- Node.js 22.12 or later, and pnpm.
+- Node.js 24.14 or later, and pnpm.
 - A LiveKit server: a [LiveKit Cloud](https://cloud.livekit.io) project, or a server of your own
   with its API key and secret.
 
