@@ -1,3 +1,13 @@
+## [1.7.2](https://github.com/mrksbnc/livekit-vue/compare/v1.7.1...v1.7.2) (2026-12-05)
+
+* **controls:** cover the start, disconnect and control bar buttons ([9f5f0e8](https://github.com/mrksbnc/livekit-vue/commit/9f5f0e8f66116a3b5ee7260c74060667a0c0071a))
+* **devices:** cover device selection, preview tracks and track lists ([eaabd19](https://github.com/mrksbnc/livekit-vue/commit/eaabd19d4c42abcd14f24b412e470fb450b8889e))
+* **livekit-vue:** raise the coverage thresholds ([ba1c9ea](https://github.com/mrksbnc/livekit-vue/commit/ba1c9ea553e8409fd727e9193ded939546883ab5))
+* **participant:** cover the video subscription and the tile ([72d1684](https://github.com/mrksbnc/livekit-vue/commit/72d1684be151c7cf45ab82f18706e793cf1f4b16))
+* **room:** cover connections that fail or end late ([5d67633](https://github.com/mrksbnc/livekit-vue/commit/5d67633dedf7b842a340d06f6d24566234532251))
+* **room:** leave the promise of a dropped call open ([232fe50](https://github.com/mrksbnc/livekit-vue/commit/232fe50dbd1a2d3a0e14513529770d046d721a75))
+* **session:** cover starts, tokens, local tracks and rpc errors ([550d056](https://github.com/mrksbnc/livekit-vue/commit/550d0562d71f8eb65c1f9edec31fa1212d4dddef))
+
 ## [1.7.1](https://github.com/mrksbnc/livekit-vue/compare/v1.7.0...v1.7.1) (2026-12-05)
 
 ### Build and CI
