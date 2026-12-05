@@ -1,8 +1,8 @@
-import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
+import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { Participant, Room, Track } from 'livekit-client';
+import { Participant, RemoteTrackPublication, Room, RoomEvent, Track } from 'livekit-client';
 import { describe, expect, it, vi } from 'vitest';
-import { effectScope, h, nextTick, shallowRef, type Component } from 'vue';
+import { defineComponent, effectScope, h, nextTick, shallowRef, type Component } from 'vue';
 
 import {
 	BarVisualizer,
@@ -16,9 +16,12 @@ import {
 	RaisedHandIndicator,
 	RoomContextProvider,
 	TrackMutedIndicator,
+	TrackRefContextProvider,
+	VideoTrack,
 } from '#/components/index.ts';
 import type { BarVisualizerBarAttrs } from '#/components/index.ts';
 import { useBarAnimator } from '#/composables/useBarAnimator.ts';
+import { useProvideFeatureContext } from '#/context/index.ts';
 
 import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand.ts';
 
@@ -28,6 +31,51 @@ function participant(identity: string, name?: string): Participant {
 
 function camera(p: Participant): TrackReferenceOrPlaceholder {
 	return { participant: p, source: Track.Source.Camera };
+}
+
+/** A track that the participant published. The browser has no media for it. */
+function published(p: Participant, source: Track.Source, kind: Track.Kind): TrackReference {
+	const publication: unknown = Object.assign(Object.create(RemoteTrackPublication.prototype), {
+		kind,
+		source,
+		trackSid: `TR_${p.identity}_${source}`,
+	});
+
+	return { participant: p, source, publication: publication as RemoteTrackPublication };
+}
+
+/** A layout that manages the subscriptions of its tiles. */
+const ManagedSubscriptions = defineComponent({
+	setup(_props, { slots }) {
+		useProvideFeatureContext({ autoSubscription: true });
+
+		return () => slots.default?.();
+	},
+});
+
+/** Tiles in a room and in a layout, which has the pin. */
+function inLayout(
+	trackRefs: TrackReferenceOrPlaceholder[],
+	onPinChange: (pinned: TrackReferenceOrPlaceholder[]) => void,
+): VueWrapper {
+	return mount(RoomContextProvider, {
+		props: { room: new Room() },
+		slots: {
+			default: () => {
+				return h(
+					LayoutContextProvider,
+					{ onPinChange },
+					{
+						default: () => {
+							return trackRefs.map((trackRef) => {
+								return h(ParticipantTile, { key: trackRef.participant.identity, trackRef });
+							});
+						},
+					},
+				);
+			},
+		},
+	});
 }
 
 function inRoom(component: Component, props: Record<string, unknown>): VueWrapper {
@@ -138,6 +186,165 @@ describe('ParticipantTile', () => {
 		});
 		expect(wrapper.find('.custom').exists()).toBe(true);
 		expect(wrapper.find('.lk-participant-placeholder').exists()).toBe(false);
+	});
+
+	it('shows a video for a published camera, and an audio element for a published microphone', () => {
+		const ada = participant('ada', 'Ada');
+		const cameraTile = inRoom(ParticipantTile, {
+			trackRef: published(ada, Track.Source.Camera, Track.Kind.Video),
+		});
+		const microphoneTile = inRoom(ParticipantTile, {
+			trackRef: published(ada, Track.Source.Microphone, Track.Kind.Audio),
+		});
+
+		expect(cameraTile.find('video').exists()).toBe(true);
+		expect(cameraTile.find('audio').exists()).toBe(false);
+		expect(microphoneTile.find('audio').exists()).toBe(true);
+		expect(microphoneTile.find('video').exists()).toBe(false);
+	});
+
+	it('goes by the kind of the publication when the source does not say what the track is', () => {
+		const ada = participant('ada', 'Ada');
+		const videoTile = inRoom(ParticipantTile, {
+			trackRef: published(ada, Track.Source.Unknown, Track.Kind.Video),
+		});
+		const audioTile = inRoom(ParticipantTile, {
+			trackRef: published(ada, Track.Source.Unknown, Track.Kind.Audio),
+		});
+
+		expect(videoTile.find('video').exists()).toBe(true);
+		expect(audioTile.find('audio').exists()).toBe(true);
+		expect(audioTile.find('video').exists()).toBe(false);
+	});
+
+	it('uses the track reference of its context, and the one of its prop over it', () => {
+		const ada = camera(participant('ada', 'Ada'));
+		const bo = camera(participant('bo', 'Bo'));
+		const wrapper = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: {
+				default: () => {
+					return h(
+						TrackRefContextProvider,
+						{ trackRef: ada },
+						{ default: () => [h(ParticipantTile), h(ParticipantTile, { trackRef: bo })] },
+					);
+				},
+			},
+		});
+
+		expect(wrapper.findAll('.lk-participant-name').map((name) => name.text())).toEqual([
+			'Ada',
+			'Bo',
+		]);
+	});
+
+	it('throws without a track reference', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+		expect(() => inRoom(ParticipantTile, {})).toThrow(
+			'ParticipantTile needs a trackRef prop or a track reference context.',
+		);
+	});
+
+	it('lets its video manage the subscription only in a layout that asks for it', () => {
+		const trackRef = published(participant('ada'), Track.Source.Camera, Track.Kind.Video);
+		const plain = inRoom(ParticipantTile, { trackRef });
+		const managed = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: {
+				default: () => {
+					return h(ManagedSubscriptions, null, {
+						default: () => h(ParticipantTile, { trackRef }),
+					});
+				},
+			},
+		});
+
+		expect(plain.findComponent(VideoTrack).props('manageSubscription')).toBe(false);
+		expect(managed.findComponent(VideoTrack).props('manageSubscription')).toBe(true);
+	});
+
+	it('releases the pin when its pinned track is no longer subscribed', async () => {
+		const onPinChange = vi.fn();
+		const ada = published(participant('ada', 'Ada'), Track.Source.Camera, Track.Kind.Video);
+		const wrapper = inLayout([ada], onPinChange);
+		const video = wrapper.findComponent(VideoTrack);
+		await wrapper.get('.lk-focus-toggle').trigger('click');
+		expect(onPinChange).toHaveBeenLastCalledWith([ada]);
+
+		video.vm.$emit('subscriptionStatusChanged', true);
+		await nextTick();
+		expect(wrapper.get('.lk-focus-toggle').attributes('aria-pressed')).toBe('true');
+
+		video.vm.$emit('subscriptionStatusChanged', false);
+		await nextTick();
+
+		expect(wrapper.get('.lk-focus-toggle').attributes('aria-pressed')).toBe('false');
+		expect(onPinChange).toHaveBeenLastCalledWith([]);
+	});
+
+	it('keeps the pin of another tile when its own track is no longer subscribed', async () => {
+		const onPinChange = vi.fn();
+		const ada = published(participant('ada', 'Ada'), Track.Source.Camera, Track.Kind.Video);
+		const bo = published(participant('bo', 'Bo'), Track.Source.Camera, Track.Kind.Video);
+		const wrapper = inLayout([ada, bo], onPinChange);
+		const pins = wrapper.findAll('.lk-focus-toggle');
+		const videos = wrapper.findAllComponents(VideoTrack);
+		expect(pins).toHaveLength(2);
+		expect(videos).toHaveLength(2);
+		await pins[0]!.trigger('click');
+		expect(onPinChange).toHaveBeenLastCalledWith([ada]);
+		onPinChange.mockClear();
+
+		videos[1]!.vm.$emit('subscriptionStatusChanged', false);
+		await nextTick();
+
+		expect(pins[0]!.attributes('aria-pressed')).toBe('true');
+		expect(onPinChange).not.toHaveBeenCalled();
+	});
+
+	it('shows the lock while the tracks of its participant are encrypted', async () => {
+		const room = new Room();
+		const ada = participant('ada', 'Ada');
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(ParticipantTile, { trackRef: camera(ada) }) },
+		});
+		expect(wrapper.find('.lk-participant-encrypted').exists()).toBe(false);
+
+		room.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, participant('bo'));
+		await nextTick();
+		expect(wrapper.find('.lk-participant-encrypted').exists()).toBe(false);
+
+		room.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, ada);
+		await nextTick();
+		expect(wrapper.find('.lk-participant-encrypted').exists()).toBe(true);
+
+		room.emit(RoomEvent.ParticipantEncryptionStatusChanged, false, ada);
+		await nextTick();
+		expect(wrapper.find('.lk-participant-encrypted').exists()).toBe(false);
+	});
+
+	it('has no lock on the tile of a screen share', async () => {
+		const room = new Room();
+		const ada = participant('ada', 'Ada');
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () => {
+					return h(ParticipantTile, {
+						trackRef: { participant: ada, source: Track.Source.ScreenShare },
+					});
+				},
+			},
+		});
+
+		room.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, ada);
+		await nextTick();
+
+		expect(wrapper.find('.lk-participant-encrypted').exists()).toBe(false);
+		expect(wrapper.find('.lk-participant-screen-share').exists()).toBe(true);
 	});
 });
 
