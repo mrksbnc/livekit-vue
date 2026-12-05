@@ -1,5 +1,5 @@
 import { log } from '@livekit/components-core';
-import { ref, watchEffect, type Ref } from 'vue';
+import { ref, watch, type Ref } from 'vue';
 
 export interface UserInfo {
 	readonly identity?: string;
@@ -35,8 +35,23 @@ function getAccessToken(data: unknown): string | undefined {
 	return typeof data.accessToken === 'string' ? data.accessToken : undefined;
 }
 
+function toQuery(roomName: string, userInfo: UserInfo): URLSearchParams {
+	const params = new URLSearchParams({ roomName });
+
+	for (const [key, value] of Object.entries(userInfo)) {
+		// A field that is set to `undefined` would be sent as the text "undefined".
+		if (typeof value === 'string') {
+			params.set(key, value);
+		}
+	}
+
+	return params;
+}
+
 export function useToken(props: UseTokenArgs): UseToken {
 	const token = ref<string | undefined>(undefined);
+
+	let lastRequest = 0;
 
 	async function fetchToken(): Promise<string | undefined> {
 		const userInfo = props.options?.userInfo;
@@ -51,11 +66,7 @@ export function useToken(props: UseTokenArgs): UseToken {
 		}
 
 		try {
-			const params = new URLSearchParams({
-				...userInfo,
-				roomName: props.roomName,
-			});
-
+			const params = toQuery(props.roomName, userInfo);
 			const res = await fetch(`${props.tokenEndpoint}?${params.toString()}`);
 
 			if (!res.ok) {
@@ -76,21 +87,31 @@ export function useToken(props: UseTokenArgs): UseToken {
 
 	async function getToken(refreshToken?: boolean): Promise<string | undefined> {
 		if (refreshToken === true || token.value === undefined) {
-			token.value = await fetchToken();
+			lastRequest += 1;
+
+			const request = lastRequest;
+			const fetched = await fetchToken();
+
+			// A slow answer for an earlier room must not replace the token of the current one.
+			if (request === lastRequest) {
+				token.value = fetched;
+			}
 		}
 
 		return token.value;
 	}
 
-	watchEffect(() => {
-		if (token.value !== undefined && token.value !== '') {
-			return;
-		}
-
-		getToken(true).catch((error: unknown) => {
-			log.error('Token fetch error:', error);
-		});
-	});
+	// The token is for one endpoint, room and user. When one of them changes, it is fetched again.
+	watch(
+		() =>
+			[props.tokenEndpoint, props.roomName, JSON.stringify(props.options?.userInfo ?? {})] as const,
+		() => {
+			getToken(true).catch((error: unknown) => {
+				log.error('Token fetch error:', error);
+			});
+		},
+		{ immediate: true },
+	);
 
 	const result: UseToken = {
 		token,
