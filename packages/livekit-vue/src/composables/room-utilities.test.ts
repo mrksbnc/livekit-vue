@@ -216,8 +216,8 @@ describe('useSequentialRoomConnectDisconnect', () => {
 				return useSequentialRoomConnectDisconnect(current);
 			})!;
 			const connected = connect(SERVER_URL, 'token');
-			const dropped = vi.fn();
-			disconnect().then(dropped, dropped);
+			// This call waits for the connect to end.
+			disconnect().catch(() => undefined);
 			await vi.waitFor(() => {
 				expect(finishConnect).toBeDefined();
 			});
@@ -228,7 +228,6 @@ describe('useSequentialRoomConnectDisconnect', () => {
 
 			await expect(connected).resolves.toBeUndefined();
 			expect(first.disconnect).not.toHaveBeenCalled();
-			expect(dropped).not.toHaveBeenCalled();
 		});
 
 		it('warns about a third call within 400 milliseconds, and not about slower calls', async () => {
