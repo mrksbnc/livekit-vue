@@ -433,7 +433,18 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect);
 
 		const items = wrapper.findAll('li');
-		expect(items.map((item) => item.text())).toEqual(['Auto', 'Medium', 'Low']);
+		expect(items.map((item) => item.get('.lk-video-quality-label').text())).toEqual([
+			'Auto',
+			'Medium',
+			'Low',
+		]);
+		// Each quality says what it means, in the button.
+		expect(items.map((item) => item.get('.lk-video-quality-hint').text())).toEqual([
+			'Follows your connection',
+			'Uses less data',
+			'Uses the least data',
+		]);
+		expect(wrapper.get('ul').attributes('aria-label')).toBe('Video you receive');
 		expect(items[0]?.attributes('data-lk-active')).toBe('true');
 		expect(wrapper.get('ul').classes()).toContain('lk-video-quality-select');
 	});
@@ -482,8 +493,17 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' });
 
 		const buttons = wrapper.findAll('button');
-		expect(buttons.map((button) => button.text())).toEqual(['Auto', '1080p', '720p', '360p']);
+		expect(buttons.map((button) => button.get('.lk-video-quality-label').text())).toEqual([
+			'Auto',
+			'1080p',
+			'720p',
+			'360p',
+		]);
 		expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
+		// The list says why it can not be used.
+		expect(wrapper.get('.lk-video-quality-note').text()).toBe(
+			'Turn on your camera to change this.',
+		);
 	});
 
 	it('emits the error of a failed camera restart', async () => {

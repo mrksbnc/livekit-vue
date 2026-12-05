@@ -23,8 +23,8 @@
 				v-model:receive="receiveQuality"
 				v-model:send="sendResolution"
 				class="lk-prejoin-settings"
-				:aria-label="settingsLabel"
-				:title="settingsLabel"
+				:aria-label="labels.settings"
+				:title="labels.settings"
 			/>
 		</div>
 		<div class="lk-button-group-container">
@@ -43,7 +43,7 @@
 				<div class="lk-button-group-menu">
 					<MediaDeviceMenu
 						kind="audioinput"
-						aria-label="Choose a microphone"
+						:aria-label="t('device.chooseMicrophone')"
 						:initial-selection="audioDeviceId"
 						:disabled="audioTrack === undefined"
 						:tracks="{ audioinput: audioTrack }"
@@ -77,7 +77,7 @@
 				<div class="lk-button-group-menu">
 					<MediaDeviceMenu
 						kind="videoinput"
-						aria-label="Choose a camera"
+						:aria-label="t('device.chooseCamera')"
 						:initial-selection="videoDeviceId"
 						:disabled="videoTrack === undefined"
 						:tracks="{ videoinput: videoTrack }"
@@ -112,7 +112,7 @@
 				>
 					<MediaDeviceMenu
 						kind="audiooutput"
-						aria-label="Choose a speaker"
+						:aria-label="t('device.chooseSpeaker')"
 						:initial-selection="audioOutputDeviceId"
 						@active-device-change="(_kind, id) => (audioOutputDeviceId = id)"
 					/>
@@ -129,15 +129,15 @@
 				name="username"
 				type="text"
 				autocomplete="off"
-				:aria-label="userLabel"
-				:placeholder="userLabel"
+				:aria-label="labels.username"
+				:placeholder="labels.username"
 			/>
 			<button
 				class="lk-button lk-join-button"
 				type="submit"
 				:disabled="!isValid"
 			>
-				{{ joinLabel }}
+				{{ labels.join }}
 			</button>
 		</form>
 		<template v-if="debug">
@@ -176,6 +176,7 @@
 		type ReceiveQuality,
 		type SendResolution,
 	} from '@/composables/useVideoQuality';
+	import { useMessages } from '@/context/messages.context';
 	import { deviceName, deviceNameById } from '@/utils/device.utils';
 
 	import type { CameraMenuSlotProps, MicrophoneMenuSlotProps } from './ControlBar.vue';
@@ -214,12 +215,12 @@
 		defaults: () => ({}),
 		validate: undefined,
 		debug: false,
-		joinLabel: 'Join Room',
-		micLabel: 'Microphone',
-		camLabel: 'Camera',
-		speakerLabel: 'Speaker',
-		userLabel: 'Username',
-		settingsLabel: 'Settings',
+		joinLabel: undefined,
+		micLabel: undefined,
+		camLabel: undefined,
+		speakerLabel: undefined,
+		userLabel: undefined,
+		settingsLabel: undefined,
 		settingsButton: true,
 		persistUserChoices: true,
 		videoProcessor: undefined,
@@ -251,6 +252,19 @@
 	const initial = initialUserChoices.value;
 	const video = useTemplateRef<HTMLVideoElement>('video');
 	const styleAttrs = useStyleAttrs(props, () => ['lk-prejoin']);
+	const { t } = useMessages();
+
+	// A label prop wins over the text of the catalog.
+	const labels = computed(() => {
+		return {
+			join: props.joinLabel ?? t('prejoin.join'),
+			microphone: props.micLabel ?? t('device.microphone'),
+			camera: props.camLabel ?? t('device.camera'),
+			speaker: props.speakerLabel ?? t('device.speaker'),
+			username: props.userLabel ?? t('prejoin.username'),
+			settings: props.settingsLabel ?? t('control.settings'),
+		};
+	});
 
 	const audioEnabled = ref<boolean>(initial.audioEnabled);
 	const videoEnabled = ref<boolean>(initial.videoEnabled);
@@ -300,17 +314,19 @@
 	const microphoneName = computed<string>(() => {
 		const listed = deviceNameById(kindOf('audioinput'), audioDeviceId.value);
 
-		return deviceName(audioTrack.value?.mediaStreamTrack.label) ?? listed ?? props.micLabel;
+		return (
+			deviceName(audioTrack.value?.mediaStreamTrack.label) ?? listed ?? labels.value.microphone
+		);
 	});
 
 	const cameraName = computed<string>(() => {
 		const listed = deviceNameById(kindOf('videoinput'), videoDeviceId.value);
 
-		return deviceName(videoTrack.value?.mediaStreamTrack.label) ?? listed ?? props.camLabel;
+		return deviceName(videoTrack.value?.mediaStreamTrack.label) ?? listed ?? labels.value.camera;
 	});
 
 	const speakerName = computed<string>(() => {
-		return deviceNameById(kindOf('audiooutput'), audioOutputDeviceId.value) ?? props.speakerLabel;
+		return deviceNameById(kindOf('audiooutput'), audioOutputDeviceId.value) ?? labels.value.speaker;
 	});
 
 	function kindOf(kind: MediaDeviceKind): MediaDeviceInfo[] {

@@ -7,7 +7,7 @@
 			<TrackToggle
 				:source="Track.Source.Microphone"
 				:show-icon="false"
-				aria-label="Microphone"
+				:aria-label="t('device.microphone')"
 				@change="onMicrophoneChange"
 				@device-error="emits('deviceError', { source: Track.Source.Microphone, error: $event })"
 			>
@@ -20,12 +20,12 @@
 			<div class="lk-button-group-menu">
 				<MediaDeviceMenu
 					kind="audioinput"
-					aria-label="Choose a microphone"
+					:aria-label="t('device.chooseMicrophone')"
 					@active-device-change="(_kind, deviceId) => saveAudioInputDeviceId(deviceId ?? 'default')"
 				/>
 			</div>
 		</div>
-		<DisconnectButton v-if="visibleControls.leave">Disconnect</DisconnectButton>
+		<DisconnectButton v-if="visibleControls.leave">{{ t('control.disconnect') }}</DisconnectButton>
 		<StartMediaButton />
 		<slot />
 	</div>
@@ -44,6 +44,7 @@
 	import { useLocalParticipant } from '@/composables/useLocalParticipant';
 	import { useLocalParticipantPermissions } from '@/composables/useLocalParticipantPermissions';
 	import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
+	import { useMessages } from '@/context/messages.context';
 
 	import MediaDeviceMenu from './MediaDeviceMenu.vue';
 
@@ -79,6 +80,7 @@
 		preventSave: !props.saveUserChoices,
 	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-agent-control-bar']);
+	const { t } = useMessages();
 
 	const microphoneTrackRef = computed<TrackReferenceOrPlaceholder | undefined>(() => {
 		if (localParticipant.value === undefined) {

@@ -157,16 +157,16 @@ export const Settings: Story = {
 		await userEvent.click(toggle);
 
 		const settings = await canvas.findByRole('dialog', { name: 'Settings' });
-		const receive = within(settings).getByRole('list', { name: 'Receive quality' });
+		const receive = within(settings).getByRole('list', { name: 'Video you receive' });
 
 		await expect(settings).toHaveFocus();
-		await expect(within(receive).getByRole('button', { name: 'Auto' })).toHaveAttribute(
+		await expect(within(receive).getByRole('button', { name: /^Auto/u })).toHaveAttribute(
 			'aria-current',
 			'true',
 		);
 
-		await userEvent.click(within(receive).getByRole('button', { name: 'Medium' }));
-		await expect(within(receive).getByRole('button', { name: 'Medium' })).toHaveAttribute(
+		await userEvent.click(within(receive).getByRole('button', { name: /^Medium/u }));
+		await expect(within(receive).getByRole('button', { name: /^Medium/u })).toHaveAttribute(
 			'aria-current',
 			'true',
 		);

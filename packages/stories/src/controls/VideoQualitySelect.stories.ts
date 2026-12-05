@@ -20,7 +20,7 @@ const meta = {
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		default: {
 			description:
-				'Replaces the button of each option. Gets `value`, `label`, `active`, `disabled` and `select`.',
+				'Replaces the button of each option. Gets `value`, `label`, `hint`, `active`, `disabled` and `select`.',
 			control: false,
 		},
 		...eventArgTypes({

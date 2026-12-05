@@ -36,7 +36,10 @@
 							</template>
 							<template v-else>
 								<ScreenShareIcon class="lk-participant-screen-share" />
-								<ParticipantName>&apos;s screen</ParticipantName>
+								<ParticipantName>
+									<template #before>{{ screenShareText[0] }}</template>
+									<template #default>{{ screenShareText[1] }}</template>
+								</ParticipantName>
 							</template>
 						</div>
 						<ConnectionQualityIndicator class="lk-participant-metadata-item" />
@@ -71,6 +74,7 @@
 	import { useParticipantTile } from '@/composables/useParticipantTile';
 	import { useMaybeFeatureContext } from '@/context/feature.context';
 	import { useMaybeLayoutContext } from '@/context/layout.context';
+	import { useMessages } from '@/context/messages.context';
 	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
 
 	import AudioTrack from './AudioTrack.vue';
@@ -101,6 +105,12 @@
 	const layoutContext = useMaybeLayoutContext();
 	const featureContext = useMaybeFeatureContext();
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-tile']);
+	const { parts } = useMessages();
+
+	// The name of the participant has an element of its own, with the text around it.
+	const screenShareText = computed<[before: string, after: string]>(() => {
+		return parts('participant.screenShare', 'name');
+	});
 
 	const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
 		const trackRef = props.trackRef ?? contextTrackRef?.value;

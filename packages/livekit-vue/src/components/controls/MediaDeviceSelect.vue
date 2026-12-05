@@ -30,7 +30,9 @@
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useMediaDeviceSelect } from '@/composables/useMediaDeviceSelect';
+	import { useMessages } from '@/context/messages.context';
 	import { useMaybeRoomContext } from '@/context/room.context';
+	import type { LkMessageKey } from '@/i18n/messages';
 
 	export interface MediaDeviceSelectProps extends LkStyleProps {
 		kind: MediaDeviceKind;
@@ -60,11 +62,11 @@
 	}>();
 
 	// A browser gives a device a label only after the page has the permission to use it.
-	const KIND_LABELS: Record<MediaDeviceKind, string> = {
-		audioinput: 'Microphone',
-		videoinput: 'Camera',
-		audiooutput: 'Speaker',
-	};
+	const KIND_LABELS = {
+		audioinput: 'device.microphone',
+		videoinput: 'device.camera',
+		audiooutput: 'device.speaker',
+	} as const satisfies Record<MediaDeviceKind, LkMessageKey>;
 
 	const room = useMaybeRoomContext();
 	const { devices, activeDeviceId, setActiveMediaDevice } = useMediaDeviceSelect({
@@ -79,6 +81,7 @@
 		onError: handleError,
 	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-list', 'lk-media-device-select']);
+	const { t } = useMessages();
 
 	const hasDefault = computed<boolean>(() => {
 		return devices.value.some((info) => info.label.toLowerCase().startsWith('default'));
@@ -96,7 +99,9 @@
 	}
 
 	function deviceLabel(device: MediaDeviceInfo, index: number): string {
-		return device.label === '' ? `${KIND_LABELS[props.kind]} ${index + 1}` : device.label;
+		return device.label === ''
+			? t('device.unnamed', { kind: t(KIND_LABELS[props.kind]), index: index + 1 })
+			: device.label;
 	}
 
 	function isActive(deviceId: string, index: number): boolean {

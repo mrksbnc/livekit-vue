@@ -74,6 +74,32 @@
 	transform: translateY(-65%) rotate(45deg);
 }
 
+// The name of a quality, and under it what the choice means, in the size of the small text. Both
+// are the name of the button for a screen reader.
+:where(.lk-video-quality-label) {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+:where(.lk-video-quality-hint) {
+	display: block;
+	overflow: hidden;
+	font-size: var(--vlk-font-size-sm);
+	font-weight: 400;
+	line-height: 1.4;
+	color: var(--vlk-fg-subtle);
+	text-overflow: ellipsis;
+}
+
+// Why the list can not be used now, such as a camera that is off.
+:where(.lk-video-quality-note) {
+	padding: 0.25rem 0.5rem 0.375rem;
+	font-size: var(--vlk-font-size-sm);
+	line-height: 1.4;
+	color: var(--vlk-fg-subtle);
+}
+
 :where(.lk-pagination-control) {
 	position: absolute;
 	inset-block-start: 0;

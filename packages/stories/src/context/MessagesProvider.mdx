@@ -1,0 +1,150 @@
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
+
+import { defaultMessages } from '@mrksbnc/livekit-vue';
+
+import * as MessagesProviderStories from './MessagesProvider.stories';
+
+<Meta of={MessagesProviderStories} />
+
+# MessagesProvider
+
+`MessagesProvider` sets the text of the pre-built components in its slot: the labels, the tooltips
+and the names for screen readers. Use it to translate the UI, or to change single texts. It has no
+element of its own.
+
+<Canvas of={MessagesProviderStories.German} />
+
+## Usage
+
+Every text has a key, such as `control.leave`. Pass an object with the keys that you want to change.
+A key that you leave out keeps its English text, so a new text of a later release shows in English
+until you translate it.
+
+```vue
+<template>
+  <MessagesProvider
+    :messages="messages"
+    locale="de-DE"
+  >
+    <LiveKitRoom
+      :server-url="serverUrl"
+      :token="token"
+    >
+      <VideoConference />
+    </LiveKitRoom>
+  </MessagesProvider>
+</template>
+
+<script setup lang="ts">
+  import {
+    LiveKitRoom,
+    MessagesProvider,
+    VideoConference,
+    type LkMessages,
+  } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ serverUrl: string; token: string }>();
+
+  const messages: Partial<LkMessages> = {
+    'control.leave': 'Verlassen',
+    'chat.title': 'Nachrichten',
+    'participant.joined': '{name} ist beigetreten',
+    'participants.one': '{count} Person',
+    'participants.other': '{count} Personen',
+  };
+</script>
+```
+
+`messages` is reactive: when the user changes the language, pass the object of the new language.
+With `vue-i18n`, pass its messages for the current language.
+
+`locale` is the language for the times in the chat and for plurals. Without it, the components use
+the language of the browser, and the English plural rule.
+
+## Values in a text
+
+A text can show a value, such as a name or a count. The value has a placeholder in braces, and the
+placeholder can be anywhere in the text:
+
+```ts
+const messages: Partial<LkMessages> = {
+  'participant.screenShare': 'Bildschirm von {name}',
+};
+```
+
+A text can also be a function that gets the values. Use it when a placeholder is not enough, such
+as for a language with more than two plural forms:
+
+```ts
+const rules = new Intl.PluralRules('pl');
+
+const messages: Partial<LkMessages> = {
+  'participants.other': ({ count }) => {
+    const form = rules.select(Number(count));
+
+    return form === 'few' ? `${count} osoby` : `${count} osób`;
+  },
+};
+```
+
+The components show `participants.one` for a count that is `one` in the plural rule of `locale`,
+and `participants.other` for every other count.
+
+## Labels of one component
+
+Some components have props for their labels, such as `joinLabel` of `PreJoin`. A prop wins over the
+text of the provider.
+
+A provider inside another provider changes only the keys that it has. The other keys keep the text
+of the provider above it.
+
+## In your own components
+
+`useMessages` returns `t`, which gives the text of a key. Read it in a template or in a computed
+property, and the text follows the provider.
+
+```vue
+<template>
+  <button type="button">{{ t('control.leave') }}</button>
+</template>
+
+<script setup lang="ts">
+  import { useMessages } from '@mrksbnc/livekit-vue';
+
+  const { t } = useMessages();
+</script>
+```
+
+`useProvideMessagesContext(messages, locale)` does in a composable what the component does.
+
+## Keys
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>English text</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(defaultMessages).map(([key, text]) => (
+      <tr key={key}>
+        <td>
+          <code>{key}</code>
+        </td>
+        <td>{text}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+`defaultMessages` has the English texts, and `LkMessageKey` is the type of a key.
+
+## API
+
+<Controls />
+
+<Stories
+  title="Examples"
+  includePrimary={false}
+/>

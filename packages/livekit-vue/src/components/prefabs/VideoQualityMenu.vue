@@ -15,12 +15,12 @@
 		:data-lk-open="open"
 		:style="{ visibility: open ? 'visible' : 'hidden' }"
 	>
-		<div class="lk-device-menu-heading">Incoming video</div>
+		<div class="lk-device-menu-heading">{{ t('quality.receive') }}</div>
 		<VideoQualityList
 			v-model:receive="receive"
 			:kind="VIDEO_QUALITY_KIND.RECEIVE"
 		/>
-		<div class="lk-device-menu-heading">Camera resolution</div>
+		<div class="lk-device-menu-heading">{{ t('quality.send') }}</div>
 		<VideoQualityList
 			v-model:send="send"
 			:kind="VIDEO_QUALITY_KIND.SEND"
@@ -38,6 +38,7 @@
 		type ReceiveQuality,
 		type SendResolution,
 	} from '@/composables/useVideoQuality';
+	import { useMessages } from '@/context/messages.context';
 	import { useMenu } from '@/internal';
 
 	const receive = defineModel<ReceiveQuality>('receive', { required: true });
@@ -46,6 +47,7 @@
 	defineOptions({ inheritAttrs: false });
 
 	const open = ref<boolean>(false);
+	const { t } = useMessages();
 	const button = useTemplateRef<HTMLButtonElement>('button');
 	const menu = useTemplateRef<HTMLDivElement>('menu');
 

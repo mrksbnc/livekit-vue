@@ -45,7 +45,29 @@ Each context has three functions:
 
 `LiveKitRoom` provides the room context. `TrackLoop`, `ParticipantLoop` and `ParticipantTile` provide the
 participant and track reference contexts. `SessionProvider` provides the session context and the room context
-of a `useSession` session.
+of a `useSession` session. `MessagesProvider` provides the text of the pre-built components.
+
+## Translate the text
+
+Every text of the pre-built components has a key, such as `control.leave` or `chat.title`.
+`defaultMessages` has the English texts. `MessagesProvider` changes the texts of the components in
+its slot:
+
+```vue
+<MessagesProvider
+    :messages="{ 'control.leave': 'Verlassen', 'participant.joined': '{name} ist beigetreten' }"
+    locale="de-DE"
+>
+    <VideoConference />
+</MessagesProvider>
+```
+
+A key that you leave out keeps its English text. A text is a string with placeholders in braces, or
+a function that gets the values. `locale` sets the language of the times in the chat and of the
+plurals. A label prop of a component, such as `joinLabel` of `PreJoin`, wins over the provider.
+
+In your own components, `useMessages()` returns `t(key, values)`. The Storybook page of
+`MessagesProvider` lists every key.
 
 ## Styles and themes
 
@@ -181,9 +203,9 @@ The `settings` slot replaces the lists. To keep them, add them to the slot:
 ```vue
 <VideoConference>
     <template #settings>
-        <div class="lk-device-menu-heading">Incoming video</div>
+        <div class="lk-device-menu-heading">Video you receive</div>
         <VideoQualitySelect />
-        <div class="lk-device-menu-heading">Camera resolution</div>
+        <div class="lk-device-menu-heading">Video you send</div>
         <VideoQualitySelect kind="send" />
         <MySettings />
     </template>
@@ -354,9 +376,9 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 44 kB  |
-| CommonJS   | 41 kB  |
-| UMD        | 61 kB  |
+| ESM        | 47 kB  |
+| CommonJS   | 44 kB  |
+| UMD        | 63 kB  |
 | Krisp      | 1 kB   |
 | Background | 3.5 kB |
 | Styles     | 7 kB   |

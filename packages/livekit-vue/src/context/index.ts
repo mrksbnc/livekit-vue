@@ -1,5 +1,6 @@
 export * from './feature.context';
 export * from './layout.context';
+export * from './messages.context';
 export * from './participant.context';
 export * from './pin.context';
 export * from './room.context';

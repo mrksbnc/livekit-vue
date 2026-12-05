@@ -5,7 +5,7 @@
 			ref="prevButton"
 			type="button"
 			class="lk-pagination-button lk-pagination-prev"
-			:aria-label="`Previous page, ${prevText}`"
+			:aria-label="t('pagination.previous', { label: prevText })"
 			@click="onPrev"
 		>
 			<ChevronIcon />
@@ -16,7 +16,7 @@
 			ref="nextButton"
 			type="button"
 			class="lk-pagination-button lk-pagination-next"
-			:aria-label="`Next page, ${nextText}`"
+			:aria-label="t('pagination.next', { label: nextText })"
 			@click="onNext"
 		>
 			<span>{{ nextText }}</span>
@@ -30,6 +30,7 @@
 
 	import ChevronIcon from '@/components/icons/ChevronIcon.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface PaginationControlProps extends LkStyleProps {
 		totalPageCount: number;
@@ -38,7 +39,7 @@
 		prevCount?: number;
 		/** How many tiles are on the pages after the current one. */
 		nextCount?: number;
-		/** The text of the buttons. */
+		/** The text of the buttons. Default: the text of `pagination.label`. */
 		label?: string;
 		/** @deprecated The control is always visible, so it has no effect. */
 		pagesContainer?: MaybeRefOrGetter<HTMLElement | null | undefined>;
@@ -47,13 +48,14 @@
 	const props = withDefaults(defineProps<PaginationControlProps>(), {
 		prevCount: undefined,
 		nextCount: undefined,
-		label: 'Other participants',
+		label: undefined,
 		pagesContainer: undefined,
 	});
 
 	const emits = defineEmits<{ next: []; prev: [] }>();
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-pagination-control']);
+	const { t } = useMessages();
 
 	const prevButton = useTemplateRef<HTMLButtonElement>('prevButton');
 	const nextButton = useTemplateRef<HTMLButtonElement>('nextButton');
@@ -62,7 +64,9 @@
 	const nextText = computed<string>(() => withCount(props.nextCount));
 
 	function withCount(count: number | undefined): string {
-		return count === undefined ? props.label : `${props.label} (${count})`;
+		const label = props.label ?? t('pagination.label');
+
+		return count === undefined ? label : t('pagination.labelWithCount', { label, count });
 	}
 
 	// The first page has no previous button and the last one no next button. The focus then moves to

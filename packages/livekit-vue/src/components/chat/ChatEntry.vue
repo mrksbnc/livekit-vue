@@ -22,7 +22,7 @@
 				v-if="!hideTimestamp || hasBeenEdited"
 				class="lk-timestamp"
 			>
-				<template v-if="hasBeenEdited">edited </template>
+				<template v-if="hasBeenEdited">{{ t('chat.edited') }} </template>
 				{{ time.toLocaleTimeString(locale, { timeStyle: 'short' }) }}
 			</span>
 		</span>
@@ -47,6 +47,7 @@
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { isExternalChatMessage } from '@/composables/useChat';
+	import { useMessages } from '@/context/messages.context';
 
 	import type { MessageFormatter } from './chat.utils';
 	import { RenderNode } from './render-node';
@@ -69,7 +70,8 @@
 		messageFormatter: undefined,
 	});
 
-	const locale = typeof navigator !== 'undefined' ? navigator.language : 'en-US';
+	// Without a locale, the browser formats the time in its own language.
+	const { t, locale } = useMessages();
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-chat-entry']);
 

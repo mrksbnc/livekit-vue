@@ -1,18 +1,18 @@
 [
   {
     "name": "ESM",
-    "path": ["dist/livekit-vue.js", "dist/useLocalParticipant-*.js"],
-    "limit": "44 kB"
+    "path": ["dist/livekit-vue.js", "dist/!(livekit-vue|livekit-vue.umd|krisp|background).js"],
+    "limit": "47 kB"
   },
   {
     "name": "CJS",
-    "path": ["dist/livekit-vue.cjs", "dist/useLocalParticipant-*.cjs"],
-    "limit": "41 kB"
+    "path": ["dist/livekit-vue.cjs", "dist/!(livekit-vue|krisp|background).cjs"],
+    "limit": "44 kB"
   },
   {
     "name": "UMD",
     "path": "dist/livekit-vue.umd.js",
-    "limit": "61 kB"
+    "limit": "63 kB"
   },
   {
     "name": "Krisp (ESM)",

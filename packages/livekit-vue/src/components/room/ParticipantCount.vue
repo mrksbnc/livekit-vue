@@ -38,12 +38,13 @@
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useParticipants } from '@/composables/useParticipants';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface ParticipantCountProps extends LkStyleProps {
 		room?: Room;
-		/** The word after a count of one, for a screen reader and the tooltip. */
+		/** The word after a count of one. Default: the text of `participants.one`. */
 		singularLabel?: string;
-		/** The word after any other count. */
+		/** The word after any other count. Default: the text of `participants.other`. */
 		pluralLabel?: string;
 	}
 
@@ -53,8 +54,8 @@
 
 	const props = withDefaults(defineProps<ParticipantCountProps>(), {
 		room: undefined,
-		singularLabel: 'participant',
-		pluralLabel: 'participants',
+		singularLabel: undefined,
+		pluralLabel: undefined,
 	});
 
 	defineSlots<{ default?: (props: ParticipantCountSlotProps) => unknown }>();
@@ -63,9 +64,24 @@
 
 	const count = computed<number>(() => participants.value.length);
 
-	const text = computed<string>(
-		() => `${count.value} ${count.value === 1 ? props.singularLabel : props.pluralLabel}`,
-	);
+	const { t, locale } = useMessages();
+
+	const text = computed<string>(() => {
+		// The plural rule of the language of the texts. Without a locale, the texts are English.
+		const isOne =
+			locale.value === undefined
+				? count.value === 1
+				: new Intl.PluralRules(locale.value).select(count.value) === 'one';
+		const label = isOne ? props.singularLabel : props.pluralLabel;
+
+		if (label !== undefined) {
+			return `${count.value} ${label}`;
+		}
+
+		return isOne
+			? t('participants.one', { count: count.value })
+			: t('participants.other', { count: count.value });
+	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-count']);
 </script>

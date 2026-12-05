@@ -5,7 +5,7 @@
 		v-bind="styleAttrs"
 		@click="onClick"
 	>
-		<slot>{{ label }}</slot>
+		<slot>{{ label ?? t('control.allowAudio') }}</slot>
 	</button>
 </template>
 
@@ -14,6 +14,7 @@
 
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useStartAudio } from '@/composables/useStartAudio';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface StartAudioProps extends LkStyleProps {
 		label?: string;
@@ -21,7 +22,7 @@
 	}
 
 	const props = withDefaults(defineProps<StartAudioProps>(), {
-		label: 'Allow Audio',
+		label: undefined,
 		room: undefined,
 	});
 
@@ -29,4 +30,5 @@
 
 	const { canPlayAudio, onClick } = useStartAudio({ room: props.room });
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-start-audio-button']);
+	const { t } = useMessages();
 </script>

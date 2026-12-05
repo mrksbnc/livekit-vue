@@ -116,11 +116,11 @@ export const Settings: Story = {
 
 		await userEvent.click(toggle);
 
-		const receive = await canvas.findByRole('list', { name: 'Receive quality' });
-		const send = canvas.getByRole('list', { name: 'Send resolution' });
+		const receive = await canvas.findByRole('list', { name: 'Video you receive' });
+		const send = canvas.getByRole('list', { name: 'Video you send' });
 
-		await userEvent.click(within(receive).getByRole('button', { name: 'Low' }));
-		await userEvent.click(within(send).getByRole('button', { name: '720p' }));
+		await userEvent.click(within(receive).getByRole('button', { name: /^Low/u }));
+		await userEvent.click(within(send).getByRole('button', { name: /^720p/u }));
 
 		// The whole menu is in the window, also where it is larger than the preview.
 		const menu = receive.closest('.lk-device-menu')?.getBoundingClientRect();

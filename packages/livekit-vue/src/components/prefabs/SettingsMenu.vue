@@ -3,15 +3,15 @@
 		ref="menu"
 		class="lk-settings-menu-modal"
 		role="dialog"
-		aria-label="Settings"
+		:aria-label="t('settings.title')"
 		tabindex="-1"
 		:style="{ display: open ? 'block' : 'none' }"
 		@keydown.esc="close"
 	>
 		<slot>
-			<div class="lk-device-menu-heading">Incoming video</div>
+			<div class="lk-device-menu-heading">{{ t('quality.receive') }}</div>
 			<VideoQualitySelect />
-			<div class="lk-device-menu-heading">Camera resolution</div>
+			<div class="lk-device-menu-heading">{{ t('quality.send') }}</div>
 			<VideoQualitySelect
 				:kind="VIDEO_QUALITY_KIND.SEND"
 				@error="(error) => emits('error', error)"
@@ -28,12 +28,14 @@
 	import VideoQualitySelect from '@/components/controls/VideoQualitySelect.vue';
 	import { VIDEO_QUALITY_KIND } from '@/composables/useVideoQuality';
 	import { useEnsureLayoutContext } from '@/context/layout.context';
+	import { useMessages } from '@/context/messages.context';
 
 	const emits = defineEmits<{ error: [error: Error] }>();
 
 	defineSlots<{ default?: () => unknown }>();
 
 	const layoutContext = useEnsureLayoutContext();
+	const { t } = useMessages();
 	const menu = useTemplateRef<HTMLDivElement>('menu');
 
 	let wasOpen = false;

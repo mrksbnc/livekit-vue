@@ -34,7 +34,7 @@
 			@update:active-device-id="handleActiveDeviceChange(kind, $event)"
 		/>
 		<template v-else>
-			<div class="lk-device-menu-heading">Audio inputs</div>
+			<div class="lk-device-menu-heading">{{ t('device.audioInputs') }}</div>
 			<MediaDeviceSelect
 				kind="audioinput"
 				:track="tracks?.audioinput"
@@ -42,7 +42,7 @@
 				:unstyled="unstyled"
 				@update:active-device-id="handleActiveDeviceChange('audioinput', $event)"
 			/>
-			<div class="lk-device-menu-heading">Video inputs</div>
+			<div class="lk-device-menu-heading">{{ t('device.videoInputs') }}</div>
 			<MediaDeviceSelect
 				kind="videoinput"
 				:track="tracks?.videoinput"
@@ -65,6 +65,7 @@
 
 	import MediaDeviceSelect from '@/components/controls/MediaDeviceSelect.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useMessages } from '@/context/messages.context';
 	import { useMenu } from '@/internal';
 
 	export interface MediaDeviceMenuProps extends LkStyleProps {
@@ -104,6 +105,7 @@
 	const menu = useTemplateRef<HTMLDivElement>('menu');
 	const styleAttrs = useStyleAttrs(props, () => ['lk-button', 'lk-button-menu']);
 	const menuAttrs = useStyleAttrs(props, () => ['lk-device-menu']);
+	const { t } = useMessages();
 
 	const needPermissions = ref<boolean>(props.requestPermissions);
 

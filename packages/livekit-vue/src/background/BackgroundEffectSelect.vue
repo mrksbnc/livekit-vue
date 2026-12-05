@@ -7,13 +7,13 @@
 			v-if="!unstyled"
 			class="lk-device-menu-heading"
 		>
-			<slot name="heading">Background</slot>
+			<slot name="heading">{{ t('background.title') }}</slot>
 		</div>
 		<p
 			v-if="!isSupported"
 			class="lk-background-effect-unsupported"
 		>
-			<slot name="unsupported">This browser can't apply background effects.</slot>
+			<slot name="unsupported">{{ t('background.unsupported') }}</slot>
 		</p>
 		<template v-else>
 			<section
@@ -184,7 +184,7 @@
 					>
 						<path d="M8 3v10M3 8h10" />
 					</svg>
-					<slot name="upload">Upload image</slot>
+					<slot name="upload">{{ t('background.upload') }}</slot>
 				</label>
 			</section>
 		</template>
@@ -206,6 +206,7 @@
 		type BackgroundEffectGroup,
 		type BackgroundEffectProcessorOptions,
 	} from '@/composables/useBackgroundEffect';
+	import { useMessages } from '@/context/messages.context';
 
 	export interface BackgroundImage {
 		readonly url: string;
@@ -283,6 +284,7 @@
 		upload?: () => unknown;
 	}>();
 
+	const { t } = useMessages();
 	const { isSupported, isPending, error } = useBackgroundEffect({
 		track: () => props.track,
 		effect,
@@ -304,18 +306,22 @@
 		const result: BackgroundEffectOptionGroup[] = [
 			{
 				key: GROUP.BLUR,
-				label: 'Blur',
+				label: t('background.blurGroup'),
 				options: [
-					{ key: 'none', label: 'No effect', effect: { mode: BACKGROUND_EFFECT_MODE.NONE } },
+					{
+						key: 'none',
+						label: t('background.none'),
+						effect: { mode: BACKGROUND_EFFECT_MODE.NONE },
+					},
 					{
 						key: 'blur-light',
-						label: 'Slight blur',
+						label: t('background.slightBlur'),
 						effect: { mode: BACKGROUND_EFFECT_MODE.BLUR, radius: props.lightBlurRadius },
 						blur: BLUR_LEVEL.LIGHT,
 					},
 					{
 						key: 'blur-strong',
-						label: 'Blur',
+						label: t('background.blur'),
 						effect: { mode: BACKGROUND_EFFECT_MODE.BLUR, radius: props.blurRadius },
 						blur: BLUR_LEVEL.STRONG,
 					},
@@ -325,7 +331,11 @@
 
 		// The images group shows when there are images to pick, or an upload to add one.
 		if (imageOptions.length > 0 || props.allowUpload) {
-			result.push({ key: GROUP.IMAGES, label: 'Backgrounds', options: imageOptions });
+			result.push({
+				key: GROUP.IMAGES,
+				label: t('background.imagesGroup'),
+				options: imageOptions,
+			});
 		}
 
 		return result;
@@ -343,7 +353,14 @@
 			return [];
 		}
 
-		return [{ key: 'custom', label: 'Your image', effect: current, thumbnail: current.imageUrl }];
+		return [
+			{
+				key: 'custom',
+				label: t('background.yourImage'),
+				effect: current,
+				thumbnail: current.imageUrl,
+			},
+		];
 	}
 
 	function onUpload(event: Event): void {

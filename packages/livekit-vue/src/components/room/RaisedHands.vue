@@ -9,7 +9,7 @@
 			@click="open = !open"
 		>
 			<RaisedHandIcon />
-			<span class="lk-sr-only">{{ label }}</span>
+			<span class="lk-sr-only">{{ title }}</span>
 			<span :class="unstyled ? undefined : 'lk-raised-hands-name'">{{ first.name }}</span>
 			<span
 				v-if="people.length > 1"
@@ -28,7 +28,7 @@
 			:class="unstyled ? undefined : 'lk-device-menu'"
 			role="group"
 			tabindex="0"
-			:aria-label="label"
+			:aria-label="title"
 			:data-lk-open="open"
 			:style="{ visibility: open ? 'visible' : 'hidden' }"
 		>
@@ -36,7 +36,7 @@
 				:class="unstyled ? undefined : 'lk-device-menu-heading'"
 				aria-hidden="true"
 			>
-				{{ label }}
+				{{ title }}
 			</div>
 			<ol :class="unstyled ? undefined : 'lk-raised-hands-list'">
 				<li
@@ -64,6 +64,7 @@
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useEvents } from '@/composables/useEvents';
 	import { useRaisedHands } from '@/composables/useRaisedHands';
+	import { useMessages } from '@/context/messages.context';
 	import { useEnsureRoomContext } from '@/context/room.context';
 	import { useMenu } from '@/internal';
 
@@ -84,12 +85,17 @@
 
 	const props = withDefaults(defineProps<RaisedHandsProps>(), {
 		room: undefined,
-		label: 'Raised hands',
-		youLabel: 'You',
-		raisedLabel: 'raised a hand',
+		label: undefined,
+		youLabel: undefined,
+		raisedLabel: undefined,
 	});
 
 	const room = useEnsureRoomContext(props.room);
+	const { t } = useMessages();
+
+	const title = computed<string>(() => props.label ?? t('raisedHands.label'));
+	const youLabel = computed<string>(() => props.youLabel ?? t('raisedHands.you'));
+
 	const open = ref<boolean>(false);
 	const people = shallowRef<readonly RaisedHandPerson[]>([]);
 	const lastRaised = shallowRef<Participant | undefined>(undefined);
@@ -108,7 +114,13 @@
 	const announcement = computed<string>(() => {
 		const person = people.value.find(({ participant }) => participant === lastRaised.value);
 
-		return person === undefined ? '' : `${person.name} ${props.raisedLabel}`;
+		if (person === undefined) {
+			return '';
+		}
+
+		return props.raisedLabel === undefined
+			? t('raisedHands.raised', { name: person.name })
+			: `${person.name} ${props.raisedLabel}`;
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-raised-hands']);
@@ -117,7 +129,7 @@
 
 	function nameOf({ isLocal, name, identity }: Participant): string {
 		if (isLocal) {
-			return props.youLabel;
+			return youLabel.value;
 		}
 
 		return name === undefined || name === '' ? identity : name;
@@ -136,5 +148,5 @@
 
 	useEvents(room, RoomEvent.ParticipantNameChanged, update);
 
-	watch([raisedHands, () => props.youLabel], update, { immediate: true, flush: 'sync' });
+	watch([raisedHands, youLabel], update, { immediate: true, flush: 'sync' });
 </script>
