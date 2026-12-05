@@ -13,7 +13,7 @@ export interface UseIsSpeakingProps {
 }
 
 export function useIsSpeaking(props: UseIsSpeakingProps): UseIsSpeaking {
-	const p = useEnsureParticipant(props.participant);
+	const p = useEnsureParticipant(() => props.participant);
 
 	const isSpeaking = ref<boolean>(p.value.isSpeaking);
 
@@ -22,6 +22,9 @@ export function useIsSpeaking(props: UseIsSpeakingProps): UseIsSpeaking {
 	});
 
 	watchEffect((onCleanup): void => {
+		// The observer has no first value, so a new participant starts from its own state.
+		isSpeaking.value = p.value.isSpeaking;
+
 		const subscription = observable.value.subscribe({
 			next: (speaking: boolean): void => {
 				isSpeaking.value = speaking;

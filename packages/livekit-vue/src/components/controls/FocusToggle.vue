@@ -31,7 +31,11 @@
 
 	defineSlots<{ default?: (props: { inFocus: boolean }) => unknown }>();
 
-	const { inFocus, attributes, onClick } = useFocusToggle({ trackRef: props.trackRef });
+	const { inFocus, attributes, onClick } = useFocusToggle({
+		get trackRef() {
+			return props.trackRef;
+		},
+	});
 
 	const label = computed<string>(() => {
 		return inFocus.value ? 'Unpin' : 'Pin';

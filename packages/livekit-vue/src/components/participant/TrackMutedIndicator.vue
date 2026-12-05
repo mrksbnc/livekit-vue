@@ -28,7 +28,11 @@
 
 	defineSlots<{ default?: (props: { isMuted: boolean }) => unknown }>();
 
-	const { isMuted } = useTrackMutedIndicator({ trackRef: props.trackRef });
+	const { isMuted } = useTrackMutedIndicator({
+		get trackRef() {
+			return props.trackRef;
+		},
+	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-track-muted-indicator']);
 
 	const visible = computed<boolean>(() => {

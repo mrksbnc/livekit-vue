@@ -24,7 +24,7 @@ function initialEncryption(participant: Participant): boolean {
 
 export function useIsEncrypted(props: UseIsEncryptedProps): UseIsEncrypted {
 	const room = useEnsureRoomContext(props.room);
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 
 	const isEncrypted = ref<boolean>(initialEncryption(participant.value));
 

@@ -1,6 +1,6 @@
 import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { shallowRef } from 'vue';
+import { shallowRef, toValue } from 'vue';
 
 import { useParticipantPermissions } from '@/composables/useParticipantPermissions';
 import { useEnsureParticipant } from '@/context/participant.context';
@@ -24,7 +24,7 @@ describe('useParticipantPermissions', () => {
 	it('returns the permissions of the participant', () => {
 		const result = useParticipantPermissions({ participant });
 
-		expect(useEnsureParticipant).toHaveBeenCalledWith(participant);
+		expect(toValue(vi.mocked(useEnsureParticipant).mock.lastCall?.[0])).toBe(participant);
 		expect(result.permissions).toBe(permissions);
 
 		const getParticipant = vi.mocked(usePermissionsOf).mock.calls[0]?.[0];
@@ -35,6 +35,6 @@ describe('useParticipantPermissions', () => {
 	it('uses the participant of the context by default', () => {
 		useParticipantPermissions();
 
-		expect(useEnsureParticipant).toHaveBeenCalledWith(undefined);
+		expect(toValue(vi.mocked(useEnsureParticipant).mock.lastCall?.[0])).toBeUndefined();
 	});
 });

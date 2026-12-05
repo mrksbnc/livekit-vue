@@ -16,7 +16,7 @@ export interface UseParticipantPermissions {
 export function useParticipantPermissions(
 	props: UseParticipantPermissionsProps = {},
 ): UseParticipantPermissions {
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 
 	const permissions = usePermissionsOf(() => participant.value);
 

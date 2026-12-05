@@ -1,7 +1,7 @@
 import * as componentsCore from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, nextTick, shallowRef } from 'vue';
+import { effectScope, nextTick, shallowRef, toValue } from 'vue';
 
 import { useIsSpeaking } from '@/composables/useIsSpeaking';
 import * as participantContext from '@/context/participant.context';
@@ -83,7 +83,9 @@ describe('useIsSpeaking', () => {
 
 		useIsSpeaking({ participant: mockParticipant });
 
-		expect(participantContext.useEnsureParticipant).toHaveBeenCalledWith(mockParticipant);
+		expect(toValue(vi.mocked(participantContext.useEnsureParticipant).mock.lastCall?.[0])).toBe(
+			mockParticipant,
+		);
 		expect(componentsCore.createIsSpeakingObserver).toHaveBeenCalledWith(ensuredParticipant);
 	});
 

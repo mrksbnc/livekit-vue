@@ -1,6 +1,8 @@
 import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { createInjectionState } from '@vueuse/core';
-import { shallowRef, type ShallowRef } from 'vue';
+import { shallowRef, type MaybeRefOrGetter, type ShallowRef } from 'vue';
+
+import { usePropOrContext } from '@/internal/refs';
 
 import { NoContextDataProvidedError } from './error';
 
@@ -30,10 +32,20 @@ export function useTrackRefContext(): TrackRefContext {
 	return context;
 }
 
-export function useEnsureTrackRef(trackRef?: TrackReferenceOrPlaceholder): TrackRefContext {
-	if (trackRef !== undefined) {
-		return shallowRef(trackRef);
+/**
+ * The track reference of `trackRef`, or else of the context. Pass a getter, such as
+ * `() => props.trackRef`, and the result follows the prop.
+ */
+export function useEnsureTrackRef(
+	trackRef?: MaybeRefOrGetter<TrackReferenceOrPlaceholder | undefined>,
+): TrackRefContext {
+	if (trackRef === undefined) {
+		return useTrackRefContext();
 	}
 
-	return useTrackRefContext();
+	return usePropOrContext<TrackReferenceOrPlaceholder>(
+		trackRef,
+		useMaybeTrackRefContext(),
+		'Please pass a track reference, or call `useProvideTrackRefContext` on the appropriate parent component',
+	);
 }

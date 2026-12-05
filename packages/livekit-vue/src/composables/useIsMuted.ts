@@ -20,12 +20,11 @@ export interface UseIsMuted {
 }
 
 export function useIsMuted(props: UseIsMutedProps): UseIsMuted {
-	const passedParticipant =
-		typeof props.sourceOrTrackRef === 'string'
+	const p = useEnsureParticipant(() => {
+		return typeof props.sourceOrTrackRef === 'string'
 			? props.participant
 			: props.sourceOrTrackRef.participant;
-
-	const p = useEnsureParticipant(passedParticipant);
+	});
 
 	const trackReference = computed<TrackReference | TrackReferencePlaceholder>(() => {
 		return typeof props.sourceOrTrackRef === 'string'

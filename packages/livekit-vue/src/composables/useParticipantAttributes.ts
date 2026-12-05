@@ -1,6 +1,6 @@
 import { log, participantAttributesObserver } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
-import { ref, shallowRef, watchEffect, type Ref } from 'vue';
+import { computed, ref, watchEffect, type Ref } from 'vue';
 
 import { useEnsureParticipant, useMaybeParticipantContext } from '@/context';
 
@@ -20,7 +20,7 @@ export interface UseParticipantAttributes {
 export function useParticipantAttribute(
 	props: UseParticipantAttributesProps = {},
 ): UseParticipantAttribute {
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 	const attribute = ref<string | undefined>(
 		props.attributeKey === undefined || props.attributeKey === ''
 			? undefined
@@ -28,6 +28,14 @@ export function useParticipantAttribute(
 	);
 
 	watchEffect((onCleanup) => {
+		const initialKey = props.attributeKey;
+
+		// A new participant or key starts from the value that the participant has now.
+		attribute.value =
+			initialKey === undefined || initialKey === ''
+				? undefined
+				: participant.value.attributes[initialKey];
+
 		const subscription = participantAttributesObserver(participant.value).subscribe({
 			next: (attr) => {
 				const key = props.attributeKey;
@@ -57,18 +65,23 @@ export function useParticipantAttributes(
 	props: UseParticipantAttributesProps = {},
 ): UseParticipantAttributes {
 	const participantContext = useMaybeParticipantContext();
-	const participant =
-		props.participant === undefined ? participantContext : shallowRef(props.participant);
+	const participant = computed<Participant | undefined>(() => {
+		return props.participant ?? participantContext?.value;
+	});
 	const attributes = ref<Readonly<Record<string, string>> | undefined>(
-		participant?.value.attributes,
+		participant.value?.attributes,
 	);
 
 	watchEffect((onCleanup) => {
-		if (participant === undefined) {
+		const current = participant.value;
+
+		attributes.value = current?.attributes;
+
+		if (current === undefined) {
 			return;
 		}
 
-		const subscription = participantAttributesObserver(participant.value).subscribe({
+		const subscription = participantAttributesObserver(current).subscribe({
 			next: (attr) => {
 				attributes.value = attr.attributes;
 			},

@@ -139,13 +139,19 @@
 	});
 
 	const { attributes, onClick } = useParticipantTile({
-		trackRef: trackReference.value,
+		get trackRef() {
+			return trackReference.value;
+		},
 		get disableSpeakingIndicator() {
 			return props.disableSpeakingIndicator;
 		},
 		onParticipantClick: (event) => emits('participantClick', event),
 	});
-	const { isEncrypted } = useIsEncrypted({ participant: trackReference.value.participant });
+	const { isEncrypted } = useIsEncrypted({
+		get participant() {
+			return trackReference.value.participant;
+		},
+	});
 
 	function handleSubscribe(subscribed: boolean): void {
 		const pin = layoutContext?.value?.pin;

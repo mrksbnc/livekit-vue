@@ -104,8 +104,16 @@ export function avatarHue(name: string): number {
 }
 
 export function useParticipantAvatar(props: UseParticipantAvatarProps = {}): UseParticipantAvatar {
-	const { info } = useParticipantInfo({ participant: props.participant });
-	const { attributes } = useParticipantAttributes({ participant: props.participant });
+	const { info } = useParticipantInfo({
+		get participant() {
+			return props.participant;
+		},
+	});
+	const { attributes } = useParticipantAttributes({
+		get participant() {
+			return props.participant;
+		},
+	});
 
 	const src = computed<string | undefined>(() => {
 		return (

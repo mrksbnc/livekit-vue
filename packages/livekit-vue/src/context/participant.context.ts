@@ -1,6 +1,8 @@
 import { createInjectionState } from '@vueuse/core';
 import type { Participant } from 'livekit-client';
-import { shallowRef, type ShallowRef } from 'vue';
+import { shallowRef, type MaybeRefOrGetter, type ShallowRef } from 'vue';
+
+import { usePropOrContext } from '@/internal/refs';
 
 import { NoContextDataProvidedError } from './error';
 
@@ -30,10 +32,20 @@ export function useParticipantContext(): ParticipantContext {
 	return context;
 }
 
-export function useEnsureParticipant(participant?: Participant): ParticipantContext {
-	if (participant !== undefined) {
-		return shallowRef(participant);
+/**
+ * The participant of `participant`, or else of the context. Pass a getter, such as
+ * `() => props.participant`, and the result follows the prop.
+ */
+export function useEnsureParticipant(
+	participant?: MaybeRefOrGetter<Participant | undefined>,
+): ParticipantContext {
+	if (participant === undefined) {
+		return useParticipantContext();
 	}
 
-	return useParticipantContext();
+	return usePropOrContext<Participant>(
+		participant,
+		useMaybeParticipantContext(),
+		'Please pass a participant, or call `useProvideParticipantContext` on the appropriate parent component',
+	);
 }

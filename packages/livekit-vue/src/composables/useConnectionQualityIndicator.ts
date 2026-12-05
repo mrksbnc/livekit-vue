@@ -15,7 +15,7 @@ export interface UseConnectionQualityIndicator {
 export function useConnectionQualityIndicator(
 	props: ConnectionQualityIndicatorProps = {},
 ): UseConnectionQualityIndicator {
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 
 	const quality = ref<ConnectionQuality>(ConnectionQuality.Unknown);
 

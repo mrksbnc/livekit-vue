@@ -17,11 +17,15 @@ export interface UseTrackProps {
 }
 
 export function useTrack(props: UseTrackProps): UseTrack {
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 
 	const { trackReference } = useTrackRefBySourceOrName({
-		source: props.source,
-		participant: participant.value,
+		get source() {
+			return props.source;
+		},
+		get participant() {
+			return participant.value;
+		},
 	});
 
 	const isTrackAvailable = computed<boolean>(() => {

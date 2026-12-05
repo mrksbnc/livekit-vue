@@ -25,6 +25,10 @@
 
 	defineSlots<{ default?: (props: { quality: ConnectionQuality }) => unknown }>();
 
-	const { quality } = useConnectionQualityIndicator({ participant: props.participant });
+	const { quality } = useConnectionQualityIndicator({
+		get participant() {
+			return props.participant;
+		},
+	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-connection-quality']);
 </script>

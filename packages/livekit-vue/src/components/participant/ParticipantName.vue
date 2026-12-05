@@ -21,7 +21,11 @@
 
 	defineSlots<{ default?: () => unknown }>();
 
-	const { info } = useParticipantInfo({ participant: props.participant });
+	const { info } = useParticipantInfo({
+		get participant() {
+			return props.participant;
+		},
+	});
 	const styleAttrs = useStyleAttrs(props, () => ['lk-participant-name']);
 
 	const name = computed<string>(() => {

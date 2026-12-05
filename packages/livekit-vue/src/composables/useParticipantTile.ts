@@ -29,7 +29,7 @@ export interface UseParticipantTile {
 }
 
 export function useParticipantTile(props: UseParticipantTileProps): UseParticipantTile {
-	const trackReference = useEnsureTrackRef(props.trackRef);
+	const trackReference = useEnsureTrackRef(() => props.trackRef);
 
 	const micRef = computed<TrackReferenceOrPlaceholder>(() => {
 		return {
@@ -39,16 +39,27 @@ export function useParticipantTile(props: UseParticipantTileProps): UseParticipa
 		};
 	});
 
+	// Getters, so that each state follows the track reference of the tile.
 	const { isMuted: isVideoMuted } = useIsMuted({
-		sourceOrTrackRef: trackReference.value,
-		participant: trackReference.value.participant,
+		get sourceOrTrackRef() {
+			return trackReference.value;
+		},
 	});
 	const { isMuted: isAudioMuted } = useIsMuted({
-		sourceOrTrackRef: micRef.value,
-		participant: trackReference.value.participant,
+		get sourceOrTrackRef() {
+			return micRef.value;
+		},
 	});
-	const { isSpeaking } = useIsSpeaking({ participant: trackReference.value.participant });
-	const { facingMode } = useFacingMode({ trackReference: trackReference.value });
+	const { isSpeaking } = useIsSpeaking({
+		get participant() {
+			return trackReference.value.participant;
+		},
+	});
+	const { facingMode } = useFacingMode({
+		get trackReference() {
+			return trackReference.value;
+		},
+	});
 
 	const attributes = computed<ParticipantTileAttributes>(() => {
 		return {

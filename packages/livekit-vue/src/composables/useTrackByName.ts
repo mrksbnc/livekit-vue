@@ -16,11 +16,15 @@ export interface UseTrackByNameProps {
 }
 
 export function useTrackByName(props: UseTrackByNameProps): UseTrackByName {
-	const participant = useEnsureParticipant(props.participant);
+	const participant = useEnsureParticipant(() => props.participant);
 
 	const { trackReference } = useTrackRefBySourceOrName({
-		name: props.name,
-		participant: participant.value,
+		get name() {
+			return props.name;
+		},
+		get participant() {
+			return participant.value;
+		},
 	});
 
 	const result: UseTrackByName = {
