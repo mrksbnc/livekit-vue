@@ -9,7 +9,7 @@ This repository is a pnpm workspace that [Turborepo](https://turborepo.com) runs
 
 ## Prerequisites
 
-- Node.js 22.12 or later.
+- Node.js 24.14 or later.
 - pnpm, at the version in the `packageManager` field of `package.json`.
 - A LiveKit project, to join a room from the playground.
 

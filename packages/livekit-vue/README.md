@@ -6,7 +6,7 @@ prefabs and composables to build video, audio and voice agent apps on
 
 ## Prerequisites
 
-- Node.js 22.12 or later.
+- Node.js 24.14 or later.
 - Vue 3.5 or later, and `livekit-client` 2.26 or later.
 - A LiveKit server URL, and a participant token that your backend issues.
 
