@@ -584,6 +584,261 @@ describe('useLiveKitRoom', () => {
 		expect(mockRoom.connect).toHaveBeenCalledWith('wss://mock-server', 'late-token', undefined);
 	});
 
+	describe('connections that fail, and props that change on the way', () => {
+		const CONNECTION = { token: 'mock-token', serverUrl: 'wss://mock-server' };
+
+		it('fails with the error of the connection, and passes it to onError', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const failure = new Error('could not establish signal connection');
+			const onError = vi.fn();
+			mockRoom.connect.mockRejectedValueOnce(failure);
+
+			const { connectionState } = useLiveKitRoom({ ...CONNECTION, onError });
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTING);
+
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+			expect(warn).toHaveBeenCalledWith('Connection error:', failure);
+		});
+
+		it('makes an error of a rejection that is none', async () => {
+			vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const onError = vi.fn<(error: Error) => void>();
+			mockRoom.connect.mockRejectedValueOnce('timeout');
+
+			useLiveKitRoom({ ...CONNECTION, onError });
+			await flushPromises();
+
+			expect(onError.mock.calls[0]?.[0]).toBeInstanceOf(Error);
+			expect(onError.mock.calls[0]?.[0].message).toBe('timeout');
+		});
+
+		it('ignores a connection that fails after connect became false', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const onError = vi.fn();
+			let failConnect: ((error: Error) => void) | undefined;
+			mockRoom.connect.mockImplementationOnce(() => {
+				return new Promise<void>((_resolve, reject) => {
+					failConnect = reject;
+				});
+			});
+			const props = reactive({ ...CONNECTION, connect: true, onError });
+			const { connectionState } = useLiveKitRoom(props);
+			await nextTick();
+
+			props.connect = false;
+			await flushPromises();
+			failConnect?.(new Error('the connection was cancelled'));
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
+			expect(onError).not.toHaveBeenCalled();
+			expect(warn).not.toHaveBeenCalled();
+		});
+
+		it('is not connected by a connection that ends after connect became false', async () => {
+			let finishConnect: (() => void) | undefined;
+			mockRoom.connect.mockImplementationOnce(() => {
+				return new Promise<void>((resolve) => {
+					finishConnect = resolve;
+				});
+			});
+			const props = reactive({ ...CONNECTION, connect: true });
+			const { connectionState } = useLiveKitRoom(props);
+			await nextTick();
+
+			props.connect = false;
+			await flushPromises();
+			finishConnect?.();
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
+		});
+
+		it('keeps its state when a disconnect ends after connect became true again', async () => {
+			let finishDisconnect: (() => void) | undefined;
+			mockRoom.disconnect.mockImplementation(() => {
+				return new Promise<undefined>((resolve) => {
+					finishDisconnect = () => {
+						resolve(undefined);
+					};
+				});
+			});
+			const props = reactive({ ...CONNECTION, connect: false });
+			const { connectionState } = useLiveKitRoom(props);
+			await nextTick();
+
+			props.connect = true;
+			await flushPromises();
+			expect(mockRoom.connect).toHaveBeenCalledOnce();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+
+			finishDisconnect?.();
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+		});
+
+		it('is disconnected also when the room can not disconnect', async () => {
+			const props = reactive({ ...CONNECTION, connect: true });
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			mockRoom.disconnect.mockImplementation(() => Promise.reject(new Error('already closed')));
+
+			props.connect = false;
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
+		});
+
+		it('stays disconnected with an empty token, and reports no error', async () => {
+			const onError = vi.fn();
+
+			const { connectionState } = useLiveKitRoom({ ...CONNECTION, token: '', onError });
+			await flushPromises();
+
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
+			expect(onError).not.toHaveBeenCalled();
+		});
+
+		it('fails without a server URL only once it has a token', async () => {
+			const onError = vi.fn<(error: Error) => void>();
+			const props = reactive({
+				token: undefined as string | undefined,
+				serverUrl: undefined as string | undefined,
+				onError,
+			});
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			expect(onError).not.toHaveBeenCalled();
+
+			props.token = 'mock-token';
+			await flushPromises();
+
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+			expect(onError.mock.calls[0]?.[0].message).toBe('no livekit url provided');
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+		});
+
+		it('passes the capture options of its props to the tracks that it turns on', async () => {
+			useLiveKitRoom({
+				...CONNECTION,
+				audio: { deviceId: 'mic-2' },
+				video: { deviceId: 'cam-2' },
+				screen: { audio: true },
+			});
+			await nextTick();
+
+			signalConnectedHandler();
+
+			const local = mockRoom.localParticipant;
+			expect(local.setMicrophoneEnabled).toHaveBeenCalledWith(true, { deviceId: 'mic-2' });
+			expect(local.setCameraEnabled).toHaveBeenCalledWith(true, { deviceId: 'cam-2' });
+			expect(local.setScreenShareEnabled).toHaveBeenCalledWith(true, { audio: true });
+		});
+
+		it('turns every track off that its props do not name', async () => {
+			useLiveKitRoom(CONNECTION);
+			await nextTick();
+
+			signalConnectedHandler();
+
+			const local = mockRoom.localParticipant;
+			expect(local.setMicrophoneEnabled).toHaveBeenCalledExactlyOnceWith(false, undefined);
+			expect(local.setCameraEnabled).toHaveBeenCalledExactlyOnceWith(false, undefined);
+			expect(local.setScreenShareEnabled).toHaveBeenCalledExactlyOnceWith(false, undefined);
+		});
+
+		it('logs a track that it can not turn on, and passes the error to onError', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const failure = new Error('NotAllowedError');
+			const onError = vi.fn();
+			mockRoom.localParticipant.setCameraEnabled.mockRejectedValueOnce(failure);
+			const { connectionState } = useLiveKitRoom({ ...CONNECTION, video: true, onError });
+			await flushPromises();
+
+			signalConnectedHandler();
+			await flushPromises();
+
+			expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+			expect(warn).toHaveBeenCalledWith(failure);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+		});
+
+		it('logs an audio output that the room can not switch to', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const failure = new Error('NotFoundError');
+			mockRoom.switchActiveDevice.mockRejectedValueOnce(failure);
+
+			useLiveKitRoom({ ...CONNECTION, audioOutput: { deviceId: 'unplugged' } });
+			await flushPromises();
+
+			expect(warn).toHaveBeenCalledWith('Failed to switch the audio output:', failure);
+		});
+
+		it('asks the room for no audio output when the device has no id', async () => {
+			useLiveKitRoom({ ...CONNECTION, audioOutput: { deviceId: '' } });
+			useLiveKitRoom({ ...CONNECTION, audioOutput: true });
+			await flushPromises();
+
+			expect(mockRoom.switchActiveDevice).not.toHaveBeenCalled();
+		});
+
+		it('logs participants that it can not simulate, and does not connect', async () => {
+			const error = vi.spyOn(log, 'error').mockImplementation(() => undefined);
+			const failure = new Error('no audio context');
+			mockRoom.simulateParticipants.mockRejectedValueOnce(failure);
+
+			useLiveKitRoom({ ...CONNECTION, simulateParticipants: 2 });
+			await flushPromises();
+
+			expect(error).toHaveBeenCalledWith('Failed to simulate participants:', failure);
+			expect(mockRoom.connect).not.toHaveBeenCalled();
+		});
+
+		it('says that it ignores the options for a room created outside', () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+
+			useLiveKitRoom({
+				...CONNECTION,
+				room: mockRoom as unknown as Room,
+				options: { adaptiveStream: true },
+			});
+
+			expect(warn).toHaveBeenCalledExactlyOnceWith(
+				expect.stringContaining('options are ignored for a room created outside'),
+			);
+			expect(Room).not.toHaveBeenCalled();
+		});
+
+		it('disconnects the room when its component unmounts, and logs a failure', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const failure = new Error('already closed');
+			const wrapper = mount(
+				defineComponent({
+					setup() {
+						useLiveKitRoom(CONNECTION);
+
+						return () => null;
+					},
+				}),
+			);
+			await flushPromises();
+			expect(mockRoom.disconnect).not.toHaveBeenCalled();
+			mockRoom.disconnect.mockImplementation(() => Promise.reject(failure));
+
+			wrapper.unmount();
+			await flushPromises();
+
+			expect(mockRoom.disconnect).toHaveBeenCalled();
+			expect(warn).toHaveBeenCalledWith('Error during disconnection:', failure);
+		});
+	});
+
 	describe('remembered camera and microphone state', () => {
 		const CHOICES_KEY = 'lk-user-choices';
 
@@ -873,6 +1128,20 @@ describe('useLiveKitRoom', () => {
 
 			wrapper.unmount();
 			expect(mockRoom.dispose).toHaveBeenCalledTimes(2);
+		});
+
+		it('logs a room that it can not dispose', async () => {
+			const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+			const failure = new Error('the room is still connecting');
+			const props = encryptedProps({ encryption: encryption() });
+			useLiveKitRoom(props);
+			await flushPromises();
+			mockRoom.dispose.mockImplementation(() => Promise.reject(failure));
+
+			props.encryption = undefined;
+			await flushPromises();
+
+			expect(warn).toHaveBeenCalledWith('Error while disposing the encrypted room:', failure);
 		});
 
 		it('connects without encryption when the prop is removed', async () => {
