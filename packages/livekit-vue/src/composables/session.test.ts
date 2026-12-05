@@ -41,6 +41,8 @@ import {
 } from '#/composables/index.ts';
 import { useRoomContext } from '#/context/index.ts';
 
+import { removeUserMedia, stubUserMedia, type FakeMediaStreamTrack } from '../../test/media.ts';
+
 interface TestSession {
 	readonly session: UseSession;
 	readonly scope: EffectScope;
@@ -767,6 +769,224 @@ describe('useSession: the token', () => {
 		await flushPromises();
 
 		expect(warn).toHaveBeenCalledWith('useSession: Room.disconnect failed', failure);
+	});
+});
+
+describe('useSession: a start that gets no token', () => {
+	beforeEach(() => {
+		vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+	});
+
+	it('disconnects the room, which ends the wait of the tracks that the start turned on', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockRejectedValueOnce(new Error('401'));
+
+		await expect(session.start()).rejects.toThrow('401');
+
+		expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledOnce();
+		expect(room.disconnect).toHaveBeenCalledOnce();
+		expect(room.connect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('disconnects the room when the token can not be read', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockResolvedValueOnce({ serverUrl: 'wss://example.test', participantToken: 'no-token' });
+
+		await expect(session.start()).rejects.toThrow();
+
+		expect(room.disconnect).toHaveBeenCalledOnce();
+		expect(room.connect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('rejects only after the room has disconnected', async () => {
+		const room = fakeRoom();
+		let finishDisconnect: (() => void) | undefined;
+		vi.mocked(room.disconnect).mockImplementation(() => {
+			return new Promise<void>((resolve) => {
+				finishDisconnect = resolve;
+			});
+		});
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockRejectedValueOnce(new Error('401'));
+		const settled = vi.fn();
+
+		const started = session.start();
+		started.catch(settled);
+		await flushPromises();
+
+		expect(finishDisconnect).toBeDefined();
+		expect(settled).not.toHaveBeenCalled();
+
+		finishDisconnect?.();
+
+		await expect(started).rejects.toThrow('401');
+		scope.stop();
+	});
+
+	it('rejects with the error of the token when the disconnect fails too, and logs that', async () => {
+		const room = fakeRoom();
+		const failure = new Error('already closed');
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockRejectedValueOnce(new Error('401'));
+		vi.mocked(room.disconnect).mockRejectedValueOnce(failure);
+
+		await expect(session.start()).rejects.toThrow('401');
+
+		expect(componentsCore.log.warn).toHaveBeenCalledWith(
+			'useSession: Room.disconnect failed',
+			failure,
+		);
+		scope.stop();
+	});
+
+	it('leaves a room alone that connects for another start', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		let failToken: ((error: Error) => void) | undefined;
+		fetch.mockImplementationOnce(() => {
+			return new Promise<TokenSourceResponseObject>((_resolve, reject) => {
+				failToken = reject;
+			});
+		});
+		const started = session.start();
+		await flushPromises();
+
+		setState(room, ConnectionState.Connecting);
+		failToken?.(new Error('401'));
+
+		await expect(started).rejects.toThrow('401');
+		expect(room.disconnect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('leaves the room to end a connection that fails', async () => {
+		const room = fakeRoom();
+		vi.mocked(room.connect).mockRejectedValueOnce(new Error('no route'));
+		const { session, scope } = createSession(room);
+
+		await expect(session.start()).rejects.toThrow('no route');
+
+		expect(room.disconnect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('starts again with a new token', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockRejectedValueOnce(new Error('401'));
+		await expect(session.start()).rejects.toThrow('401');
+
+		await session.start();
+
+		expect(room.connect).toHaveBeenCalledOnce();
+		expect(room.disconnect).toHaveBeenCalledOnce();
+		expect(session.isConnected.value).toBe(true);
+		scope.stop();
+	});
+});
+
+/** A room of the client that reaches no server. Only the test decides what its token source gives. */
+function clientRoom(): Room {
+	const room = new Room();
+
+	vi.spyOn(room, 'prepareConnection').mockResolvedValue(undefined);
+
+	return room;
+}
+
+/** The token of the next start does not come until the test calls the function that this returns. */
+function holdToken(fetch: TestSession['fetch']): (error: Error) => void {
+	let failToken: ((error: Error) => void) | undefined;
+
+	fetch.mockImplementationOnce(() => {
+		return new Promise<TokenSourceResponseObject>((_resolve, reject) => {
+			failToken = reject;
+		});
+	});
+
+	return (error) => {
+		failToken?.(error);
+	};
+}
+
+function states(tracks: FakeMediaStreamTrack[]): string[] {
+	return tracks.map((track) => {
+		return `${track.kind} ${track.readyState}`;
+	});
+}
+
+describe('useSession with a room of the client: a start that gets no token', () => {
+	beforeEach(() => {
+		vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+	});
+
+	afterEach(() => {
+		removeUserMedia();
+	});
+
+	it('stops the microphone that the start turned on', async () => {
+		const captured = stubUserMedia();
+		const { session, scope, fetch } = createSession(clientRoom());
+		await flushPromises();
+		const failToken = holdToken(fetch);
+		const started = session.start();
+		await flushPromises();
+		expect(states(captured)).toEqual(['audio live']);
+
+		failToken(new Error('401'));
+
+		await expect(started).rejects.toThrow('401');
+		await flushPromises();
+		expect(states(captured)).toEqual(['audio ended']);
+		scope.stop();
+	});
+
+	it('stops a microphone that the browser gives after the start failed', async () => {
+		let giveMicrophone: (() => void) | undefined;
+		const captured = stubUserMedia(
+			new Promise<void>((resolve) => {
+				giveMicrophone = resolve;
+			}),
+		);
+		const { session, scope, fetch } = createSession(clientRoom());
+		await flushPromises();
+		fetch.mockRejectedValueOnce(new Error('401'));
+
+		await expect(session.start()).rejects.toThrow('401');
+		expect(captured).toEqual([]);
+
+		giveMicrophone?.();
+		await flushPromises();
+
+		expect(states(captured)).toEqual(['audio ended']);
+		scope.stop();
+	});
+
+	it('stops the camera that the start turned on', async () => {
+		const captured = stubUserMedia();
+		const { session, scope, fetch } = createSession(clientRoom());
+		await flushPromises();
+		const failToken = holdToken(fetch);
+		const started = session.start({ tracks: { camera: { enabled: true } } });
+		await flushPromises();
+		expect(states(captured)).toEqual(['video live']);
+
+		failToken(new Error('401'));
+
+		await expect(started).rejects.toThrow('401');
+		await flushPromises();
+		expect(states(captured)).toEqual(['video ended']);
+		scope.stop();
 	});
 });
 

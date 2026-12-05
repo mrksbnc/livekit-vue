@@ -126,6 +126,13 @@ export interface UseSessionLocalTracks {
 	readonly screenShareTrack: ComputedRef<TrackReference | undefined>;
 }
 
+/** What a start needs of its token. */
+interface StartToken {
+	readonly serverUrl: string;
+	readonly participantToken: string;
+	readonly dispatchesAgent: boolean;
+}
+
 export interface UseSession {
 	readonly room: Room;
 	readonly connectionState: Readonly<Ref<ConnectionState>>;
@@ -230,6 +237,10 @@ export function isUseSession(value: unknown): value is UseSession {
 		'connectionState' in value &&
 		'internal' in value
 	);
+}
+
+function warnDisconnectFailed(error: unknown): void {
+	log.warn('useSession: Room.disconnect failed', error);
 }
 
 function throwIfStartAborted(signal: AbortSignal | undefined): void {
@@ -358,9 +369,7 @@ export function useSession(
 	}
 
 	function disconnect(): void {
-		room.disconnect().catch((error: unknown) => {
-			log.warn('useSession: Room.disconnect failed', error);
-		});
+		room.disconnect().catch(warnDisconnectFailed);
 	}
 
 	function onDisconnected(): void {
@@ -373,20 +382,42 @@ export function useSession(
 		return room.setE2EEEnabled(enabled);
 	}
 
+	async function fetchStartToken(signal?: AbortSignal): Promise<StartToken> {
+		try {
+			const { serverUrl, participantToken } = await fetchToken();
+			const payload = decodeTokenPayload(participantToken);
+
+			// The signal can abort while the token is on its way. The room does not connect yet, so
+			// the disconnect of the abort ends no connection, and the room must not connect after it.
+			throwIfStartAborted(signal);
+
+			return {
+				serverUrl,
+				participantToken,
+				dispatchesAgent: (payload.roomConfig?.agents?.length ?? 0) > 0,
+			};
+		} catch (error) {
+			// The start has turned its tracks on, and they wait for the room to connect. Without a
+			// token it does not. A disconnect ends their wait, and the room stops them. The start
+			// rejects after the disconnect, so it does not end the tracks of a start that follows.
+			// A room that connects for another start stays as it is.
+			if (room.state === ConnectionState.Disconnected) {
+				await room.disconnect().catch(warnDisconnectFailed);
+			}
+
+			throw error;
+		}
+	}
+
 	async function connect(
 		roomConnectOptions?: RoomConnectOptions,
 		signal?: AbortSignal,
 	): Promise<boolean> {
-		const { serverUrl, participantToken } = await fetchToken();
-		const payload = decodeTokenPayload(participantToken);
-
-		// The signal can abort while the token is on its way. The room does not connect yet, so
-		// the disconnect of the abort does nothing, and the room must not connect after it.
-		throwIfStartAborted(signal);
+		const { serverUrl, participantToken, dispatchesAgent } = await fetchStartToken(signal);
 
 		await room.connect(serverUrl, participantToken, roomConnectOptions);
 
-		return (payload.roomConfig?.agents?.length ?? 0) > 0;
+		return dispatchesAgent;
 	}
 
 	async function start(connectOptions: SessionConnectOptions = {}): Promise<void> {
