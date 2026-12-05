@@ -9,27 +9,43 @@ export class TypedEmitter<Events extends EventMap<Events>> {
 
 	private readonly listeners = new Map<keyof Events, Set<Listener>>();
 
-	private readonly onceListeners = new WeakSet<Listener>();
+	/** The listeners of each event that `once` added. An emit removes them. */
+	private readonly onceListeners = new Map<keyof Events, Set<Listener>>();
 
+	/** Adds a listener that stays until `off`, also when `once` added it before. */
 	public on<E extends keyof Events>(event: E, listener: Events[E]): this {
 		const set = this.listeners.get(event) ?? new Set<Listener>();
 
 		set.add(listener);
 		this.listeners.set(event, set);
+		this.onceListeners.get(event)?.delete(listener);
 
 		return this;
 	}
 
 	public off<E extends keyof Events>(event: E, listener: Events[E]): this {
 		this.listeners.get(event)?.delete(listener);
+		this.onceListeners.get(event)?.delete(listener);
 
 		return this;
 	}
 
+	/** Adds a listener for the next emit of the event. A listener that the event has stays as it is. */
 	public once<E extends keyof Events>(event: E, listener: Events[E]): this {
-		this.onceListeners.add(listener);
+		const set = this.listeners.get(event) ?? new Set<Listener>();
 
-		return this.on(event, listener);
+		if (set.has(listener)) {
+			return this;
+		}
+
+		const once = this.onceListeners.get(event) ?? new Set<Listener>();
+
+		set.add(listener);
+		this.listeners.set(event, set);
+		once.add(listener);
+		this.onceListeners.set(event, once);
+
+		return this;
 	}
 
 	public emit<E extends keyof Events>(event: E, ...args: Parameters<Events[E]>): boolean {
@@ -39,8 +55,10 @@ export class TypedEmitter<Events extends EventMap<Events>> {
 			return false;
 		}
 
+		const once = this.onceListeners.get(event);
+
 		for (const listener of Array.from(set)) {
-			if (this.onceListeners.has(listener)) {
+			if (once?.delete(listener) === true) {
 				set.delete(listener);
 			}
 
@@ -53,8 +71,10 @@ export class TypedEmitter<Events extends EventMap<Events>> {
 	public removeAllListeners(event?: keyof Events): this {
 		if (event === undefined) {
 			this.listeners.clear();
+			this.onceListeners.clear();
 		} else {
 			this.listeners.delete(event);
+			this.onceListeners.delete(event);
 		}
 
 		return this;

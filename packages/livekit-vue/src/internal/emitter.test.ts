@@ -111,6 +111,76 @@ describe('TypedEmitter', () => {
 		expect(calls).toEqual(['closed']);
 	});
 
+	it('keeps a listener that on adds again after once', () => {
+		const emitter = new TypedEmitter<Events>();
+		const listener = vi.fn();
+		emitter.once('closed', listener);
+		emitter.emit('closed');
+
+		emitter.on('closed', listener);
+		emitter.emit('closed');
+		emitter.emit('closed');
+
+		expect(listener).toHaveBeenCalledTimes(3);
+	});
+
+	it('keeps a listener of once that on adds before the emit', () => {
+		const emitter = new TypedEmitter<Events>();
+		const listener = vi.fn();
+		emitter.once('closed', listener).on('closed', listener);
+
+		emitter.emit('closed');
+		emitter.emit('closed');
+
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	it('keeps a listener of on that once adds again', () => {
+		const emitter = new TypedEmitter<Events>();
+		const listener = vi.fn();
+		emitter.on('closed', listener).once('closed', listener);
+
+		emitter.emit('closed');
+		emitter.emit('closed');
+
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	it('removes a listener of once from its own event only', () => {
+		const emitter = new TypedEmitter<{ opened: () => void; closed: () => void }>();
+		const listener = vi.fn();
+		emitter.once('opened', listener).on('closed', listener);
+
+		emitter.emit('opened');
+		emitter.emit('closed');
+		emitter.emit('closed');
+		emitter.emit('opened');
+
+		expect(listener).toHaveBeenCalledTimes(3);
+	});
+
+	it('forgets a listener of once that off removes', () => {
+		const emitter = new TypedEmitter<Events>();
+		const listener = vi.fn();
+		emitter.once('closed', listener).off('closed', listener).on('closed', listener);
+
+		emitter.emit('closed');
+		emitter.emit('closed');
+
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	it('forgets the listeners of once that removeAllListeners removes', () => {
+		const emitter = new TypedEmitter<Events>();
+		const listener = vi.fn();
+		emitter.once('closed', listener).removeAllListeners('closed').on('closed', listener);
+
+		emitter.emit('closed');
+		emitter.emit('closed');
+
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
 	it('calls each listener that the event had when the emit began', () => {
 		const emitter = new TypedEmitter<Events>();
 		const late = vi.fn();

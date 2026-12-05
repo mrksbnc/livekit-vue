@@ -55,6 +55,14 @@ async function executeRequest(room: Room, request: QueueRequest): Promise<void> 
 	await room.disconnect(...request.args);
 }
 
+/** The error of a call that never ran, with the name that the platform gives to aborted work. */
+function roomChangedError(request: QueueRequest): DOMException {
+	return new DOMException(
+		`Called ${request.type}(), but the room changed before the call ran`,
+		'AbortError',
+	);
+}
+
 async function runItem(item: QueueItem): Promise<void> {
 	try {
 		await executeRequest(item.room, item.request);
@@ -64,6 +72,11 @@ async function runItem(item: QueueItem): Promise<void> {
 	}
 }
 
+/**
+ * Runs the connects and the disconnects of a room one after the other, in the order of the calls.
+ * When the room changes, the call that runs ends on the room before, and each call that waits
+ * rejects with an `AbortError`.
+ */
 export function useSequentialRoomConnectDisconnect(
 	room: MaybeRefOrGetter<Room | undefined>,
 ): UseSequentialRoomConnectDisconnect {
@@ -131,7 +144,16 @@ export function useSequentialRoomConnectDisconnect(
 	watch(
 		() => toValue(room),
 		() => {
+			// The calls that wait were made for the room before. They never run, so their callers
+			// get an answer here.
+			const dropped = queue;
+
 			queue = [];
+
+			for (const item of dropped) {
+				item.reject(roomChangedError(item.request));
+			}
+
 			const now = new Date();
 			roomChangeTimes.push(now);
 

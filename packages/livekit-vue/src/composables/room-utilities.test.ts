@@ -32,6 +32,13 @@ function quietRoom(): Room {
 	return room;
 }
 
+/** Lets the queue take its next call. */
+async function flushQueue(): Promise<void> {
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve, 0);
+	});
+}
+
 function stream(identity: string, trackSid: string, text: string): TextStreamData {
 	return {
 		text,
@@ -203,8 +210,9 @@ describe('useSequentialRoomConnectDisconnect', () => {
 			expect(second.connect).toHaveBeenCalledExactlyOnceWith(SERVER_URL, 'for-second');
 		});
 
-		it('ends the call that runs on the old room, and drops the calls that wait for it', async () => {
+		it('ends the call that runs on the old room, and rejects the calls that wait for it', async () => {
 			const first = quietRoom();
+			const second = quietRoom();
 			let finishConnect: (() => void) | undefined;
 			vi.mocked(first.connect).mockImplementation(() => {
 				return new Promise<void>((resolve) => {
@@ -216,18 +224,78 @@ describe('useSequentialRoomConnectDisconnect', () => {
 				return useSequentialRoomConnectDisconnect(current);
 			})!;
 			const connected = connect(SERVER_URL, 'token');
-			// This call waits for the connect to end.
-			disconnect().catch(() => undefined);
+			const waitingDisconnect = disconnect();
+			const waitingConnect = connect(SERVER_URL, 'later');
+			const answers = Promise.allSettled([waitingDisconnect, waitingConnect]);
 			await vi.waitFor(() => {
 				expect(finishConnect).toBeDefined();
 			});
 
-			current.value = quietRoom();
+			current.value = second;
 			await nextTick();
+
+			const [disconnectAnswer, connectAnswer] = await answers;
+			expect(disconnectAnswer).toMatchObject({
+				status: 'rejected',
+				reason: {
+					name: 'AbortError',
+					message: 'Called disconnect(), but the room changed before the call ran',
+				},
+			});
+			expect(connectAnswer).toMatchObject({
+				status: 'rejected',
+				reason: {
+					name: 'AbortError',
+					message: 'Called connect(), but the room changed before the call ran',
+				},
+			});
+
 			finishConnect?.();
 
 			await expect(connected).resolves.toBeUndefined();
 			expect(first.disconnect).not.toHaveBeenCalled();
+			expect(first.connect).toHaveBeenCalledOnce();
+			expect(second.connect).not.toHaveBeenCalled();
+		});
+
+		it('runs the calls of the new room after the call that still runs on the old room', async () => {
+			const first = quietRoom();
+			const second = quietRoom();
+			let finishConnect: (() => void) | undefined;
+			vi.mocked(first.connect).mockImplementation(() => {
+				return new Promise<void>((resolve) => {
+					finishConnect = resolve;
+				});
+			});
+			const current = shallowRef<Room | undefined>(first);
+			const { connect } = effectScope().run(() => useSequentialRoomConnectDisconnect(current))!;
+			const onFirst = connect(SERVER_URL, 'for-first');
+			await vi.waitFor(() => {
+				expect(finishConnect).toBeDefined();
+			});
+
+			current.value = second;
+			await nextTick();
+			const onSecond = connect(SERVER_URL, 'for-second');
+			await flushQueue();
+			expect(second.connect).not.toHaveBeenCalled();
+
+			finishConnect?.();
+
+			await expect(onFirst).resolves.toBeUndefined();
+			await expect(onSecond).resolves.toBeUndefined();
+			expect(second.connect).toHaveBeenCalledExactlyOnceWith(SERVER_URL, 'for-second');
+		});
+
+		it('rejects no call when the room changes while nothing waits', async () => {
+			const current = shallowRef<Room | undefined>(quietRoom());
+			const { connect } = effectScope().run(() => useSequentialRoomConnectDisconnect(current))!;
+			await connect(SERVER_URL, 'done');
+
+			current.value = quietRoom();
+			await nextTick();
+
+			await expect(connect(SERVER_URL, 'next')).resolves.toBeUndefined();
 		});
 
 		it('warns about a third call within 400 milliseconds, and not about slower calls', async () => {

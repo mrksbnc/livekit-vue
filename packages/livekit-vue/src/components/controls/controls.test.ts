@@ -527,6 +527,35 @@ describe('StartMediaButton', () => {
 		expect(order).toEqual(['audio', 'video']);
 	});
 
+	it('starts the video in the same click, before the audio answers', async () => {
+		const room = roomThatPlays({ audio: false, video: false });
+		vi.mocked(room.startAudio).mockReturnValue(new Promise<void>(() => {}));
+		const wrapper = inRoom(StartMediaButton, {}, room);
+
+		await wrapper.get('button').trigger('click');
+
+		expect(room.startVideo).toHaveBeenCalledOnce();
+	});
+
+	it('starts the video also when the audio can not start, and reports the error once', async () => {
+		const room = roomThatPlays({ audio: false, video: false });
+		const failure = new Error('NotAllowedError');
+		const errorHandler = vi.fn();
+		vi.mocked(room.startAudio).mockRejectedValue(failure);
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(StartMediaButton) },
+			global: { config: { errorHandler } },
+		});
+
+		await wrapper.get('button').trigger('click');
+		await flushPromises();
+
+		expect(room.startVideo).toHaveBeenCalledOnce();
+		expect(errorHandler).toHaveBeenCalledOnce();
+		expect(errorHandler.mock.calls[0]?.[0]).toBe(failure);
+	});
+
 	it('stays until the audio and the video both play', async () => {
 		const media = { audio: false, video: false };
 		const room = roomThatPlays(media);
