@@ -23,6 +23,9 @@ and starting an agent session.
 6. When `connect` becomes `false`, or the component unmounts, the room disconnects, and
    `LiveKitRoom` emits `disconnected`.
 
+A new `token` for the same room and the same participant keeps the connection, so you can pass a
+refreshed token at any time. A token for another room or another participant connects again.
+
 If `simulateParticipants` is greater than `0`, the room simulates that many participants instead of
 connecting.
 

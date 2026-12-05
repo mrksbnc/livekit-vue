@@ -41,6 +41,11 @@ function publication(source: Track.Source, isMuted: boolean): TrackPublication {
 
 type ReactiveProps = { -readonly [K in keyof LiveKitRoomProps]: LiveKitRoomProps[K] };
 
+/** A token in the form of an access token, without a real signature. */
+function accessToken(identity: string, room: string, exp: number): string {
+	return `header.${btoa(JSON.stringify({ sub: identity, video: { room }, exp }))}.signature`;
+}
+
 function encryptedProps(more: Partial<LiveKitRoomProps>): ReactiveProps {
 	return shallowReactive<ReactiveProps>({
 		token: 'mock-token',
@@ -273,6 +278,37 @@ describe('useLiveKitRoom', () => {
 		await nextTick();
 
 		expect(mockRoom.connect).toHaveBeenCalledWith('wss://mock-server', 'mock-token', undefined);
+	});
+
+	it('keeps the connection when the token is refreshed for the same room and participant', async () => {
+		const props = shallowReactive<ReactiveProps>({
+			token: accessToken('ada', 'standup', 1),
+			serverUrl: 'wss://mock-server',
+		});
+		useLiveKitRoom(props);
+		await nextTick();
+
+		props.token = accessToken('ada', 'standup', 2);
+		await nextTick();
+
+		expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.disconnect).not.toHaveBeenCalled();
+	});
+
+	it('connects again with a token for another room', async () => {
+		const props = shallowReactive<ReactiveProps>({
+			token: accessToken('ada', 'standup', 1),
+			serverUrl: 'wss://mock-server',
+		});
+		useLiveKitRoom(props);
+		await nextTick();
+
+		const next = accessToken('ada', 'retro', 1);
+		props.token = next;
+		await nextTick();
+
+		expect(mockRoom.disconnect).toHaveBeenCalledTimes(1);
+		expect(mockRoom.connect).toHaveBeenLastCalledWith('wss://mock-server', next, undefined);
 	});
 
 	it('should not connect when connect prop is false', async () => {

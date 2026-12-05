@@ -39,7 +39,7 @@ import {
 	rememberMediaState,
 	type RememberedMediaState,
 } from '@/utils/media-choices.utils';
-import { roomOptionsStringifyReplacer } from '@/utils/room.utils';
+import { getTokenSession, roomOptionsStringifyReplacer } from '@/utils/room.utils';
 
 export type RoomConnectionState =
 	(typeof ROOM_CONNECTION_STATE)[keyof typeof ROOM_CONNECTION_STATE];
@@ -382,7 +382,8 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 			() => room.value,
 			() => props.simulateParticipants ?? 0,
 			() => props.connect !== false,
-			() => props.token,
+			// Not the token itself: a new token for the same room and participant keeps the connection.
+			() => getTokenSession(props.token),
 			() => props.serverUrl,
 			() => JSON.stringify(props.connectOptions ?? {}),
 		] as const,
