@@ -58,7 +58,8 @@ every remote audio track plays at volume `0` and stays subscribed.
 4. If the token dispatches an agent, the agent joins the room and publishes its state in the
    `lk.agent.state` attribute. `useAgent` reports the state, for example `listening`.
 5. If no agent joins within `agentConnectTimeoutMilliseconds`, the agent state becomes `failed`, and
-   `failureReasons` explains why.
+   `failureReasons` explains why. `start()` then rejects with the reasons, and so do
+   `waitUntilConnected` and `waitUntilCouldBeListening` of `useAgent`. The room stays connected.
 
 The default timeout is 20 seconds. Call `end()` to disconnect. Wrap the subtree in
 `SessionProvider` to share the session and its room with the components.

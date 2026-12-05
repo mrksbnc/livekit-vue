@@ -377,6 +377,7 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 		accept: (flags: AgentStateFlags) => boolean,
 		method: string,
 		signal?: AbortSignal,
+		rejectWhenFailed = false,
 	): Promise<void> {
 		if (accept(flags.value)) {
 			return Promise.resolve();
@@ -391,11 +392,16 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 				};
 			},
 			(next) => {
-				return accept(agentStateFlags(next));
+				return accept(agentStateFlags(next)) || (rejectWhenFailed && next === 'failed');
 			},
 			`useAgent().${method} - signal aborted`,
 			signal,
-		).then(() => undefined);
+		).then((next) => {
+			// A failed agent does not connect any more, so the wait would never end.
+			if (!accept(agentStateFlags(next))) {
+				throw new Error(`useAgent().${method} - ${reasons.value.join(' ')}`);
+			}
+		});
 	}
 
 	function untilTrack(
@@ -429,6 +435,7 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 			},
 			'waitUntilConnected',
 			signal,
+			true,
 		);
 	}
 
@@ -439,6 +446,7 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 			},
 			'waitUntilCouldBeListening',
 			signal,
+			true,
 		);
 	}
 

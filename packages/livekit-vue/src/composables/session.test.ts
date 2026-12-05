@@ -367,6 +367,24 @@ describe('useAgent', () => {
 		scope.stop();
 	});
 
+	it('rejects the start of a session whose agent does not join', async () => {
+		vi.useFakeTimers();
+		const room = fakeRoom();
+		const { session, scope } = createSession(room, 1);
+		const started = session.start();
+		const outcome = vi.fn();
+
+		started.then(() => {
+			outcome('started');
+		}, outcome);
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(outcome).toHaveBeenCalledWith(
+			new Error('useAgent().waitUntilConnected - Agent did not join the room.'),
+		);
+		scope.stop();
+	});
+
 	it('reads the session from a SessionProvider', () => {
 		const room = fakeRoom();
 		const { session } = createSession(room);
