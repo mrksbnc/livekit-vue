@@ -4,7 +4,6 @@ import {
 	setupDeviceSelector,
 	type SetMediaDeviceOptions,
 } from '@livekit/components-core';
-import { useEventListener } from '@vueuse/core';
 import { Room, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 import { computed, ref, shallowRef, watchEffect, type Ref } from 'vue';
 
@@ -27,10 +26,6 @@ export interface UseMediaDeviceSelect {
 	) => Promise<void>;
 }
 
-function getMediaDevices(): MediaDevices | undefined {
-	return typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
-}
-
 export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMediaDeviceSelect {
 	const { kind } = props;
 	const roomContext = useMaybeRoomContext();
@@ -51,18 +46,6 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
 		props.onError?.(error);
 	}
 
-	function refreshDevices(): void {
-		const mediaDevices = getMediaDevices();
-
-		if (mediaDevices === undefined) {
-			return;
-		}
-
-		mediaDevices.enumerateDevices().catch((error: unknown) => {
-			onError(error instanceof Error ? error : new Error(String(error)));
-		});
-	}
-
 	async function setActiveMediaDevice(
 		deviceId: string,
 		options?: SetMediaDeviceOptions,
@@ -70,6 +53,8 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
 		await deviceSelector.value.setActiveMediaDevice(deviceId, options);
 	}
 
+	// The observer lists the devices again on each `devicechange` of the browser, and passes a
+	// list that fails to `onError`.
 	watchEffect((onCleanup) => {
 		const subscription = createMediaDeviceObserver(
 			kind,
@@ -105,8 +90,6 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
 			subscription.unsubscribe();
 		});
 	});
-
-	useEventListener(getMediaDevices(), 'devicechange', refreshDevices);
 
 	const result: UseMediaDeviceSelect = {
 		devices,

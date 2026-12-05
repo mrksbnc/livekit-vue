@@ -271,55 +271,102 @@ describe('useMediaDeviceSelect', () => {
 		expect(switchFirst).not.toHaveBeenCalled();
 	});
 
-	it('lists the devices of the browser again when they change', async () => {
-		const room = new Room();
-		const enumerateDevices = vi.fn(() => Promise.resolve<MediaDeviceInfo[]>([]));
-		const mediaDevices = stubMediaDevices(enumerateDevices);
-		const onError = vi.fn();
-		runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', room, onError }));
+	describe('with the device observer of the core, which lists the devices on each change', () => {
+		const microphones = [device('mic-1'), device('cam-1', 'videoinput')];
 
-		expect(enumerateDevices).not.toHaveBeenCalled();
+		beforeEach(async () => {
+			const actual = await vi.importActual<typeof componentsCore>('@livekit/components-core');
 
-		mediaDevices.dispatchEvent(new Event('devicechange'));
-		await flushPromises();
+			vi.mocked(componentsCore.createMediaDeviceObserver).mockImplementation(
+				actual.createMediaDeviceObserver,
+			);
+			// The observer follows the changes only on a page that may use the media devices.
+			vi.stubGlobal('isSecureContext', true);
+		});
 
-		expect(enumerateDevices).toHaveBeenCalledOnce();
-		expect(onError).not.toHaveBeenCalled();
+		afterEach(() => {
+			vi.unstubAllGlobals();
+		});
+
+		it('lists the devices of its kind, and lists them once more for each change', async () => {
+			const room = new Room();
+			const enumerateDevices = vi.fn(() => Promise.resolve(microphones));
+			const mediaDevices = stubMediaDevices(enumerateDevices);
+			const onError = vi.fn();
+			const { result } = runInScope(() => {
+				return useMediaDeviceSelect({
+					kind: 'audioinput',
+					room,
+					requestPermissions: false,
+					onError,
+				});
+			});
+			await flushPromises();
+
+			expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-1']);
+			expect(enumerateDevices).toHaveBeenCalledOnce();
+
+			enumerateDevices.mockResolvedValue([...microphones, device('mic-2')]);
+			mediaDevices.dispatchEvent(new Event('devicechange'));
+			await flushPromises();
+
+			expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-1', 'mic-2']);
+			expect(enumerateDevices).toHaveBeenCalledTimes(2);
+			expect(onError).not.toHaveBeenCalled();
+		});
+
+		it('passes the error to onError once, and keeps its list, when a change can not be listed', async () => {
+			const room = new Room();
+			const failure = new Error('NotReadableError');
+			const enumerateDevices = vi.fn(() => Promise.resolve(microphones));
+			const mediaDevices = stubMediaDevices(enumerateDevices);
+			const onError = vi.fn();
+			const { result } = runInScope(() => {
+				return useMediaDeviceSelect({
+					kind: 'audioinput',
+					room,
+					requestPermissions: false,
+					onError,
+				});
+			});
+			await flushPromises();
+
+			enumerateDevices.mockRejectedValue(failure);
+			mediaDevices.dispatchEvent(new Event('devicechange'));
+			await flushPromises();
+
+			expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
+			expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-1']);
+
+			enumerateDevices.mockResolvedValue([device('mic-3')]);
+			mediaDevices.dispatchEvent(new Event('devicechange'));
+			await flushPromises();
+
+			expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-3']);
+			expect(onError).toHaveBeenCalledOnce();
+		});
+
+		it('lists nothing more for a change after its scope ended', async () => {
+			const room = new Room();
+			const enumerateDevices = vi.fn(() => Promise.resolve(microphones));
+			const mediaDevices = stubMediaDevices(enumerateDevices);
+			const { result, scope } = runInScope(() => {
+				return useMediaDeviceSelect({ kind: 'audioinput', room, requestPermissions: false });
+			});
+			await flushPromises();
+
+			scope.stop();
+			enumerateDevices.mockResolvedValue([device('mic-2')]);
+			mediaDevices.dispatchEvent(new Event('devicechange'));
+			await flushPromises();
+
+			expect(enumerateDevices).toHaveBeenCalledOnce();
+			expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-1']);
+		});
 	});
 
-	it('passes the error to onError when the devices can not be listed after a change', async () => {
+	it('stops listening when its scope ends', () => {
 		const room = new Room();
-		const failure = new Error('NotReadableError');
-		const mediaDevices = stubMediaDevices(() => Promise.reject(failure));
-		const onError = vi.fn();
-		runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', room, onError }));
-
-		mediaDevices.dispatchEvent(new Event('devicechange'));
-		await flushPromises();
-
-		expect(onError).toHaveBeenCalledExactlyOnceWith(failure);
-	});
-
-	it('makes an error of a rejection that is none', async () => {
-		const room = new Room();
-		// A browser can reject with a value that is no error.
-		// oxlint-disable-next-line prefer-promise-reject-errors
-		const mediaDevices = stubMediaDevices(() => Promise.reject('denied'));
-		const onError = vi.fn();
-		runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', room, onError }));
-
-		mediaDevices.dispatchEvent(new Event('devicechange'));
-		await flushPromises();
-
-		expect(onError).toHaveBeenCalledOnce();
-		expect(onError.mock.calls[0]?.[0]).toBeInstanceOf(Error);
-		expect(onError.mock.calls[0]?.[0]).toHaveProperty('message', 'denied');
-	});
-
-	it('stops listening when its scope ends', async () => {
-		const room = new Room();
-		const enumerateDevices = vi.fn(() => Promise.resolve<MediaDeviceInfo[]>([]));
-		const mediaDevices = stubMediaDevices(enumerateDevices);
 		const { result, scope } = runInScope(() => {
 			return useMediaDeviceSelect({ kind: 'audioinput', room });
 		});
@@ -328,12 +375,21 @@ describe('useMediaDeviceSelect', () => {
 		scope.stop();
 		deviceLists.next([device('mic-1'), device('mic-2')]);
 		room.emit(RoomEvent.ActiveDeviceChanged, 'audioinput', 'mic-2');
-		mediaDevices.dispatchEvent(new Event('devicechange'));
-		await flushPromises();
 
 		expect(deviceLists.observed).toBe(false);
 		expect(result.devices.value.map((item) => item.deviceId)).toEqual(['mic-1']);
 		expect(result.activeDeviceId.value).toBe('default');
+	});
+
+	it('asks the browser for no device list of its own when the devices change', async () => {
+		const room = new Room();
+		const enumerateDevices = vi.fn(() => Promise.resolve<MediaDeviceInfo[]>([]));
+		const mediaDevices = stubMediaDevices(enumerateDevices);
+		runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', room }));
+
+		mediaDevices.dispatchEvent(new Event('devicechange'));
+		await flushPromises();
+
 		expect(enumerateDevices).not.toHaveBeenCalled();
 	});
 });
