@@ -440,6 +440,34 @@ describe('useSessionMessages', () => {
 		expect(received).toHaveBeenCalledTimes(2);
 		scope.stop();
 	});
+
+	it('announces a message again when its id comes back after the list was empty', async () => {
+		const room = fakeRoom();
+
+		Object.defineProperty(room, 'state', { value: ConnectionState.Connected, configurable: true });
+
+		const subject = new BehaviorSubject<TextStreamData[]>([transcript('agent', 's1', 'hello')]);
+
+		vi.mocked(componentsCore.setupTextStream).mockReturnValue(subject);
+
+		const { session, scope } = createSession(room);
+		const received = vi.fn();
+
+		scope.run(() => {
+			useEvents(useSessionMessages(session), MESSAGES_EVENT.MESSAGE_RECEIVED, received);
+		});
+		await nextTick();
+		expect(received).toHaveBeenCalledTimes(1);
+
+		// The session ends, and the next one starts its ids from the beginning.
+		subject.next([]);
+		await nextTick();
+		subject.next([transcript('agent', 's1', 'hello again')]);
+		await nextTick();
+
+		expect(received).toHaveBeenCalledTimes(2);
+		scope.stop();
+	});
 });
 
 describe('useRpc', () => {
