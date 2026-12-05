@@ -30,11 +30,17 @@
 	import ParticipantPlaceholder from '@/components/icons/ParticipantPlaceholder.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import { useParticipantAvatar } from '@/composables/useParticipantAvatar';
+	import type { AvatarUrlFilter } from '@/context/avatar.context';
 
 	export interface ParticipantAvatarProps extends LkStyleProps {
 		participant?: Participant;
 		src?: string;
 		name?: string;
+		/**
+		 * Decides whether to load a picture from the attributes or the metadata of the participant.
+		 * Default: the check of `useProvideAvatarContext`.
+		 */
+		allowUrl?: AvatarUrlFilter;
 	}
 
 	const props = defineProps<ParticipantAvatarProps>();

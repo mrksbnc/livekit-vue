@@ -26,6 +26,12 @@ const meta = {
 			description: 'The name to take the initials from. It wins over the name of the participant.',
 			control: 'text',
 		},
+		allowUrl: {
+			description:
+				'Decides whether to load a picture from the attributes or the metadata of the participant. Gets the URL and the participant.',
+			control: false,
+			table: { type: { summary: '(url: string, participant?: Participant) => boolean' } },
+		},
 		size: { description: 'The size of the avatar.', control: 'inline-radio' },
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 	},

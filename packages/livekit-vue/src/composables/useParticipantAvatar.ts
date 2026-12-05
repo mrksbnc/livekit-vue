@@ -1,6 +1,10 @@
 import type { Participant } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
+import { useMaybeAvatarContext, type AvatarUrlFilter } from '@/context/avatar.context';
+import { useMaybeParticipantContext } from '@/context/participant.context';
+import { usePermissionsOf } from '@/internal/permissions';
+
 import { useParticipantAttributes } from './useParticipantAttributes';
 import { useParticipantInfo } from './useParticipantInfo';
 
@@ -8,6 +12,13 @@ export interface UseParticipantAvatarProps {
 	readonly participant?: Participant;
 	readonly src?: string;
 	readonly name?: string;
+	/**
+	 * Decides whether to load a picture from the attributes or the metadata of the participant.
+	 * Default: the check of `useProvideAvatarContext`. Without a check, a participant who can change
+	 * their own attributes and metadata gets only a picture that needs no request, such as a
+	 * `data:` URL.
+	 */
+	readonly allowUrl?: AvatarUrlFilter;
 }
 
 export interface UseParticipantAvatar {
@@ -21,6 +32,9 @@ export interface UseParticipantAvatar {
 export const PARTICIPANT_AVATAR_KEYS = ['avatar', 'avatarUrl', 'avatar_url', 'picture'] as const;
 
 const IMAGE_URL = /^(?:https?:\/\/|\/|data:image\/|blob:)/iu;
+
+/** A URL that the browser reads without a request to a server. */
+const LOCAL_URL = /^(?:data:image\/|blob:)/iu;
 
 const WORD_SEPARATOR = /[\s._-]+/u;
 
@@ -44,30 +58,29 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function avatarFromRecord(record: Readonly<Record<string, unknown>>): string | undefined {
-	for (const key of PARTICIPANT_AVATAR_KEYS) {
-		const url = imageUrl(record[key]);
-
-		if (url !== undefined) {
-			return url;
-		}
-	}
-
-	return undefined;
+/** The image URLs of the avatar keys, in the order of the keys. */
+function avatarsFromRecord(record: Readonly<Record<string, unknown>>): string[] {
+	return PARTICIPANT_AVATAR_KEYS.map((key) => imageUrl(record[key])).filter(
+		(url) => url !== undefined,
+	);
 }
 
-export function avatarFromMetadata(metadata: string | undefined): string | undefined {
+function avatarsFromMetadata(metadata: string | undefined): string[] {
 	if (metadata === undefined || metadata === '') {
-		return undefined;
+		return [];
 	}
 
 	try {
 		const parsed: unknown = JSON.parse(metadata);
 
-		return isRecord(parsed) ? avatarFromRecord(parsed) : undefined;
+		return isRecord(parsed) ? avatarsFromRecord(parsed) : [];
 	} catch {
-		return undefined;
+		return [];
 	}
+}
+
+export function avatarFromMetadata(metadata: string | undefined): string | undefined {
+	return avatarsFromMetadata(metadata).at(0);
 }
 
 function firstLetter(word: string | undefined): string {
@@ -115,12 +128,36 @@ export function useParticipantAvatar(props: UseParticipantAvatarProps = {}): Use
 		},
 	});
 
+	const participantContext = useMaybeParticipantContext();
+	const avatarContext = useMaybeAvatarContext();
+	const participant = computed<Participant | undefined>(() => {
+		return props.participant ?? participantContext?.value;
+	});
+	const permissions = usePermissionsOf(() => participant.value);
+
+	function isAllowed(url: string): boolean {
+		const allowUrl = props.allowUrl ?? avatarContext?.value.allowUrl;
+
+		if (allowUrl !== undefined) {
+			return allowUrl(url, participant.value);
+		}
+
+		// Only the server sets the data of a participant who can not change it. Anyone else can
+		// point the picture at a host of their own, and every browser in the room would call it.
+		return permissions.value?.canUpdateMetadata !== true || LOCAL_URL.test(url);
+	}
+
 	const src = computed<string | undefined>(() => {
-		return (
-			imageUrl(props.src) ??
-			avatarFromRecord(attributes.value ?? {}) ??
-			avatarFromMetadata(info.value?.metadata)
-		);
+		const own = imageUrl(props.src);
+
+		if (own !== undefined) {
+			return own;
+		}
+
+		return [
+			...avatarsFromRecord(attributes.value ?? {}),
+			...avatarsFromMetadata(info.value?.metadata),
+		].find(isAllowed);
 	});
 
 	const displayName = computed<string>(() => {

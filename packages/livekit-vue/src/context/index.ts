@@ -1,3 +1,4 @@
+export * from './avatar.context';
 export * from './feature.context';
 export * from './layout.context';
 export * from './messages.context';

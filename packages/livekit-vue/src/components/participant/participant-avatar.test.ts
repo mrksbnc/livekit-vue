@@ -1,7 +1,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { Participant, ParticipantEvent, Room, Track } from 'livekit-client';
-import { describe, expect, it } from 'vitest';
-import { h, nextTick } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, type PropType } from 'vue';
 
 import {
 	ParticipantAvatar,
@@ -9,6 +9,7 @@ import {
 	ParticipantTile,
 	RoomContextProvider,
 } from '@/components';
+import { useProvideAvatarContext, type AvatarUrlFilter } from '@/context/avatar.context';
 
 interface ParticipantOptions {
 	readonly name?: string;
@@ -94,6 +95,130 @@ describe('ParticipantAvatar', () => {
 
 		expect(empty.get('.lk-participant-avatar').attributes('data-lk-avatar')).toBe('icon');
 		expect(empty.find('.lk-participant-placeholder-icon').exists()).toBe(true);
+	});
+});
+
+/** A participant who can change their own attributes and metadata, as the raised hand needs. */
+function withOwnData(p: Participant, canUpdateMetadata = true): Participant {
+	Object.assign(p, {
+		permissions: {
+			canPublish: true,
+			canPublishData: true,
+			canPublishSources: [],
+			canSubscribe: true,
+			canUpdateMetadata,
+			hidden: false,
+		},
+	});
+	p.emit(ParticipantEvent.ParticipantPermissionsChanged);
+
+	return p;
+}
+
+describe('ParticipantAvatar with data that the participant can change', () => {
+	const TRACKER = 'https://tracker.example/pixel.png';
+
+	it('does not load a URL that the participant could have set', () => {
+		const fromAttributes = avatarOf(
+			withOwnData(participant('eve', { name: 'Eve', attributes: { avatar: TRACKER } })),
+		);
+		const fromMetadata = avatarOf(
+			withOwnData(
+				participant('eve', { name: 'Eve', metadata: JSON.stringify({ avatar: TRACKER }) }),
+			),
+		);
+		const onThisHost = avatarOf(
+			withOwnData(participant('eve', { name: 'Eve', attributes: { avatar: '/api/logout' } })),
+		);
+
+		for (const wrapper of [fromAttributes, fromMetadata, onThisHost]) {
+			expect(wrapper.find('img').exists()).toBe(false);
+			expect(wrapper.get('.lk-participant-avatar').text()).toBe('E');
+		}
+	});
+
+	it('loads a picture that needs no request', () => {
+		const picture = 'data:image/png;base64,AAAA';
+		const wrapper = avatarOf(
+			withOwnData(participant('ada', { name: 'Ada', attributes: { avatar: picture } })),
+		);
+
+		expect(wrapper.get('img').attributes('src')).toBe(picture);
+	});
+
+	it('follows a change of the permission', async () => {
+		const ada = participant('ada', { name: 'Ada', attributes: { avatar: TRACKER } });
+		const wrapper = avatarOf(ada);
+
+		expect(wrapper.get('img').attributes('src')).toBe(TRACKER);
+
+		withOwnData(ada);
+		await nextTick();
+		expect(wrapper.find('img').exists()).toBe(false);
+
+		withOwnData(ada, false);
+		await nextTick();
+		expect(wrapper.get('img').attributes('src')).toBe(TRACKER);
+	});
+
+	it('loads the URLs that the check of the component allows', () => {
+		const ada = withOwnData(
+			participant('ada', {
+				name: 'Ada',
+				attributes: { avatar: TRACKER },
+				metadata: JSON.stringify({ avatar: 'https://cdn.example/ada.png' }),
+			}),
+		);
+		const allowUrl = vi.fn((url: string) => url.startsWith('https://cdn.example/'));
+		const wrapper = avatarOf(ada, { allowUrl });
+
+		// The picture of the metadata shows, as the check refuses that of the attributes.
+		expect(wrapper.get('img').attributes('src')).toBe('https://cdn.example/ada.png');
+		expect(allowUrl).toHaveBeenCalledWith(TRACKER, ada);
+	});
+
+	it('asks the check for a participant who can not change their data, too', () => {
+		const wrapper = avatarOf(
+			participant('ada', { name: 'Ada', attributes: { avatar: 'https://cdn.example/ada.png' } }),
+			{ allowUrl: () => false },
+		);
+
+		expect(wrapper.find('img').exists()).toBe(false);
+	});
+
+	it('uses the check of the context, and the check of the component over it', () => {
+		const ada = withOwnData(
+			participant('ada', { name: 'Ada', attributes: { avatar: 'https://cdn.example/ada.png' } }),
+		);
+		const Host = defineComponent({
+			props: { allowUrl: { type: Function as PropType<AvatarUrlFilter>, default: undefined } },
+			setup(props) {
+				useProvideAvatarContext({ allowUrl: () => true });
+
+				return () =>
+					h(
+						ParticipantContextProvider,
+						{ participant: ada },
+						{ default: () => h(ParticipantAvatar, { allowUrl: props.allowUrl }) },
+					);
+			},
+		});
+
+		expect(mount(Host).get('img').attributes('src')).toBe('https://cdn.example/ada.png');
+		expect(
+			mount(Host, { props: { allowUrl: () => false } })
+				.find('img')
+				.exists(),
+		).toBe(false);
+	});
+
+	it('loads the picture of the src prop without a check', () => {
+		const wrapper = avatarOf(withOwnData(participant('ada', { name: 'Ada' })), {
+			src: 'https://example.com/prop.png',
+			allowUrl: () => false,
+		});
+
+		expect(wrapper.get('img').attributes('src')).toBe('https://example.com/prop.png');
 	});
 });
 

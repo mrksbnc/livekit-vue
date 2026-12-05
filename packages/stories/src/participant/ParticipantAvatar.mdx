@@ -38,6 +38,43 @@ The component takes the image from the first of these places that has one:
 In the attributes and the metadata, it reads the keys `avatar`, `avatarUrl`, `avatar_url` and
 `picture`. It accepts URLs that start with `http:`, `https:`, `/`, `data:image/` or `blob:`.
 
+## Pictures that a participant can set
+
+A participant whose token has `canUpdateOwnMetadata` can change their own attributes and metadata.
+The raised hand needs that grant. Such a participant could set the picture to a URL on a host of
+their own, and every browser in the room would call that host.
+
+So, for a participant who can change their own data, the component loads only a picture that needs
+no request: a `data:image/` or a `blob:` URL. For anyone else, only your server sets the data, and
+the component loads every URL.
+
+To load more, give a check. It gets each URL and the participant, and returns `true` for a URL that
+your app trusts. With a check, the component asks it for every participant.
+
+```vue
+<template>
+  <LiveKitRoom
+    :server-url="serverUrl"
+    :token="token"
+  >
+    <VideoConference />
+  </LiveKitRoom>
+</template>
+
+<script setup lang="ts">
+  import { LiveKitRoom, useProvideAvatarContext, VideoConference } from '@mrksbnc/livekit-vue';
+
+  defineProps<{ serverUrl: string; token: string }>();
+
+  useProvideAvatarContext({
+    allowUrl: (url) => url.startsWith('https://cdn.example.com/avatars/'),
+  });
+</script>
+```
+
+`useProvideAvatarContext` sets the check for every avatar below the component that calls it. The
+`allowUrl` prop sets it for one avatar. `src` needs no check: your app sets it.
+
 `data-lk-avatar` is `image`, `initials`, `icon` or `pending`. `--vlk-avatar-hue` is the hue of the
 initials. The component derives it from the name, so a name always has the same color.
 

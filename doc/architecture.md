@@ -287,6 +287,28 @@ view, set the attribute to an empty string with the server API:
 await roomService.updateParticipant(room, identity, { attributes: { 'vlk.raised_hand': '' } });
 ```
 
+## Show an avatar
+
+A tile without video shows `ParticipantAvatar`. It reads the picture from the `avatar`, `avatarUrl`,
+`avatar_url` or `picture` key of the attributes of the participant, and then of the JSON metadata.
+Without a picture, it shows the initials of the name.
+
+A participant with the `canUpdateOwnMetadata` grant can change those values, and could point the
+picture at a host of their own, which every browser in the room would then call. For such a
+participant, the avatar loads only a `data:image/` or a `blob:` URL. For a participant without the
+grant, only your server sets the values, and the avatar loads every URL.
+
+To load pictures from a host that you trust, give a check. With a check, the avatar asks it for
+every participant:
+
+```ts
+useProvideAvatarContext({
+    allowUrl: (url) => url.startsWith('https://cdn.example.com/avatars/'),
+});
+```
+
+Call it in the component that renders the room. `allowUrl` is also a prop of `ParticipantAvatar`.
+
 ## Join and leave notices
 
 `VideoConference` and `AudioConference` show a short notice when someone joins or leaves, above the

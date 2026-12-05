@@ -4,7 +4,7 @@ import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 import type { ParticipantPermission } from '@/types/participant.types';
 
 export function usePermissionsOf(
-	participant: () => Participant,
+	participant: () => Participant | undefined,
 ): ShallowRef<ParticipantPermission | undefined> {
 	const permissions = shallowRef<ParticipantPermission | undefined>(undefined);
 
@@ -12,10 +12,15 @@ export function usePermissionsOf(
 		const current = participant();
 
 		function update(): void {
-			permissions.value = current.permissions;
+			permissions.value = current?.permissions;
 		}
 
 		update();
+
+		if (current === undefined) {
+			return;
+		}
+
 		current.on(ParticipantEvent.ParticipantPermissionsChanged, update);
 
 		onCleanup(() => {
