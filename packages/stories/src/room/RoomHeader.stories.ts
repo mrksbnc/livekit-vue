@@ -79,8 +79,23 @@ export const WithActions: Story = {
 /** Participants with a raised hand. The button opens the queue. */
 export const RaisedHands: Story = {
 	parameters: { raisedHands: [1, 0] },
-	play: async ({ canvas }) => {
+	play: async ({ canvas, canvasElement }) => {
 		await expect(await canvas.findByRole('button', { name: /^Raised hands/u })).toBeVisible();
+
+		// The button must not make the header taller, or every tile moves when a hand goes up.
+		const [header] = canvasElement.getElementsByClassName('lk-room-header');
+
+		if (header === undefined) {
+			throw new Error('The story has no room header.');
+		}
+
+		const { lineHeight, paddingBlockStart, paddingBlockEnd } = getComputedStyle(header);
+		const oneLine =
+			Number.parseFloat(lineHeight) +
+			Number.parseFloat(paddingBlockStart) +
+			Number.parseFloat(paddingBlockEnd);
+
+		await expect(header.getBoundingClientRect().height).toBe(oneLine);
 	},
 };
 

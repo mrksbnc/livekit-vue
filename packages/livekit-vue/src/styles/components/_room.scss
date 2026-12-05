@@ -169,11 +169,15 @@
 	margin-inline-start: auto;
 }
 
+// A flex container, so that the button is not on a text line. On a line, its baseline would make
+// the line and the header taller when the first hand goes up, and move every tile.
 :where(.lk-raised-hands) {
+	display: flex;
+	align-items: center;
 	min-inline-size: 0;
 }
 
-// The button is larger than the line of the header, which keeps its height.
+// The button is larger than the line of the header. Its negative margin keeps the height.
 :where(.lk-raised-hands-button) {
 	position: relative;
 	display: inline-flex;
