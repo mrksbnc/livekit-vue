@@ -545,6 +545,78 @@ describe('useSession: waits and starts', () => {
 		scope.stop();
 	});
 
+	it('rejects a start whose signal was aborted before, and connects nothing', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		fetch.mockClear();
+
+		await expect(session.start({ signal: AbortSignal.abort() })).rejects.toThrow(
+			'useSession().start() - signal aborted',
+		);
+
+		expect(fetch).not.toHaveBeenCalled();
+		expect(room.connect).not.toHaveBeenCalled();
+		expect(room.localParticipant.setMicrophoneEnabled).not.toHaveBeenCalled();
+		expect(session.isConnected.value).toBe(false);
+		scope.stop();
+	});
+
+	it('does not connect when the signal aborts while the token is on its way', async () => {
+		const room = fakeRoom();
+		const controller = new AbortController();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		let giveToken: (() => void) | undefined;
+		fetch.mockImplementationOnce(() => {
+			return new Promise<TokenSourceResponseObject>((resolve) => {
+				giveToken = () => {
+					resolve({ serverUrl: 'wss://example.test', participantToken: token() });
+				};
+			});
+		});
+		const started = session.start({ signal: controller.signal });
+		await flushPromises();
+		expect(giveToken).toBeDefined();
+
+		controller.abort();
+		giveToken?.();
+
+		await expect(started).rejects.toThrow('useSession().start() - signal aborted');
+		expect(room.connect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('does not connect when the signal aborts while the start waits for the room', async () => {
+		const room = fakeRoom();
+		const controller = new AbortController();
+		const { session, scope } = createSession(room);
+		setState(room, ConnectionState.Connected);
+		const started = session.start({ signal: controller.signal });
+		await flushPromises();
+
+		controller.abort();
+
+		await expect(started).rejects.toThrow('signal aborted');
+
+		setState(room, ConnectionState.Disconnected);
+		await flushPromises();
+		expect(room.connect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('starts again after a start that its signal ended', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		await expect(session.start({ signal: AbortSignal.abort() })).rejects.toThrow('signal aborted');
+
+		await session.start({ signal: new AbortController().signal });
+
+		expect(room.connect).toHaveBeenCalledOnce();
+		expect(session.isConnected.value).toBe(true);
+		scope.stop();
+	});
+
 	it('leaves the room alone when the signal aborts after the start ended', async () => {
 		const room = fakeRoom();
 		const controller = new AbortController();

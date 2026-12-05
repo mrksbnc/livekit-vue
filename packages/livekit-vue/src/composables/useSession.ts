@@ -64,6 +64,10 @@ export interface SessionTracks {
 }
 
 export interface SessionConnectOptions {
+	/**
+	 * Ends the start. A start whose signal aborted before the room began to connect rejects and
+	 * connects nothing. After that, the abort disconnects the room.
+	 */
 	readonly signal?: AbortSignal;
 	readonly tracks?: SessionTracks;
 	readonly roomConnectOptions?: RoomConnectOptions;
@@ -228,6 +232,12 @@ export function isUseSession(value: unknown): value is UseSession {
 	);
 }
 
+function throwIfStartAborted(signal: AbortSignal | undefined): void {
+	if (signal?.aborted === true) {
+		throw new Error('useSession().start() - signal aborted');
+	}
+}
+
 export function useSession(
 	tokenSource: TokenSourceConfigurable,
 	options?: MaybeRefOrGetter<UseSessionConfigurableOptions>,
@@ -363,9 +373,16 @@ export function useSession(
 		return room.setE2EEEnabled(enabled);
 	}
 
-	async function connect(roomConnectOptions?: RoomConnectOptions): Promise<boolean> {
+	async function connect(
+		roomConnectOptions?: RoomConnectOptions,
+		signal?: AbortSignal,
+	): Promise<boolean> {
 		const { serverUrl, participantToken } = await fetchToken();
 		const payload = decodeTokenPayload(participantToken);
+
+		// The signal can abort while the token is on its way. The room does not connect yet, so
+		// the disconnect of the abort does nothing, and the room must not connect after it.
+		throwIfStartAborted(signal);
 
 		await room.connect(serverUrl, participantToken, roomConnectOptions);
 
@@ -376,6 +393,8 @@ export function useSession(
 		const { signal, tracks = DEFAULT_TRACKS, roomConnectOptions } = connectOptions;
 
 		await waitUntilDisconnected(signal);
+		// A room that is disconnected ends the wait also for a signal that aborted.
+		throwIfStartAborted(signal);
 		wasEndCalled = false;
 
 		const stopAbortListener =
@@ -388,7 +407,7 @@ export function useSession(
 
 		try {
 			const [dispatchesAgent] = await Promise.all([
-				connect(roomConnectOptions),
+				connect(roomConnectOptions, signal),
 				...publishTracks(room.localParticipant, tracks),
 			]);
 
