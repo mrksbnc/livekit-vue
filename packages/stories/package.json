@@ -21,7 +21,7 @@
     "@storybook/addon-a11y": "^11.0.1",
     "@storybook/addon-docs": "^11.0.1",
     "@storybook/addon-themes": "^11.0.1",
-    "@storybook/addon-vitest": "^11.0.0",
+    "@storybook/addon-vitest": "^11.0.1",
     "@storybook/vue3-vite": "^11.0.1",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/browser-playwright": "^5.1.2",
