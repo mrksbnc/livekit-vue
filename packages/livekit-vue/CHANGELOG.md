@@ -1,3 +1,21 @@
+## [1.7.0](https://github.com/mrksbnc/livekit-vue/compare/v1.6.3...v1.7.0) (2026-12-05)
+
+* **site:** remove the logo and the favicon ([bbf17b7](https://github.com/mrksbnc/livekit-vue/commit/bbf17b71087ffffa1ed65c06a6d8a44988331a60))
+
+### Features
+
+* **controls:** show the video quality as segments in a compact settings menu ([c0f9359](https://github.com/mrksbnc/livekit-vue/commit/c0f93596d1649b59a31e1b19d21fedff8d8a638f))
+* **prejoin:** put the name next to the preview and count the people in the room ([748b5c3](https://github.com/mrksbnc/livekit-vue/commit/748b5c337f19c89306a179ace9e0c2b839727b9b))
+
+### Bug Fixes
+
+* **chat:** fade the chat without moving it and give the messages more room ([025bda1](https://github.com/mrksbnc/livekit-vue/commit/025bda1534f5940aa9cf13a3cd28a1b0a0cd728c))
+
+### Refactoring
+
+* **background:** write the warm-up worker as a TypeScript file ([2e9a779](https://github.com/mrksbnc/livekit-vue/commit/2e9a779565e6788ed083cb8281256b4f2c761b35))
+* **repo:** import files with their extension and by subpath ([296d607](https://github.com/mrksbnc/livekit-vue/commit/296d607877d7ca8acab5486009d953d3b3aa374d))
+
 ## [1.6.3](https://github.com/mrksbnc/livekit-vue/compare/v1.6.2...v1.6.3) (2026-12-05)
 
 ### Build and CI
