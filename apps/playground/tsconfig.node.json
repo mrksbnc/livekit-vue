@@ -6,7 +6,8 @@
     "vite/**/*.ts",
     "*.test.ts",
     "css-variables.ts",
-    "../../packages/livekit-vue/source-aliases.ts"
+    "../../packages/livekit-vue/source-aliases.ts",
+    "../../packages/livekit-vue/worker-source.ts"
   ],
   "compilerOptions": {
     "composite": true,

@@ -2,6 +2,10 @@ import { log } from '@livekit/components-core';
 import type { SegmenterOptions } from '@livekit/track-processors';
 import { useEventListener } from '@vueuse/core';
 
+import type { WarmUpRequest, WarmUpResponse } from './background-warm-up.worker.ts';
+// oxlint-disable-next-line import/default -- the build gives the script of the file as its default export
+import workerSource from './background-warm-up.worker.ts?worker-source';
+
 /**
  * The version of MediaPipe tasks-vision that `@livekit/track-processors` loads. A test keeps this
  * the same as the dependency of that package: another version would compile other shaders, and the
@@ -25,58 +29,6 @@ export interface BackgroundWarmUpOptions {
 		readonly tasksVisionModule?: string;
 	};
 }
-
-interface WarmUpRequest {
-	readonly moduleUrl: string;
-	readonly fileSetPath: string;
-	readonly modelAssetPath: string;
-	readonly segmenterOptions: SegmenterOptions | undefined;
-}
-
-interface WarmUpResponse {
-	readonly ok: boolean;
-	readonly message?: string;
-}
-
-/**
- * The worker makes the segmenter that the processor makes later, with the same model and options,
- * and segments one empty frame. That compiles the shaders of the model for the GPU. The browser
- * keeps the compiled shaders for the whole page, so the processor on the main thread finds them
- * ready. Without this, the first frame of an effect can block the page for several seconds.
- *
- * It is a classic worker from a string: MediaPipe loads its WebAssembly with `importScripts`, which
- * a module worker does not have, and a string needs no build step in the app.
- */
-const WORKER_SOURCE = `
-self.onmessage = async ({ data }) => {
-	try {
-		const vision = await import(data.moduleUrl);
-		const fileSet = await vision.FilesetResolver.forVisionTasks(data.fileSetPath);
-		const segmenter = await vision.ImageSegmenter.createFromOptions(fileSet, {
-			baseOptions: {
-				modelAssetPath: data.modelAssetPath,
-				delegate: 'GPU',
-				...data.segmenterOptions,
-			},
-			canvas: new OffscreenCanvas(1, 1),
-			runningMode: 'VIDEO',
-			outputCategoryMask: false,
-			outputConfidenceMasks: true,
-		});
-		const frame = new OffscreenCanvas(256, 256);
-
-		frame.getContext('2d').fillRect(0, 0, 256, 256);
-		segmenter.segmentForVideo(frame.transferToImageBitmap(), performance.now(), (result) => {
-			result.confidenceMasks?.[0]?.getAsWebGLTexture();
-			result.close();
-		});
-		segmenter.close();
-		self.postMessage({ ok: true });
-	} catch (error) {
-		self.postMessage({ ok: false, message: String(error) });
-	}
-};
-`;
 
 const warmUps = new Map<string, Promise<boolean>>();
 
@@ -119,16 +71,17 @@ function toRequest(options: BackgroundWarmUpOptions): WarmUpRequest {
 
 function run(request: WarmUpRequest, timeoutMilliseconds: number): Promise<boolean> {
 	return new Promise<boolean>((resolve) => {
-		const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
+		// The script is a text of the build, so an app needs no worker file and no build step for it.
+		const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
 		const worker = new Worker(url);
-
-		URL.revokeObjectURL(url);
 
 		function finish(done: boolean, reason?: string): void {
 			clearTimeout(timeout);
 			stopMessage();
 			stopError();
 			worker.terminate();
+			// Not earlier: a browser can still be loading the script when the worker is created.
+			URL.revokeObjectURL(url);
 
 			if (!done) {
 				log.warn(`Background effect: the warm-up did not finish (${reason ?? 'unknown'})`);

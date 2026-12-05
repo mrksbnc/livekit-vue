@@ -4,7 +4,8 @@
     ".storybook/main.ts",
     ".storybook/vite.config.ts",
     "vitest.config.ts",
-    "../livekit-vue/source-aliases.ts"
+    "../livekit-vue/source-aliases.ts",
+    "../livekit-vue/worker-source.ts"
   ],
   "compilerOptions": {
     "composite": true,

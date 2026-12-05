@@ -4,6 +4,8 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig, type UserConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
+import { workerSource } from './worker-source.ts';
+
 const source = fileURLToPath(new URL('./src/', import.meta.url));
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
 const krispEntry = fileURLToPath(new URL('./src/krisp/index.ts', import.meta.url));
@@ -21,7 +23,7 @@ function packagePattern(name: string): RegExp {
 }
 
 const shared: UserConfig = {
-	plugins: [vue()],
+	plugins: [vue(), workerSource()],
 };
 
 export default defineConfig(({ command, mode }): UserConfig => {
