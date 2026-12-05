@@ -63,10 +63,10 @@
 	import type { LocalAudioTrack, LocalVideoTrack } from 'livekit-client';
 	import { ref, useTemplateRef, watch } from 'vue';
 
-	import MediaDeviceSelect from '@/components/controls/MediaDeviceSelect.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useMessages } from '@/context/messages.context';
-	import { useMenu } from '@/internal';
+	import MediaDeviceSelect from '#/components/controls/MediaDeviceSelect.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { useMenu } from '#/internal/index.ts';
 
 	export interface MediaDeviceMenuProps extends LkStyleProps {
 		kind?: MediaDeviceKind;

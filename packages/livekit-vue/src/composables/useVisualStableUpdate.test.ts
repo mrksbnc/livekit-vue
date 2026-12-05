@@ -7,10 +7,10 @@ import {
 	useVisualStableUpdate,
 	type UseVisualStableUpdate,
 	type UseVisualStableUpdateProps,
-} from '@/composables/useVisualStableUpdate';
+} from '#/composables/useVisualStableUpdate.ts';
 
-import { createParticipant } from '../../test/participant';
-import { runInScope, stopScopes } from '../../test/scope';
+import { createParticipant } from '../../test/participant.ts';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 const PAGE_SIZE = 3;
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Participant } from 'livekit-client';
 
-import { MOCK_PARTICIPANT } from '#stories/support/decorators';
+import { MOCK_PARTICIPANT } from '#stories/support/decorators.ts';
 import { ChatEntry, formatChatMessageLinks } from '@mrksbnc/livekit-vue';
 
 const sender = new Participant(

@@ -1,7 +1,7 @@
 import { ParticipantEvent, type Participant } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-import type { ParticipantPermission } from '@/types/participant.types';
+import type { ParticipantPermission } from '#/types/participant.types.ts';
 
 export function usePermissionsOf(
 	participant: () => Participant | undefined,

@@ -16,9 +16,9 @@ import {
 	type Ref,
 } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { useConnectionStatus } from './useConnectionStatus';
+import { useConnectionStatus } from './useConnectionStatus.ts';
 
 /** Who wrote a message that came from outside the room, such as a Slack channel. */
 export interface ChatAuthor {

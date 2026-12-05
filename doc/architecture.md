@@ -192,7 +192,7 @@ unchanged. The next effect within that time starts at once.
 | Send resolution | `auto`, `1080p`, `720p`, `360p` | Restarts the local camera at that size, and keeps it for the next start |
 
 Both start at `auto`. The receive quality `auto` sets no limit. A limit does not force a layer, so
-`high` is the same as `auto`, and `VideoQualitySelect` lists `auto` only. The send resolution `auto`
+`high` is the same as `auto`, and `VideoQualitySelect` shows both as **High**. The send resolution `auto`
 is the one that the room was created with, and it restores this resolution after a fixed one.
 
 Without a limit, the server lowers the layer of a camera on a slow connection. Two options of the
@@ -422,4 +422,4 @@ expects `Vue` and `LivekitClient` as globals.
 | UMD        | 63 kB  |
 | Krisp      | 1 kB   |
 | Background | 4.5 kB |
-| Styles     | 7 kB   |
+| Styles     | 7.5 kB |

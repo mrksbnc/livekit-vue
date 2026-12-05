@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn } from 'storybook/test';
 import { h } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
 import { ConnectionStatus, LiveKitRoom } from '@mrksbnc/livekit-vue';
 
 const meta = {

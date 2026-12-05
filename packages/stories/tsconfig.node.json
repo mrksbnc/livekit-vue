@@ -4,7 +4,8 @@
     ".storybook/main.ts",
     ".storybook/vite.config.ts",
     "vitest.config.ts",
-    "../livekit-vue/source-aliases.ts"
+    "../livekit-vue/source-aliases.ts",
+    "../livekit-vue/worker-source.ts"
   ],
   "compilerOptions": {
     "composite": true,
@@ -12,6 +13,7 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true
   }
 }

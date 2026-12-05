@@ -9,7 +9,7 @@ import {
 	type LkMessageKey,
 	type LkMessages,
 	type LkMessageValues,
-} from '@/i18n/messages';
+} from '#/i18n/messages.ts';
 
 export interface MessagesContext {
 	/** The texts of this provider, over those of the providers above it. */

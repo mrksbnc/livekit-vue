@@ -14,9 +14,9 @@
 	import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client';
 	import { computed, useTemplateRef, watch } from 'vue';
 
-	import { useAudioOutput } from '@/composables/useAudioOutput';
-	import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+	import { useAudioOutput } from '#/composables/useAudioOutput.ts';
+	import { useMediaTrackBySourceOrName } from '#/composables/useMediaTrackBySourceOrName.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
 	export interface AudioTrackProps {
 		trackRef?: TrackReference;

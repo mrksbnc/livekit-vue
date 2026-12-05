@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { h } from 'vue';
 
-import { withRoom } from '#stories/support/decorators';
+import { withRoom } from '#stories/support/decorators.ts';
 import { DisconnectButton } from '@mrksbnc/livekit-vue';
 
 const meta = {

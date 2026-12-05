@@ -3,10 +3,10 @@ import { ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, ref } from 'vue';
 
-import { CallDuration, RoomContextProvider } from '@/components';
-import { formatCallDuration, useCallDuration } from '@/composables/useCallDuration';
+import { CallDuration, RoomContextProvider } from '#/components/index.ts';
+import { formatCallDuration, useCallDuration } from '#/composables/useCallDuration.ts';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 const NOW = new Date('2026-01-01T12:00:00Z');
 

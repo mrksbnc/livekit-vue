@@ -11,7 +11,7 @@
 <script setup lang="ts">
 	import { getTrackReferenceId, type TrackReferenceOrPlaceholder } from '@livekit/components-core';
 
-	import TrackRefContextProvider from '@/components/context/TrackRefContextProvider.vue';
+	import TrackRefContextProvider from '#/components/context/TrackRefContextProvider.vue';
 
 	export interface TrackLoopProps {
 		tracks: TrackReferenceOrPlaceholder[];

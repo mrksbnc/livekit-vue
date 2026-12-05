@@ -1,7 +1,7 @@
 import type { Room } from 'livekit-client';
 import { computed, ref, type Ref, type WritableComputedRef } from 'vue';
 
-import { useMaybeRoomContext } from '@/context/room.context';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
 
 export interface UseAudioOutputProps {
 	/** The room to control. Defaults to the room of the context. */

@@ -21,7 +21,7 @@
   "sortPackageJson": true,
   "sortImports": {
     "newlinesBetween": true,
-    "internalPattern": ["@/", "@mrksbnc/", "#stories/"],
+    "internalPattern": ["#/", "@mrksbnc/", "#stories/"],
     "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]]
   }
 }

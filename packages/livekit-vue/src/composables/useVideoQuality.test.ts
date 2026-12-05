@@ -17,7 +17,7 @@ import {
 	SEND_RESOLUTION,
 	useVideoQuality,
 	type UseVideoQuality,
-} from './useVideoQuality';
+} from './useVideoQuality.ts';
 
 interface FakePublication {
 	readonly source: Track.Source;

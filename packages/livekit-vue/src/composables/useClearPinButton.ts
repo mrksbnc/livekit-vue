@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue';
 
-import { useEnsureLayoutContext } from '@/context/layout.context';
+import { useEnsureLayoutContext } from '#/context/layout.context.ts';
 
 export interface ClearPinButtonProps {
 	readonly className?: string;

@@ -11,7 +11,7 @@
 <script setup lang="ts">
 	import type { Participant } from 'livekit-client';
 
-	import ParticipantContextProvider from '@/components/context/ParticipantContextProvider.vue';
+	import ParticipantContextProvider from '#/components/context/ParticipantContextProvider.vue';
 
 	export interface ParticipantLoopProps {
 		participants: Participant[];

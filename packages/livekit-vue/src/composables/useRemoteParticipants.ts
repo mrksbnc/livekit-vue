@@ -2,7 +2,7 @@ import { connectedParticipantsObserver, log } from '@livekit/components-core';
 import type { RemoteParticipant, Room, RoomEvent } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseRemoteParticipantsProps {
 	readonly updateOnlyOn?: RoomEvent[];

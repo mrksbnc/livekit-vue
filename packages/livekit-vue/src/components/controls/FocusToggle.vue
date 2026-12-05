@@ -18,11 +18,11 @@
 	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 	import { computed } from 'vue';
 
-	import PinIcon from '@/components/icons/PinIcon.vue';
-	import UnpinIcon from '@/components/icons/UnpinIcon.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useFocusToggle } from '@/composables/useFocusToggle';
-	import { useMessages } from '@/context/messages.context';
+	import PinIcon from '#/components/icons/PinIcon.vue';
+	import UnpinIcon from '#/components/icons/UnpinIcon.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useFocusToggle } from '#/composables/useFocusToggle.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface FocusToggleComponentProps extends LkStyleProps {
 		trackRef?: TrackReferenceOrPlaceholder;

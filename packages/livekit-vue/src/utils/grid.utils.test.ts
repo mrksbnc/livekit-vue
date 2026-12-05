@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { selectGrid, selectLastPageColumns, type GridOptions } from '@/utils/grid.utils';
+import { selectGrid, selectLastPageColumns, type GridOptions } from '#/utils/grid.utils.ts';
 
 interface Screen {
 	readonly name: string;

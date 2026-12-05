@@ -8,7 +8,7 @@ import {
 	useMaybeParticipantContext,
 	useParticipantContext,
 	useProvideParticipantContext,
-} from '@/context/participant.context';
+} from '#/context/participant.context.ts';
 
 const mockParticipant = new Participant('test-identity', 'Test User', 'test-name', 'metadata', {});
 

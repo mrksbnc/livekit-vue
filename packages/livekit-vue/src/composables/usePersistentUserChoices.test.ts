@@ -2,9 +2,9 @@ import * as componentsCore from '@livekit/components-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import { usePersistentUserChoices } from '@/composables/usePersistentUserChoices';
+import { usePersistentUserChoices } from '#/composables/usePersistentUserChoices.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();

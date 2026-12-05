@@ -2,7 +2,7 @@ import { log, roomAudioPlaybackAllowedObservable } from '@livekit/components-cor
 import type { Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseAudioPlayback {
 	readonly canPlayAudio: Ref<boolean>;

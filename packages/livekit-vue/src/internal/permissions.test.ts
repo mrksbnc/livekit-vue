@@ -2,8 +2,8 @@ import { Participant, ParticipantEvent } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { usePermissionsOf } from '@/internal/permissions';
-import type { ParticipantPermission } from '@/types/participant.types';
+import { usePermissionsOf } from '#/internal/permissions.ts';
+import type { ParticipantPermission } from '#/types/participant.types.ts';
 
 function grant(participant: Participant, permissions: Partial<ParticipantPermission>): void {
 	Object.assign(participant, { permissions });

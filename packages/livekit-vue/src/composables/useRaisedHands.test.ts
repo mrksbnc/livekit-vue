@@ -2,10 +2,10 @@ import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { ConnectionState, Room, RoomEvent, Track, type Participant } from 'livekit-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useRaisedHands, type UseRaisedHands } from '@/composables/useRaisedHands';
+import { useRaisedHands, type UseRaisedHands } from '#/composables/useRaisedHands.ts';
 
-import { addRemote, lowerHandOf, raiseHandOf } from '../../test/raised-hand';
-import { runInScope, stopScopes } from '../../test/scope';
+import { addRemote, lowerHandOf, raiseHandOf } from '../../test/raised-hand.ts';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 function identities({ raisedHands }: UseRaisedHands): string[] {
 	return raisedHands.value.map(({ participant }) => participant.identity);

@@ -1,8 +1,8 @@
 import { createInjectionState } from '@vueuse/core';
 import { shallowRef, type ShallowRef } from 'vue';
 
-import { createPinContext, type PinContext } from './pin.context';
-import { createWidgetContext, type WidgetContext } from './widget.context';
+import { createPinContext, type PinContext } from './pin.context.ts';
+import { createWidgetContext, type WidgetContext } from './widget.context.ts';
 
 export interface LayoutContext {
 	pin: PinContext;

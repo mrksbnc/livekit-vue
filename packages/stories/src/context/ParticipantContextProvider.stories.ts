@@ -3,7 +3,7 @@ import { Participant } from 'livekit-client';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { MOCK_PARTICIPANT } from '#stories/support/decorators';
+import { MOCK_PARTICIPANT } from '#stories/support/decorators.ts';
 import {
 	ParticipantAvatar,
 	ParticipantContextProvider,

@@ -1,9 +1,9 @@
 import { RoomEvent, type RemoteParticipant, type Room } from 'livekit-client';
 import { getCurrentScope, onScopeDispose, shallowRef, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { useEvents } from './useEvents';
+import { useEvents } from './useEvents.ts';
 
 export const PARTICIPANT_NOTICE_KIND = {
 	JOINED: 'joined',

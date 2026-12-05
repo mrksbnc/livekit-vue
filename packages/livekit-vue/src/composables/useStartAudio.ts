@@ -2,7 +2,7 @@ import { log, setupStartAudio } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseStartAudioProps {
 	readonly room?: Room;

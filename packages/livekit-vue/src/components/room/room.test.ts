@@ -14,10 +14,10 @@ import {
 	RoomContextProvider,
 	Toast,
 	TrackLoop,
-} from '@/components';
-import { useParticipantContext } from '@/context/participant.context';
-import { useRoomContext } from '@/context/room.context';
-import { useTrackRefContext } from '@/context/track-reference.context';
+} from '#/components/index.ts';
+import { useParticipantContext } from '#/context/participant.context.ts';
+import { useRoomContext } from '#/context/room.context.ts';
+import { useTrackRefContext } from '#/context/track-reference.context.ts';
 
 const RoomProbe = defineComponent({
 	setup() {

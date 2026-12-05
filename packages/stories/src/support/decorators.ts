@@ -3,8 +3,8 @@ import type { Decorator, Parameters } from '@storybook/vue3-vite';
 import { Participant, ParticipantEvent, Room, RoomEvent, Track } from 'livekit-client';
 import { defineComponent, h, onBeforeUnmount, onMounted } from 'vue';
 
-import { person } from '#stories/support/people';
-import { acceptAttributes, raiseHands } from '#stories/support/raised-hands';
+import { person } from '#stories/support/people.ts';
+import { acceptAttributes, raiseHands } from '#stories/support/raised-hands.ts';
 import {
 	LayoutContextProvider,
 	ParticipantContextProvider,

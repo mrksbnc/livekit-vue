@@ -16,8 +16,8 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useChatToggle } from '@/composables/useChatToggle';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useChatToggle } from '#/composables/useChatToggle.ts';
 
 	export type ChatToggleProps = LkStyleProps;
 

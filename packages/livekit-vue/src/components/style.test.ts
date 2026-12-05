@@ -3,12 +3,12 @@ import { ConnectionQuality, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import { reactive } from 'vue';
 
-import { getConnectionQualityIcon, getSourceIcon } from '@/components/icons';
-import CameraDisabledIcon from '@/components/icons/CameraDisabledIcon.vue';
-import MicIcon from '@/components/icons/MicIcon.vue';
-import QualityUnknownIcon from '@/components/icons/QualityUnknownIcon.vue';
-import ScreenShareIcon from '@/components/icons/ScreenShareIcon.vue';
-import { useStyleAttrs } from '@/components/style';
+import CameraDisabledIcon from '#/components/icons/CameraDisabledIcon.vue';
+import { getConnectionQualityIcon, getSourceIcon } from '#/components/icons/index.ts';
+import MicIcon from '#/components/icons/MicIcon.vue';
+import QualityUnknownIcon from '#/components/icons/QualityUnknownIcon.vue';
+import ScreenShareIcon from '#/components/icons/ScreenShareIcon.vue';
+import { useStyleAttrs } from '#/components/style.ts';
 
 describe('useStyleAttrs', () => {
 	it('returns the classes and the size', () => {

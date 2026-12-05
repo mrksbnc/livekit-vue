@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { deviceName, deviceNameById } from './device.utils';
+import { deviceName, deviceNameById } from './device.utils.ts';
 
 function device(deviceId: string, label: string): MediaDeviceInfo {
 	return { deviceId, label, kind: 'audiooutput', groupId: '', toJSON: () => ({}) };

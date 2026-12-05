@@ -2,9 +2,9 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { useToast, type UseToast } from '@/composables/useToast';
-import { NoContextDataProvidedError } from '@/context/error';
-import { useMaybeToastContext, useProvideToastContext } from '@/context/toast.context';
+import { useToast, type UseToast } from '#/composables/useToast.ts';
+import { NoContextDataProvidedError } from '#/context/error.ts';
+import { useMaybeToastContext, useProvideToastContext } from '#/context/toast.context.ts';
 
 function mountWithToasts(): UseToast {
 	let toast: UseToast | undefined;

@@ -1,13 +1,13 @@
 import { Participant } from 'livekit-client';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 import {
 	avatarFromMetadata,
 	avatarHue,
 	getInitials,
 	useParticipantAvatar,
-} from './useParticipantAvatar';
+} from './useParticipantAvatar.ts';
 
 describe('getInitials', () => {
 	it.each([

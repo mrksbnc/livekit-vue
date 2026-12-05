@@ -17,11 +17,11 @@ import {
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { defineComponent, nextTick, reactive, shallowReactive, shallowRef } from 'vue';
 
-import { getAudioOutputState } from '@/composables/useAudioOutput';
-import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '@/composables/useLiveKitRoom';
-import { getVideoQuality, type VideoQualityChoices } from '@/composables/useVideoQuality';
-import * as roomContext from '@/context/room.context';
-import type { LiveKitRoomProps, RoomEncryptionOptions } from '@/types';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
+import { ROOM_CONNECTION_STATE, useLiveKitRoom } from '#/composables/useLiveKitRoom.ts';
+import { getVideoQuality, type VideoQualityChoices } from '#/composables/useVideoQuality.ts';
+import * as roomContext from '#/context/room.context.ts';
+import type { LiveKitRoomProps, RoomEncryptionOptions } from '#/types/index.ts';
 
 vi.mock('livekit-client', async () => {
 	const actual = await vi.importActual('livekit-client');
@@ -31,7 +31,7 @@ vi.mock('livekit-client', async () => {
 	};
 });
 
-vi.mock('@/context/room.context', () => ({
+vi.mock('#/context/room.context.ts', () => ({
 	useMaybeRoomContext: vi.fn(),
 }));
 

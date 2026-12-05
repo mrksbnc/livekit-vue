@@ -4,6 +4,9 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig, type UserConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
+import { workerSource } from './worker-source.ts';
+
+const source = fileURLToPath(new URL('./src/', import.meta.url));
 const entry = fileURLToPath(new URL('./src/index.ts', import.meta.url));
 const krispEntry = fileURLToPath(new URL('./src/krisp/index.ts', import.meta.url));
 const backgroundEntry = fileURLToPath(new URL('./src/background/index.ts', import.meta.url));
@@ -20,12 +23,7 @@ function packagePattern(name: string): RegExp {
 }
 
 const shared: UserConfig = {
-	plugins: [vue()],
-	resolve: {
-		alias: {
-			'@': fileURLToPath(new URL('./src', import.meta.url)),
-		},
-	},
+	plugins: [vue(), workerSource()],
 };
 
 export default defineConfig(({ command, mode }): UserConfig => {
@@ -60,6 +58,9 @@ export default defineConfig(({ command, mode }): UserConfig => {
 						dts({
 							tsconfigPath: './tsconfig.app.json',
 							entryRoot: 'src',
+							// The type files get relative paths. The `imports` of package.json are for the
+							// source, which the package does not publish.
+							aliases: [{ find: /^#\//u, replacement: source }],
 							outDirs: [
 								{ dir: 'dist', moduleFormat: 'esm' },
 								{ dir: 'dist', moduleFormat: 'cjs' },

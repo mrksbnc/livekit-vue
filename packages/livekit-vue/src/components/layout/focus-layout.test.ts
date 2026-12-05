@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FocusLayoutContainer } from '@/components';
+import { FocusLayoutContainer } from '#/components/index.ts';
 
 const size = vi.hoisted(() => ({ width: 0, height: 0 }));
 

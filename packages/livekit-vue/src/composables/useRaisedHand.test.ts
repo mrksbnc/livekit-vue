@@ -2,12 +2,12 @@ import { Room } from 'livekit-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick, shallowReactive } from 'vue';
 
-import { RAISED_HAND_ATTRIBUTE, useRaisedHand } from '@/composables/useRaisedHand';
-import { NoContextDataProvidedError } from '@/context/error';
-import { nextRaisedHandAt, raisedHandAt } from '@/internal/raised-hands';
+import { RAISED_HAND_ATTRIBUTE, useRaisedHand } from '#/composables/useRaisedHand.ts';
+import { NoContextDataProvidedError } from '#/context/error.ts';
+import { nextRaisedHandAt, raisedHandAt } from '#/internal/raised-hands.ts';
 
-import { addRemote, lowerHandOf, raiseHandOf, updateAttributes } from '../../test/raised-hand';
-import { runInScope, stopScopes } from '../../test/scope';
+import { addRemote, lowerHandOf, raiseHandOf, updateAttributes } from '../../test/raised-hand.ts';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 afterEach(() => {
 	stopScopes();

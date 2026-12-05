@@ -1,8 +1,8 @@
 import type { LocalParticipant, RemoteParticipant, Room, RoomEvent } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
-import { useLocalParticipant } from './useLocalParticipant';
-import { useRemoteParticipants } from './useRemoteParticipants';
+import { useLocalParticipant } from './useLocalParticipant.ts';
+import { useRemoteParticipants } from './useRemoteParticipants.ts';
 
 export interface UseParticipantsProps {
 	readonly updateOnlyOn?: RoomEvent[];

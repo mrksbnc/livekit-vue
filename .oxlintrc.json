@@ -115,6 +115,7 @@
     "import/first": "error",
     "import/no-mutable-exports": "error",
     "import/no-default-export": "error",
+    "import/extensions": ["error", "always", { "ignorePackages": true, "checkTypeImports": true }],
     "import/no-unassigned-import": [
       "error",
       {

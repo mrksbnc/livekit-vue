@@ -1,7 +1,7 @@
 import { config } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
-import { stopScopes } from './scope';
+import { stopScopes } from './scope.ts';
 
 beforeAll(() => {
 	globalThis.IntersectionObserver = class {

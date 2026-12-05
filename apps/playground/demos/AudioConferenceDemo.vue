@@ -17,8 +17,8 @@
 <script setup lang="ts">
 	import { AudioConference, LiveKitRoom } from '@mrksbnc/livekit-vue';
 
-	import { useDemoRoomEvents } from '../room-events';
-	import type { DemoEmits, DemoProps } from '../types';
+	import { useDemoRoomEvents } from '../room-events.ts';
+	import type { DemoEmits, DemoProps } from '../types.ts';
 
 	defineProps<DemoProps>();
 

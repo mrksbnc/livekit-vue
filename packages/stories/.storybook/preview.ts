@@ -5,7 +5,7 @@ import { SyntaxHighlighter } from 'storybook/internal/components';
 import '@mrksbnc/livekit-vue/styles.css';
 
 import './preview.css';
-import { vue } from './vue-syntax';
+import { vue } from './vue-syntax.ts';
 
 SyntaxHighlighter.registerLanguage('vue', vue);
 

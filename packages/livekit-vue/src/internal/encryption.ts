@@ -6,7 +6,7 @@ import {
 } from 'livekit-client';
 import { toRaw } from 'vue';
 
-import type { RoomEncryptionOptions } from '@/types/encryption.types';
+import type { RoomEncryptionOptions } from '#/types/encryption.types.ts';
 
 export type SharedKey = string | ArrayBuffer;
 

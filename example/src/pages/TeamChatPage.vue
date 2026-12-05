@@ -74,7 +74,7 @@
 	import { ChatIcon, ChevronIcon } from '@mrksbnc/livekit-vue';
 
 	import TeamChatRoom from '../components/TeamChatRoom.vue';
-	import { toRoomName, useRecentRooms } from '../lib/calls';
+	import { toRoomName, useRecentRooms } from '../lib/calls.ts';
 
 	defineProps<{ room?: string }>();
 

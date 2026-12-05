@@ -3,7 +3,7 @@ import { ConnectionState, ParticipantKind, Track, type RemoteParticipant } from 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 
-import { useVoiceAssistant } from './useVoiceAssistant';
+import { useVoiceAssistant } from './useVoiceAssistant.ts';
 
 const roomMock = await vi.hoisted(async () => {
 	const { shallowRef } = await import('vue');
@@ -15,15 +15,15 @@ const roomMock = await vi.hoisted(async () => {
 	};
 });
 
-vi.mock('./useRemoteParticipants', () => ({
+vi.mock('./useRemoteParticipants.ts', () => ({
 	useRemoteParticipants: () => ({ participants: roomMock.participants }),
 }));
 
-vi.mock('./useConnectionState', () => ({
+vi.mock('./useConnectionState.ts', () => ({
 	useConnectionState: () => ({ connectionState: roomMock.connectionState }),
 }));
 
-vi.mock('./useParticipantTracks', async () => {
+vi.mock('./useParticipantTracks.ts', async () => {
 	const { computed } = await import('vue');
 
 	return {
@@ -37,7 +37,7 @@ vi.mock('./useParticipantTracks', async () => {
 	};
 });
 
-vi.mock('./useParticipantAttributes', async () => {
+vi.mock('./useParticipantAttributes.ts', async () => {
 	const { computed } = await import('vue');
 
 	return {
@@ -47,7 +47,7 @@ vi.mock('./useParticipantAttributes', async () => {
 	};
 });
 
-vi.mock('./useTrackTranscription', async () => {
+vi.mock('./useTrackTranscription.ts', async () => {
 	const { ref } = await import('vue');
 
 	return { useTrackTranscription: () => ({ segments: ref([]) }) };

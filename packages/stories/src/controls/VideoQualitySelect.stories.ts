@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withRoom } from '#stories/support/decorators';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withRoom } from '#stories/support/decorators.ts';
 import { VideoQualitySelect } from '@mrksbnc/livekit-vue';
 
 const meta = {
@@ -20,7 +20,7 @@ const meta = {
 		unstyled: { description: 'Removes the `lk-*` classes.', control: 'boolean' },
 		default: {
 			description:
-				'Replaces the button of each option. Gets `value`, `label`, `hint`, `active`, `disabled` and `select`.',
+				'Replaces the button of each option. Gets `value`, `label`, `active`, `disabled` and `select`.',
 			control: false,
 		},
 		...eventArgTypes({

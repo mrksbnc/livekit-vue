@@ -2,7 +2,7 @@ import { createInjectionState } from '@vueuse/core';
 import { ConnectionState } from 'livekit-client';
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 
-import { NoContextDataProvidedError } from './error';
+import { NoContextDataProvidedError } from './error.ts';
 
 export interface ConnectionStateContextState {
 	readonly connectionState: Ref<ConnectionState>;

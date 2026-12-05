@@ -3,8 +3,8 @@
 </template>
 
 <script setup lang="ts">
-	import { useProvideMessagesContext } from '@/context/messages.context';
-	import type { LkMessages } from '@/i18n/messages';
+	import { useProvideMessagesContext } from '#/context/messages.context.ts';
+	import type { LkMessages } from '#/i18n/messages.ts';
 
 	export interface MessagesProviderProps {
 		/** The texts to change, by key. A key that is not here keeps its text. */

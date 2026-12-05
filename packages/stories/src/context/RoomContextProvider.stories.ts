@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { useSimulatedRoom } from '#stories/support/decorators';
+import { useSimulatedRoom } from '#stories/support/decorators.ts';
 import { ConnectionStatus, ParticipantCount, RoomContextProvider } from '@mrksbnc/livekit-vue';
 
 const meta: Meta = {

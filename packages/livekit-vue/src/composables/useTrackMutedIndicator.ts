@@ -5,7 +5,7 @@ import {
 } from '@livekit/components-core';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureTrackRef } from '@/context/track-reference.context';
+import { useEnsureTrackRef } from '#/context/track-reference.context.ts';
 
 export interface UseTrackMutedIndicator {
 	readonly isMuted: Ref<boolean>;

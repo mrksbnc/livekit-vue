@@ -5,11 +5,11 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
 
-import { useConnectionState } from '@/composables/useConnectionState';
-import { useIsRecording } from '@/composables/useIsRecording';
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useConnectionState } from '#/composables/useConnectionState.ts';
+import { useIsRecording } from '#/composables/useIsRecording.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -17,8 +17,8 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, recordingStatusObservable: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({ useEnsureRoomContext: vi.fn() }));
-vi.mock('@/composables/useConnectionState', () => ({ useConnectionState: vi.fn() }));
+vi.mock('#/context/room.context.ts', () => ({ useEnsureRoomContext: vi.fn() }));
+vi.mock('#/composables/useConnectionState.ts', () => ({ useConnectionState: vi.fn() }));
 
 describe('useIsRecording', () => {
 	const room = { isRecording: true } as unknown as Room;

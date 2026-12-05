@@ -1,9 +1,9 @@
 import type { Participant } from 'livekit-client';
 import type { ShallowRef } from 'vue';
 
-import { useEnsureParticipant } from '@/context';
-import { usePermissionsOf } from '@/internal/permissions';
-import type { ParticipantPermission } from '@/types/participant.types';
+import { useEnsureParticipant } from '#/context/index.ts';
+import { usePermissionsOf } from '#/internal/permissions.ts';
+import type { ParticipantPermission } from '#/types/participant.types.ts';
 
 export interface UseParticipantPermissionsProps {
 	readonly participant?: Participant;

@@ -2,7 +2,7 @@ import { ParticipantAgentAttributes, type TextStreamData } from '@livekit/compon
 import { useIntervalFn } from '@vueuse/core';
 import { shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from 'vue';
 
-import { useTranscriptions, type UseTranscriptionsProps } from './useTranscriptions';
+import { useTranscriptions, type UseTranscriptionsProps } from './useTranscriptions.ts';
 
 export const EXPRESSION_ATTRIBUTE = ParticipantAgentAttributes.Expression;
 

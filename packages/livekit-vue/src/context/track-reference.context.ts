@@ -2,9 +2,9 @@ import type { TrackReference, TrackReferenceOrPlaceholder } from '@livekit/compo
 import { createInjectionState } from '@vueuse/core';
 import { shallowRef, type MaybeRefOrGetter, type ShallowRef } from 'vue';
 
-import { usePropOrContext } from '@/internal/refs';
+import { usePropOrContext } from '#/internal/refs.ts';
 
-import { NoContextDataProvidedError } from './error';
+import { NoContextDataProvidedError } from './error.ts';
 
 export type TrackRefContext = ShallowRef<TrackReferenceOrPlaceholder>;
 

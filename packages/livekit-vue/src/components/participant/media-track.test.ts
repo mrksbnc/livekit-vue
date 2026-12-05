@@ -13,17 +13,17 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, ref, shallowRef } from 'vue';
 
-import RoomContextProvider from '@/components/context/RoomContextProvider.vue';
-import AudioTrack from '@/components/participant/AudioTrack.vue';
-import VideoTrack from '@/components/participant/VideoTrack.vue';
-import { getAudioOutputState } from '@/composables/useAudioOutput';
-import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
-import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+import RoomContextProvider from '#/components/context/RoomContextProvider.vue';
+import AudioTrack from '#/components/participant/AudioTrack.vue';
+import VideoTrack from '#/components/participant/VideoTrack.vue';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
+import { useMediaTrackBySourceOrName } from '#/composables/useMediaTrackBySourceOrName.ts';
+import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
-vi.mock('@/composables/useMediaTrackBySourceOrName', () => ({
+vi.mock('#/composables/useMediaTrackBySourceOrName.ts', () => ({
 	useMediaTrackBySourceOrName: vi.fn(),
 }));
-vi.mock('@/context/track-reference.context', () => ({ useMaybeTrackRefContext: vi.fn() }));
+vi.mock('#/context/track-reference.context.ts', () => ({ useMaybeTrackRefContext: vi.fn() }));
 
 function remotePublication(): RemoteTrackPublication {
 	const publication: unknown = Object.assign(Object.create(RemoteTrackPublication.prototype), {

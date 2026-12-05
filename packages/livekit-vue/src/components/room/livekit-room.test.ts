@@ -3,11 +3,11 @@ import { DisconnectReason, MediaDeviceFailure, Room } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, ref, shallowRef } from 'vue';
 
-import LiveKitRoom from '@/components/room/LiveKitRoom.vue';
-import { useLiveKitRoom } from '@/composables/useLiveKitRoom';
-import { useRoomContext } from '@/context/room.context';
+import LiveKitRoom from '#/components/room/LiveKitRoom.vue';
+import { useLiveKitRoom } from '#/composables/useLiveKitRoom.ts';
+import { useRoomContext } from '#/context/room.context.ts';
 
-vi.mock('@/composables/useLiveKitRoom', () => ({ useLiveKitRoom: vi.fn() }));
+vi.mock('#/composables/useLiveKitRoom.ts', () => ({ useLiveKitRoom: vi.fn() }));
 
 type LiveKitRoomProps = Parameters<typeof useLiveKitRoom>[0];
 

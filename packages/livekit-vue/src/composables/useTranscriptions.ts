@@ -6,7 +6,7 @@ import {
 import type { Room } from 'livekit-client';
 import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue';
 
-import { useTextStream } from './useTextStream';
+import { useTextStream } from './useTextStream.ts';
 
 export interface UseTranscriptionsProps {
 	readonly room?: Room;

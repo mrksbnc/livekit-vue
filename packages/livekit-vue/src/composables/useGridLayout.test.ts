@@ -3,7 +3,7 @@ import * as vueUseCore from '@vueuse/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
 
-import { useGridLayout } from '@/composables/useGridLayout';
+import { useGridLayout } from '#/composables/useGridLayout.ts';
 
 vi.mock('@livekit/components-core', () => ({
 	selectGridLayout: vi.fn(),

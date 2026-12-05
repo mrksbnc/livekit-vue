@@ -33,16 +33,16 @@ import {
 	type Ref,
 } from 'vue';
 
-import { useMaybeRoomContext } from '@/context/room.context';
-import { isBrowser, isSharedKey, TypedEmitter, waitForValue } from '@/internal';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
+import { isBrowser, isSharedKey, TypedEmitter, waitForValue } from '#/internal/index.ts';
 
 import {
 	createAgentTimeoutStore,
 	setupAgent,
 	type AgentTimeoutStore,
 	type UseAgent,
-} from './useAgent';
-import { useEvents } from './useEvents';
+} from './useAgent.ts';
+import { useEvents } from './useEvents.ts';
 
 export type SessionEvent = (typeof SESSION_EVENT)[keyof typeof SESSION_EVENT];
 

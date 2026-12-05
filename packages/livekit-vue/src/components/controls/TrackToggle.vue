@@ -21,9 +21,9 @@
 	import type { TrackPublishOptions } from 'livekit-client';
 	import { watch } from 'vue';
 
-	import { getSourceIcon } from '@/components/icons/utils';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useTrackToggle } from '@/composables/useTrackToggle';
+	import { getSourceIcon } from '#/components/icons/utils.ts';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useTrackToggle } from '#/composables/useTrackToggle.ts';
 
 	export interface TrackToggleProps extends LkStyleProps {
 		source: ToggleSource;

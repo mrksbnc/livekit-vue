@@ -15,8 +15,8 @@
 <script setup lang="ts">
 	import { LiveKitRoom } from '@mrksbnc/livekit-vue';
 
-	import { useDemoRoomEvents } from '../room-events';
-	import type { DemoEmits, DemoProps } from '../types';
+	import { useDemoRoomEvents } from '../room-events.ts';
+	import type { DemoEmits, DemoProps } from '../types.ts';
 	import VoiceAssistantStage from './VoiceAssistantStage.vue';
 
 	defineProps<DemoProps>();

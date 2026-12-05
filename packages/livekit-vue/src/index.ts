@@ -1,8 +1,8 @@
 import './styles/index.scss';
 
-export * from './components';
-export * from './composables';
-export * from './context';
+export * from './components/index.ts';
+export * from './composables/index.ts';
+export * from './context/index.ts';
 export {
 	defaultMessages,
 	formatMessage,
@@ -10,8 +10,8 @@ export {
 	type LkMessageKey,
 	type LkMessages,
 	type LkMessageValues,
-} from './i18n/messages';
-export type * from './types';
+} from './i18n/messages.ts';
+export type * from './types/index.ts';
 
 export { isTrackReference, setLogExtension, setLogLevel } from '@livekit/components-core';
 

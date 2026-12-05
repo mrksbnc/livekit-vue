@@ -7,7 +7,7 @@ import {
 	useConnectionStateContext,
 	useMaybeConnectionStateContext,
 	useProvideConnectionStateContext,
-} from '@/context/connection-state.context';
+} from '#/context/connection-state.context.ts';
 
 describe('Connection State Context', () => {
 	const initialConnectionStateRef = ref<ConnectionState>(ConnectionState.Connected);

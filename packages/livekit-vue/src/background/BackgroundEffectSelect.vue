@@ -209,8 +209,8 @@
 	import type { LocalVideoTrack } from 'livekit-client';
 	import { computed, useId, watch } from 'vue';
 
-	import LoadingDots from '@/components/icons/LoadingDots.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import LoadingDots from '#/components/icons/LoadingDots.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		BACKGROUND_EFFECT_GROUP,
 		BACKGROUND_EFFECT_MODE,
@@ -220,8 +220,8 @@
 		type BackgroundEffect,
 		type BackgroundEffectGroup,
 		type BackgroundEffectProcessorOptions,
-	} from '@/composables/useBackgroundEffect';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useBackgroundEffect.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface BackgroundImage {
 		readonly url: string;

@@ -9,9 +9,9 @@ import {
 	useAudioWaveform,
 	useMultibandTrackVolume,
 	useTrackVolume,
-} from '@/composables/useTrackVolume';
+} from '#/composables/useTrackVolume.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('livekit-client', async (importOriginal) => {
 	const actual = await importOriginal<typeof livekitClient>();

@@ -1,7 +1,7 @@
 import { ConnectionState } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
-import { useConnectionState, type ConnectionStateProps } from './useConnectionState';
+import { useConnectionState, type ConnectionStateProps } from './useConnectionState.ts';
 
 export interface UseConnectionStatus {
 	readonly connectionState: ComputedRef<ConnectionState>;

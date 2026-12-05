@@ -104,6 +104,9 @@ links to it.
 - Style components with `lk-*` classes and `--vlk-*` tokens in `packages/livekit-vue/src/styles`. Put
   a token, a base style or a shared Sass mixin in `packages/styles/src`.
 - Do not use type assertions or non-null assertions in library code. Tests may use them.
+- Write every import of a file with its extension, such as `./room.ts` and `./Chat.vue`. In the
+  library, import across folders with `#/`, such as `#/composables/useChat.ts`. In the stories, use
+  `#stories/`. Both are the `imports` of the `package.json` of the package, and start at its `src`.
 - Add or update a story in `packages/stories/src` when you change a component.
 
 ## Review

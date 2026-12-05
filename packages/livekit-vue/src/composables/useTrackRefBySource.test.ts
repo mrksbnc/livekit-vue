@@ -5,9 +5,9 @@ import { Track } from 'livekit-client';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useTrackRefBySource } from '@/composables/useTrackRefBySource';
+import { useTrackRefBySource } from '#/composables/useTrackRefBySource.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();

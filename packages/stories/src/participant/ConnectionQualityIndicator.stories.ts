@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ConnectionQuality, Participant, ParticipantEvent } from 'livekit-client';
 import { h, onMounted } from 'vue';
 
-import { MOCK_PARTICIPANT } from '#stories/support/decorators';
+import { MOCK_PARTICIPANT } from '#stories/support/decorators.ts';
 import { ConnectionQualityIndicator } from '@mrksbnc/livekit-vue';
 
 const meta = {

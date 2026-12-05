@@ -22,6 +22,9 @@
   "types": "./dist/index.d.cts",
   "unpkg": "./dist/livekit-vue.umd.js",
   "jsdelivr": "./dist/livekit-vue.umd.js",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "exports": {
     ".": {
       "import": {

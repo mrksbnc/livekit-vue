@@ -18,13 +18,13 @@
 <script setup lang="ts">
 	import { watch } from 'vue';
 
-	import { trackPage } from './analytics';
+	import { trackPage } from './analytics.ts';
 	import SiteHeader from './components/SiteHeader.vue';
 	import CssVariablesPage from './pages/CssVariablesPage.vue';
 	import GettingStartedPage from './pages/GettingStartedPage.vue';
 	import HomePage from './pages/HomePage.vue';
 	import PlaygroundPage from './pages/PlaygroundPage.vue';
-	import { PAGE, useSiteRoute } from './router';
+	import { PAGE, useSiteRoute } from './router.ts';
 
 	const { page, section } = useSiteRoute();
 

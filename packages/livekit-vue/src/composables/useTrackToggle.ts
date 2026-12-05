@@ -14,7 +14,7 @@ import type {
 } from 'livekit-client';
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue';
 
-import { useMaybeRoomContext } from '@/context/room.context';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
 
 export interface UseTrackToggleProps {
 	readonly source: ToggleSource;

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withLastParticipantSpeaking, withRoom, withStage } from '#stories/support/decorators';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withLastParticipantSpeaking, withRoom, withStage } from '#stories/support/decorators.ts';
 import { formatChatMessageLinks, VideoConference } from '@mrksbnc/livekit-vue';
 
 const meta = {
@@ -160,7 +160,7 @@ export const Settings: Story = {
 		const receive = within(settings).getByRole('list', { name: 'Video you receive' });
 
 		await expect(settings).toHaveFocus();
-		await expect(within(receive).getByRole('button', { name: /^Auto/u })).toHaveAttribute(
+		await expect(within(receive).getByRole('button', { name: /^High/u })).toHaveAttribute(
 			'aria-current',
 			'true',
 		);
@@ -176,6 +176,26 @@ export const Settings: Story = {
 		await expect(settings).not.toBeVisible();
 		await expect(toggle).toHaveFocus();
 		await userEvent.click(toggle);
+	},
+};
+
+/** While the camera is off, the settings say why the resolution of the camera can not change. */
+export const SettingsWithCameraOff: Story = {
+	play: async ({ canvas, userEvent }) => {
+		await userEvent.click(await canvas.findByRole('button', { name: 'Camera' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
+
+		const send = await canvas.findByRole('list', { name: 'Video you send' });
+		const note = await within(send).findByText('Turn on your camera to change this.');
+		const buttons = within(send).getAllByRole('button');
+		const boxes = buttons.map((button) => button.getBoundingClientRect());
+
+		await expect(buttons.every((button) => button.hasAttribute('disabled'))).toBe(true);
+		// The options are one row under the note, and each has a width.
+		await expect(Math.min(...boxes.map((box) => box.top))).toBeGreaterThanOrEqual(
+			note.getBoundingClientRect().bottom,
+		);
+		await expect(Math.min(...boxes.map((box) => box.width))).toBeGreaterThan(40);
 	},
 };
 

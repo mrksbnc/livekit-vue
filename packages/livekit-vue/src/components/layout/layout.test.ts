@@ -11,12 +11,12 @@ import {
 	GridLayout,
 	LayoutContextProvider,
 	RoomContextProvider,
-} from '@/components';
-import { usePagination } from '@/composables/usePagination';
-import { useMaybeFeatureContext } from '@/context/feature.context';
-import { useLayoutContext } from '@/context/layout.context';
+} from '#/components/index.ts';
+import { usePagination } from '#/composables/usePagination.ts';
+import { useMaybeFeatureContext } from '#/context/feature.context.ts';
+import { useLayoutContext } from '#/context/layout.context.ts';
 
-import { createParticipant } from '../../../test/participant';
+import { createParticipant } from '../../../test/participant.ts';
 
 function tracks(count: number): TrackReferenceOrPlaceholder[] {
 	return Array.from({ length: count }, (_, i) => ({

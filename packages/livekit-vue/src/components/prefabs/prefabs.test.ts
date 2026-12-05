@@ -16,16 +16,17 @@ import {
 	Chat,
 	ControlBar,
 	MediaDeviceMenu,
+	MessagesProvider,
 	PreJoin,
 	RoomContextProvider,
 	VideoConference,
 	VoiceAssistantControlBar,
-} from '@/components';
-import type * as UseChatModule from '@/composables/useChat';
-import type { LayoutContext } from '@/context/layout.context';
-import { useProvideLayoutContext } from '@/context/layout.context';
+} from '#/components/index.ts';
+import type * as UseChatModule from '#/composables/useChat.ts';
+import type { LayoutContext } from '#/context/layout.context.ts';
+import { useProvideLayoutContext } from '#/context/layout.context.ts';
 
-import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
+import { addRemote, allowRaisedHand, lowerHandOf, raiseHandOf } from '../../../test/raised-hand.ts';
 
 function remote(identity: string, name: string): RemoteParticipant {
 	return { identity, name, attributes: {} } as unknown as RemoteParticipant;
@@ -50,7 +51,7 @@ const chat = vi.hoisted(() => ({
 	addMessage: undefined as unknown,
 }));
 
-vi.mock('@/composables/useChat', async (importOriginal) => {
+vi.mock('#/composables/useChat.ts', async (importOriginal) => {
 	const { ref: vueRef, shallowRef: vueShallowRef } = await import('vue');
 	const actual = await importOriginal<typeof UseChatModule>();
 	return {
@@ -71,7 +72,7 @@ vi.mock('@/composables/useChat', async (importOriginal) => {
 
 const chime = vi.hoisted(() => ({ play: vi.fn() }));
 
-vi.mock('@/internal/chime', () => ({ useChime: () => chime }));
+vi.mock('#/internal/chime.ts', () => ({ useChime: () => chime }));
 
 function sendMock(): Mock<(message: string) => Promise<void>> {
 	return chat.send as Mock<(message: string) => Promise<void>>;
@@ -552,6 +553,51 @@ describe('PreJoin', () => {
 		});
 	});
 
+	it('has the preview with the devices next to the name and the join button', () => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false } });
+		const columns = wrapper.get('.lk-prejoin-layout').element.children;
+
+		expect([...columns].map((column) => column.className)).toEqual([
+			'lk-prejoin-preview',
+			'lk-username-container',
+		]);
+		expect(wrapper.get('.lk-prejoin-preview').find('.lk-button-group-container').exists()).toBe(
+			true,
+		);
+		expect(wrapper.get('.lk-username-container').find('.lk-join-button').exists()).toBe(true);
+	});
+
+	it.each([
+		[0, 'No one else is here'],
+		[1, '1 person is in the room'],
+		[4, '4 people are in the room'],
+	])('says how many participants are in the room: %i', (participantCount, text) => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false, participantCount } });
+
+		expect(wrapper.get('.lk-prejoin-participants').text()).toBe(text);
+	});
+
+	it('says nothing about the participants without a count', () => {
+		const wrapper = mount(PreJoin, { props: { persistUserChoices: false } });
+
+		expect(wrapper.find('.lk-prejoin-participants').exists()).toBe(false);
+	});
+
+	it('uses the plural rule of the language for the participants', () => {
+		const wrapper = mount(MessagesProvider, {
+			props: {
+				messages: { 'prejoin.participants.other': '{count}人が参加しています' },
+				locale: 'ja',
+			},
+			slots: {
+				default: () => h(PreJoin, { persistUserChoices: false, participantCount: 1 }),
+			},
+		});
+
+		// Japanese has one form for every count.
+		expect(wrapper.get('.lk-prejoin-participants').text()).toBe('1人が参加しています');
+	});
+
 	it('submits the speaker choices', async () => {
 		const wrapper = mount(PreJoin, {
 			props: {
@@ -590,9 +636,7 @@ describe('PreJoin', () => {
 		const toggle = wrapper.get('.lk-prejoin-settings');
 		const menu = wrapper.get('.lk-video-container .lk-device-menu');
 
-		expect(
-			menu.get('[aria-label="Video you send"] [aria-current] .lk-video-quality-label').text(),
-		).toBe('720p');
+		expect(menu.get('[aria-label="Video you send"] [aria-current]').text()).toBe('720p');
 
 		await toggle.trigger('click');
 		expect(toggle.attributes('aria-expanded')).toBe('true');

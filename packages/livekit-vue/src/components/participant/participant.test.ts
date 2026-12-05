@@ -16,11 +16,11 @@ import {
 	RaisedHandIndicator,
 	RoomContextProvider,
 	TrackMutedIndicator,
-} from '@/components';
-import type { BarVisualizerBarAttrs } from '@/components';
-import { useBarAnimator } from '@/composables/useBarAnimator';
+} from '#/components/index.ts';
+import type { BarVisualizerBarAttrs } from '#/components/index.ts';
+import { useBarAnimator } from '#/composables/useBarAnimator.ts';
 
-import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand';
+import { addRemote, lowerHandOf, raiseHandOf } from '../../../test/raised-hand.ts';
 
 function participant(identity: string, name?: string): Participant {
 	return new Participant(`PA_${identity}`, identity, name);

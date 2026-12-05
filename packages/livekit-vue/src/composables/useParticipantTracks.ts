@@ -2,8 +2,8 @@ import { log, participantTracksObservable, type TrackReference } from '@livekit/
 import type { Participant, Track } from 'livekit-client';
 import { computed, shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-import { useMaybeParticipantContext } from '@/context/participant.context';
-import { useMaybeRoomContext } from '@/context/room.context';
+import { useMaybeParticipantContext } from '#/context/participant.context.ts';
+import { useMaybeRoomContext } from '#/context/room.context.ts';
 
 export interface UseParticipantTracksProps {
 	readonly sources: Track.Source[];

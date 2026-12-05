@@ -29,13 +29,13 @@ import {
 	type Ref,
 } from 'vue';
 
-import { useEnsureSession } from '@/context/session.context';
-import { TypedEmitter, useObservableState, waitForValue } from '@/internal';
-import type { AgentSdkState, AgentState } from '@/types';
+import { useEnsureSession } from '#/context/session.context.ts';
+import { TypedEmitter, useObservableState, waitForValue } from '#/internal/index.ts';
+import type { AgentSdkState, AgentState } from '#/types/index.ts';
 
-import { useEvents } from './useEvents';
-import { useRemoteParticipants } from './useRemoteParticipants';
-import type { UseSession } from './useSession';
+import { useEvents } from './useEvents.ts';
+import { useRemoteParticipants } from './useRemoteParticipants.ts';
+import type { UseSession } from './useSession.ts';
 
 export type AgentEvent = (typeof AGENT_EVENT)[keyof typeof AGENT_EVENT];
 

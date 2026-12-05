@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { fn } from 'storybook/test';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withRoom } from '#stories/support/decorators';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withRoom } from '#stories/support/decorators.ts';
 import { MediaDeviceSelect } from '@mrksbnc/livekit-vue';
 
 const meta = {

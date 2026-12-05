@@ -2,10 +2,10 @@ import { ConnectionState } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-import { useConnectionState } from '@/composables/useConnectionState';
-import { useConnectionStatus } from '@/composables/useConnectionStatus';
+import { useConnectionState } from '#/composables/useConnectionState.ts';
+import { useConnectionStatus } from '#/composables/useConnectionStatus.ts';
 
-vi.mock('@/composables/useConnectionState', () => ({ useConnectionState: vi.fn() }));
+vi.mock('#/composables/useConnectionState.ts', () => ({ useConnectionState: vi.fn() }));
 
 describe('useConnectionStatus', () => {
 	const connectionState = ref(ConnectionState.Connecting);

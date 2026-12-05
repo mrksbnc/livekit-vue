@@ -228,9 +228,9 @@
 
 	import CodeBlock from '../components/CodeBlock.vue';
 	import InstallCommand from '../components/InstallCommand.vue';
-	import { CODE_LANGUAGE } from '../highlight';
-	import { href, PAGE } from '../router';
-	import { REPOSITORY_URL, STORYBOOK_URL } from '../site';
+	import { CODE_LANGUAGE } from '../highlight.ts';
+	import { href, PAGE } from '../router.ts';
+	import { REPOSITORY_URL, STORYBOOK_URL } from '../site.ts';
 	import {
 		AVATAR_SNIPPET,
 		BACKGROUND_PACKAGES,
@@ -242,7 +242,7 @@
 		STYLES_SNIPPET,
 		THEME_SNIPPET,
 		TOKENS_SNIPPET,
-	} from '../snippets';
+	} from '../snippets.ts';
 
 	interface TocEntry {
 		readonly id: string;

@@ -12,7 +12,7 @@ import {
 	type ShallowRef,
 } from 'vue';
 
-import { useLocalParticipant } from './useLocalParticipant';
+import { useLocalParticipant } from './useLocalParticipant.ts';
 
 export interface UseKrispNoiseFilterProps {
 	readonly room?: Room;

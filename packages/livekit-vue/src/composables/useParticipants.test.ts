@@ -2,12 +2,12 @@ import type { LocalParticipant, RemoteParticipant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useLocalParticipant } from '@/composables/useLocalParticipant';
-import { useParticipants } from '@/composables/useParticipants';
-import { useRemoteParticipants } from '@/composables/useRemoteParticipants';
+import { useLocalParticipant } from '#/composables/useLocalParticipant.ts';
+import { useParticipants } from '#/composables/useParticipants.ts';
+import { useRemoteParticipants } from '#/composables/useRemoteParticipants.ts';
 
-vi.mock('@/composables/useLocalParticipant', () => ({ useLocalParticipant: vi.fn() }));
-vi.mock('@/composables/useRemoteParticipants', () => ({ useRemoteParticipants: vi.fn() }));
+vi.mock('#/composables/useLocalParticipant.ts', () => ({ useLocalParticipant: vi.fn() }));
+vi.mock('#/composables/useRemoteParticipants.ts', () => ({ useRemoteParticipants: vi.fn() }));
 
 describe('useParticipants', () => {
 	const local = { identity: 'local' } as unknown as LocalParticipant;

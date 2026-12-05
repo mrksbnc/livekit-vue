@@ -10,7 +10,7 @@ import {
 } from 'livekit-client';
 import { ref, type Ref } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export const RECEIVE_QUALITY = {
 	/** No limit: the client and the server choose the quality. */

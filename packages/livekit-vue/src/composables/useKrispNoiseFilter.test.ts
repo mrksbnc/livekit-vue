@@ -7,7 +7,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { effectScope, nextTick, type EffectScope } from 'vue';
 
-import { useKrispNoiseFilter, type UseKrispNoiseFilter } from './useKrispNoiseFilter';
+import { useKrispNoiseFilter, type UseKrispNoiseFilter } from './useKrispNoiseFilter.ts';
 
 interface FakeTrack {
 	readonly track: LocalAudioTrack;
@@ -27,7 +27,7 @@ const krispMock = await vi.hoisted(async () => {
 	};
 });
 
-vi.mock('./useLocalParticipant', () => ({
+vi.mock('./useLocalParticipant.ts', () => ({
 	useLocalParticipant: () => ({ microphoneTrack: krispMock.microphoneTrack }),
 }));
 

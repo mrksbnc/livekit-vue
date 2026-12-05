@@ -32,7 +32,7 @@
 		MAX_TEST_PARTICIPANTS,
 		TEST_PARTICIPANT_STEP,
 		useTestParticipants,
-	} from '../lib/test-participants';
+	} from '../lib/test-participants.ts';
 
 	const props = defineProps<{ room: string }>();
 

@@ -2,13 +2,13 @@ import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef, toValue } from 'vue';
 
-import { useParticipantPermissions } from '@/composables/useParticipantPermissions';
-import { useEnsureParticipant } from '@/context/participant.context';
-import { usePermissionsOf } from '@/internal/permissions';
-import type { ParticipantPermission } from '@/types/participant.types';
+import { useParticipantPermissions } from '#/composables/useParticipantPermissions.ts';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
+import { usePermissionsOf } from '#/internal/permissions.ts';
+import type { ParticipantPermission } from '#/types/participant.types.ts';
 
-vi.mock('@/context/participant.context', () => ({ useEnsureParticipant: vi.fn() }));
-vi.mock('@/internal/permissions', () => ({ usePermissionsOf: vi.fn() }));
+vi.mock('#/context/participant.context.ts', () => ({ useEnsureParticipant: vi.fn() }));
+vi.mock('#/internal/permissions.ts', () => ({ usePermissionsOf: vi.fn() }));
 
 describe('useParticipantPermissions', () => {
 	const participant = { identity: 'alice' } as unknown as Participant;

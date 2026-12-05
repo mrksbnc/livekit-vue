@@ -12,7 +12,7 @@
 	import { useElementSize } from '@vueuse/core';
 	import { computed, useTemplateRef } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 
 	export type FocusLayoutContainerProps = LkStyleProps;
 

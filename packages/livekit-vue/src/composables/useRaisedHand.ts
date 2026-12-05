@@ -1,11 +1,11 @@
 import type { Participant } from 'livekit-client';
 import { computed, type ComputedRef, type ShallowRef } from 'vue';
 
-import { NoContextDataProvidedError } from '@/context/error';
-import { useMaybeParticipantContext } from '@/context/participant.context';
-import { useRaisedHandAtOf } from '@/internal/raised-hands';
+import { NoContextDataProvidedError } from '#/context/error.ts';
+import { useMaybeParticipantContext } from '#/context/participant.context.ts';
+import { useRaisedHandAtOf } from '#/internal/raised-hands.ts';
 
-export { RAISED_HAND_ATTRIBUTE } from '@/internal/raised-hands';
+export { RAISED_HAND_ATTRIBUTE } from '#/internal/raised-hands.ts';
 
 export interface UseRaisedHandProps {
 	/** The participant to watch. Default: the one of the participant context. */

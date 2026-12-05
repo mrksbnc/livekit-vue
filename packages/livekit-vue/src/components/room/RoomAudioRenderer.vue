@@ -22,8 +22,8 @@
 	import { Track, type Room } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import AudioTrack from '@/components/participant/AudioTrack.vue';
-	import { useTracks } from '@/composables/useTracks';
+	import AudioTrack from '#/components/participant/AudioTrack.vue';
+	import { useTracks } from '#/composables/useTracks.ts';
 
 	export interface RoomAudioRendererProps {
 		room?: Room;

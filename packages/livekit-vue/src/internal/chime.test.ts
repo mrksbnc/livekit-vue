@@ -1,10 +1,10 @@
 import { Room } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getAudioOutputState } from '@/composables/useAudioOutput';
-import { useChime, type UseChime } from '@/internal';
+import { getAudioOutputState } from '#/composables/useAudioOutput.ts';
+import { useChime, type UseChime } from '#/internal/index.ts';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 function createNode(): Record<string, unknown> {
 	return {

@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 
-import { useToastContext, type ToastMessage } from '@/context/toast.context';
+import { useToastContext, type ToastMessage } from '#/context/toast.context.ts';
 
 export interface UseToast {
 	readonly messages: ComputedRef<ToastMessage[]>;

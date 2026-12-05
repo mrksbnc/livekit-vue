@@ -2,7 +2,7 @@ import { activeSpeakerObserver, log } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { shallowRef, watchEffect, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseSpeakingParticipants {
 	readonly activeSpeakers: ShallowRef<Participant[]>;

@@ -18,8 +18,8 @@
 	import { RemoteTrackPublication } from 'livekit-client';
 	import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 
-	import { useMediaTrackBySourceOrName } from '@/composables/useMediaTrackBySourceOrName';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+	import { useMediaTrackBySourceOrName } from '#/composables/useMediaTrackBySourceOrName.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
 	export interface VideoTrackProps {
 		trackRef?: TrackReference;

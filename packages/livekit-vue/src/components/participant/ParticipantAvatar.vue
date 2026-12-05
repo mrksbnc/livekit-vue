@@ -27,10 +27,10 @@
 	import type { Participant } from 'livekit-client';
 	import { computed, ref } from 'vue';
 
-	import ParticipantPlaceholder from '@/components/icons/ParticipantPlaceholder.vue';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useParticipantAvatar } from '@/composables/useParticipantAvatar';
-	import type { AvatarUrlFilter } from '@/context/avatar.context';
+	import ParticipantPlaceholder from '#/components/icons/ParticipantPlaceholder.vue';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useParticipantAvatar } from '#/composables/useParticipantAvatar.ts';
+	import type { AvatarUrlFilter } from '#/context/avatar.context.ts';
 
 	export interface ParticipantAvatarProps extends LkStyleProps {
 		participant?: Participant;

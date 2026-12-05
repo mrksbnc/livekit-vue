@@ -10,8 +10,8 @@
 </template>
 
 <script setup lang="ts">
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useSettingsToggle } from '@/composables/useSettingsToggle';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useSettingsToggle } from '#/composables/useSettingsToggle.ts';
 
 	export type SettingsMenuToggleProps = LkStyleProps;
 

@@ -2,10 +2,10 @@ import { sortTrackReferences, type TrackReferenceOrPlaceholder } from '@livekit/
 import { ConnectionState, RoomEvent, Track, type Participant, type Room } from 'livekit-client';
 import { shallowRef, watch, type ShallowRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
-import { raisedHandAt } from '@/internal/raised-hands';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
+import { raisedHandAt } from '#/internal/raised-hands.ts';
 
-import { useEvents } from './useEvents';
+import { useEvents } from './useEvents.ts';
 
 export interface RaisedHand {
 	readonly participant: Participant;

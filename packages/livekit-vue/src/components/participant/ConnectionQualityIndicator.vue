@@ -13,11 +13,11 @@
 <script setup lang="ts">
 	import { ConnectionQuality, type Participant } from 'livekit-client';
 
-	import { getConnectionQualityIcon } from '@/components/icons/utils';
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useConnectionQualityIndicator } from '@/composables/useConnectionQualityIndicator';
-	import { useMessages } from '@/context/messages.context';
-	import type { LkMessageKey } from '@/i18n/messages';
+	import { getConnectionQualityIcon } from '#/components/icons/utils.ts';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useConnectionQualityIndicator } from '#/composables/useConnectionQualityIndicator.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import type { LkMessageKey } from '#/i18n/messages.ts';
 
 	export interface ConnectionQualityIndicatorComponentProps extends LkStyleProps {
 		participant?: Participant;

@@ -3,10 +3,10 @@ import type { Room } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-import RoomName from '@/components/room/RoomName.vue';
-import { useRoomInfo, type RoomInfo } from '@/composables/useRoomInfo';
+import RoomName from '#/components/room/RoomName.vue';
+import { useRoomInfo, type RoomInfo } from '#/composables/useRoomInfo.ts';
 
-vi.mock('@/composables/useRoomInfo', () => ({ useRoomInfo: vi.fn() }));
+vi.mock('#/composables/useRoomInfo.ts', () => ({ useRoomInfo: vi.fn() }));
 
 describe('RoomName', () => {
 	const info = ref<RoomInfo>({ name: 'standup', metadata: undefined });

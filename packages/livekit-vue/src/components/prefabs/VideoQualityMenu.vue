@@ -31,15 +31,15 @@
 <script setup lang="ts">
 	import { ref, useTemplateRef } from 'vue';
 
-	import VideoQualityList from '@/components/controls/VideoQualityList.vue';
-	import GearIcon from '@/components/icons/GearIcon.vue';
+	import VideoQualityList from '#/components/controls/VideoQualityList.vue';
+	import GearIcon from '#/components/icons/GearIcon.vue';
 	import {
 		VIDEO_QUALITY_KIND,
 		type ReceiveQuality,
 		type SendResolution,
-	} from '@/composables/useVideoQuality';
-	import { useMessages } from '@/context/messages.context';
-	import { useMenu } from '@/internal';
+	} from '#/composables/useVideoQuality.ts';
+	import { useMessages } from '#/context/messages.context.ts';
+	import { useMenu } from '#/internal/index.ts';
 
 	const receive = defineModel<ReceiveQuality>('receive', { required: true });
 	const send = defineModel<SendResolution>('send', { required: true });
@@ -51,5 +51,6 @@
 	const button = useTemplateRef<HTMLButtonElement>('button');
 	const menu = useTemplateRef<HTMLDivElement>('menu');
 
-	useMenu({ button, menu, open });
+	// The button is in a corner of the preview, and the menu stays over the preview.
+	useMenu({ button, menu, open, align: 'end' });
 </script>

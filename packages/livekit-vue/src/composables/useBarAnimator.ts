@@ -9,7 +9,7 @@ import {
 	type MaybeRefOrGetter,
 } from 'vue';
 
-import type { AgentState } from '@/types/agent.types';
+import type { AgentState } from '#/types/agent.types.ts';
 
 export interface UseBarAnimatorProps {
 	readonly state: MaybeRefOrGetter<AgentState | undefined>;

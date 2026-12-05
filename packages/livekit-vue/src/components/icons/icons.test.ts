@@ -3,7 +3,7 @@ import { ConnectionQuality, Track } from 'livekit-client';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import * as icons from '@/components/icons';
+import * as icons from '#/components/icons/index.ts';
 import {
 	CameraDisabledIcon,
 	CameraIcon,
@@ -17,7 +17,7 @@ import {
 	QualityUnknownIcon,
 	ScreenShareIcon,
 	ScreenShareStopIcon,
-} from '@/components/icons';
+} from '#/components/icons/index.ts';
 
 const iconComponents = Object.entries(icons)
 	.filter(([name, icon]) => name.endsWith('Icon') && typeof icon === 'object')

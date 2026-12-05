@@ -6,7 +6,7 @@
 	import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 	import { watch } from 'vue';
 
-	import { useProvideTrackRefContext } from '@/context/track-reference.context';
+	import { useProvideTrackRefContext } from '#/context/track-reference.context.ts';
 
 	interface TrackRefContextProviderProps {
 		trackRef: TrackReferenceOrPlaceholder;

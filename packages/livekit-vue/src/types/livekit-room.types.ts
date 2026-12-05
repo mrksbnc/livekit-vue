@@ -10,9 +10,9 @@ import type {
 	VideoCaptureOptions,
 } from 'livekit-client';
 
-import type { VideoQualityChoices } from '@/composables/useVideoQuality';
+import type { VideoQualityChoices } from '#/composables/useVideoQuality.ts';
 
-import type { RoomEncryptionOptions } from './encryption.types';
+import type { RoomEncryptionOptions } from './encryption.types.ts';
 
 export interface LiveKitRoomProps {
 	serverUrl: string | undefined;

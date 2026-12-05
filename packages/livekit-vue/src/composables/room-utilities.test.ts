@@ -5,10 +5,10 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useEvents } from '@/composables/useEvents';
-import { useSequentialRoomConnectDisconnect } from '@/composables/useSequentialRoomConnectDisconnect';
-import { useTranscriptions } from '@/composables/useTranscriptions';
-import { TypedEmitter } from '@/internal';
+import { useEvents } from '#/composables/useEvents.ts';
+import { useSequentialRoomConnectDisconnect } from '#/composables/useSequentialRoomConnectDisconnect.ts';
+import { useTranscriptions } from '#/composables/useTranscriptions.ts';
+import { TypedEmitter } from '#/internal/index.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();

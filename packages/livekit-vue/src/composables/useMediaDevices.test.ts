@@ -2,7 +2,7 @@ import * as componentsCore from '@livekit/components-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
-import { useMediaDevices } from '@/composables/useMediaDevices';
+import { useMediaDevices } from '#/composables/useMediaDevices.ts';
 
 vi.mock('@livekit/components-core', () => ({
 	createMediaDeviceObserver: vi.fn(),

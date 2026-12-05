@@ -59,7 +59,7 @@
 <script setup lang="ts">
 	import { nextTick, ref, useTemplateRef, watch } from 'vue';
 
-	import { useTeamChat } from '../lib/team-chat';
+	import { useTeamChat } from '../lib/team-chat.ts';
 
 	const AUTHOR_KEY = 'livekit-vue-example:team-chat-author';
 

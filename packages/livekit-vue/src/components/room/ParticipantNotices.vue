@@ -56,13 +56,13 @@
 <script setup lang="ts">
 	import type { Room } from 'livekit-client';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		PARTICIPANT_NOTICE_KIND,
 		useParticipantNotices,
 		type ParticipantNotice,
-	} from '@/composables/useParticipantNotices';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useParticipantNotices.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	export interface ParticipantNoticesProps extends LkStyleProps {
 		room?: Room;

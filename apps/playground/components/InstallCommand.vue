@@ -33,14 +33,14 @@
 	import { useLocalStorage } from '@vueuse/core';
 	import { computed, type ComponentPublicInstance } from 'vue';
 
-	import { CODE_LANGUAGE } from '../highlight';
+	import { CODE_LANGUAGE } from '../highlight.ts';
 	import {
 		installCommand,
 		isPackageManager,
 		PACKAGE_MANAGER,
 		PACKAGE_MANAGERS,
 		type PackageManager,
-	} from '../package-managers';
+	} from '../package-managers.ts';
 	import CodeBlock from './CodeBlock.vue';
 	import PackageManagerIcon from './PackageManagerIcon.vue';
 

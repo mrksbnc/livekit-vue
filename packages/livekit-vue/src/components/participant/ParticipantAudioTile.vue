@@ -36,11 +36,11 @@
 	} from '@livekit/components-core';
 	import { computed } from 'vue';
 
-	import ParticipantContextProvider from '@/components/context/ParticipantContextProvider.vue';
-	import TrackRefContextProvider from '@/components/context/TrackRefContextProvider.vue';
-	import { useStyleAttrs } from '@/components/style';
-	import { useParticipantTile } from '@/composables/useParticipantTile';
-	import { useMaybeTrackRefContext } from '@/context/track-reference.context';
+	import ParticipantContextProvider from '#/components/context/ParticipantContextProvider.vue';
+	import TrackRefContextProvider from '#/components/context/TrackRefContextProvider.vue';
+	import { useStyleAttrs } from '#/components/style.ts';
+	import { useParticipantTile } from '#/composables/useParticipantTile.ts';
+	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
 	import AudioTrack from './AudioTrack.vue';
 	import BarVisualizer from './BarVisualizer.vue';

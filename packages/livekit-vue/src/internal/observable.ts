@@ -10,7 +10,7 @@ import {
 	type ShallowRef,
 } from 'vue';
 
-import { isBrowser } from './refs';
+import { isBrowser } from './refs.ts';
 
 export function useObservableState<T>(
 	source: MaybeRefOrGetter<Observable<T> | undefined>,

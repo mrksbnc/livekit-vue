@@ -2,9 +2,9 @@ import { log, recordingStatusObservable } from '@livekit/components-core';
 import type { Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { useConnectionState } from './useConnectionState';
+import { useConnectionState } from './useConnectionState.ts';
 
 export interface UseIsRecording {
 	readonly isRecording: Ref<boolean>;

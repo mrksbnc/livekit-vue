@@ -10,8 +10,8 @@
 	import type { Participant } from 'livekit-client';
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useParticipantInfo } from '@/composables/useParticipantInfo';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useParticipantInfo } from '#/composables/useParticipantInfo.ts';
 
 	export interface ParticipantNameProps extends LkStyleProps {
 		participant?: Participant;

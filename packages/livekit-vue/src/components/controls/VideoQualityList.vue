@@ -17,7 +17,6 @@
 			<slot
 				:value="option.value"
 				:label="option.label"
-				:hint="option.hint"
 				:active="option.value === activeValue"
 				:disabled="disabled"
 				:select="option.select"
@@ -29,8 +28,7 @@
 					:aria-current="option.value === activeValue ? 'true' : undefined"
 					@click="option.select()"
 				>
-					<span class="lk-video-quality-label">{{ option.label }}</span>
-					<span class="lk-video-quality-hint">{{ option.hint }}</span>
+					{{ option.label }}
 				</button>
 			</slot>
 		</li>
@@ -40,7 +38,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
 	import {
 		RECEIVE_QUALITY,
 		SEND_RESOLUTION,
@@ -48,8 +46,8 @@
 		type ReceiveQuality,
 		type SendResolution,
 		type VideoQualityKind,
-	} from '@/composables/useVideoQuality';
-	import { useMessages } from '@/context/messages.context';
+	} from '#/composables/useVideoQuality.ts';
+	import { useMessages } from '#/context/messages.context.ts';
 
 	interface VideoQualityListProps extends LkStyleProps {
 		kind: VideoQualityKind;
@@ -61,23 +59,21 @@
 	interface VideoQualityItem {
 		readonly value: ReceiveQuality | SendResolution;
 		readonly label: string;
-		/** What the choice means for the user, in a few words. */
-		readonly hint: string;
 		readonly select: () => void;
 	}
 
-	// `high` has no item, because it is the same as `auto`.
+	// `auto` has no item, because it is the same as `high`: both set no limit.
 	const RECEIVE_OPTIONS = [
-		{ value: RECEIVE_QUALITY.AUTO, label: 'quality.auto', hint: 'quality.autoHint' },
-		{ value: RECEIVE_QUALITY.MEDIUM, label: 'quality.medium', hint: 'quality.mediumHint' },
-		{ value: RECEIVE_QUALITY.LOW, label: 'quality.low', hint: 'quality.lowHint' },
+		{ value: RECEIVE_QUALITY.HIGH, label: 'quality.high' },
+		{ value: RECEIVE_QUALITY.MEDIUM, label: 'quality.medium' },
+		{ value: RECEIVE_QUALITY.LOW, label: 'quality.low' },
 	] as const;
 
 	const SEND_OPTIONS = [
-		{ value: SEND_RESOLUTION.AUTO, label: 'quality.auto', hint: 'quality.autoHint' },
-		{ value: SEND_RESOLUTION.FULL_HD, label: 'quality.fullHd', hint: 'quality.fullHdHint' },
-		{ value: SEND_RESOLUTION.HD, label: 'quality.hd', hint: 'quality.hdHint' },
-		{ value: SEND_RESOLUTION.SD, label: 'quality.sd', hint: 'quality.sdHint' },
+		{ value: SEND_RESOLUTION.AUTO, label: 'quality.auto' },
+		{ value: SEND_RESOLUTION.FULL_HD, label: 'quality.fullHd' },
+		{ value: SEND_RESOLUTION.HD, label: 'quality.hd' },
+		{ value: SEND_RESOLUTION.SD, label: 'quality.sd' },
 	] as const;
 
 	const props = withDefaults(defineProps<VideoQualityListProps>(), {
@@ -95,18 +91,13 @@
 		default?: (props: {
 			value: ReceiveQuality | SendResolution;
 			label: string;
-			hint: string;
 			active: boolean;
 			disabled: boolean;
 			select: () => void;
 		}) => unknown;
 	}>();
 
-	const styleAttrs = useStyleAttrs(props, () => [
-		'lk-list',
-		'lk-media-device-select',
-		'lk-video-quality-select',
-	]);
+	const styleAttrs = useStyleAttrs(props, () => ['lk-list', 'lk-video-quality-select']);
 
 	const { t } = useMessages();
 
@@ -114,18 +105,16 @@
 
 	const options = computed<readonly VideoQualityItem[]>(() => {
 		return isSend.value
-			? SEND_OPTIONS.map(({ value, label, hint }) => ({
+			? SEND_OPTIONS.map(({ value, label }) => ({
 					value,
 					label: t(label),
-					hint: t(hint),
 					select: () => {
 						emits('update:send', value);
 					},
 				}))
-			: RECEIVE_OPTIONS.map(({ value, label, hint }) => ({
+			: RECEIVE_OPTIONS.map(({ value, label }) => ({
 					value,
 					label: t(label),
-					hint: t(hint),
 					select: () => {
 						emits('update:receive', value);
 					},
@@ -137,6 +126,6 @@
 			return props.send;
 		}
 
-		return props.receive === RECEIVE_QUALITY.HIGH ? RECEIVE_QUALITY.AUTO : props.receive;
+		return props.receive === RECEIVE_QUALITY.AUTO ? RECEIVE_QUALITY.HIGH : props.receive;
 	});
 </script>

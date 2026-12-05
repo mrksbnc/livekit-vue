@@ -57,7 +57,7 @@
 <script setup lang="ts">
 	import { onMounted, ref } from 'vue';
 
-	import { fetchConfigured } from '../lib/api';
+	import { fetchConfigured } from '../lib/api.ts';
 	import KeyIcon from './KeyIcon.vue';
 
 	const HIDDEN_KEY = 'livekit-vue-example:token-banner-hidden';

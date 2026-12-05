@@ -9,7 +9,7 @@ import {
 import type { LocalVideoTrack } from 'livekit-client';
 import { readonly, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 
-import { warmUpBackgroundEffect } from '@/internal/background-warm-up';
+import { warmUpBackgroundEffect } from '#/internal/background-warm-up.ts';
 
 export const BACKGROUND_EFFECT_MODE = {
 	NONE: 'none',

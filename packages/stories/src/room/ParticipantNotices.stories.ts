@@ -3,7 +3,7 @@ import { Participant, Room, RoomEvent } from 'livekit-client';
 import { fn } from 'storybook/test';
 import { h, onMounted } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
 import { ParticipantNotices } from '@mrksbnc/livekit-vue';
 
 const meta = {

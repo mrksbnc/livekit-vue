@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Participant } from 'livekit-client';
 import { h, markRaw } from 'vue';
 
-import { withParticipant } from '#stories/support/decorators';
-import { person, portrait } from '#stories/support/people';
+import { withParticipant } from '#stories/support/decorators.ts';
+import { person, portrait } from '#stories/support/people.ts';
 import { ParticipantAvatar } from '@mrksbnc/livekit-vue';
 
 const meta = {

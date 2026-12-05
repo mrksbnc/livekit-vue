@@ -4,9 +4,9 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
-import { useConnectionState } from '@/composables/useConnectionState';
-import * as connectionStateContext from '@/context/connection-state.context';
-import * as roomContext from '@/context/room.context';
+import { useConnectionState } from '#/composables/useConnectionState.ts';
+import * as connectionStateContext from '#/context/connection-state.context.ts';
+import * as roomContext from '#/context/room.context.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -14,11 +14,11 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, connectionStateObserver: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({
+vi.mock('#/context/room.context.ts', () => ({
 	useEnsureRoomContext: vi.fn(),
 }));
 
-vi.mock('@/context/connection-state.context', async (importOriginal) => {
+vi.mock('#/context/connection-state.context.ts', async (importOriginal) => {
 	const actual = await importOriginal<typeof connectionStateContext>();
 
 	return { ...actual, useMaybeConnectionStateContext: vi.fn() };

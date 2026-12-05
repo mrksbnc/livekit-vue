@@ -2,7 +2,7 @@ import type { TrackReferenceOrPlaceholder } from '@livekit/components-core';
 import { LocalTrackPublication, Participant, Track } from 'livekit-client';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FACING_MODE, useFacingMode } from './useFacingMode';
+import { FACING_MODE, useFacingMode } from './useFacingMode.ts';
 
 vi.mock('livekit-client', async (importOriginal) => {
 	const actual = await importOriginal<Record<string, unknown>>();

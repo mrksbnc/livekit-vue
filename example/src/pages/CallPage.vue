@@ -36,8 +36,8 @@
 	import CallPreJoin from '../components/CallPreJoin.vue';
 	import CallRoom from '../components/CallRoom.vue';
 	import StartCall from '../components/StartCall.vue';
-	import { fetchConnectionDetails, type ConnectionDetails } from '../lib/api';
-	import { useRecentRooms, type CallKind } from '../lib/calls';
+	import { fetchConnectionDetails, type ConnectionDetails } from '../lib/api.ts';
+	import { useRecentRooms, type CallKind } from '../lib/calls.ts';
 
 	const USERNAME_KEY = 'livekit-vue-example:username';
 

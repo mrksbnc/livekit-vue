@@ -9,7 +9,7 @@ import {
 	type Ref,
 } from 'vue';
 
-import { useVisualStableUpdate, type UseVisualStableUpdateProps } from './useVisualStableUpdate';
+import { useVisualStableUpdate, type UseVisualStableUpdateProps } from './useVisualStableUpdate.ts';
 
 export interface UsePaginationOptions {
 	readonly customSortFunction?: UseVisualStableUpdateProps['customSortFunction'];

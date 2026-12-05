@@ -1,6 +1,6 @@
 import { isRef, shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from 'vue';
 
-import { NoContextDataProvidedError } from '@/context/error';
+import { NoContextDataProvidedError } from '#/context/error.ts';
 
 export function isBrowser(): boolean {
 	return typeof window !== 'undefined' && typeof document !== 'undefined';

@@ -4,13 +4,13 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useTrackSyncTime } from '@/composables/useTrackSyncTime';
+import { useTrackSyncTime } from '#/composables/useTrackSyncTime.ts';
 import {
 	useTrackTranscription,
 	type TrackTranscriptionOptions,
-} from '@/composables/useTrackTranscription';
+} from '#/composables/useTrackTranscription.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -18,7 +18,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, trackTranscriptionObserver: vi.fn() };
 });
 
-vi.mock('@/composables/useTrackSyncTime', () => ({ useTrackSyncTime: vi.fn() }));
+vi.mock('#/composables/useTrackSyncTime.ts', () => ({ useTrackSyncTime: vi.fn() }));
 
 type Segment = Parameters<NonNullable<TrackTranscriptionOptions['onTranscription']>>[0][number];
 

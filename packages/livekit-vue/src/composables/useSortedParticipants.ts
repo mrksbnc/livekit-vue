@@ -2,7 +2,7 @@ import { sortParticipants } from '@livekit/components-core';
 import type { Participant } from 'livekit-client';
 import { computed, shallowRef, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from 'vue';
 
-import { useSpeakingParticipants } from './useSpeakingParticipants';
+import { useSpeakingParticipants } from './useSpeakingParticipants.ts';
 
 export interface UseSortedParticipants {
 	readonly sortedParticipants: ComputedRef<Participant[]>;

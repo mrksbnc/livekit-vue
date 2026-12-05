@@ -1,4 +1,4 @@
-export type * from './agent.types';
-export type * from './encryption.types';
-export type * from './livekit-room.types';
-export type * from './participant.types';
+export type * from './agent.types.ts';
+export type * from './encryption.types.ts';
+export type * from './livekit-room.types.ts';
+export type * from './participant.types.ts';

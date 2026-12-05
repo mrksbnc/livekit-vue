@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-	import { REPOSITORY_URL } from '../site';
+	import { REPOSITORY_URL } from '../site.ts';
 
 	defineProps<{
 		canRequestToken: boolean;

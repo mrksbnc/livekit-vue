@@ -1,6 +1,6 @@
 import { defineAsyncComponent } from 'vue';
 
-import { DEMO_ID, type Demo } from './types';
+import { DEMO_ID, type Demo } from './types.ts';
 
 export const DEFAULT_DEMO: Demo = {
 	id: DEMO_ID.videoConference,

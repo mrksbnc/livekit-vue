@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 
-import viteConfig from './vite.config';
+import viteConfig from './vite.config.ts';
 
 export default defineConfig((env) =>
 	mergeConfig(
@@ -27,11 +27,6 @@ export default defineConfig((env) =>
 						functions: 83,
 						branches: 76,
 					},
-				},
-			},
-			resolve: {
-				alias: {
-					'@': fileURLToPath(new URL('./src', import.meta.url)),
 				},
 			},
 		}),

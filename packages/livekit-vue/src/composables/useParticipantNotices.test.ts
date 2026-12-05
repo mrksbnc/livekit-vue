@@ -3,13 +3,13 @@ import { Room, RoomEvent, type RemoteParticipant } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick } from 'vue';
 
-import { ParticipantNotices, RoomContextProvider } from '@/components';
+import { ParticipantNotices, RoomContextProvider } from '#/components/index.ts';
 import {
 	DEFAULT_PARTICIPANT_NOTICE_DURATION,
 	useParticipantNotices,
-} from '@/composables/useParticipantNotices';
+} from '#/composables/useParticipantNotices.ts';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
 function person(identity: string, name = ''): RemoteParticipant {
 	return { identity, name } as unknown as RemoteParticipant;

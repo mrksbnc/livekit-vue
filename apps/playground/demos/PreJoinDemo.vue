@@ -5,6 +5,7 @@
 	>
 		<PreJoin
 			:defaults="{ username: 'Ada' }"
+			:participant-count="participantCount"
 			@submit="onSubmit"
 			@error="onError"
 		>
@@ -69,10 +70,11 @@
 	} from '@mrksbnc/livekit-vue';
 	import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
-	import { BACKGROUND_IMAGES } from '../backgrounds';
-	import { useDemoRoomEvents } from '../room-events';
-	import { ROOM_OPTIONS } from '../room-options';
-	import type { DemoEmits, DemoProps } from '../types';
+	import { BACKGROUND_IMAGES } from '../backgrounds.ts';
+	import { useRoomParticipantCount } from '../participant-count.ts';
+	import { useDemoRoomEvents } from '../room-events.ts';
+	import { ROOM_OPTIONS } from '../room-options.ts';
+	import type { DemoEmits, DemoProps } from '../types.ts';
 
 	defineProps<DemoProps>();
 
@@ -83,6 +85,7 @@
 	const choices = shallowRef<PreJoinChoices | undefined>();
 	const error = shallowRef<Error | undefined>();
 	const effect = ref<BackgroundEffect>({ mode: 'none' });
+	const participantCount = useRoomParticipantCount();
 
 	const audio = computed<AudioCaptureOptions | false>(() => {
 		const current = choices.value;

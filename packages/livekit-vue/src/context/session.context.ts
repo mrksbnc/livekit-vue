@@ -1,9 +1,9 @@
 import { createInjectionState } from '@vueuse/core';
 import { shallowRef, type ShallowRef } from 'vue';
 
-import type { UseSession } from '@/composables/useSession';
+import type { UseSession } from '#/composables/useSession.ts';
 
-import { NoContextDataProvidedError } from './error';
+import { NoContextDataProvidedError } from './error.ts';
 
 export type SessionContext = ShallowRef<UseSession>;
 

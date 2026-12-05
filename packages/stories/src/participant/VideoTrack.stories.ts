@@ -3,9 +3,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { h } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withRoom } from '#stories/support/decorators';
-import { useFirstCameraTrack } from '#stories/support/tracks';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withRoom } from '#stories/support/decorators.ts';
+import { useFirstCameraTrack } from '#stories/support/tracks.ts';
 import { VideoTrack } from '@mrksbnc/livekit-vue';
 
 const meta = {

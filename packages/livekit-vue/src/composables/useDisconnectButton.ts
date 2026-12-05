@@ -2,9 +2,9 @@ import { setupDisconnectButton } from '@livekit/components-core';
 import { ConnectionState } from 'livekit-client';
 import { computed, type ComputedRef } from 'vue';
 
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { useConnectionState } from './useConnectionState';
+import { useConnectionState } from './useConnectionState.ts';
 
 export interface UseDisconnectButtonProps {
 	readonly stopTracks?: boolean;

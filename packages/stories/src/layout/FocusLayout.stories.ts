@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn } from 'storybook/test';
 import { h } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
-import { withLayout, withRoom } from '#stories/support/decorators';
-import { useFirstCameraTrack } from '#stories/support/tracks';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
+import { withLayout, withRoom } from '#stories/support/decorators.ts';
+import { useFirstCameraTrack } from '#stories/support/tracks.ts';
 import { FocusLayout } from '@mrksbnc/livekit-vue';
 
 const meta = {

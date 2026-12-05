@@ -7,10 +7,10 @@ import { shallowRef } from 'vue';
 import {
 	useParticipantAttribute,
 	useParticipantAttributes,
-} from '@/composables/useParticipantAttributes';
-import { useEnsureParticipant, useMaybeParticipantContext } from '@/context';
+} from '#/composables/useParticipantAttributes.ts';
+import { useEnsureParticipant, useMaybeParticipantContext } from '#/context/index.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -18,7 +18,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, participantAttributesObserver: vi.fn() };
 });
 
-vi.mock('@/context', () => ({
+vi.mock('#/context/index.ts', () => ({
 	useEnsureParticipant: vi.fn(),
 	useMaybeParticipantContext: vi.fn(),
 }));

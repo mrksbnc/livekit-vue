@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
-import { eventArgTypes } from '#stories/support/arg-types';
+import { eventArgTypes } from '#stories/support/arg-types.ts';
 import { PreJoin } from '@mrksbnc/livekit-vue';
 import { BackgroundEffectSelect, type BackgroundEffect } from '@mrksbnc/livekit-vue/background';
 
@@ -50,6 +50,11 @@ const meta = {
 		settingsButton: {
 			description: 'Shows the settings button on the preview, for the video quality.',
 			control: 'boolean',
+		},
+		participantCount: {
+			description:
+				'How many participants are in the room now, from your server. Without it, the form says nothing about them.',
+			control: { type: 'number', min: 0 },
 		},
 		persistUserChoices: {
 			description: 'Saves the choices for the next visit.',
@@ -108,6 +113,47 @@ export const WithUsername: Story = {
 	},
 };
 
+/** The form says how many participants are in the room, above the name. */
+export const WithParticipantCount: Story = {
+	args: {
+		...WithUsername.args,
+		participantCount: 3,
+	},
+	play: async ({ canvas }) => {
+		await expect(await canvas.findByText('3 people are in the room')).toBeVisible();
+	},
+};
+
+/** In a wide place, the name and the join button are next to the preview. */
+export const TwoColumns: Story = {
+	...WithParticipantCount,
+	play: async ({ canvas }) => {
+		const join = await canvas.findByRole('button', { name: 'Join room' });
+		const microphone = canvas.getByRole('button', { name: 'Microphone' });
+		const username = canvas.getByRole('textbox', { name: 'Username' });
+
+		await expect(username.getBoundingClientRect().left).toBeGreaterThan(
+			microphone.getBoundingClientRect().right,
+		);
+		// The join button is as wide as its label needs, and not as wide as the column.
+		await expect(join.getBoundingClientRect().width).toBeLessThan(
+			username.getBoundingClientRect().width,
+		);
+	},
+};
+
+/** A device that is off is red, as in the control bar. */
+export const DevicesOff: Story = {
+	...WithUsername,
+	play: async ({ canvas }) => {
+		const microphone = await canvas.findByRole('button', { name: 'Microphone' });
+		const speaker = canvas.getByRole('button', { name: 'Speaker' });
+
+		await expect(microphone).toHaveAttribute('data-lk-enabled', 'false');
+		await expect(getComputedStyle(microphone).color).not.toBe(getComputedStyle(speaker).color);
+	},
+};
+
 /** The settings button on the preview opens the video quality for the call. */
 export const Settings: Story = {
 	...WithUsername,
@@ -122,11 +168,14 @@ export const Settings: Story = {
 		await userEvent.click(within(receive).getByRole('button', { name: /^Low/u }));
 		await userEvent.click(within(send).getByRole('button', { name: /^720p/u }));
 
-		// The whole menu is in the window, also where it is larger than the preview.
+		// The whole menu is in the window, and it ends where its button ends, over the preview.
 		const menu = receive.closest('.lk-device-menu')?.getBoundingClientRect();
 
 		await expect(menu?.top).toBeGreaterThanOrEqual(0);
 		await expect(menu?.right).toBeLessThanOrEqual(window.innerWidth);
+		await expect(Math.round(menu?.right ?? 0)).toBe(
+			Math.round(toggle.getBoundingClientRect().right),
+		);
 
 		// Escape closes the menu, and the focus returns to the button.
 		await userEvent.keyboard('{Escape}');
@@ -163,7 +212,7 @@ export const LongDeviceName: Story = {
 	},
 };
 
-/** On a low screen, the preview is next to the form, and the join button is in view. */
+/** On a low screen, the two columns start earlier, and the join button is in view. */
 export const LandscapePhone: Story = {
 	...WithUsername,
 	globals: { viewport: { value: 'landscapePhone', isRotated: false } },

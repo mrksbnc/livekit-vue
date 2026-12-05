@@ -2,4 +2,4 @@ export {
 	useKrispNoiseFilter,
 	type UseKrispNoiseFilter,
 	type UseKrispNoiseFilterProps,
-} from '@/composables/useKrispNoiseFilter';
+} from '#/composables/useKrispNoiseFilter.ts';

@@ -8,7 +8,7 @@ import {
 	useMaybeRoomContext,
 	useProvideRoomContext,
 	useRoomContext,
-} from '@/context/room.context';
+} from '#/context/room.context.ts';
 
 describe('Room Context', () => {
 	let currentMockRoom: Room;

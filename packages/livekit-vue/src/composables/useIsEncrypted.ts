@@ -2,8 +2,8 @@ import { encryptionStatusObservable, log } from '@livekit/components-core';
 import { LocalParticipant, type Participant, type Room } from 'livekit-client';
 import { computed, ref, watchEffect, type Ref } from 'vue';
 
-import { useEnsureParticipant } from '@/context/participant.context';
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useEnsureParticipant } from '#/context/participant.context.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface UseIsEncryptedProps {
 	readonly room?: Room;

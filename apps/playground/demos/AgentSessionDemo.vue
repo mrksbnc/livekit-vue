@@ -19,7 +19,7 @@
 
 	import { SessionProvider, useSession } from '@mrksbnc/livekit-vue';
 
-	import type { DemoEmits, DemoProps } from '../types';
+	import type { DemoEmits, DemoProps } from '../types.ts';
 	import AgentSessionStage from './AgentSessionStage.vue';
 
 	const props = defineProps<DemoProps>();

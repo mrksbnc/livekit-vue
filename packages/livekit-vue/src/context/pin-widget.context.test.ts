@@ -12,7 +12,7 @@ import {
 	usePinContext,
 	useProvidePinContext,
 	type PinContext,
-} from '@/context/pin.context';
+} from '#/context/pin.context.ts';
 import {
 	createWidgetContext,
 	useEnsureWidgetContext,
@@ -21,7 +21,7 @@ import {
 	useWidgetContext,
 	widgetReducer,
 	type WidgetContext,
-} from '@/context/widget.context';
+} from '#/context/widget.context.ts';
 
 function consume<T>(provide: (() => void) | undefined, read: () => T): T {
 	let value: T | undefined;

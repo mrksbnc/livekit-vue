@@ -1,7 +1,12 @@
 import { TokenVerifier } from 'livekit-server-sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readCredentials, signParticipantToken, type LiveKitCredentials } from './livekit-token';
+import {
+	readCredentials,
+	signParticipantToken,
+	toApiUrl,
+	type LiveKitCredentials,
+} from './livekit-token.ts';
 
 const CREDENTIALS: LiveKitCredentials = {
 	serverUrl: 'wss://example.livekit.cloud',
@@ -45,6 +50,14 @@ describe('signParticipantToken', () => {
 		await expect(new TokenVerifier('APIkey', 'other').verify(token)).rejects.toThrow(
 			'signature verification failed',
 		);
+	});
+});
+
+describe('toApiUrl', () => {
+	it('gives the HTTP address of a WebSocket address', () => {
+		expect(toApiUrl('wss://example.livekit.cloud')).toBe('https://example.livekit.cloud');
+		expect(toApiUrl('ws://localhost:7880')).toBe('http://localhost:7880');
+		expect(toApiUrl('https://example.livekit.cloud')).toBe('https://example.livekit.cloud');
 	});
 });
 

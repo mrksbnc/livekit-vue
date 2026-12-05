@@ -8,8 +8,8 @@
 <script setup lang="ts">
 	import type { Room } from 'livekit-client';
 
-	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
-	import { useRoomInfo } from '@/composables/useRoomInfo';
+	import { useStyleAttrs, type LkStyleProps } from '#/components/style.ts';
+	import { useRoomInfo } from '#/composables/useRoomInfo.ts';
 
 	export interface RoomNameProps extends LkStyleProps {
 		room?: Room;

@@ -3,8 +3,8 @@ import type { Participant } from 'livekit-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef, toValue } from 'vue';
 
-import { useIsSpeaking } from '@/composables/useIsSpeaking';
-import * as participantContext from '@/context/participant.context';
+import { useIsSpeaking } from '#/composables/useIsSpeaking.ts';
+import * as participantContext from '#/context/participant.context.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -12,7 +12,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, createIsSpeakingObserver: vi.fn() };
 });
 
-vi.mock('@/context/participant.context', () => ({
+vi.mock('#/context/participant.context.ts', () => ({
 	useEnsureParticipant: vi.fn(),
 }));
 

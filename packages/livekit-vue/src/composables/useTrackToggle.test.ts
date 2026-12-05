@@ -2,12 +2,12 @@ import { ParticipantEvent, Room, Track, type LocalTrackPublication } from 'livek
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useTrackToggle } from '@/composables/useTrackToggle';
-import * as roomContext from '@/context/room.context';
+import { useTrackToggle } from '#/composables/useTrackToggle.ts';
+import * as roomContext from '#/context/room.context.ts';
 
-import { runInScope, stopScopes } from '../../test/scope';
+import { runInScope, stopScopes } from '../../test/scope.ts';
 
-vi.mock('@/context/room.context');
+vi.mock('#/context/room.context.ts');
 
 function inRoom(room: Room): void {
 	vi.mocked(roomContext.useMaybeRoomContext).mockReturnValue(shallowRef(room));

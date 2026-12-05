@@ -4,10 +4,10 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
-import { useRoomInfo, type RoomInfo } from '@/composables/useRoomInfo';
-import { useEnsureRoomContext } from '@/context/room.context';
+import { useRoomInfo, type RoomInfo } from '#/composables/useRoomInfo.ts';
+import { useEnsureRoomContext } from '#/context/room.context.ts';
 
-import { runInScope } from '../../test/scope';
+import { runInScope } from '../../test/scope.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
 	const actual = await importOriginal<typeof componentsCore>();
@@ -15,7 +15,7 @@ vi.mock('@livekit/components-core', async (importOriginal) => {
 	return { ...actual, roomInfoObserver: vi.fn() };
 });
 
-vi.mock('@/context/room.context', () => ({ useEnsureRoomContext: vi.fn() }));
+vi.mock('#/context/room.context.ts', () => ({ useEnsureRoomContext: vi.fn() }));
 
 describe('useRoomInfo', () => {
 	const room = { name: 'standup', metadata: 'daily' } as unknown as Room;

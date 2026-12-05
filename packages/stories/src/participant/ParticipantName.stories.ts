@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { h } from 'vue';
 
-import { withParticipant } from '#stories/support/decorators';
+import { withParticipant } from '#stories/support/decorators.ts';
 import { ParticipantName } from '@mrksbnc/livekit-vue';
 
 const meta = {

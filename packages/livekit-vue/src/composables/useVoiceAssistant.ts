@@ -12,13 +12,13 @@ import {
 } from 'livekit-client';
 import { computed, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 
-import type { AgentSdkState, AgentState } from '@/types/agent.types';
+import type { AgentSdkState, AgentState } from '#/types/agent.types.ts';
 
-import { useConnectionState } from './useConnectionState';
-import { useParticipantAttributes } from './useParticipantAttributes';
-import { useParticipantTracks } from './useParticipantTracks';
-import { useRemoteParticipants } from './useRemoteParticipants';
-import { useTrackTranscription } from './useTrackTranscription';
+import { useConnectionState } from './useConnectionState.ts';
+import { useParticipantAttributes } from './useParticipantAttributes.ts';
+import { useParticipantTracks } from './useParticipantTracks.ts';
+import { useRemoteParticipants } from './useRemoteParticipants.ts';
+import { useTrackTranscription } from './useTrackTranscription.ts';
 
 export interface UseVoiceAssistantProps {
 	readonly room?: Room;

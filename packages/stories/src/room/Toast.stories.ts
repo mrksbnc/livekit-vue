@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect } from 'storybook/test';
 import { h } from 'vue';
 
-import { withToastStage } from '#stories/support/decorators';
+import { withToastStage } from '#stories/support/decorators.ts';
 import { Toast, useProvideToastContext, useToast } from '@mrksbnc/livekit-vue';
 
 const meta = {
