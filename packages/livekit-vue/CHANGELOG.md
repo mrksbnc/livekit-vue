@@ -1,3 +1,11 @@
+## [1.6.1](https://github.com/mrksbnc/livekit-vue/compare/v1.6.0...v1.6.1) (2026-12-05)
+
+### Build and CI
+
+* **deps-dev:** bump @storybook/addon-vitest from 11.0.0 to 11.0.1 ([ef7892a](https://github.com/mrksbnc/livekit-vue/commit/ef7892a3224eaf0048012fef50f78c1c7d41f10c))
+* **deps-dev:** bump semantic-release from 25.0.9 to 26.0.1 ([325420e](https://github.com/mrksbnc/livekit-vue/commit/325420e031fba0394cd432ddc40b86a027ba4aaa))
+* **deps:** bump vue-router from 5.6.0 to 5.6.1 ([814d0c8](https://github.com/mrksbnc/livekit-vue/commit/814d0c8cf798945a887566966cae5dd121f0de98))
+
 ## [1.6.0](https://github.com/mrksbnc/livekit-vue/compare/v1.5.0...v1.6.0) (2026-12-05)
 
 ### Features
