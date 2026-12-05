@@ -79,9 +79,17 @@ export function useChat(props: UseChatProps = {}): UseChat {
 		return connectionState.value === ConnectionState.Disconnected;
 	});
 
-	const chatSetup = computed<ReturnType<typeof setupChat>>(() => {
-		return setupChat(room.value, props.options);
-	});
+	const chatSetup = shallowRef<ReturnType<typeof setupChat>>(setupChat(room.value, props.options));
+
+	// The core chat ends when the room disconnects: it completes its messages and removes its stream
+	// handlers. So the next connection of the same room needs a new one.
+	watch(
+		[room, isDisconnected, () => props.options] as const,
+		([currentRoom, , options]) => {
+			chatSetup.value = setupChat(currentRoom, options);
+		},
+		{ flush: 'sync' },
+	);
 
 	watchEffect((onCleanup) => {
 		const messagesSub = chatSetup.value.messageObservable.subscribe({
