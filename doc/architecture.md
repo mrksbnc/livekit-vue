@@ -248,6 +248,10 @@ attribute. The server keeps the attributes, so people who join later see the han
 A new hand gets a time after every hand that is up, also when the clocks of the participants differ.
 The order is therefore the same for everyone.
 
+The client of each participant sets the time. A participant who changes the attribute by hand can
+set an earlier time, and move to the front of the queue. If the order must hold against that, set
+the attribute from your server instead, and do not give the `canUpdateOwnMetadata` grant.
+
 | Part                  | Use                                                                            |
 | --------------------- | ------------------------------------------------------------------------------ |
 | `RaiseHandToggle`     | The button that raises and lowers the hand of the local participant            |
