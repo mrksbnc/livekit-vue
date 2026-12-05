@@ -5,7 +5,7 @@ import {
 	saveUserChoices,
 	type LocalUserChoices,
 } from '@livekit/components-core';
-import { ref, watchEffect, type Ref } from 'vue';
+import { ref, watch, type Ref } from 'vue';
 
 export interface UsePersistentUserChoicesProps {
 	readonly defaults?: Partial<LocalUserChoices>;
@@ -37,33 +37,60 @@ export function usePersistentUserChoices(
 ): UsePersistentUserChoices {
 	const userChoices = ref<LocalUserChoices>(getInitialChoices(props));
 
+	/**
+	 * The choices as they are stored now. Another writer, such as the room that remembers the muted
+	 * microphone, may have saved since this composable loaded them.
+	 */
+	function getCurrentChoices(): LocalUserChoices {
+		if (props.preventLoad === true || props.preventSave === true) {
+			return userChoices.value;
+		}
+
+		try {
+			return loadUserChoices(userChoices.value);
+		} catch (error) {
+			log.error('Error loading user choices:', error);
+
+			return userChoices.value;
+		}
+	}
+
+	function update(change: Partial<LocalUserChoices>): void {
+		userChoices.value = { ...getCurrentChoices(), ...change };
+	}
+
 	function saveAudioInputDeviceId(deviceId: string): void {
-		userChoices.value = { ...userChoices.value, audioDeviceId: deviceId };
+		update({ audioDeviceId: deviceId });
 	}
 
 	function saveVideoInputDeviceId(deviceId: string): void {
-		userChoices.value = { ...userChoices.value, videoDeviceId: deviceId };
+		update({ videoDeviceId: deviceId });
 	}
 
 	function saveAudioInputEnabled(enabled: boolean): void {
-		userChoices.value = { ...userChoices.value, audioEnabled: enabled };
+		update({ audioEnabled: enabled });
 	}
 
 	function saveVideoInputEnabled(enabled: boolean): void {
-		userChoices.value = { ...userChoices.value, videoEnabled: enabled };
+		update({ videoEnabled: enabled });
 	}
 
 	function saveUsername(username: string): void {
-		userChoices.value = { ...userChoices.value, username };
+		update({ username });
 	}
 
-	watchEffect(() => {
-		try {
-			saveUserChoices(userChoices.value, props.preventSave ?? false);
-		} catch (error) {
-			log.error('Error saving user choices:', error);
-		}
-	});
+	// Saved at once, so that the next change starts from what is stored.
+	watch(
+		[userChoices, () => props.preventSave ?? false] as const,
+		([choices, preventSave]) => {
+			try {
+				saveUserChoices(choices, preventSave);
+			} catch (error) {
+				log.error('Error saving user choices:', error);
+			}
+		},
+		{ immediate: true, flush: 'sync' },
+	);
 
 	const result: UsePersistentUserChoices = {
 		userChoices,
