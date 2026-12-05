@@ -1,3 +1,9 @@
+## [1.6.2](https://github.com/mrksbnc/livekit-vue/compare/v1.6.1...v1.6.2) (2026-12-05)
+
+### Build and CI
+
+* **deps-dev:** bump @storybook/addon-vitest in /packages/stories ([f136759](https://github.com/mrksbnc/livekit-vue/commit/f13675930572fc1839207fdbec7ffd3515911fee))
+
 ## [1.6.1](https://github.com/mrksbnc/livekit-vue/compare/v1.6.0...v1.6.1) (2026-12-05)
 
 ### Build and CI
