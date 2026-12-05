@@ -590,9 +590,7 @@ describe('PreJoin', () => {
 		const toggle = wrapper.get('.lk-prejoin-settings');
 		const menu = wrapper.get('.lk-video-container .lk-device-menu');
 
-		expect(
-			menu.get('[aria-label="Video you send"] [aria-current] .lk-video-quality-label').text(),
-		).toBe('720p');
+		expect(menu.get('[aria-label="Video you send"] [aria-current]').text()).toBe('720p');
 
 		await toggle.trigger('click');
 		expect(toggle.attributes('aria-expanded')).toBe('true');

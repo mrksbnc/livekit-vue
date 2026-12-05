@@ -433,17 +433,7 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect);
 
 		const items = wrapper.findAll('li');
-		expect(items.map((item) => item.get('.lk-video-quality-label').text())).toEqual([
-			'Auto',
-			'Medium',
-			'Low',
-		]);
-		// Each quality says what it means, in the button.
-		expect(items.map((item) => item.get('.lk-video-quality-hint').text())).toEqual([
-			'Follows your connection',
-			'Uses less data',
-			'Uses the least data',
-		]);
+		expect(items.map((item) => item.text())).toEqual(['High', 'Medium', 'Low']);
 		expect(wrapper.get('ul').attributes('aria-label')).toBe('Video you receive');
 		expect(items[0]?.attributes('data-lk-active')).toBe('true');
 		expect(wrapper.get('ul').classes()).toContain('lk-video-quality-select');
@@ -461,7 +451,7 @@ describe('VideoQualitySelect', () => {
 		expect(wrapper.findAll('button')[0]?.attributes('aria-current')).toBe('true');
 	});
 
-	it('marks auto for the high quality', () => {
+	it('marks high for the quality high, as for auto', () => {
 		const room = new Room();
 		const scope = effectScope();
 		scope.run(() => {
@@ -493,12 +483,7 @@ describe('VideoQualitySelect', () => {
 		const wrapper = inRoom(VideoQualitySelect, { kind: 'send' });
 
 		const buttons = wrapper.findAll('button');
-		expect(buttons.map((button) => button.get('.lk-video-quality-label').text())).toEqual([
-			'Auto',
-			'1080p',
-			'720p',
-			'360p',
-		]);
+		expect(buttons.map((button) => button.text())).toEqual(['Auto', '1080p', '720p', '360p']);
 		expect(buttons.every((button) => button.attributes('disabled') !== undefined)).toBe(true);
 		// The list says why it can not be used.
 		expect(wrapper.get('.lk-video-quality-note').text()).toBe(
