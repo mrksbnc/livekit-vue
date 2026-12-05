@@ -2,6 +2,9 @@
 	<div
 		v-bind="styleAttrs"
 		:data-lk-pending="isPending"
+		:aria-busy="isPending"
+		@pointerenter.once="prepareOnIntent"
+		@focusin.once="prepareOnIntent"
 	>
 		<div
 			v-if="!unstyled"
@@ -9,6 +12,11 @@
 		>
 			<slot name="heading">{{ t('background.title') }}</slot>
 		</div>
+		<span
+			class="lk-sr-only"
+			role="status"
+			>{{ isPending ? t('background.applying') : '' }}</span
+		>
 		<p
 			v-if="!isSupported"
 			class="lk-background-effect-unsupported"
@@ -47,6 +55,7 @@
 							:effect="option.effect"
 							:label="option.label"
 							:active="isActive(option.effect)"
+							:pending="isPending && isActive(option.effect)"
 							:select="() => select(option.effect)"
 						>
 							<button
@@ -57,6 +66,7 @@
 								:title="option.label"
 								:aria-label="option.label"
 								:aria-current="isActive(option.effect) ? 'true' : undefined"
+								:data-lk-pending="isPending && isActive(option.effect)"
 								:disabled="track === undefined"
 								:style="
 									option.thumbnail === undefined
@@ -153,6 +163,10 @@
 										/>
 									</g>
 								</svg>
+								<LoadingDots
+									v-if="!unstyled && isPending && isActive(option.effect)"
+									class="lk-background-effect-pending"
+								/>
 							</button>
 						</slot>
 					</li>
@@ -195,6 +209,7 @@
 	import type { LocalVideoTrack } from 'livekit-client';
 	import { computed, useId, watch } from 'vue';
 
+	import LoadingDots from '@/components/icons/LoadingDots.vue';
 	import { useStyleAttrs, type LkStyleProps } from '@/components/style';
 	import {
 		BACKGROUND_EFFECT_GROUP,
@@ -222,6 +237,11 @@
 		/** The radius of the light blur, in pixels. */
 		lightBlurRadius?: number;
 		processorOptions?: BackgroundEffectProcessorOptions;
+		/**
+		 * Compiles the effect on a worker thread before the first effect starts, so that the page
+		 * does not freeze. Default: `true`.
+		 */
+		warmUp?: boolean;
 		allowUpload?: boolean;
 	}
 
@@ -234,6 +254,8 @@
 		effect: BackgroundEffect;
 		label: string;
 		active: boolean;
+		/** The effect is chosen, and is being prepared or applied. */
+		pending: boolean;
 		select: () => void;
 	}
 
@@ -264,6 +286,7 @@
 		blurRadius: DEFAULT_BLUR_RADIUS,
 		lightBlurRadius: LIGHT_BLUR_RADIUS,
 		processorOptions: undefined,
+		warmUp: true,
 		allowUpload: true,
 	});
 
@@ -285,11 +308,12 @@
 	}>();
 
 	const { t } = useMessages();
-	const { isSupported, isPending, error } = useBackgroundEffect({
+	const { isSupported, isPending, error, prepare } = useBackgroundEffect({
 		track: () => props.track,
 		effect,
 		blurRadius: props.blurRadius,
 		processorOptions: props.processorOptions,
+		warmUp: props.warmUp,
 	});
 
 	const styleAttrs = useStyleAttrs(props, () => ['lk-background-effect-select']);
@@ -404,6 +428,16 @@
 		}
 
 		return current.mode === candidate.mode;
+	}
+
+	/**
+	 * The pointer or the focus is on the menu, so the user is likely to pick an effect. The effect
+	 * compiles on a worker thread now, and the first click does not have to wait for it.
+	 */
+	function prepareOnIntent(): void {
+		if (props.track !== undefined) {
+			prepare().catch(() => undefined);
+		}
 	}
 
 	function select(next: BackgroundEffect): void {

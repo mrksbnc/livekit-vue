@@ -47,7 +47,28 @@ Install `@livekit/track-processors`, and import the component from
 While `track` is `undefined`, the options are disabled. In a browser that cannot process video,
 the component shows the `unsupported` slot instead of the options.
 
-The component reads `blurRadius` and `processorOptions` on mount.
+The component reads `blurRadius`, `processorOptions` and `warmUp` on mount.
+
+## While an effect starts
+
+The first effect of a page takes the longest: the browser compiles the model for the GPU. The
+component does that on a worker thread, so the page stays usable, and it starts as soon as the
+pointer or the focus enters the menu. Until the camera has the effect, the chosen option shows
+three dots, the camera keeps the effect it had, and a screen reader hears the text of
+`background.applying`.
+
+<Canvas of={BackgroundEffectSelectStories.Applying} />
+
+The `option` slot gets `pending` for the option whose effect is on the way. To show the same dots in
+your own option, render `LoadingDots` of `@mrksbnc/livekit-vue`.
+
+The worker loads MediaPipe tasks-vision from the same place as the processor. If you host the
+files yourself with `processorOptions.assetPaths`, the worker reads `vision_bundle.mjs` next to
+the folder of `tasksVisionFileSet`. Set `assetPaths.tasksVisionModule` when the module is somewhere
+else. Set `warmUp` to `false` to compile on the main thread instead.
+
+After you select **No effect**, the processor stays on the camera for 30 seconds and passes the
+frames on unchanged. The next effect within that time starts at once.
 
 ## API
 

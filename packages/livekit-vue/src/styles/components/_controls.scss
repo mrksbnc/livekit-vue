@@ -225,6 +225,7 @@
 }
 
 :where(.lk-background-effect-option) {
+	position: relative;
 	display: grid;
 	place-items: center;
 	inline-size: 100%;
@@ -260,6 +261,38 @@
 
 :where([data-lk-active='true'] > .lk-background-effect-option) {
 	outline-color: var(--vlk-fg);
+}
+
+// The chosen effect is on its way. Its tile shows three dots until the camera has the effect.
+// The dots wait a moment, so an effect that starts at once does not flash them.
+:where(.lk-background-effect-pending) {
+	position: absolute;
+	inset: 0;
+	justify-content: center;
+	color: var(--vlk-fg);
+	background-color: var(--vlk-bg-3);
+	border-radius: inherit;
+	box-shadow: inherit;
+	opacity: 0;
+	animation: lk-pending-in 0.15s ease-out 0.12s forwards;
+}
+
+// A picture stays visible behind the dots.
+:where([data-lk-mode='image'] > .lk-background-effect-pending) {
+	background-color: color-mix(in srgb, var(--vlk-bg-3) 70%, transparent);
+}
+
+@keyframes lk-pending-in {
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(.lk-background-effect-pending) {
+		opacity: 1;
+		animation: none;
+	}
 }
 
 :where(.lk-background-effect-upload) {

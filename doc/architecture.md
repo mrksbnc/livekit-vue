@@ -148,6 +148,21 @@ blur without a radius is the strong blur.
 `useBackgroundEffect` switches between blur and images on the same processor, so the video does
 not flicker. It reports `isSupported`, `isPending` and the last `error`.
 
+The first effect of a page takes the longest, because the browser compiles the model for the GPU.
+`useBackgroundEffect` does that on a worker thread, so the page stays usable, and starts the effect
+when the model is ready. Until then, `isPending` is `true`, the camera keeps the effect it had, and
+`BackgroundEffectSelect` shows three dots on the chosen option.
+
+| Option or function             | Use                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `prepare()`                    | Starts the compile now, such as when the menu opens. The picker calls it    |
+| `warmUp: false`                | Compiles on the main thread, as the processor does on its own               |
+| `processorOptions.assetPaths`  | Where the processor and the worker load MediaPipe and the model from        |
+| `assetPaths.tasksVisionModule` | The URL of `vision_bundle.mjs`, when it is not next to `tasksVisionFileSet` |
+
+After `{ mode: 'none' }`, the processor stays on the camera for 30 seconds and passes the frames on
+unchanged. The next effect within that time starts at once.
+
 ```vue
 <script setup lang="ts">
     import { BackgroundEffectSelect, type BackgroundImage } from '@mrksbnc/livekit-vue/background';
@@ -380,5 +395,5 @@ expects `Vue` and `LivekitClient` as globals.
 | CommonJS   | 44 kB  |
 | UMD        | 63 kB  |
 | Krisp      | 1 kB   |
-| Background | 3.5 kB |
+| Background | 4.5 kB |
 | Styles     | 7 kB   |

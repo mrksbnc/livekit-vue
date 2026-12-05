@@ -2,8 +2,11 @@ import type { LocalVideoTrack, Track, TrackProcessor } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue';
 
+import { warmUpBackgroundEffect } from '@/internal/background-warm-up';
+
 import {
 	BACKGROUND_PROCESSOR_NAME,
+	BACKGROUND_PROCESSOR_RELEASE_MILLISECONDS,
 	DEFAULT_BLUR_RADIUS,
 	useBackgroundEffect,
 	type BackgroundEffect,
@@ -14,7 +17,8 @@ import {
 interface FakeProcessor {
 	readonly name: string;
 	readonly options: unknown;
-	readonly switchTo: Mock<(options: unknown) => Promise<void>>;
+	mode: string;
+	readonly switchTo: Mock<(options: { mode: string }) => Promise<void>>;
 }
 
 interface FakeTrack {
@@ -31,16 +35,25 @@ const processors = vi.hoisted(() => ({
 
 vi.mock('@livekit/track-processors', () => ({
 	supportsBackgroundProcessors: () => processors.supported,
-	BackgroundProcessor: (options: unknown, name: string) => {
+	BackgroundProcessor: (options: { mode: string }, name: string) => {
 		const processor: FakeProcessor = {
 			name,
 			options,
-			switchTo: vi.fn(() => Promise.resolve()),
+			mode: options.mode,
+			switchTo: vi.fn((next: { mode: string }) => {
+				processor.mode = next.mode;
+
+				return Promise.resolve();
+			}),
 		};
 		processors.created.push(processor);
 
 		return processor;
 	},
+}));
+
+vi.mock('@/internal/background-warm-up', () => ({
+	warmUpBackgroundEffect: vi.fn(() => Promise.resolve(true)),
 }));
 
 function fakeTrack(): FakeTrack {
@@ -88,6 +101,8 @@ describe('useBackgroundEffect', () => {
 
 	afterEach(() => {
 		scope?.stop();
+		vi.useRealTimers();
+		vi.mocked(warmUpBackgroundEffect).mockClear();
 	});
 
 	it('starts with no effect and leaves the track alone', async () => {
@@ -152,15 +167,96 @@ describe('useBackgroundEffect', () => {
 		]);
 	});
 
-	it('stops the processor when the effect is removed', async () => {
+	it('turns the processor off when the effect is removed, and removes it later', async () => {
+		vi.useFakeTimers();
 		const fake = fakeTrack();
 		const background = setup({ track: fake.track });
 		await background.setEffect({ mode: 'blur' });
 
 		await background.setEffect({ mode: 'none' });
 
+		// To stop a processor blocks the page for a moment, so it only passes the frames on at first.
+		expect(processors.created[0]?.switchTo).toHaveBeenLastCalledWith({ mode: 'disabled' });
+		expect(fake.stopProcessor).not.toHaveBeenCalled();
+
+		await vi.advanceTimersByTimeAsync(BACKGROUND_PROCESSOR_RELEASE_MILLISECONDS);
+
 		expect(fake.stopProcessor).toHaveBeenCalledOnce();
 		expect(fake.processor).toBeUndefined();
+	});
+
+	it('keeps the processor when an effect starts again before it is removed', async () => {
+		vi.useFakeTimers();
+		const fake = fakeTrack();
+		const background = setup({ track: fake.track });
+		await background.setEffect({ mode: 'blur' });
+		await background.setEffect({ mode: 'none' });
+
+		await background.setEffect({ mode: 'blur', radius: 6 });
+		await vi.advanceTimersByTimeAsync(BACKGROUND_PROCESSOR_RELEASE_MILLISECONDS);
+
+		expect(processors.created).toHaveLength(1);
+		expect(fake.setProcessor).toHaveBeenCalledOnce();
+		expect(fake.stopProcessor).not.toHaveBeenCalled();
+		expect(processors.created[0]?.switchTo).toHaveBeenLastCalledWith({
+			mode: 'background-blur',
+			blurRadius: 6,
+		});
+	});
+
+	it('waits for the warm-up before it attaches the first processor', async () => {
+		let finish: ((done: boolean) => void) | undefined;
+		vi.mocked(warmUpBackgroundEffect).mockReturnValueOnce(
+			new Promise<boolean>((resolve) => {
+				finish = resolve;
+			}),
+		);
+		const fake = fakeTrack();
+		const processorOptions = { assetPaths: { modelAssetPath: '/model.tflite' } };
+		const background = setup({ track: fake.track, processorOptions });
+
+		const applied = background.setEffect({ mode: 'blur' });
+		await settle();
+
+		// The camera keeps the picture it has, and the menu shows that the effect is on its way.
+		expect(warmUpBackgroundEffect).toHaveBeenCalledExactlyOnceWith(processorOptions);
+		expect(fake.setProcessor).not.toHaveBeenCalled();
+		expect(background.isPending.value).toBe(true);
+
+		finish?.(true);
+		await applied;
+
+		expect(fake.setProcessor).toHaveBeenCalledOnce();
+		expect(background.isPending.value).toBe(false);
+	});
+
+	it('attaches the processor when the warm-up did not work', async () => {
+		vi.mocked(warmUpBackgroundEffect).mockResolvedValueOnce(false);
+		const fake = fakeTrack();
+		const background = setup({ track: fake.track });
+
+		await background.setEffect({ mode: 'blur' });
+
+		expect(fake.setProcessor).toHaveBeenCalledOnce();
+		expect(background.error.value).toBeUndefined();
+	});
+
+	it('starts the warm-up on request, and not at all when it is turned off', async () => {
+		const background = setup({ track: fakeTrack().track });
+
+		await background.prepare();
+		expect(warmUpBackgroundEffect).toHaveBeenCalledOnce();
+
+		scope?.stop();
+		vi.mocked(warmUpBackgroundEffect).mockClear();
+		const fake = fakeTrack();
+		const withoutWarmUp = setup({ track: fake.track, warmUp: false });
+
+		await withoutWarmUp.prepare();
+		await withoutWarmUp.setEffect({ mode: 'blur' });
+
+		expect(warmUpBackgroundEffect).not.toHaveBeenCalled();
+		expect(fake.setProcessor).toHaveBeenCalledOnce();
 	});
 
 	it('leaves a processor it did not attach alone', async () => {

@@ -98,6 +98,7 @@ export const defaultMessages = {
 	'background.blur': 'Blur',
 	'background.yourImage': 'Your image',
 	'background.upload': 'Upload image',
+	'background.applying': 'Applying the effect',
 } as const;
 
 export type LkMessageKey = keyof typeof defaultMessages;

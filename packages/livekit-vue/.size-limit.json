@@ -22,7 +22,7 @@
   {
     "name": "Background (ESM)",
     "path": "dist/background.js",
-    "limit": "3.5 kB"
+    "limit": "4.5 kB"
   },
   {
     "name": "Styles",
