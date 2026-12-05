@@ -10,7 +10,7 @@ import {
 	Track,
 	type TrackPublication,
 } from 'livekit-client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, nextTick, ref, shallowRef } from 'vue';
 
 import RoomContextProvider from '#/components/context/RoomContextProvider.vue';
@@ -46,6 +46,42 @@ function localPublication(): LocalTrackPublication {
 	const publication: unknown = Object.create(LocalTrackPublication.prototype);
 
 	return publication as LocalTrackPublication;
+}
+
+/** Lets the time of the fake timers pass, and then the watchers of Vue run. */
+async function wait(milliseconds: number): Promise<void> {
+	vi.advanceTimersByTime(milliseconds);
+	await nextTick();
+}
+
+type IntersectionCallback = ConstructorParameters<typeof IntersectionObserver>[0];
+
+/**
+ * Replaces the observer of the test setup, which never reports. The function that it returns
+ * reports whether the element is in view, or reports no entry.
+ */
+function stubIntersectionObserver(): (isIntersecting?: boolean) => void {
+	let report: IntersectionCallback | undefined;
+
+	class TestIntersectionObserver {
+		public readonly disconnect = vi.fn();
+		public readonly observe = vi.fn();
+		public readonly takeRecords = vi.fn(() => []);
+		public readonly unobserve = vi.fn();
+
+		public constructor(callback: IntersectionCallback) {
+			report = callback;
+		}
+	}
+
+	vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
+
+	return (isIntersecting) => {
+		const entries =
+			isIntersecting === undefined ? [] : [{ isIntersecting } as IntersectionObserverEntry];
+
+		report?.(entries, {} as IntersectionObserver);
+	};
 }
 
 describe('AudioTrack and VideoTrack', () => {
@@ -232,6 +268,151 @@ describe('AudioTrack and VideoTrack', () => {
 			const wrapper = mount({ render: () => h(VideoTrack) });
 
 			expect(wrapper.find('video').exists()).toBe(true);
+		});
+	});
+
+	describe('VideoTrack that manages its subscription', () => {
+		// The time that a video stays subscribed after it left the view.
+		const KEEP_MILLISECONDS = 3000;
+		let reportInView: (isIntersecting?: boolean) => void;
+
+		async function report(isIntersecting?: boolean): Promise<void> {
+			reportInView(isIntersecting);
+			await nextTick();
+		}
+
+		beforeEach(() => {
+			vi.useFakeTimers();
+			reportInView = stubIntersectionObserver();
+		});
+
+		afterEach(() => {
+			vi.useRealTimers();
+			vi.unstubAllGlobals();
+		});
+
+		it('subscribes when the video comes into view', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+
+			await report(true);
+
+			expect(remote.setSubscribed).toHaveBeenCalledWith(true);
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+		});
+
+		it('keeps the subscription for three seconds after the video left the view', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+			await report(true);
+			await wait(KEEP_MILLISECONDS);
+
+			await report(false);
+			await wait(KEEP_MILLISECONDS - 1);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+
+			await wait(1);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(false);
+		});
+
+		it('keeps the subscription of a video that comes back in time', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+			await report(true);
+			await wait(KEEP_MILLISECONDS);
+
+			await report(false);
+			await wait(KEEP_MILLISECONDS - 1);
+			await report(true);
+			await wait(KEEP_MILLISECONDS * 2);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(true);
+		});
+
+		it('counts the three seconds from the last time the video left the view', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+			await report(true);
+			await wait(KEEP_MILLISECONDS);
+
+			await report(false);
+			await wait(KEEP_MILLISECONDS - 1);
+			await report(true);
+			await report(false);
+			await wait(KEEP_MILLISECONDS - 1);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+
+			await wait(1);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(false);
+		});
+
+		it('unsubscribes a video that starts outside the view only after three seconds', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+
+			await report(false);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).toHaveBeenCalledExactlyOnceWith(false);
+		});
+
+		it('leaves the subscription alone while the observer reports no entry', async () => {
+			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+
+			await report();
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+		});
+
+		it('leaves the subscription alone when it does not manage it', async () => {
+			mount(VideoTrack, { props: { trackRef } });
+			await nextTick();
+
+			await report(true);
+			await report(false);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+		});
+
+		it('leaves a local track alone, in view and on unmount', async () => {
+			const setSubscribed = vi.fn();
+			const local = Object.assign(localPublication(), { setSubscribed });
+			const wrapper = mount(VideoTrack, {
+				props: { trackRef: { ...trackRef, publication: local }, manageSubscription: true },
+			});
+			await nextTick();
+
+			await report(true);
+			await report(false);
+			await wait(KEEP_MILLISECONDS);
+			wrapper.unmount();
+
+			expect(setSubscribed).not.toHaveBeenCalled();
+		});
+
+		it('follows the track reference that its prop changes to', async () => {
+			const next = remotePublication();
+			const wrapper = mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
+			await nextTick();
+
+			await wrapper.setProps({ trackRef: { ...trackRef, publication: next } });
+			await report(true);
+
+			expect(next.setSubscribed).toHaveBeenCalledWith(true);
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
 		});
 	});
 });

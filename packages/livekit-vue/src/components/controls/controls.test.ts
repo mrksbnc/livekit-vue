@@ -1,9 +1,11 @@
 import * as componentsCore from '@livekit/components-core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import {
+	ConnectionState,
 	Participant,
 	ParticipantEvent,
 	Room,
+	RoomEvent,
 	Track,
 	type LocalTrackPublication,
 } from 'livekit-client';
@@ -31,6 +33,7 @@ import {
 	RoomContextProvider,
 	SettingsMenuToggle,
 	StartAudio,
+	StartMediaButton,
 	TrackToggle,
 	VideoQualitySelect,
 } from '#/components/index.ts';
@@ -78,6 +81,23 @@ function inRoom(
 
 function publication(): LocalTrackPublication {
 	return {} as unknown as LocalTrackPublication;
+}
+
+function setState(room: Room, state: ConnectionState): void {
+	Object.defineProperty(room, 'state', { value: state, configurable: true });
+	room.emit(RoomEvent.ConnectionStateChanged, state);
+}
+
+/** A room in a browser that plays, or blocks, the audio and the video until the user allows them. */
+function roomThatPlays(media: { audio: boolean; video: boolean }): Room {
+	const room = new Room();
+
+	vi.spyOn(room, 'canPlaybackAudio', 'get').mockImplementation(() => media.audio);
+	vi.spyOn(room, 'canPlaybackVideo', 'get').mockImplementation(() => media.video);
+	vi.spyOn(room, 'startAudio').mockResolvedValue(undefined);
+	vi.spyOn(room, 'startVideo').mockResolvedValue(undefined);
+
+	return room;
 }
 
 afterEach(() => {
@@ -347,20 +367,200 @@ describe('DisconnectButton', () => {
 		expect(wrapper.get('button').attributes('disabled')).toBeDefined();
 		expect(wrapper.get('button').classes()).toContain('lk-disconnect-button');
 	});
+
+	it('follows the connection of the room', async () => {
+		const room = new Room();
+		const wrapper = inRoom(DisconnectButton, {}, room);
+
+		setState(room, ConnectionState.Connecting);
+		await nextTick();
+		expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+
+		setState(room, ConnectionState.Reconnecting);
+		await nextTick();
+		expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+
+		setState(room, ConnectionState.Disconnected);
+		await nextTick();
+		expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+	});
+
+	it('disconnects the room and stops its tracks on click', async () => {
+		const room = new Room();
+		const disconnect = vi.spyOn(room, 'disconnect').mockResolvedValue(undefined);
+		const wrapper = inRoom(DisconnectButton, {}, room);
+		setState(room, ConnectionState.Connected);
+		await nextTick();
+
+		await wrapper.get('button').trigger('click');
+
+		expect(disconnect).toHaveBeenCalledExactlyOnceWith(true);
+	});
+
+	it('keeps the tracks on request, also when the prop changes after the mount', async () => {
+		const room = new Room();
+		const disconnect = vi.spyOn(room, 'disconnect').mockResolvedValue(undefined);
+		const stopTracks = ref(true);
+		const wrapper = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(DisconnectButton, { stopTracks: stopTracks.value }) },
+		});
+		setState(room, ConnectionState.Connected);
+		stopTracks.value = false;
+		await nextTick();
+
+		await wrapper.get('button').trigger('click');
+
+		expect(disconnect).toHaveBeenCalledExactlyOnceWith(false);
+	});
+
+	it('renders its slot', () => {
+		const wrapper = mount(RoomContextProvider, {
+			props: { room: new Room() },
+			slots: { default: () => h(DisconnectButton, null, { default: () => 'Hang up' }) },
+		});
+
+		expect(wrapper.get('button').text()).toBe('Hang up');
+	});
 });
 
 describe('StartAudio', () => {
-	it('renders while the browser blocks audio and starts it on click', async () => {
-		const room = new Room();
-		const startAudio = vi.spyOn(room, 'startAudio').mockResolvedValue(undefined);
-		const wrapper = inRoom(StartAudio, { label: 'Play' }, room);
-		const button = wrapper.find('button');
-		expect(button.exists()).toBe(!room.canPlaybackAudio);
-		if (button.exists()) {
-			expect(button.text()).toBe('Play');
-			await button.trigger('click');
-			expect(startAudio).toHaveBeenCalled();
-		}
+	it('is not there while the browser plays the audio', () => {
+		const wrapper = inRoom(StartAudio, {}, roomThatPlays({ audio: true, video: true }));
+
+		expect(wrapper.find('button').exists()).toBe(false);
+	});
+
+	it('shows while the browser blocks the audio, and starts it on click', async () => {
+		const room = roomThatPlays({ audio: false, video: true });
+		const wrapper = inRoom(StartAudio, {}, room);
+		const button = wrapper.get('button');
+
+		expect(button.text()).toBe('Allow Audio');
+		expect(button.classes()).toEqual(['lk-button', 'lk-start-audio-button']);
+
+		await button.trigger('click');
+
+		expect(room.startAudio).toHaveBeenCalledOnce();
+	});
+
+	it('goes away when the audio plays, and comes back when the browser blocks it again', async () => {
+		const media = { audio: false, video: true };
+		const room = roomThatPlays(media);
+		const wrapper = inRoom(StartAudio, {}, room);
+
+		media.audio = true;
+		room.emit(RoomEvent.AudioPlaybackStatusChanged, true);
+		await nextTick();
+		expect(wrapper.find('button').exists()).toBe(false);
+
+		media.audio = false;
+		room.emit(RoomEvent.AudioPlaybackStatusChanged, false);
+		await nextTick();
+		expect(wrapper.find('button').exists()).toBe(true);
+	});
+
+	it('takes its text from the label, and from the slot over the label', () => {
+		const room = roomThatPlays({ audio: false, video: true });
+		const labelled = inRoom(StartAudio, { label: 'Play' }, room);
+		const slotted = mount(RoomContextProvider, {
+			props: { room },
+			slots: { default: () => h(StartAudio, { label: 'Play' }, { default: () => 'Unmute all' }) },
+		});
+
+		expect(labelled.get('button').text()).toBe('Play');
+		expect(slotted.get('button').text()).toBe('Unmute all');
+	});
+
+	it('uses the room of its prop outside a room, without the classes on request', async () => {
+		const room = roomThatPlays({ audio: false, video: true });
+		const wrapper = mount(StartAudio, { props: { room, unstyled: true } });
+
+		expect(wrapper.get('button').classes()).toEqual([]);
+
+		await wrapper.get('button').trigger('click');
+
+		expect(room.startAudio).toHaveBeenCalledOnce();
+	});
+});
+
+describe('StartMediaButton', () => {
+	it('is not there while the browser plays the audio and the video', () => {
+		const wrapper = inRoom(StartMediaButton, {}, roomThatPlays({ audio: true, video: true }));
+
+		expect(wrapper.find('button').exists()).toBe(false);
+	});
+
+	it('asks for the audio while the audio is blocked, with or without the video', () => {
+		const onlyAudio = inRoom(StartMediaButton, {}, roomThatPlays({ audio: false, video: true }));
+		const both = inRoom(StartMediaButton, {}, roomThatPlays({ audio: false, video: false }));
+
+		expect(onlyAudio.get('button').text()).toBe('Start Audio');
+		expect(both.get('button').text()).toBe('Start Audio');
+		expect(both.get('button').classes()).toEqual(['lk-button', 'lk-start-media-button']);
+	});
+
+	it('asks for the video when only the video is blocked', () => {
+		const wrapper = inRoom(StartMediaButton, {}, roomThatPlays({ audio: true, video: false }));
+
+		expect(wrapper.get('button').text()).toBe('Start Video');
+	});
+
+	it('starts the audio and then the video on click', async () => {
+		const room = roomThatPlays({ audio: false, video: false });
+		const order: string[] = [];
+		vi.mocked(room.startAudio).mockImplementation(() => {
+			order.push('audio');
+
+			return Promise.resolve();
+		});
+		vi.mocked(room.startVideo).mockImplementation(() => {
+			order.push('video');
+
+			return Promise.resolve();
+		});
+		const wrapper = inRoom(StartMediaButton, {}, room);
+
+		await wrapper.get('button').trigger('click');
+		await flushPromises();
+
+		expect(order).toEqual(['audio', 'video']);
+	});
+
+	it('stays until the audio and the video both play', async () => {
+		const media = { audio: false, video: false };
+		const room = roomThatPlays(media);
+		const wrapper = inRoom(StartMediaButton, {}, room);
+
+		media.audio = true;
+		room.emit(RoomEvent.AudioPlaybackStatusChanged, true);
+		await nextTick();
+		expect(wrapper.get('button').text()).toBe('Start Video');
+
+		media.video = true;
+		room.emit(RoomEvent.VideoPlaybackStatusChanged, true);
+		await nextTick();
+		expect(wrapper.find('button').exists()).toBe(false);
+	});
+
+	it('takes its text from the label, and gives its slot what is blocked', () => {
+		const room = roomThatPlays({ audio: true, video: false });
+		const labelled = inRoom(StartMediaButton, { label: 'Play' }, room);
+		const slotted = mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () => {
+					return h(StartMediaButton, null, {
+						default: (blocked: { canPlayAudio: boolean; canPlayVideo: boolean }) => {
+							return `audio ${blocked.canPlayAudio}, video ${blocked.canPlayVideo}`;
+						},
+					});
+				},
+			},
+		});
+
+		expect(labelled.get('button').text()).toBe('Play');
+		expect(slotted.get('button').text()).toBe('audio true, video false');
 	});
 });
 

@@ -6,19 +6,26 @@ import {
 	ConnectionState,
 	CryptorError,
 	ExternalE2EEKeyProvider,
+	ParticipantEvent,
 	Room,
 	RoomEvent,
+	RpcError,
 	serializers,
 	TokenSource,
+	Track,
+	type LocalTrackPublication,
+	type RpcInvocationData,
+	type TokenSourceFetchOptions,
 	type TokenSourceResponseObject,
 } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { defineComponent, effectScope, h, nextTick, shallowRef, type EffectScope } from 'vue';
+import { defineComponent, effectScope, h, nextTick, ref, shallowRef, type EffectScope } from 'vue';
 
 import { SessionProvider } from '#/components/index.ts';
 import {
 	agentStateFlags,
+	isUseSession,
 	MESSAGES_EVENT,
 	SESSION_EVENT,
 	useAgent,
@@ -27,6 +34,7 @@ import {
 	useSession,
 	useSessionMessages,
 	type UseAgent,
+	type UseRpcProps,
 	type UseSession,
 	type UseSessionConfigurableOptions,
 	type UseSessionEncryptionOptions,
@@ -203,6 +211,533 @@ describe('useSession', () => {
 		room.emit(RoomEvent.Disconnected);
 		await flushPromises();
 		expect(fetch).toHaveBeenCalledOnce();
+		scope.stop();
+	});
+});
+
+function publication(source: Track.Source): LocalTrackPublication {
+	return { source } as unknown as LocalTrackPublication;
+}
+
+/** The room has these publications from now on, and says that one was published or unpublished. */
+function setPublications(
+	room: Room,
+	publications: LocalTrackPublication[],
+	event: ParticipantEvent.LocalTrackPublished | ParticipantEvent.LocalTrackUnpublished,
+): void {
+	vi.spyOn(room.localParticipant, 'getTrackPublications').mockReturnValue(publications);
+	room.localParticipant.emit(event, publications[0] ?? publication(Track.Source.Unknown));
+}
+
+function invocation(payload: string, callerIdentity = 'agent'): RpcInvocationData {
+	return { requestId: '1', callerIdentity, payload, responseTimeout: 1000 };
+}
+
+/** A session whose options a test gives, with the function that makes its tokens. */
+function createWith(options: () => UseSessionConfigurableOptions): {
+	session: UseSession;
+	scope: EffectScope;
+	fetch: Mock;
+} {
+	const fetch = vi.fn((_options: TokenSourceFetchOptions): TokenSourceResponseObject => {
+		return { serverUrl: 'wss://example.test', participantToken: token() };
+	});
+	const scope = effectScope();
+	const session = scope.run(() => useSession(TokenSource.custom(fetch), options))!;
+
+	return { session, scope, fetch };
+}
+
+type Registered = (data: RpcInvocationData) => Promise<string>;
+
+/** Registers a method, and returns how a test calls it as the room does. */
+function registerMethod<Input, Output>(
+	props: Omit<UseRpcProps<Input, Output>, 'session'>,
+): {
+	readonly call: Registered;
+	readonly scope: EffectScope;
+	readonly unregister: Mock;
+} {
+	const room = fakeRoom();
+	const { session } = createSession(room);
+	const registerRpcMethod = vi.spyOn(room, 'registerRpcMethod').mockImplementation(() => {});
+	const unregister = vi.spyOn(room, 'unregisterRpcMethod').mockImplementation(() => {});
+	const scope = effectScope();
+
+	scope.run(() => useRpc<Input, Output>(Object.assign(props, { session })));
+
+	return {
+		call: (data) => {
+			const registered = registerRpcMethod.mock.calls[0]?.[1];
+
+			if (registered === undefined) {
+				throw new Error('No method was registered');
+			}
+
+			return registered(data);
+		},
+		scope,
+		unregister,
+	};
+}
+
+/** How to call a method of a room that answers with the response, or fails with the error. */
+function performer(response: string | Error): {
+	readonly performWith: ReturnType<typeof useRpc>['performWith'];
+	readonly performRpc: Mock;
+} {
+	const room = fakeRoom();
+	const { session } = createSession(room);
+	const performRpc = vi.spyOn(room.localParticipant, 'performRpc');
+
+	if (typeof response === 'string') {
+		performRpc.mockResolvedValue(response);
+	} else {
+		performRpc.mockRejectedValue(response);
+	}
+
+	return { performWith: effectScope().run(() => useRpc({ session }))!.performWith, performRpc };
+}
+
+/** The reason that a promise rejects with. */
+function rejection(promise: Promise<unknown>): Promise<unknown> {
+	return promise.then(
+		() => {
+			throw new Error('The promise did not reject');
+		},
+		(reason: unknown) => reason,
+	);
+}
+
+describe('useSession: the tracks that a start publishes', () => {
+	it('publishes the camera and the screen share that the start asks for, and no microphone', async () => {
+		const room = fakeRoom();
+		const setCamera = vi
+			.spyOn(room.localParticipant, 'setCameraEnabled')
+			.mockResolvedValue(undefined);
+		const setScreenShare = vi
+			.spyOn(room.localParticipant, 'setScreenShareEnabled')
+			.mockResolvedValue(undefined);
+		const { session, scope } = createSession(room);
+
+		await session.start({
+			tracks: {
+				camera: { enabled: true, publishOptions: { simulcast: false } },
+				screenShare: { enabled: true },
+			},
+		});
+
+		expect(setCamera).toHaveBeenCalledExactlyOnceWith(true, undefined, { simulcast: false });
+		expect(setScreenShare).toHaveBeenCalledExactlyOnceWith(true, undefined, {});
+		expect(room.localParticipant.setMicrophoneEnabled).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('publishes no track that is off, with or without publish options', async () => {
+		const room = fakeRoom();
+		const setCamera = vi
+			.spyOn(room.localParticipant, 'setCameraEnabled')
+			.mockResolvedValue(undefined);
+		const { session, scope } = createSession(room);
+
+		await session.start({
+			tracks: {
+				microphone: { enabled: false, publishOptions: { preConnectBuffer: true } },
+				camera: {},
+			},
+		});
+
+		expect(room.localParticipant.setMicrophoneEnabled).not.toHaveBeenCalled();
+		expect(setCamera).not.toHaveBeenCalled();
+		expect(session.isConnected.value).toBe(true);
+		scope.stop();
+	});
+
+	it('passes the connect options of the start to the room', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+
+		await session.start({ roomConnectOptions: { autoSubscribe: false } });
+
+		expect(room.connect).toHaveBeenCalledWith('wss://example.test', token(), {
+			autoSubscribe: false,
+		});
+		scope.stop();
+	});
+
+	it('rejects the start when a track can not be published', async () => {
+		const room = fakeRoom();
+		vi.mocked(room.localParticipant.setMicrophoneEnabled).mockRejectedValue(
+			new Error('NotAllowedError'),
+		);
+		const { session, scope } = createSession(room);
+
+		await expect(session.start()).rejects.toThrow('NotAllowedError');
+		scope.stop();
+	});
+});
+
+describe('useSession: local tracks', () => {
+	it('has no local track while the room is disconnected', () => {
+		const room = fakeRoom();
+		vi.spyOn(room.localParticipant, 'getTrackPublications').mockReturnValue([
+			publication(Track.Source.Camera),
+		]);
+		const { session, scope } = createSession(room);
+
+		expect(session.local.cameraTrack.value).toBeUndefined();
+		expect(session.local.microphoneTrack.value).toBeUndefined();
+		expect(session.local.screenShareTrack.value).toBeUndefined();
+		scope.stop();
+	});
+
+	it('has the local tracks by their source, as they are published and unpublished', () => {
+		const room = fakeRoom();
+		const camera = publication(Track.Source.Camera);
+		const microphone = publication(Track.Source.Microphone);
+		const { session, scope } = createSession(room);
+		setState(room, ConnectionState.Connected);
+
+		expect(session.local.cameraTrack.value).toBeUndefined();
+
+		setPublications(room, [microphone, camera], ParticipantEvent.LocalTrackPublished);
+
+		expect(session.local.cameraTrack.value).toEqual({
+			participant: room.localParticipant,
+			publication: camera,
+			source: Track.Source.Camera,
+		});
+		expect(session.local.microphoneTrack.value?.publication).toBe(microphone);
+		expect(session.local.screenShareTrack.value).toBeUndefined();
+
+		setPublications(room, [microphone], ParticipantEvent.LocalTrackUnpublished);
+
+		expect(session.local.cameraTrack.value).toBeUndefined();
+		expect(session.local.microphoneTrack.value?.publication).toBe(microphone);
+		scope.stop();
+	});
+
+	it('keeps the local tracks while the room connects again, and drops them after it', () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		setState(room, ConnectionState.Connected);
+		setPublications(
+			room,
+			[publication(Track.Source.ScreenShare)],
+			ParticipantEvent.LocalTrackPublished,
+		);
+
+		setState(room, ConnectionState.Reconnecting);
+		expect(session.isConnected.value).toBe(true);
+		expect(session.local.screenShareTrack.value).toBeDefined();
+
+		setState(room, ConnectionState.SignalReconnecting);
+		expect(session.local.screenShareTrack.value).toBeDefined();
+
+		setState(room, ConnectionState.Connecting);
+		expect(session.isConnected.value).toBe(false);
+		expect(session.local.screenShareTrack.value).toBeUndefined();
+
+		setState(room, ConnectionState.Disconnected);
+		expect(session.local.screenShareTrack.value).toBeUndefined();
+		scope.stop();
+	});
+
+	it('stops following the publications when its scope ends', () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		setState(room, ConnectionState.Connected);
+
+		scope.stop();
+		vi.mocked(room.disconnect).mockClear();
+		setPublications(room, [publication(Track.Source.Camera)], ParticipantEvent.LocalTrackPublished);
+
+		expect(session.local.cameraTrack.value).toBeUndefined();
+	});
+});
+
+describe('useSession: waits and starts', () => {
+	it('resolves a wait for the state that the room already has', async () => {
+		const { session, scope } = createSession(fakeRoom());
+
+		await expect(session.waitUntilDisconnected()).resolves.toBeUndefined();
+		scope.stop();
+	});
+
+	it('resolves a wait only when the room reaches the state', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		const reached = vi.fn();
+		const waiting = session.waitUntilConnected().then(reached);
+
+		setState(room, ConnectionState.Connecting);
+		await flushPromises();
+		expect(reached).not.toHaveBeenCalled();
+
+		setState(room, ConnectionState.Connected);
+		await waiting;
+		expect(reached).toHaveBeenCalledOnce();
+		scope.stop();
+	});
+
+	it('rejects a wait whose signal was aborted before', async () => {
+		const { session, scope } = createSession(fakeRoom());
+
+		await expect(session.waitUntilConnected(AbortSignal.abort())).rejects.toThrow('signal aborted');
+		scope.stop();
+	});
+
+	it('leaves no listener on its emitter after a wait that was aborted', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		const controller = new AbortController();
+		const waiting = session.waitUntilConnected(controller.signal);
+
+		controller.abort();
+		await expect(waiting).rejects.toThrow('signal aborted');
+
+		expect(
+			session.internal.emitter.emit(
+				SESSION_EVENT.CONNECTION_STATE_CHANGED,
+				ConnectionState.Connected,
+			),
+		).toBe(false);
+		scope.stop();
+	});
+
+	it('waits for the room to disconnect before it connects again', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		setState(room, ConnectionState.Connected);
+
+		const started = session.start();
+		await flushPromises();
+		expect(room.connect).not.toHaveBeenCalled();
+
+		setState(room, ConnectionState.Disconnected);
+		await started;
+		expect(room.connect).toHaveBeenCalledOnce();
+		scope.stop();
+	});
+
+	it('disconnects the room when the signal of a start aborts', async () => {
+		const room = fakeRoom();
+		const controller = new AbortController();
+		let failConnect: ((error: Error) => void) | undefined;
+		vi.mocked(room.connect).mockImplementation(() => {
+			return new Promise<void>((_resolve, reject) => {
+				failConnect = reject;
+			});
+		});
+		vi.mocked(room.disconnect).mockImplementation(() => {
+			failConnect?.(new Error('the connection was cancelled'));
+
+			return Promise.resolve();
+		});
+		const { session, scope } = createSession(room);
+		const started = session.start({ signal: controller.signal });
+		await flushPromises();
+
+		controller.abort();
+
+		await expect(started).rejects.toThrow('the connection was cancelled');
+		expect(room.disconnect).toHaveBeenCalledOnce();
+		scope.stop();
+	});
+
+	it('leaves the room alone when the signal aborts after the start ended', async () => {
+		const room = fakeRoom();
+		const controller = new AbortController();
+		const { session, scope } = createSession(room);
+		await session.start({ signal: controller.signal });
+
+		controller.abort();
+
+		expect(room.disconnect).not.toHaveBeenCalled();
+		expect(session.isConnected.value).toBe(true);
+		scope.stop();
+	});
+
+	it('leaves the room alone when the signal aborts after a start that failed', async () => {
+		const room = fakeRoom();
+		const controller = new AbortController();
+		vi.mocked(room.connect).mockRejectedValueOnce(new Error('no route'));
+		const { session, scope } = createSession(room);
+		await expect(session.start({ signal: controller.signal })).rejects.toThrow('no route');
+
+		controller.abort();
+
+		expect(room.disconnect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+});
+
+describe('useSession: the token', () => {
+	it('asks for the token with the options of the token only', async () => {
+		const room = fakeRoom();
+		const { scope, fetch } = createWith(() => {
+			return {
+				room,
+				agentConnectTimeoutMilliseconds: 1000,
+				roomName: 'lobby',
+				participantName: 'Ada',
+			};
+		});
+		await flushPromises();
+
+		expect(fetch).toHaveBeenCalledExactlyOnceWith({ roomName: 'lobby', participantName: 'Ada' });
+		scope.stop();
+	});
+
+	it('reads its options again for each token', async () => {
+		const room = fakeRoom();
+		const roomName = ref('lobby');
+		const { session, scope, fetch } = createWith(() => {
+			return { room, roomName: roomName.value };
+		});
+		await flushPromises();
+
+		roomName.value = 'stage';
+		await session.prepareConnection();
+
+		expect(fetch).toHaveBeenLastCalledWith({ roomName: 'stage' });
+		scope.stop();
+	});
+
+	it('asks a fixed token source without options', async () => {
+		const room = fakeRoom();
+		const fetch = vi.fn((): TokenSourceResponseObject => {
+			return { serverUrl: 'wss://fixed.test', participantToken: token() };
+		});
+		const scope = effectScope();
+		// The overload for a source that takes options also accepts a fixed source, by its shape.
+		// oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
+		const session = scope.run(() => useSession(TokenSource.literal(fetch), { room }))!;
+		await flushPromises();
+
+		await session.start();
+
+		expect(fetch).toHaveBeenCalledWith();
+		expect(room.prepareConnection).toHaveBeenCalledWith('wss://fixed.test', token());
+		expect(room.connect).toHaveBeenCalledWith('wss://fixed.test', token(), undefined);
+		scope.stop();
+	});
+
+	it('refreshes the token once when the session ends', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await session.start();
+		await flushPromises();
+		fetch.mockClear();
+
+		await session.end();
+		room.emit(RoomEvent.Disconnected);
+		await flushPromises();
+
+		expect(fetch).toHaveBeenCalledOnce();
+		scope.stop();
+	});
+
+	it('logs a token that can not be refreshed, and starts again with a new one', async () => {
+		const warn = vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		const failure = new Error('503');
+		await session.start();
+		await flushPromises();
+
+		fetch.mockRejectedValueOnce(failure);
+		setState(room, ConnectionState.Disconnected);
+		room.emit(RoomEvent.Disconnected);
+		await flushPromises();
+
+		expect(warn).toHaveBeenCalledWith('useSession: token refresh failed', failure);
+
+		await session.start();
+		expect(session.isConnected.value).toBe(true);
+		scope.stop();
+	});
+
+	it('logs a connection that it can not prepare', async () => {
+		const warn = vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+		const room = fakeRoom();
+		const failure = new Error('offline');
+		vi.mocked(room.prepareConnection).mockRejectedValue(failure);
+
+		const { scope } = createSession(room);
+		await flushPromises();
+
+		expect(warn).toHaveBeenCalledWith('useSession: Room.prepareConnection failed', failure);
+		scope.stop();
+	});
+
+	it('rejects the start when the token can not be fetched, and connects nothing', async () => {
+		vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+
+		fetch.mockRejectedValueOnce(new Error('401'));
+
+		await expect(session.start()).rejects.toThrow('401');
+		expect(room.connect).not.toHaveBeenCalled();
+		scope.stop();
+	});
+
+	it('logs a disconnect that fails when its scope ends', async () => {
+		const warn = vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+		const room = fakeRoom();
+		const failure = new Error('already closed');
+		const { scope } = createSession(room);
+		vi.mocked(room.disconnect).mockRejectedValue(failure);
+
+		scope.stop();
+		await flushPromises();
+
+		expect(warn).toHaveBeenCalledWith('useSession: Room.disconnect failed', failure);
+	});
+});
+
+describe('useSession: events and its type guard', () => {
+	it('emits an error of the media devices on its emitter', () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		const handler = vi.fn();
+		const failure = new Error('NotFoundError');
+		scope.run(() => useEvents(session, SESSION_EVENT.MEDIA_DEVICES_ERROR, handler));
+
+		room.emit(RoomEvent.MediaDevicesError, failure);
+
+		expect(handler).toHaveBeenCalledExactlyOnceWith(failure);
+		scope.stop();
+	});
+
+	it('emits nothing after its scope ended', () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+		const handler = vi.fn();
+		session.internal.emitter.on(SESSION_EVENT.CONNECTION_STATE_CHANGED, handler);
+
+		scope.stop();
+		handler.mockClear();
+		room.emit(RoomEvent.ConnectionStateChanged, ConnectionState.Connecting);
+
+		expect(handler).not.toHaveBeenCalled();
+		expect(session.connectionState.value).toBe(ConnectionState.Disconnected);
+	});
+
+	it('knows a session from other values', () => {
+		const { session, scope } = createSession(fakeRoom());
+
+		expect(isUseSession(session)).toBe(true);
+		expect(isUseSession(null)).toBe(false);
+		expect(isUseSession(undefined)).toBe(false);
+		expect(isUseSession('session')).toBe(false);
+		expect(isUseSession({})).toBe(false);
+		expect(isUseSession({ room: session.room })).toBe(false);
+		expect(isUseSession({ room: session.room, connectionState: session.connectionState })).toBe(
+			false,
+		);
 		scope.stop();
 	});
 });
@@ -541,5 +1076,193 @@ describe('useRpc', () => {
 		expect(performRpc).toHaveBeenLastCalledWith(
 			expect.objectContaining({ method: 'raw', payload: 'plain' }),
 		);
+	});
+
+	describe('a method that it registered', () => {
+		it('gives the handler the parsed payload and the call, for the caller that it names', async () => {
+			const handler = vi.fn((payload: { n: number }) => Promise.resolve(payload.n + 1));
+			const { call } = registerMethod({ method: 'next', handler, fromIdentity: 'agent' });
+			const data = invocation('{"n":1}', 'agent');
+
+			await expect(call(data)).resolves.toBe('2');
+			expect(handler).toHaveBeenCalledExactlyOnceWith({ n: 1 }, data);
+		});
+
+		it('rejects a payload that can not be parsed, and does not call the handler', async () => {
+			const handler = vi.fn(() => Promise.resolve('never'));
+			const { call } = registerMethod({ method: 'm', handler });
+
+			const error = await rejection(call(invocation('{not json')));
+
+			expect(error).toHaveProperty('code', RpcError.ErrorCode.APPLICATION_ERROR);
+			expect(error).toHaveProperty(
+				'data',
+				expect.stringContaining('Failed to parse RPC payload: '),
+			);
+			expect(handler).not.toHaveBeenCalled();
+		});
+
+		it('rejects a result that can not be serialized', async () => {
+			const circular: { self?: unknown } = {};
+			circular.self = circular;
+			const { call } = registerMethod({ method: 'm', handler: () => Promise.resolve(circular) });
+
+			const error = await rejection(call(invocation('null')));
+
+			expect(error).toHaveProperty('code', RpcError.ErrorCode.APPLICATION_ERROR);
+			expect(error).toHaveProperty(
+				'data',
+				expect.stringContaining('Failed to serialize RPC response: '),
+			);
+		});
+
+		it('names a failure of the serializer that is no error', async () => {
+			const serializer = serializers.custom<string, string>({
+				parse: () => {
+					// A serializer of an app can throw any value.
+					// oxlint-disable-next-line no-throw-literal, typescript/only-throw-error
+					throw 'unknown encoding';
+				},
+				serialize: (value) => value,
+			});
+			const { call } = registerMethod({
+				method: 'm',
+				handler: (payload: string) => Promise.resolve(payload),
+				serializer,
+			});
+
+			await expect(call(invocation('x'))).rejects.toMatchObject({
+				data: 'Failed to parse RPC payload: unknown encoding',
+			});
+		});
+
+		it('uses the serializer of its prop in both directions', async () => {
+			const serializer = serializers.custom<number, number>({
+				parse: (raw) => Number.parseInt(raw, 16),
+				serialize: (value) => value.toString(16),
+			});
+			const { call } = registerMethod({
+				method: 'double',
+				handler: (payload: number) => Promise.resolve(payload * 2),
+				serializer,
+			});
+
+			await expect(call(invocation('ff'))).resolves.toBe('1fe');
+		});
+
+		it('passes the error of the handler on as it is', async () => {
+			const failure = new RpcError(2000, 'The agent is busy');
+			const { call } = registerMethod({ method: 'm', handler: () => Promise.reject(failure) });
+
+			await expect(call(invocation('null'))).rejects.toBe(failure);
+		});
+
+		it('says that the method is not supported when its handler is gone', async () => {
+			const props: { method: string; handler?: () => Promise<string> } = {
+				method: 'm',
+				handler: () => Promise.resolve('ok'),
+			};
+			const { call } = registerMethod(props);
+
+			props.handler = undefined;
+
+			await expect(call(invocation('null'))).rejects.toMatchObject({
+				code: RpcError.ErrorCode.UNSUPPORTED_METHOD,
+			});
+		});
+
+		it('checks the caller before it reads the payload', async () => {
+			const handler = vi.fn(() => Promise.resolve('secret'));
+			const { call } = registerMethod({ method: 'm', handler, fromIdentity: 'agent' });
+
+			await expect(call(invocation('{not json', 'stranger'))).rejects.toMatchObject({
+				code: RpcError.ErrorCode.UNSUPPORTED_METHOD,
+				data: 'Method not available for caller stranger',
+			});
+			expect(handler).not.toHaveBeenCalled();
+		});
+
+		it('registers nothing without a method or without a handler', () => {
+			const room = fakeRoom();
+			const { session } = createSession(room);
+			const registerRpcMethod = vi.spyOn(room, 'registerRpcMethod').mockImplementation(() => {});
+			const unregister = vi.spyOn(room, 'unregisterRpcMethod').mockImplementation(() => {});
+			const scope = effectScope();
+
+			scope.run(() => {
+				useRpc({ session });
+				useRpc({ session, method: 'no-handler' });
+				useRpc({ session, handler: () => Promise.resolve('no-method') });
+			});
+			scope.stop();
+
+			expect(registerRpcMethod).not.toHaveBeenCalled();
+			expect(unregister).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('a call with a serializer', () => {
+		it('passes the target and the timeout of the call on', async () => {
+			const { performWith, performRpc } = performer('"pong"');
+
+			await performWith(
+				{ destinationIdentity: 'agent', method: 'ping', payload: 'ping', responseTimeout: 2500 },
+				serializers.json<string, string>(),
+			);
+
+			expect(performRpc).toHaveBeenCalledExactlyOnceWith({
+				destinationIdentity: 'agent',
+				method: 'ping',
+				payload: '"ping"',
+				responseTimeout: 2500,
+			});
+		});
+
+		it('rejects a payload that can not be serialized, and calls nothing', async () => {
+			const { performWith, performRpc } = performer('null');
+
+			const error = await rejection(
+				performWith(
+					{ destinationIdentity: 'agent', method: 'm', payload: 1n },
+					serializers.json<null, bigint>(),
+				),
+			);
+
+			expect(error).toHaveProperty('code', RpcError.ErrorCode.APPLICATION_ERROR);
+			expect(error).toHaveProperty(
+				'data',
+				expect.stringContaining('Failed to serialize RPC payload: '),
+			);
+			expect(performRpc).not.toHaveBeenCalled();
+		});
+
+		it('rejects a response that can not be parsed', async () => {
+			const { performWith } = performer('not json');
+
+			const error = await rejection(
+				performWith(
+					{ destinationIdentity: 'agent', method: 'm', payload: null },
+					serializers.json<{ ok: boolean }, null>(),
+				),
+			);
+
+			expect(error).toHaveProperty('code', RpcError.ErrorCode.APPLICATION_ERROR);
+			expect(error).toHaveProperty(
+				'data',
+				expect.stringContaining('Failed to parse RPC response: '),
+			);
+		});
+
+		it('passes the error of the call on as it is', async () => {
+			const failure = RpcError.builtIn('RESPONSE_TIMEOUT');
+			const { performWith } = performer(failure);
+
+			await expect(
+				performWith(
+					{ destinationIdentity: 'agent', method: 'm', payload: null },
+					serializers.json<null, null>(),
+				),
+			).rejects.toBe(failure);
+		});
 	});
 });
