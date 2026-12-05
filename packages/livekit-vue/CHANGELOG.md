@@ -1,3 +1,9 @@
+## [1.6.3](https://github.com/mrksbnc/livekit-vue/compare/v1.6.2...v1.6.3) (2026-12-05)
+
+### Build and CI
+
+* **deps:** bump vue-router from 5.6.0 to 5.6.1 in /example ([a877104](https://github.com/mrksbnc/livekit-vue/commit/a877104d5f01d86bf7ef3fe481f852b5926f0e4c))
+
 ## [1.6.2](https://github.com/mrksbnc/livekit-vue/compare/v1.6.1...v1.6.2) (2026-12-05)
 
 ### Build and CI
