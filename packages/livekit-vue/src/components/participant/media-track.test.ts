@@ -62,10 +62,11 @@ type IntersectionCallback = ConstructorParameters<typeof IntersectionObserver>[0
 
 /**
  * Replaces the observer of the test setup, which never reports. The function that it returns
- * reports whether the element is in view, or reports no entry.
+ * reports whether the element is in view, or reports no entry. It reports to the observer that
+ * was made last, or to the one with the given number, which counts from 0.
  */
-function stubIntersectionObserver(): (isIntersecting?: boolean) => void {
-	let report: IntersectionCallback | undefined;
+function stubIntersectionObserver(): (isIntersecting?: boolean, observer?: number) => void {
+	const reports: IntersectionCallback[] = [];
 
 	class TestIntersectionObserver {
 		public readonly disconnect = vi.fn();
@@ -74,17 +75,17 @@ function stubIntersectionObserver(): (isIntersecting?: boolean) => void {
 		public readonly unobserve = vi.fn();
 
 		public constructor(callback: IntersectionCallback) {
-			report = callback;
+			reports.push(callback);
 		}
 	}
 
 	vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
 
-	return (isIntersecting) => {
+	return (isIntersecting, observer = reports.length - 1) => {
 		const entries =
 			isIntersecting === undefined ? [] : [{ isIntersecting } as IntersectionObserverEntry];
 
-		report?.(entries, {} as IntersectionObserver);
+		reports[observer]?.(entries, {} as IntersectionObserver);
 	};
 }
 
@@ -115,6 +116,15 @@ describe('AudioTrack and VideoTrack', () => {
 			attributes: ref({ 'data-lk-source': Track.Source.Microphone }),
 		} as never);
 	});
+
+	/** Mounts a video of the track, and waits for its observer. */
+	async function mountVideo(manageSubscription: boolean): Promise<ReturnType<typeof mount>> {
+		const wrapper = mount(VideoTrack, { props: { trackRef, manageSubscription } });
+
+		await nextTick();
+
+		return wrapper;
+	}
 
 	describe('AudioTrack', () => {
 		it('renders an audio element with the attributes of the track', () => {
@@ -301,13 +311,6 @@ describe('AudioTrack and VideoTrack', () => {
 			expect(wrapper.emitted('subscriptionStatusChanged')).toEqual([[true], [false]]);
 		});
 
-		it('unsubscribes a managed remote track on unmount', () => {
-			const wrapper = mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
-			wrapper.unmount();
-
-			expect(remote.setSubscribed).toHaveBeenCalledWith(false);
-		});
-
 		it('leaves the subscription alone when it does not manage it', () => {
 			const wrapper = mount(VideoTrack, { props: { trackRef } });
 			wrapper.unmount();
@@ -327,10 +330,10 @@ describe('AudioTrack and VideoTrack', () => {
 	describe('VideoTrack that manages its subscription', () => {
 		// The time that a video stays subscribed after it left the view.
 		const KEEP_MILLISECONDS = 3000;
-		let reportInView: (isIntersecting?: boolean) => void;
+		let reportInView: (isIntersecting?: boolean, observer?: number) => void;
 
-		async function report(isIntersecting?: boolean): Promise<void> {
-			reportInView(isIntersecting);
+		async function report(isIntersecting?: boolean, observer?: number): Promise<void> {
+			reportInView(isIntersecting, observer);
 			await nextTick();
 		}
 
@@ -419,6 +422,103 @@ describe('AudioTrack and VideoTrack', () => {
 			expect(remote.setSubscribed).toHaveBeenCalledExactlyOnceWith(false);
 		});
 
+		it('unsubscribes three seconds after the video was removed', async () => {
+			const wrapper = await mountVideo(true);
+
+			await report(true);
+			wrapper.unmount();
+			await wait(KEEP_MILLISECONDS - 1);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+
+			await wait(1);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(false);
+		});
+
+		it('unsubscribes once when a video is removed that left the view before', async () => {
+			const wrapper = await mountVideo(true);
+
+			await report(false);
+			await wait(KEEP_MILLISECONDS);
+			wrapper.unmount();
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).toHaveBeenCalledExactlyOnceWith(false);
+		});
+
+		it('keeps the subscription while another video of the track is in view', async () => {
+			await mountVideo(true);
+			await mountVideo(true);
+
+			await report(true, 0);
+			await report(false, 1);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+
+			await report(false, 0);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(false);
+		});
+
+		it('keeps the subscription for a video that does not manage it', async () => {
+			const managed = await mountVideo(true);
+			const other = await mountVideo(false);
+
+			await report(true, 0);
+			await report(false, 0);
+			await wait(KEEP_MILLISECONDS);
+			managed.unmount();
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+
+			other.unmount();
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+		});
+
+		it('unsubscribes for a video outside the view when the other video is removed', async () => {
+			await mountVideo(true);
+
+			const other = await mountVideo(false);
+
+			await report(false, 0);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+
+			other.unmount();
+
+			expect(remote.setSubscribed).toHaveBeenCalledExactlyOnceWith(false);
+		});
+
+		it('keeps the subscription of a track that moves to the video of another layout', async () => {
+			const managed = await mountVideo(true);
+
+			await report(true);
+			managed.unmount();
+			await mountVideo(false);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).not.toHaveBeenCalledWith(false);
+		});
+
+		it('subscribes again for a video that does not manage a track that was unsubscribed', async () => {
+			await mountVideo(true);
+			await report(false);
+			await wait(KEEP_MILLISECONDS);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(false);
+
+			await mountVideo(false);
+
+			expect(remote.setSubscribed).toHaveBeenLastCalledWith(true);
+		});
+
 		it('leaves the subscription alone while the observer reports no entry', async () => {
 			mount(VideoTrack, { props: { trackRef, manageSubscription: true } });
 			await nextTick();
@@ -465,6 +565,10 @@ describe('AudioTrack and VideoTrack', () => {
 			await report(true);
 
 			expect(next.setSubscribed).toHaveBeenCalledWith(true);
+			expect(remote.setSubscribed).not.toHaveBeenCalled();
+
+			await wait(KEEP_MILLISECONDS);
+
 			expect(remote.setSubscribed).not.toHaveBeenCalled();
 		});
 	});

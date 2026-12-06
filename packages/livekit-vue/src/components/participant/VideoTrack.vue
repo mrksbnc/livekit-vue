@@ -18,6 +18,14 @@
 	import { RemoteTrackPublication } from 'livekit-client';
 	import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 
+	import {
+		holdTrack,
+		isUnsubscribedByVideo,
+		releaseTrack,
+		removeVideo,
+		subscribeTrack,
+		SUBSCRIPTION_KEEP_MILLISECONDS,
+	} from '#/components/participant/video-subscription.ts';
 	import { useMediaTrackBySourceOrName } from '#/composables/useMediaTrackBySourceOrName.ts';
 	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
@@ -41,7 +49,10 @@
 
 	const isIntersecting = shallowRef<boolean | undefined>(undefined);
 
-	const debouncedIntersecting = refDebounced(isIntersecting, 3000);
+	const debouncedIntersecting = refDebounced(isIntersecting, SUBSCRIPTION_KEEP_MILLISECONDS);
+
+	/** The name of this video among the videos that show the same publication. */
+	const video = Symbol('video');
 
 	const trackReference = computed<TrackReferenceOrPlaceholder>(() => {
 		const trackRef = props.trackRef ?? contextTrackRef?.value;
@@ -60,11 +71,12 @@
 		options: { element },
 	});
 
-	function remotePublication(): RemoteTrackPublication | undefined {
-		const pub = trackReference.value.publication;
+	// Not through `trackReference`, which throws without a track reference.
+	const remotePublication = computed<RemoteTrackPublication | undefined>(() => {
+		const pub = (props.trackRef ?? contextTrackRef?.value)?.publication;
 
 		return pub instanceof RemoteTrackPublication ? pub : undefined;
-	}
+	});
 
 	function handleClick(): void {
 		emits('trackClick', {
@@ -81,23 +93,41 @@
 		immediate: true,
 	});
 
-	watch([isIntersecting, debouncedIntersecting], ([now, settled]) => {
-		const pub = remotePublication();
+	// The videos of one publication decide together about its subscription: another tile can show
+	// the same track, at the same time or right after this one is gone.
+	watch(
+		[remotePublication, () => props.manageSubscription, isIntersecting, debouncedIntersecting],
+		([pub, manages, now, settled], previous) => {
+			const before = previous?.[0];
 
-		if (!props.manageSubscription || pub === undefined) {
-			return;
-		}
+			if (before !== undefined && before !== pub) {
+				removeVideo(before, video, false);
+			}
 
-		if (now === true) {
-			pub.setSubscribed(true);
-		} else if (now === false && settled === false) {
-			pub.setSubscribed(false);
-		}
-	});
+			if (pub === undefined) {
+				return;
+			}
+
+			if (manages && now === false && settled === false) {
+				releaseTrack(pub, video);
+
+				return;
+			}
+
+			holdTrack(pub, video);
+
+			// A video that does not manage the subscription leaves it alone, but for a track that
+			// another video unsubscribed: nothing else would subscribe that one again.
+			if (manages ? now === true : isUnsubscribedByVideo(pub)) {
+				subscribeTrack(pub);
+			}
+		},
+		{ immediate: true },
+	);
 
 	onBeforeUnmount(() => {
-		if (props.manageSubscription) {
-			remotePublication()?.setSubscribed(false);
+		if (remotePublication.value !== undefined) {
+			removeVideo(remotePublication.value, video, props.manageSubscription);
 		}
 	});
 </script>
