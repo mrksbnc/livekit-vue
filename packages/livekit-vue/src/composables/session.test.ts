@@ -1305,6 +1305,33 @@ describe('useAgent', () => {
 		scope.stop();
 	});
 
+	it('rejects the start of a session whose agent failed before its tracks were published', async () => {
+		vi.useFakeTimers();
+		const room = fakeRoom();
+		const published = Promise.withResolvers<undefined>();
+
+		vi.mocked(room.localParticipant.setMicrophoneEnabled).mockReturnValue(published.promise);
+
+		const { session, scope } = createSession(room, 1);
+		const outcome = vi.fn();
+
+		session.start().then(() => {
+			outcome('started');
+		}, outcome);
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(session.internal.agent.state.value).toBe('failed');
+		expect(outcome).not.toHaveBeenCalled();
+
+		published.resolve(undefined);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(outcome).toHaveBeenCalledWith(
+			new Error('useAgent().waitUntilConnected - Agent did not join the room.'),
+		);
+		scope.stop();
+	});
+
 	it('rejects the start of a session that ends before its agent connected', async () => {
 		const room = fakeRoom();
 		const { session } = createSession(room, 1);

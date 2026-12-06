@@ -373,6 +373,10 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 		return hasJoined.value ? anyMicrophoneTrack.value : undefined;
 	});
 
+	function failure(method: string): Error {
+		return new Error(`useAgent().${method} - ${reasons.value.join(' ')}`);
+	}
+
 	function untilState(
 		accept: (flags: AgentStateFlags) => boolean,
 		method: string,
@@ -381,6 +385,12 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 	): Promise<void> {
 		if (accept(flags.value)) {
 			return Promise.resolve();
+		}
+
+		// An agent that failed already reports no new state for it, so a wait that starts now
+		// would never end.
+		if (rejectWhenFailed && state.value === 'failed') {
+			return Promise.reject(failure(method));
 		}
 
 		return waitForValue<AgentState>(
@@ -399,7 +409,7 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 		).then((next) => {
 			// A failed agent does not connect any more, so the wait would never end.
 			if (!accept(agentStateFlags(next))) {
-				throw new Error(`useAgent().${method} - ${reasons.value.join(' ')}`);
+				throw failure(method);
 			}
 		});
 	}
