@@ -1,3 +1,9 @@
+## [1.7.4](https://github.com/mrksbnc/livekit-vue/compare/v1.7.3...v1.7.4) (2026-12-06)
+
+### Bug Fixes
+
+* **session:** stop the tracks of a start that gets no token ([8840dbc](https://github.com/mrksbnc/livekit-vue/commit/8840dbc6ce37af1e262a9cd761741c1bf9889b28))
+
 ## [1.7.3](https://github.com/mrksbnc/livekit-vue/compare/v1.7.2...v1.7.3) (2026-12-05)
 
 ### Bug Fixes
