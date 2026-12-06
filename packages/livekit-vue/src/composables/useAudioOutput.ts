@@ -1,4 +1,4 @@
-import type { Room } from 'livekit-client';
+import type { RemoteAudioTrack, Room } from 'livekit-client';
 import { computed, ref, type Ref, type WritableComputedRef } from 'vue';
 
 import { useMaybeRoomContext } from '#/context/room.context.ts';
@@ -29,6 +29,22 @@ export function getAudioOutputState(room: Room): Ref<boolean> {
 	}
 
 	return enabled;
+}
+
+const silencedTracks = new WeakSet<RemoteAudioTrack>();
+
+/**
+ * Silences a track for the output state of its room. The track is remembered, so that it gets
+ * its volume back also when the component that silenced it is gone by then.
+ */
+export function silenceForOutput(track: RemoteAudioTrack): void {
+	track.setVolume(0);
+	silencedTracks.add(track);
+}
+
+/** Whether the output state silenced the track. The track is forgotten with the answer. */
+export function wasSilencedForOutput(track: RemoteAudioTrack): boolean {
+	return silencedTracks.delete(track);
 }
 
 export function supportsAudioOutputSelection(): boolean {

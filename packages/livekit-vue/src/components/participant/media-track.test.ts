@@ -1,6 +1,6 @@
 import * as componentsCore from '@livekit/components-core';
 import type { TrackReference } from '@livekit/components-core';
-import { mount } from '@vue/test-utils';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import {
 	Participant,
 	LocalTrackPublication,
@@ -47,6 +47,10 @@ function localPublication(): LocalTrackPublication {
 
 	return publication as LocalTrackPublication;
 }
+
+// The tests share the refs of the mocked track, so a component of one test must not live on into
+// the next one.
+enableAutoUnmount(afterEach);
 
 /** Lets the time of the fake timers pass, and then the watchers of Vue run. */
 async function wait(milliseconds: number): Promise<void> {
@@ -189,6 +193,55 @@ describe('AudioTrack and VideoTrack', () => {
 			await nextTick();
 
 			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(0.4);
+		});
+
+		it('gives a track its volume back that a component silenced which is gone', async () => {
+			const room = new Room();
+			const audioTrack = remoteAudioTrack();
+
+			getAudioOutputState(room).value = false;
+			track.value = audioTrack;
+
+			const first = mount(RoomContextProvider, {
+				props: { room },
+				slots: { default: () => h(AudioTrack, { trackRef }) },
+			});
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(0);
+
+			first.unmount();
+			getAudioOutputState(room).value = true;
+			await nextTick();
+
+			expect(audioTrack.setVolume).toHaveBeenCalledOnce();
+
+			mount(RoomContextProvider, {
+				props: { room },
+				slots: { default: () => h(AudioTrack, { trackRef }) },
+			});
+
+			expect(audioTrack.setVolume).toHaveBeenLastCalledWith(1);
+			expect(audioTrack.setVolume).toHaveBeenCalledTimes(2);
+		});
+
+		it('restores the volume once when two components show the track', async () => {
+			const room = new Room();
+			const audioTrack = remoteAudioTrack();
+
+			track.value = audioTrack;
+			mount(RoomContextProvider, {
+				props: { room },
+				slots: { default: () => [h(AudioTrack, { trackRef }), h(AudioTrack, { trackRef })] },
+			});
+
+			getAudioOutputState(room).value = false;
+			await nextTick();
+			vi.mocked(audioTrack.setVolume).mockClear();
+
+			getAudioOutputState(room).value = true;
+			await nextTick();
+
+			expect(audioTrack.setVolume).toHaveBeenCalledExactlyOnceWith(1);
 		});
 
 		it('warns when the volume is set on a local track', () => {

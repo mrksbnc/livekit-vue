@@ -14,7 +14,11 @@
 	import { RemoteAudioTrack, RemoteTrackPublication } from 'livekit-client';
 	import { computed, useTemplateRef, watch } from 'vue';
 
-	import { useAudioOutput } from '#/composables/useAudioOutput.ts';
+	import {
+		silenceForOutput,
+		useAudioOutput,
+		wasSilencedForOutput,
+	} from '#/composables/useAudioOutput.ts';
 	import { useMediaTrackBySourceOrName } from '#/composables/useMediaTrackBySourceOrName.ts';
 	import { useMaybeTrackRefContext } from '#/context/track-reference.context.ts';
 
@@ -63,7 +67,7 @@
 	// again at once.
 	watch(
 		[track, () => props.volume, outputEnabled],
-		([currentTrack, volume, playing], previous) => {
+		([currentTrack, volume, playing]) => {
 			if (!(currentTrack instanceof RemoteAudioTrack)) {
 				if (currentTrack !== undefined && volume !== undefined) {
 					log.warn('AudioTrack: the volume can only be set on a remote audio track.');
@@ -73,10 +77,18 @@
 			}
 
 			if (!playing) {
-				currentTrack.setVolume(0);
-			} else if (volume !== undefined) {
+				silenceForOutput(currentTrack);
+
+				return;
+			}
+
+			// A track that the output silenced gets its volume back, also from a component that
+			// was not there then. Any other track keeps the volume that it has.
+			const wasSilenced = wasSilencedForOutput(currentTrack);
+
+			if (volume !== undefined) {
 				currentTrack.setVolume(volume);
-			} else if (previous?.[2] === false) {
+			} else if (wasSilenced) {
 				currentTrack.setVolume(1);
 			}
 		},
