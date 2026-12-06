@@ -1,3 +1,24 @@
+## [1.7.8](https://github.com/mrksbnc/livekit-vue/compare/v1.7.7...v1.7.8) (2026-12-06)
+
+### Bug Fixes
+
+* **agent:** reject a wait that starts after the agent failed ([6f3e65c](https://github.com/mrksbnc/livekit-vue/commit/6f3e65c6ecf83618768e2011f2476a6d15c53456))
+* **audio-track:** give a track its volume back that a removed component silenced ([f2c6e7d](https://github.com/mrksbnc/livekit-vue/commit/f2c6e7d1cd5a62e32938ae87a8c4a4df16e99141))
+* **composables:** read options when they are used, not once at the setup ([b19a027](https://github.com/mrksbnc/livekit-vue/commit/b19a027557eac4110418418c47e3c85dc9640e6d))
+* **session:** end a start that waits when the scope of the session ends ([1a9ef4a](https://github.com/mrksbnc/livekit-vue/commit/1a9ef4af7c955e15cf99e218e5d7ea72b7a52f0c))
+* **text-stream:** give the topic to a registered handler ([545d124](https://github.com/mrksbnc/livekit-vue/commit/545d124bcda96b51c98d9f9569150bafbc08e8a8))
+* **text-stream:** keep the send state right after a failed or an older stream ([1a4b90a](https://github.com/mrksbnc/livekit-vue/commit/1a4b90ac17d58aa9c07b59e2538318f80cea7a3f))
+* **token:** keep the token when its refresh fails ([a907875](https://github.com/mrksbnc/livekit-vue/commit/a9078751cf3d843e773f0adb1fbfb770d0df6ed5))
+* **transcription:** follow the sync time of a track that arrives later ([7b5899e](https://github.com/mrksbnc/livekit-vue/commit/7b5899e92491395f0dddd80f690824890c173f4f))
+* **video-quality:** apply a resolution that was chosen while the camera was off ([ab4dfc8](https://github.com/mrksbnc/livekit-vue/commit/ab4dfc8121f9449e457552213c7cbc069ae18ff6))
+* **video-track:** keep a track subscribed while another video shows it ([aee825c](https://github.com/mrksbnc/livekit-vue/commit/aee825c4156f264e684b0ae97a367c6a06d0afbb))
+
+### Refactoring
+
+* **devices:** leave the list of a device change to the observer ([afb12b5](https://github.com/mrksbnc/livekit-vue/commit/afb12b5309896c4036431ff5ce68818c071b5eb2))
+* **room:** keep the connection state in its composable ([1ebb557](https://github.com/mrksbnc/livekit-vue/commit/1ebb557fa989b4b938046913a051689266762931))
+* **tracks:** look up a track reference in one composable ([7fef276](https://github.com/mrksbnc/livekit-vue/commit/7fef276e37b478695c0563d3ce526a8ddd45d6be))
+
 ## [1.7.7](https://github.com/mrksbnc/livekit-vue/compare/v1.7.6...v1.7.7) (2026-12-06)
 
 ### Documentation
