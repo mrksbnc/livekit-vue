@@ -1,7 +1,9 @@
 <p align="center">
-    <a href="https://livekit.io"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/livekit/white"><img src="https://cdn.simpleicons.org/livekit/black" alt="LiveKit" height="56"></picture></a>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <a href="https://vuejs.org"><img src="https://vuejs.org/logo.svg" alt="Vue" height="56"></a>
+    <a href="https://livekit.io"><img src="https://cdn.simpleicons.org/livekit/1f8cf9" alt="LiveKit" height="56" align="middle"></a>
+    &nbsp;&nbsp;
+    <img src=".github/assets/plus.svg" alt="+" height="24" align="middle">
+    &nbsp;&nbsp;
+    <a href="https://vuejs.org"><img src="https://vuejs.org/logo.svg" alt="Vue" height="56" align="middle"></a>
 </p>
 
 <h1 align="center">LiveKit Vue</h1>
