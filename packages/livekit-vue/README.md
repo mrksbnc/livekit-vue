@@ -1,4 +1,17 @@
-# LiveKit Vue
+<p align="center">
+    <a href="https://livekit.io"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/livekit/white"><img src="https://cdn.simpleicons.org/livekit/black" alt="LiveKit" height="56"></picture></a>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    <a href="https://vuejs.org"><img src="https://vuejs.org/logo.svg" alt="Vue" height="56"></a>
+</p>
+
+<h1 align="center">LiveKit Vue</h1>
+
+<p align="center">
+    <a href="https://github.com/mrksbnc/livekit-vue/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/mrksbnc/livekit-vue/test.yml?branch=main&label=CI" alt="CI status"></a>
+    <a href="https://github.com/mrksbnc/livekit-vue/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/mrksbnc/livekit-vue/release.yml?branch=main&label=release" alt="Release status"></a>
+    <a href="https://github.com/mrksbnc/livekit-vue/actions/workflows/test.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmrksbnc%2Flivekit-vue%2Fmain%2F.github%2Fbadges%2Fcoverage.json" alt="Test coverage"></a>
+    <a href="https://www.npmjs.com/package/@mrksbnc/livekit-vue"><img src="https://img.shields.io/npm/v/%40mrksbnc%2Flivekit-vue" alt="npm version"></a>
+</p>
 
 `@mrksbnc/livekit-vue` is a Vue 3 port of the LiveKit React components. It gives you components,
 prefabs and composables to build video, audio and voice agent apps on

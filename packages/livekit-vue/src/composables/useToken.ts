@@ -48,6 +48,13 @@ function toQuery(roomName: string, userInfo: UserInfo): URLSearchParams {
 	return params;
 }
 
+/** The endpoint can have a query of its own, such as `/api/token?env=dev`. */
+function withQuery(endpoint: string, params: URLSearchParams): string {
+	const separator = endpoint.includes('?') ? '&' : '?';
+
+	return `${endpoint}${separator}${params.toString()}`;
+}
+
 export function useToken(props: UseTokenArgs): UseToken {
 	const token = ref<string | undefined>(undefined);
 
@@ -67,7 +74,7 @@ export function useToken(props: UseTokenArgs): UseToken {
 
 		try {
 			const params = toQuery(props.roomName, userInfo);
-			const res = await fetch(`${props.tokenEndpoint}?${params.toString()}`);
+			const res = await fetch(withQuery(props.tokenEndpoint, params));
 
 			if (!res.ok) {
 				log.error(`Token fetch failed: ${res.status} ${res.statusText}`);

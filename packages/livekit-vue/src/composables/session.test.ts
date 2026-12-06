@@ -990,6 +990,99 @@ describe('useSession with a room of the client: a start that gets no token', () 
 	});
 });
 
+/** The next token waits until the test gives it. */
+function holdNextToken(fetch: TestSession['fetch']): () => void {
+	let giveToken: ((response: TokenSourceResponseObject) => void) | undefined;
+
+	fetch.mockImplementationOnce(() => {
+		return new Promise<TokenSourceResponseObject>((resolve) => {
+			giveToken = resolve;
+		});
+	});
+
+	return () => {
+		giveToken?.({ serverUrl: 'wss://example.test', participantToken: token() });
+	};
+}
+
+describe('useSession: a session that ends while the token of a start is on its way', () => {
+	it('does not connect after end', async () => {
+		const room = fakeRoom();
+		const { session, fetch } = createSession(room);
+		await flushPromises();
+		const giveToken = holdNextToken(fetch);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the session ended',
+		);
+		await flushPromises();
+
+		await session.end();
+		giveToken();
+		await outcome;
+
+		expect(room.connect).not.toHaveBeenCalled();
+		expect(session.connectionState.value).toBe(ConnectionState.Disconnected);
+	});
+
+	it('does not connect after its scope ended', async () => {
+		const room = fakeRoom();
+		const { session, scope, fetch } = createSession(room);
+		await flushPromises();
+		const giveToken = holdNextToken(fetch);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the session ended',
+		);
+		await flushPromises();
+
+		scope.stop();
+		giveToken();
+		await outcome;
+
+		expect(room.connect).not.toHaveBeenCalled();
+	});
+
+	it('does not disconnect the room of a start that follows the end', async () => {
+		const room = fakeRoom();
+		const { session, fetch } = createSession(room);
+		await flushPromises();
+		const giveFirstToken = holdNextToken(fetch);
+		const first = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the session ended',
+		);
+		await flushPromises();
+		await session.end();
+		await flushPromises();
+		const giveSecondToken = holdNextToken(fetch);
+		const second = session.start();
+		await flushPromises();
+		vi.mocked(room.disconnect).mockClear();
+
+		giveFirstToken();
+		await first;
+
+		// A disconnect would end the wait of the tracks that the second start turned on.
+		expect(room.disconnect).not.toHaveBeenCalled();
+
+		giveSecondToken();
+		await second;
+
+		expect(room.connect).toHaveBeenCalledOnce();
+		expect(session.connectionState.value).toBe(ConnectionState.Connected);
+	});
+
+	it('starts again after end', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room);
+		await session.start();
+		await session.end();
+
+		await session.start();
+
+		expect(room.connect).toHaveBeenCalledTimes(2);
+		expect(session.connectionState.value).toBe(ConnectionState.Connected);
+	});
+});
+
 describe('useSession: events and its type guard', () => {
 	it('emits an error of the media devices on its emitter', () => {
 		const room = fakeRoom();
@@ -1210,6 +1303,62 @@ describe('useAgent', () => {
 			new Error('useAgent().waitUntilConnected - Agent did not join the room.'),
 		);
 		scope.stop();
+	});
+
+	it('rejects the start of a session that ends before its agent connected', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the room disconnected before the agent connected',
+		);
+		await flushPromises();
+		expect(session.connectionState.value).toBe(ConnectionState.Connected);
+
+		await session.end();
+
+		await outcome;
+	});
+
+	it('rejects the start of a session whose room disconnects before its agent connected', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the room disconnected before the agent connected',
+		);
+		await flushPromises();
+
+		setState(room, ConnectionState.Disconnected);
+
+		await outcome;
+	});
+
+	it('keeps the error of the signal when it aborts the wait for the agent', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const controller = new AbortController();
+		const outcome = expect(session.start({ signal: controller.signal })).rejects.toThrow(
+			'useAgent().waitUntilConnected - signal aborted',
+		);
+		await flushPromises();
+
+		controller.abort();
+
+		await outcome;
+	});
+
+	it('leaves no listener of a wait for the agent that ended', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const agentOff = vi.spyOn(session.internal.agent.internal.emitter, 'off');
+		const sessionOff = vi.spyOn(session.internal.emitter, 'off');
+		const outcome = expect(session.start()).rejects.toThrow();
+		await flushPromises();
+
+		await session.end();
+		await outcome;
+
+		expect(agentOff).toHaveBeenCalledWith('stateChanged', expect.any(Function));
+		expect(sessionOff).toHaveBeenCalledWith('connectionStateChanged', expect.any(Function));
 	});
 
 	it('reads the session from a SessionProvider', () => {

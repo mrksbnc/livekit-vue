@@ -2,6 +2,7 @@ import { log } from '@livekit/components-core';
 import { flushPromises, mount } from '@vue/test-utils';
 import {
 	BaseKeyProvider,
+	ConnectionError,
 	DisconnectReason,
 	ExternalE2EEKeyProvider,
 	MediaDeviceFailure,
@@ -52,6 +53,17 @@ function encryptedProps(more: Partial<LiveKitRoomProps>): ReactiveProps {
 		serverUrl: 'wss://mock-server',
 		...more,
 	});
+}
+
+/** The props of a connection, and a new token for the same room and participant. */
+function sameSession(): { props: ReactiveProps; next: string } {
+	const props = shallowReactive<ReactiveProps>({
+		token: accessToken('ada', 'standup', 1),
+		serverUrl: 'wss://mock-server',
+		onError: vi.fn(),
+	});
+
+	return { props, next: accessToken('ada', 'standup', 2) };
 }
 
 describe('useLiveKitRoom', () => {
@@ -568,6 +580,137 @@ describe('useLiveKitRoom', () => {
 		disconnectedHandler(reason);
 
 		expect(onDisconnectedMock).toHaveBeenCalledWith(reason);
+	});
+
+	describe('a new token for the same room and participant', () => {
+		beforeEach(() => {
+			vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+		});
+
+		it('connects again after the connection failed', async () => {
+			const { props, next } = sameSession();
+			mockRoom.connect.mockRejectedValueOnce(new Error('invalid token'));
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(2);
+			expect(mockRoom.connect).toHaveBeenLastCalledWith('wss://mock-server', next, undefined);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+		});
+
+		it('connects again with each new token while the connection fails', async () => {
+			const { props, next } = sameSession();
+			mockRoom.connect
+				.mockRejectedValueOnce(new Error('invalid token'))
+				.mockRejectedValueOnce(new Error('invalid token'))
+				.mockRejectedValueOnce(new Error('invalid token'));
+			useLiveKitRoom(props);
+			await flushPromises();
+
+			props.token = next;
+			await flushPromises();
+			props.token = accessToken('ada', 'standup', 3);
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(3);
+			expect(props.onError).toHaveBeenCalledTimes(3);
+		});
+
+		it('connects again after the server ended the connection', async () => {
+			const { props, next } = sameSession();
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			disconnectedHandler(DisconnectReason.SERVER_SHUTDOWN);
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(2);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.CONNECTED);
+		});
+
+		it('connects again after the connection was lost for no known reason', async () => {
+			const { props, next } = sameSession();
+			useLiveKitRoom(props);
+			await flushPromises();
+			disconnectedHandler();
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(2);
+		});
+
+		it('stays out of a room that the app disconnected', async () => {
+			const { props, next } = sameSession();
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			disconnectedHandler(DisconnectReason.CLIENT_INITIATED);
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.DISCONNECTED);
+		});
+
+		it('stays out when the app disconnected the room while it connected', async () => {
+			const { props, next } = sameSession();
+			mockRoom.connect.mockRejectedValueOnce(
+				ConnectionError.cancelled('Client initiated disconnect'),
+			);
+			const { connectionState } = useLiveKitRoom(props);
+			await flushPromises();
+			expect(connectionState.value).toBe(ROOM_CONNECTION_STATE.FAILED);
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		});
+
+		it('keeps a connection that came back by itself', async () => {
+			const { props, next } = sameSession();
+			useLiveKitRoom(props);
+			await flushPromises();
+			disconnectedHandler(DisconnectReason.SERVER_SHUTDOWN);
+			connectedHandler();
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		});
+
+		it('does not connect a room that should not connect', async () => {
+			const { props, next } = sameSession();
+			mockRoom.connect.mockRejectedValueOnce(new Error('invalid token'));
+			useLiveKitRoom(props);
+			await flushPromises();
+			props.connect = false;
+			await flushPromises();
+
+			props.token = next;
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(1);
+		});
+
+		it('connects once when the token is for another room after a failure', async () => {
+			const { props } = sameSession();
+			mockRoom.connect.mockRejectedValueOnce(new Error('invalid token'));
+			useLiveKitRoom(props);
+			await flushPromises();
+
+			props.token = accessToken('ada', 'retro', 1);
+			await flushPromises();
+
+			expect(mockRoom.connect).toHaveBeenCalledTimes(2);
+		});
 	});
 
 	it('connects once a token arrives in reactive props', async () => {
