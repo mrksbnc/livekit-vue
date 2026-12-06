@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      actions: read # download the coverage report of the tested commit
       contents: write # push the release commit and the tag, and create the GitHub release
       id-token: write # publish to npm with trusted publishing, with provenance
     steps:
@@ -45,6 +46,26 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # The README shows the coverage of the last release. The Test run measured it, and the
+      # release commit carries it. A release does not wait for a badge: when a step here fails,
+      # the badge keeps its last number.
+      - name: Download the coverage report
+        id: coverage
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run download "$RUN_ID" --name coverage-report --dir "$RUNNER_TEMP/coverage"
+
+      - name: Write the coverage badge
+        if: steps.coverage.outcome == 'success'
+        continue-on-error: true
+        run: >-
+          node .github/scripts/coverage-badge.ts
+          "$RUNNER_TEMP/coverage/coverage-summary.json"
+          .github/badges/coverage.json
 
       - name: Release
         env:

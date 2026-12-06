@@ -58,8 +58,13 @@ It runs [semantic-release](https://semantic-release.gitbook.io) with `.releaserc
 3. Publishes `@mrksbnc/livekit-vue` to npm with provenance. It authenticates with npm trusted
    publishing: the trusted publisher of the package on npmjs.com names the repository
    `mrksbnc/livekit-vue` and the workflow `release.yml`. The workflow passes no npm token.
-4. Commits the changelog and the version as `chore(release): <version> [skip ci]`, tags that
-   commit, and creates the GitHub release.
+4. Commits the changelog, the version and the coverage badge as
+   `chore(release): <version> [skip ci]`, tags that commit, and creates the GitHub release.
+
+Before semantic-release runs, the workflow downloads the `coverage-report` artifact of the `Test`
+run, and `.github/scripts/coverage-badge.ts` writes the covered lines to
+`.github/badges/coverage.json`. The coverage badge in the README reads that file from `main`. When
+the download fails, the release goes on and the badge keeps its last number.
 
 When `main` moved on while the tests ran, the run of the newer push releases both. Never delete or
 move the last tag: semantic-release reads the last version from it.
