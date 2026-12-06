@@ -10,6 +10,23 @@ prefabs and composables to build video, audio and voice agent apps on
 - Vue 3.5 or later, and `livekit-client` 2.26 or later.
 - A LiveKit server URL, and a participant token that your backend issues.
 
+## Browser support
+
+The library needs one of these browsers:
+
+| Browser                          | Version       |
+| -------------------------------- | ------------- |
+| Chrome and Edge                  | 117 or later  |
+| Firefox                          | 121 or later  |
+| Safari, and every browser on iOS | 16.2 or later |
+
+The stylesheet sets these versions. It uses subgrid, `:has()`, container queries and `color-mix()`,
+and the build does not replace them. The code is built for ES2022, and calls
+`Array.prototype.toSorted()`.
+
+`livekit-client` has requirements of its own for WebRTC. To check them in the browser of a user,
+call its `isBrowserSupported()`.
+
 ## Quick start
 
 1. Install the package and the LiveKit client:
