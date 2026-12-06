@@ -10,6 +10,7 @@ import {
 	getCurrentScope,
 	onScopeDispose,
 	ref,
+	shallowReadonly,
 	shallowRef,
 	watch,
 	type ComputedRef,
@@ -17,7 +18,7 @@ import {
 } from 'vue';
 
 import { useEnsureRoomContext } from '#/context/room.context.ts';
-import { useObservableState } from '#/internal/index.ts';
+import { isBrowser } from '#/internal/index.ts';
 
 import { useConnectionState } from './useConnectionState.ts';
 
@@ -42,7 +43,9 @@ export interface UseTextStream {
 	readonly topic: ComputedRef<string>;
 	readonly sendText: (text: string) => Promise<TextStreamInfo>;
 	readonly streamText: () => Promise<TextStreamWriter>;
+	/** Gives the topic to this handler, in place of `onMessage` and of `textStreams`. */
 	readonly registerHandler: (handler: TextStreamHandler) => void;
+	/** Takes the topic from that handler: `onMessage` listens again, or `textStreams` collects. */
 	readonly unregisterHandler: () => void;
 	readonly closeActiveStream: () => Promise<void>;
 }
@@ -67,11 +70,17 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 		return activeStreamWriter.value;
 	});
 
-	const textStreams = useObservableState<TextStreamData[]>(() => {
-		return props.onMessage !== undefined || connectionState.value === ConnectionState.Disconnected
-			? undefined
-			: setupTextStream(room.value, props.topic);
-	}, []);
+	const textStreams = shallowRef<TextStreamData[]>([]);
+	/** The handler that `registerHandler` set. It takes the place of `onMessage`. */
+	const registeredHandler = shallowRef<TextStreamHandler | undefined>(undefined);
+
+	const handler = computed<TextStreamHandler | undefined>(() => {
+		return registeredHandler.value ?? props.onMessage;
+	});
+
+	const isDisconnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Disconnected;
+	});
 
 	async function closeActiveStream(): Promise<void> {
 		const writer = activeStreamWriter.value;
@@ -131,28 +140,45 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 		}
 	}
 
-	function registerHandler(handler: TextStreamHandler): void {
-		room.value.registerTextStreamHandler(props.topic, handler);
+	function registerHandler(next: TextStreamHandler): void {
+		registeredHandler.value = next;
 	}
 
 	function unregisterHandler(): void {
-		room.value.unregisterTextStreamHandler(props.topic);
+		registeredHandler.value = undefined;
 	}
 
+	// A room takes one handler for a topic. So one watcher gives the topic either to the handler
+	// of the caller, or to the collector of `textStreams`, and takes it from the one before
+	// first. It runs at once, so that `registerHandler` has registered when it returns.
 	const stop = watch(
-		() => [room.value, props.topic, props.onMessage] as const,
-		([currentRoom, currentTopic, handler], _previous, onCleanup) => {
-			if (handler === undefined) {
+		[room, () => props.topic, handler, isDisconnected],
+		([currentRoom, currentTopic, currentHandler, disconnected], _previous, onCleanup) => {
+			textStreams.value = [];
+
+			if (currentHandler !== undefined) {
+				currentRoom.registerTextStreamHandler(currentTopic, currentHandler);
+
+				onCleanup(() => {
+					currentRoom.unregisterTextStreamHandler(currentTopic);
+				});
+
 				return;
 			}
 
-			currentRoom.registerTextStreamHandler(currentTopic, handler);
+			if (disconnected || !isBrowser()) {
+				return;
+			}
+
+			const subscription = setupTextStream(currentRoom, currentTopic).subscribe((streams) => {
+				textStreams.value = streams;
+			});
 
 			onCleanup(() => {
-				currentRoom.unregisterTextStreamHandler(currentTopic);
+				subscription.unsubscribe();
 			});
 		},
-		{ immediate: true },
+		{ immediate: true, flush: 'sync' },
 	);
 
 	if (getCurrentScope() !== undefined) {
@@ -165,7 +191,7 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 	}
 
 	const result: UseTextStream = {
-		textStreams,
+		textStreams: shallowReadonly(textStreams),
 		topic,
 		isSending,
 		activeWriter,

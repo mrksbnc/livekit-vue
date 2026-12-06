@@ -1,7 +1,6 @@
 import * as componentsCore from '@livekit/components-core';
 import type { TextStreamData } from '@livekit/components-core';
-import type { Room, TextStreamWriter } from 'livekit-client';
-import { ConnectionState } from 'livekit-client';
+import { ConnectionState, Room, type TextStreamWriter } from 'livekit-client';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
@@ -192,5 +191,89 @@ describe('useTextStream', () => {
 
 		expect(room.registerTextStreamHandler).toHaveBeenCalledWith('chat', handler);
 		expect(room.unregisterTextStreamHandler).toHaveBeenCalledWith('chat');
+	});
+
+	it('does not collect while a registered handler has the topic', () => {
+		const { result } = runInScope(() => useTextStream({ topic: 'chat' }));
+
+		streams.next([{ text: 'Hi' }] as unknown as TextStreamData[]);
+		result.registerHandler(vi.fn());
+
+		expect(streams.observed).toBe(false);
+		expect(result.textStreams.value).toEqual([]);
+
+		result.unregisterHandler();
+
+		expect(streams.observed).toBe(true);
+	});
+
+	it('keeps what it collected while the room reconnects', () => {
+		const { result } = runInScope(() => useTextStream({ topic: 'chat' }));
+		const data = [{ text: 'Hi' }] as unknown as TextStreamData[];
+
+		streams.next(data);
+		connectionState.value = ConnectionState.Reconnecting;
+		connectionState.value = ConnectionState.Connected;
+
+		expect(result.textStreams.value).toEqual(data);
+		expect(componentsCore.setupTextStream).toHaveBeenCalledOnce();
+	});
+
+	describe('with a room of the client, which takes one handler for a topic', () => {
+		let clientRoom: Room;
+
+		beforeEach(async () => {
+			const actual = await vi.importActual<typeof componentsCore>('@livekit/components-core');
+
+			clientRoom = new Room();
+			vi.spyOn(clientRoom, 'registerTextStreamHandler');
+			vi.spyOn(clientRoom, 'unregisterTextStreamHandler');
+			vi.mocked(componentsCore.setupTextStream).mockImplementation(actual.setupTextStream);
+			vi.mocked(useEnsureRoomContext).mockReturnValue(shallowRef(clientRoom));
+		});
+
+		it('gives the topic that it collects to a registered handler, and collects again after it', () => {
+			const handler = vi.fn();
+			const { result } = runInScope(() => useTextStream({ topic: 'notes' }));
+
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenCalledOnce();
+
+			result.registerHandler(handler);
+
+			expect(clientRoom.unregisterTextStreamHandler).toHaveBeenCalledOnce();
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenLastCalledWith('notes', handler);
+
+			result.unregisterHandler();
+
+			expect(clientRoom.unregisterTextStreamHandler).toHaveBeenCalledTimes(2);
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenCalledTimes(3);
+			expect(clientRoom.registerTextStreamHandler).not.toHaveBeenLastCalledWith('notes', handler);
+		});
+
+		it('gives the topic of onMessage to a registered handler, and back', () => {
+			const onMessage = vi.fn();
+			const handler = vi.fn();
+			const { result } = runInScope(() => useTextStream({ topic: 'notes', onMessage }));
+
+			result.registerHandler(handler);
+
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenLastCalledWith('notes', handler);
+
+			result.unregisterHandler();
+
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenLastCalledWith('notes', onMessage);
+			expect(clientRoom.registerTextStreamHandler).toHaveBeenCalledTimes(3);
+		});
+
+		it('leaves the topic free when its scope ends', () => {
+			const { result, scope } = runInScope(() => useTextStream({ topic: 'notes' }));
+
+			result.registerHandler(vi.fn());
+			scope.stop();
+
+			expect(() => {
+				clientRoom.registerTextStreamHandler('notes', vi.fn());
+			}).not.toThrow();
+		});
 	});
 });
