@@ -23,4 +23,5 @@ minimumReleaseAgeExclude:
   - '@storybook/vue3@11.0.1'
   - storybook@11.0.1
   - '@livekit/track-processors@0.9.0'
-  - '@mrksbnc/livekit-vue@1.3.0'
+  # Each release of this repository's own package, which the example installs.
+  - '@mrksbnc/livekit-vue'
