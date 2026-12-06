@@ -3,7 +3,7 @@ import type { TrackReference } from '@livekit/components-core';
 import * as livekitClient from 'livekit-client';
 import { Track, type LocalAudioTrack } from 'livekit-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, shallowRef } from 'vue';
+import { nextTick, ref, shallowRef } from 'vue';
 
 import {
 	useAudioWaveform,
@@ -154,6 +154,78 @@ describe('the track volume composables', () => {
 			}
 		});
 
+		it('follows a number of bands that changes while no track is there', async () => {
+			const bands = ref(3);
+			const { result } = runInScope(() =>
+				useMultibandTrackVolume({
+					get options() {
+						return { bands: bands.value };
+					},
+				}),
+			);
+
+			expect(result.frequencyBands.value).toEqual([0, 0, 0]);
+
+			bands.value = 5;
+			await nextTick();
+
+			expect(result.frequencyBands.value).toEqual([0, 0, 0, 0, 0]);
+		});
+
+		it('measures a new number of bands with the analyser that it has', async () => {
+			const bands = ref(2);
+
+			vi.mocked(livekitClient.createAudioAnalyser).mockClear();
+
+			const { result } = runInScope(() =>
+				useMultibandTrackVolume({
+					trackOrTrackReference: audioTrack(),
+					get options() {
+						return { bands: bands.value, loPass: 0, hiPass: 8, updateInterval: 10 };
+					},
+				}),
+			);
+
+			vi.advanceTimersByTime(10);
+			bands.value = 4;
+			await nextTick();
+
+			// The bands that were measured stay until the next measurement.
+			expect(result.frequencyBands.value.map((band) => band > 0)).toEqual([
+				true,
+				true,
+				false,
+				false,
+			]);
+
+			vi.advanceTimersByTime(10);
+
+			expect(result.frequencyBands.value.every((band) => band > 0)).toBe(true);
+			expect(result.frequencyBands.value).toHaveLength(4);
+			expect(livekitClient.createAudioAnalyser).toHaveBeenCalledOnce();
+			expect(cleanup).not.toHaveBeenCalled();
+		});
+
+		it('starts the analyser again for a new update interval', async () => {
+			const updateInterval = ref(10);
+
+			vi.mocked(livekitClient.createAudioAnalyser).mockClear();
+			runInScope(() =>
+				useMultibandTrackVolume({
+					trackOrTrackReference: audioTrack(),
+					get options() {
+						return { updateInterval: updateInterval.value };
+					},
+				}),
+			);
+
+			updateInterval.value = 50;
+			await nextTick();
+
+			expect(cleanup).toHaveBeenCalledOnce();
+			expect(livekitClient.createAudioAnalyser).toHaveBeenCalledTimes(2);
+		});
+
 		it('ignores a track that is not audio', () => {
 			runInScope(() =>
 				useMultibandTrackVolume({ trackOrTrackReference: audioTrack(Track.Kind.Video) }),
@@ -217,6 +289,41 @@ describe('the track volume composables', () => {
 			expect(livekitClient.createAudioAnalyser).toHaveBeenCalledWith(expect.anything(), {
 				fftSize: 128,
 			});
+		});
+
+		it('draws the number of bars that the options ask for now', async () => {
+			const barCount = ref(4);
+			const track = audioTrack();
+
+			vi.mocked(livekitClient.createAudioAnalyser).mockClear();
+
+			const { result } = runInScope(() =>
+				useAudioWaveform({
+					trackOrTrackReference: track,
+					get options() {
+						return { barCount: barCount.value, updateInterval: 20 };
+					},
+				}),
+			);
+
+			vi.advanceTimersByTime(100);
+
+			expect(result.bars.value).toHaveLength(4);
+
+			barCount.value = 8;
+			await nextTick();
+			vi.advanceTimersByTime(100);
+
+			// Both numbers of bars need the same FFT size, so the analyser stays.
+			expect(result.bars.value).toHaveLength(8);
+			expect(livekitClient.createAudioAnalyser).toHaveBeenCalledOnce();
+
+			barCount.value = 120;
+			await nextTick();
+			vi.advanceTimersByTime(100);
+
+			expect(result.bars.value).toHaveLength(120);
+			expect(livekitClient.createAudioAnalyser).toHaveBeenLastCalledWith(track, { fftSize: 128 });
 		});
 
 		it('has no bars without a track', () => {

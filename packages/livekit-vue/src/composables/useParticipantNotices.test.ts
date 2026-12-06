@@ -91,6 +91,28 @@ describe('useParticipantNotices', () => {
 		expect(result.notices.value.map((notice) => notice.name)).toEqual(['b']);
 	});
 
+	it('reads the duration and the most notices for each notice', () => {
+		const room = new Room();
+		const props = { room, duration: 1000, max: 3 };
+		const { result } = runInScope(() => useParticipantNotices(props));
+
+		room.emit(RoomEvent.ParticipantConnected, person('a'));
+		room.emit(RoomEvent.ParticipantConnected, person('b'));
+		props.duration = 5000;
+		props.max = 1;
+		room.emit(RoomEvent.ParticipantConnected, person('c'));
+
+		expect(result.notices.value.map(({ name }) => name)).toEqual(['c']);
+
+		vi.advanceTimersByTime(4999);
+
+		expect(result.notices.value).toHaveLength(1);
+
+		vi.advanceTimersByTime(1);
+
+		expect(result.notices.value).toHaveLength(0);
+	});
+
 	it('clears the notices when the room disconnects', () => {
 		const room = new Room();
 		const { result } = runInScope(() => useParticipantNotices({ room }));
@@ -114,6 +136,27 @@ describe('useParticipantNotices', () => {
 });
 
 describe('ParticipantNotices', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('gives a notice the duration and the most notices that it has then', async () => {
+		vi.useFakeTimers();
+
+		const room = new Room();
+		const wrapper = mount(ParticipantNotices, { props: { room, duration: 1000, max: 3 } });
+
+		await wrapper.setProps({ duration: 0, max: 1 });
+		room.emit(RoomEvent.ParticipantConnected, person('ada', 'Ada'));
+		room.emit(RoomEvent.ParticipantConnected, person('alan', 'Alan'));
+		vi.advanceTimersByTime(60_000);
+		await nextTick();
+
+		expect(wrapper.findAll('.lk-participant-notice').map((item) => item.text())).toEqual([
+			'Alan joined',
+		]);
+	});
+
 	it('renders each notice with its kind, and emits it', async () => {
 		const room = new Room();
 		const notices: unknown[] = [];

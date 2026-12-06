@@ -459,6 +459,20 @@ describe('BarVisualizer', () => {
 		expect(bars[0]?.attributes('style')).toContain('height: 20%');
 		expect(wrapper.attributes('data-lk-va-state')).toBe('speaking');
 	});
+
+	it('renders the number of bars that it has now', async () => {
+		const wrapper = mount(BarVisualizer, { props: { barCount: 5, track: undefined } });
+
+		expect(wrapper.findAll('.lk-audio-bar')).toHaveLength(5);
+
+		await wrapper.setProps({ barCount: 8 });
+
+		expect(wrapper.findAll('.lk-audio-bar')).toHaveLength(8);
+
+		await wrapper.setProps({ barCount: 3 });
+
+		expect(wrapper.findAll('.lk-audio-bar')).toHaveLength(3);
+	});
 });
 
 function animator(state: Parameters<typeof useBarAnimator>[0]['state']): number[] {
