@@ -94,6 +94,16 @@ call.
 
 `pnpm build` builds the app into `dist/`, and `pnpm preview` serves the build with the same API.
 
+## Update the library
+
+The example does not follow the releases of the library by itself. Dependabot skips a dependency
+that has the name of a package of the workspace, so it proposes no new version of the library
+here. To move the example to the latest release, run this command in the root of the repository:
+
+```bash
+pnpm --filter example update @mrksbnc/livekit-vue --latest
+```
+
 ## How the app gets a token
 
 A participant joins a LiveKit room with a token that your API key signs. The secret must never
