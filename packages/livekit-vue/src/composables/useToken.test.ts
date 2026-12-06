@@ -131,6 +131,64 @@ describe('useToken', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
+	it('keeps the token when a refresh for the same room and user fails', async () => {
+		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
+
+		fetchMock
+			.mockResolvedValueOnce(respondWith({ accessToken: 'token-1' }))
+			.mockResolvedValueOnce(respondWith({}, { status: 503, statusText: 'Service Unavailable' }))
+			.mockRejectedValueOnce(new Error('offline'))
+			.mockResolvedValueOnce(respondWith({ accessToken: 'token-2' }));
+
+		const { result } = runInScope(() =>
+			useToken({
+				tokenEndpoint: '/token',
+				roomName: 'standup',
+				options: { userInfo: { identity: 'alice' } },
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBe('token-1');
+		});
+
+		await expect(result.getToken(true)).resolves.toBe('token-1');
+		expect(logSpy).toHaveBeenCalledWith('Token fetch failed: 503 Service Unavailable');
+		await expect(result.getToken(true)).resolves.toBe('token-1');
+		expect(result.token.value).toBe('token-1');
+
+		await expect(result.getToken(true)).resolves.toBe('token-2');
+	});
+
+	it.each([
+		['room', { roomName: 'retro' }],
+		['user', { options: { userInfo: { identity: 'bob' } } }],
+		['endpoint', { tokenEndpoint: '/other-token' }],
+	])('removes the token when the fetch for another %s fails', async (_case, change) => {
+		vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
+		fetchMock
+			.mockResolvedValueOnce(respondWith({ accessToken: 'token-1' }))
+			.mockResolvedValueOnce(respondWith({}, { status: 500, statusText: 'Internal Server Error' }));
+
+		const props = reactive({
+			tokenEndpoint: '/token',
+			roomName: 'standup',
+			options: { userInfo: { identity: 'alice' } },
+		});
+		const { result } = runInScope(() => useToken(props));
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBe('token-1');
+		});
+
+		Object.assign(props, change);
+
+		await vi.waitFor(() => {
+			expect(result.token.value).toBeUndefined();
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
 	it('fetches a new token when the room changes', async () => {
 		fetchMock.mockImplementation((input) => {
 			const room = urlOf(input).searchParams.get('roomName');

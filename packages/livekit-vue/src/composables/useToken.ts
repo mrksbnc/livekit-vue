@@ -59,6 +59,12 @@ export function useToken(props: UseTokenArgs): UseToken {
 	const token = ref<string | undefined>(undefined);
 
 	let lastRequest = 0;
+	/** The endpoint, the room and the user that the token in hand is for. */
+	let tokenTarget: string | undefined;
+
+	function currentTarget(): string {
+		return JSON.stringify([props.tokenEndpoint, props.roomName, props.options?.userInfo?.identity]);
+	}
 
 	async function fetchToken(): Promise<string | undefined> {
 		const userInfo = props.options?.userInfo;
@@ -97,11 +103,15 @@ export function useToken(props: UseTokenArgs): UseToken {
 			lastRequest += 1;
 
 			const request = lastRequest;
+			const target = currentTarget();
 			const fetched = await fetchToken();
 
-			// A slow answer for an earlier room must not replace the token of the current one.
-			if (request === lastRequest) {
+			// A slow answer for an earlier room must not replace the token of the current one. A
+			// fetch that fails keeps the token in hand when that is for the same room and user: it
+			// is still good, and a room that is connected with it stays connected.
+			if (request === lastRequest && (fetched !== undefined || target !== tokenTarget)) {
 				token.value = fetched;
+				tokenTarget = fetched === undefined ? undefined : target;
 			}
 		}
 
