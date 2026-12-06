@@ -7,6 +7,7 @@ import {
 	Room,
 	RoomEvent,
 	Track,
+	type LocalAudioTrack,
 	type LocalTrackPublication,
 } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
@@ -141,6 +142,31 @@ describe('TrackToggle', () => {
 		enabled.value = true;
 		await flushPromises();
 		expect(setCamera).toHaveBeenCalledWith(true, undefined, undefined);
+	});
+
+	it('does not turn the microphone on again when the capture options change', async () => {
+		const room = new Room();
+		const setMicrophone = vi
+			.spyOn(room.localParticipant, 'setMicrophoneEnabled')
+			.mockResolvedValue(undefined);
+		const deviceId = ref<string>('mic-a');
+		mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () =>
+					h(TrackToggle, {
+						source: Track.Source.Microphone,
+						initialState: true,
+						captureOptions: { deviceId: deviceId.value },
+					}),
+			},
+		});
+		await flushPromises();
+
+		deviceId.value = 'mic-b';
+		await flushPromises();
+
+		expect(setMicrophone).toHaveBeenCalledExactlyOnceWith(true, { deviceId: 'mic-a' }, undefined);
 	});
 
 	it('stays on after a click outside a room when it starts off', async () => {
@@ -620,6 +646,39 @@ describe('MediaDeviceSelect', () => {
 		await items[1]!.get('button').trigger('click');
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
+	});
+
+	it('marks and reports the device that a track outside a room was switched to', async () => {
+		const devices = [
+			{ deviceId: 'a', kind: 'audioinput', label: 'Mic A', groupId: '' },
+			{ deviceId: 'b', kind: 'audioinput', label: 'Mic B', groupId: '' },
+		] as MediaDeviceInfo[];
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(
+			new BehaviorSubject(devices),
+		);
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+		let deviceId = 'a';
+		const track = {
+			setDeviceId: vi.fn((constraint: ConstrainDOMString) => {
+				deviceId = typeof constraint === 'object' && 'exact' in constraint ? 'b' : deviceId;
+
+				return Promise.resolve(true);
+			}),
+			getDeviceId: () => Promise.resolve(deviceId),
+			mediaStreamTrack: { label: 'Mic' },
+		} as unknown as LocalAudioTrack;
+		const wrapper = mount(MediaDeviceSelect, { props: { kind: 'audioinput', track } });
+		await flushPromises();
+
+		await wrapper.findAll('li')[1]!.get('button').trigger('click');
+		await flushPromises();
+
+		expect(track.setDeviceId).toHaveBeenCalledWith({ exact: 'b' });
+		expect(wrapper.findAll('li')[1]!.attributes('data-lk-active')).toBe('true');
+		expect(wrapper.emitted('update:activeDeviceId')?.at(-1)).toEqual(['b']);
 	});
 
 	it('names a device that has no label after its kind', async () => {

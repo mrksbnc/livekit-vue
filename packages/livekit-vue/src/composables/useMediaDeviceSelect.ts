@@ -26,6 +26,20 @@ export interface UseMediaDeviceSelect {
 	) => Promise<void>;
 }
 
+/** The id of the device that a track runs on after `requested` was selected for it. */
+async function deviceOf(
+	track: LocalAudioTrack | LocalVideoTrack,
+	requested: string,
+): Promise<string> {
+	// The default device keeps the id `default` where the browser lists such a device, as Chrome
+	// does for microphones.
+	if (requested === 'default' && track.mediaStreamTrack.label.startsWith('Default')) {
+		return requested;
+	}
+
+	return (await track.getDeviceId(false)) ?? requested;
+}
+
 export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMediaDeviceSelect {
 	const { kind } = props;
 	const roomContext = useMaybeRoomContext();
@@ -50,7 +64,21 @@ export function useMediaDeviceSelect(props: UseMediaDeviceSelectProps): UseMedia
 		deviceId: string,
 		options?: SetMediaDeviceOptions,
 	): Promise<void> {
-		await deviceSelector.value.setActiveMediaDevice(deviceId, options);
+		const track = props.track;
+
+		// A track that runs on the device already is left as it is. A switch captures the device
+		// again, which interrupts the track, and the browser can answer with another device when
+		// the device is only a preference.
+		if (track === undefined || (await track.getDeviceId(false)) !== deviceId) {
+			await deviceSelector.value.setActiveMediaDevice(deviceId, options);
+		}
+
+		// The selector switches the device of a track that it has, and reports only the active
+		// device of the room. A track outside a room, such as a preview track, does not change the
+		// device of a room, so its device is read here.
+		if (track !== undefined) {
+			activeDeviceId.value = await deviceOf(track, deviceId);
+		}
 	}
 
 	// The observer lists the devices again on each `devicechange` of the browser, and passes a

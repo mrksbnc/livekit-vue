@@ -1,6 +1,6 @@
 import * as componentsCore from '@livekit/components-core';
 import { flushPromises } from '@vue/test-utils';
-import { Room, RoomEvent, type LocalVideoTrack } from 'livekit-client';
+import { Room, RoomEvent, type LocalAudioTrack, type LocalVideoTrack } from 'livekit-client';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive, shallowRef } from 'vue';
@@ -32,6 +32,24 @@ function device(deviceId: string, kind: MediaDeviceKind = 'audioinput'): MediaDe
  * Gives the browser of the test its media devices. Make the rooms of a test before this: a room
  * that finds the media devices lists them too, on each change.
  */
+/**
+ * A track outside a room. It starts on the device `startsOn`, and runs on the device `switchesTo`
+ * after each switch, whatever device was asked for.
+ */
+function previewTrack(startsOn: string, switchesTo: string, label: string): LocalAudioTrack {
+	let current: string | undefined = startsOn;
+
+	return {
+		setDeviceId: vi.fn(() => {
+			current = switchesTo;
+
+			return Promise.resolve(true);
+		}),
+		getDeviceId: vi.fn(() => Promise.resolve(current)),
+		mediaStreamTrack: { label },
+	} as unknown as LocalAudioTrack;
+}
+
 function stubMediaDevices(enumerateDevices: () => Promise<MediaDeviceInfo[]>): EventTarget {
 	const mediaDevices = Object.assign(new EventTarget(), { enumerateDevices });
 
@@ -232,8 +250,8 @@ describe('useMediaDeviceSelect', () => {
 		const setDeviceId = vi.fn(() => Promise.resolve(true));
 		const track = {
 			setDeviceId,
-			getDeviceId: () => Promise.resolve('cam-2'),
-			mediaStreamTrack: { label: 'Camera 2' },
+			getDeviceId: () => Promise.resolve('cam-1'),
+			mediaStreamTrack: { label: 'Camera 1' },
 		} as unknown as LocalVideoTrack;
 		const { result } = runInScope(() => {
 			return useMediaDeviceSelect({ kind: 'videoinput', room, track });
@@ -245,6 +263,77 @@ describe('useMediaDeviceSelect', () => {
 		await result.setActiveMediaDevice('cam-3', { exact: true });
 		expect(setDeviceId).toHaveBeenLastCalledWith({ exact: 'cam-3' });
 		expect(switchActiveDevice).not.toHaveBeenCalled();
+	});
+
+	describe('with a track outside a room', () => {
+		it('has the device that the track runs on after a selection', async () => {
+			const track = previewTrack('mic-1', 'mic-2', 'Headset');
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await result.setActiveMediaDevice('mic-2', { exact: true });
+
+			expect(track.setDeviceId).toHaveBeenCalledExactlyOnceWith({ exact: 'mic-2' });
+			expect(result.activeDeviceId.value).toBe('mic-2');
+		});
+
+		it('leaves a track alone that runs on the selected device already', async () => {
+			const track = previewTrack('mic-2', 'mic-1', 'Headset');
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await result.setActiveMediaDevice('mic-2');
+
+			expect(track.setDeviceId).not.toHaveBeenCalled();
+			expect(result.activeDeviceId.value).toBe('mic-2');
+		});
+
+		it('has the device that the browser chose in place of the selected one', async () => {
+			const track = previewTrack('mic-2', 'mic-1', 'Laptop');
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await result.setActiveMediaDevice('mic-gone');
+
+			expect(result.activeDeviceId.value).toBe('mic-1');
+		});
+
+		it('keeps the id default for the default device that the browser lists', async () => {
+			const track = previewTrack('mic-2', 'mic-1', 'Default - Laptop');
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await result.setActiveMediaDevice('default');
+
+			expect(track.setDeviceId).toHaveBeenCalledExactlyOnceWith('default');
+			expect(result.activeDeviceId.value).toBe('default');
+		});
+
+		it('has the id of the device when default is no device of its own', async () => {
+			const track = previewTrack('cam-2', 'cam-1', 'Laptop Camera');
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'videoinput', track }));
+
+			await result.setActiveMediaDevice('default');
+
+			expect(result.activeDeviceId.value).toBe('cam-1');
+		});
+
+		it('keeps the selected id when the track does not know its device', async () => {
+			const track = previewTrack('mic-1', 'mic-2', 'Headset');
+			vi.mocked(track.getDeviceId).mockResolvedValue(undefined);
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await result.setActiveMediaDevice('mic-2');
+
+			expect(result.activeDeviceId.value).toBe('mic-2');
+		});
+
+		it('keeps its device when the track can not switch', async () => {
+			const track = previewTrack('mic-1', 'mic-2', 'Headset');
+			vi.mocked(track.setDeviceId).mockRejectedValue(new Error('OverconstrainedError'));
+			const { result } = runInScope(() => useMediaDeviceSelect({ kind: 'audioinput', track }));
+
+			await expect(result.setActiveMediaDevice('mic-2', { exact: true })).rejects.toThrow(
+				'OverconstrainedError',
+			);
+			expect(result.activeDeviceId.value).toBe('default');
+		});
 	});
 
 	it('follows the room that its prop changes to', async () => {

@@ -23,8 +23,10 @@ and starting an agent session.
 6. When `connect` becomes `false`, or the component unmounts, the room disconnects, and
    `LiveKitRoom` emits `disconnected`.
 
-A new `token` for the same room and the same participant keeps the connection, so you can pass a
-refreshed token at any time. A token for another room or another participant connects again.
+A new `token` for the same room and the same participant keeps a live connection, so you can pass a
+refreshed token at any time. When the connection failed, or the server or the network ended it, the
+new token connects again. It does not after you disconnected the room yourself, for example with
+`DisconnectButton`. A token for another room or another participant connects again in each case.
 
 If `simulateParticipants` is greater than `0`, the room simulates that many participants instead of
 connecting.
@@ -60,6 +62,13 @@ every remote audio track plays at volume `0` and stays subscribed.
 5. If no agent joins within `agentConnectTimeoutMilliseconds`, the agent state becomes `failed`, and
    `failureReasons` explains why. `start()` then rejects with the reasons, and so do
    `waitUntilConnected` and `waitUntilCouldBeListening` of `useAgent`. The room stays connected.
+
+A session that ends while `start()` waits for the token does not connect, and `start()` rejects.
+The session ends with `end()`, and with the scope that it was created in. `start()` also rejects
+when the room disconnects before the agent connected.
+
+The agent state is also `failed` after the agent left the room. It recovers when an agent joins
+again, and when the room disconnects.
 
 The default timeout is 20 seconds. Call `end()` to disconnect. Wrap the subtree in
 `SessionProvider` to share the session and its room with the components.

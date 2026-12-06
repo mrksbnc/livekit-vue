@@ -313,13 +313,18 @@
 	const devices = shallowRef<MediaDeviceInfo[]>([]);
 	const canSelectAudioOutput = supportsAudioOutputSelection();
 
+	// The devices of the preview tracks that are made next. Not reactive: a device that the user
+	// selects is switched on the track that runs, and makes no new tracks. Tracks that are made
+	// later, such as after the camera was off, start on the devices that are selected then.
+	const previewDevices = { audio: initial.audioDeviceId, video: initial.videoDeviceId };
+
 	const { audioTrack, videoTrack } = usePreviewTracks({
 		get audio() {
-			return audioEnabled.value ? { deviceId: initial.audioDeviceId } : false;
+			return audioEnabled.value ? { deviceId: previewDevices.audio } : false;
 		},
 		get video() {
 			return videoEnabled.value
-				? { deviceId: initial.videoDeviceId, processor: props.videoProcessor }
+				? { deviceId: previewDevices.video, processor: props.videoProcessor }
 				: false;
 		},
 		onError: (error) => emits('error', error),
@@ -396,6 +401,16 @@
 			emits('submit', userChoices.value);
 		}
 	}
+
+	// In sync, so that tracks that are made in the same tick start on the selected devices.
+	watch(
+		[audioDeviceId, videoDeviceId],
+		([audioId, videoId]) => {
+			previewDevices.audio = audioId;
+			previewDevices.video = videoId;
+		},
+		{ flush: 'sync' },
+	);
 
 	watch(audioEnabled, saveAudioInputEnabled);
 
