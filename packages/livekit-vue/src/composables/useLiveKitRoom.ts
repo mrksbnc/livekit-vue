@@ -1,12 +1,14 @@
 import { log } from '@livekit/components-core';
 import {
+	ConnectionError,
+	ConnectionErrorReason,
+	DisconnectReason,
 	MediaDeviceFailure,
 	ParticipantEvent,
 	Room,
 	RoomEvent,
 	type AudioCaptureOptions,
 	type AudioOutputOptions,
-	type DisconnectReason,
 	type ScreenShareCaptureOptions,
 	type TrackPublication,
 	type VideoCaptureOptions,
@@ -93,6 +95,11 @@ function encryptionIdentity(encryption: RoomEncryptionOptions | undefined): unkn
 	return isEmptyKey(encryption.key) ? 'empty-key' : 'shared-key';
 }
 
+/** A connect that a disconnect of the app ended. It did not fail. */
+function isCancelled(error: unknown): boolean {
+	return error instanceof ConnectionError && error.reason === ConnectionErrorReason.Cancelled;
+}
+
 async function simulate(room: Room, count: number): Promise<void> {
 	await room.simulateParticipants({
 		participants: { count },
@@ -106,7 +113,15 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	const connectionState = ref<RoomConnectionState>(ROOM_CONNECTION_STATE.DISCONNECTED);
 	const room = shallowRef<Room | undefined>(undefined);
 	const shouldConnect = ref<boolean>(false);
+	/** Counts the tokens that connect again. The watcher that connects reads it. */
+	const tokenRetries = shallowRef(0);
 
+	/**
+	 * Whether a new token for the same room and participant connects again. It does after a
+	 * connection that failed, or that the server or the network ended. It does not while a
+	 * connection is live, and not after the app disconnected the room.
+	 */
+	let connectsWithNewToken = false;
 	let encryptedRoom: EncryptedRoom | undefined;
 
 	function disposeEncryptedRoom(): void {
@@ -188,11 +203,13 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 
 	function handleDisconnected(reason?: DisconnectReason): void {
 		connectionState.value = ROOM_CONNECTION_STATE.DISCONNECTED;
+		connectsWithNewToken = reason !== DisconnectReason.CLIENT_INITIATED;
 		props.onDisconnected?.(reason);
 	}
 
 	function handleConnected(): void {
 		connectionState.value = ROOM_CONNECTION_STATE.CONNECTED;
+		connectsWithNewToken = false;
 		props.onConnected?.();
 	}
 
@@ -289,6 +306,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 					if (isCurrent()) {
 						log.warn('Connection error:', e);
 						connectionState.value = ROOM_CONNECTION_STATE.FAILED;
+						connectsWithNewToken = !isCancelled(e);
 						props.onError?.(toError(e));
 					}
 				},
@@ -311,6 +329,7 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 				if (isCurrent()) {
 					log.warn('Encryption error:', e);
 					connectionState.value = ROOM_CONNECTION_STATE.FAILED;
+					connectsWithNewToken = true;
 					props.onEncryptionError?.(toError(e));
 				}
 			},
@@ -378,16 +397,29 @@ export function useLiveKitRoom(props: LiveKitRoomProps): UseLiveKitRoom {
 	);
 
 	watch(
+		() => props.token,
+		() => {
+			if (shouldConnect.value && connectsWithNewToken) {
+				tokenRetries.value += 1;
+			}
+		},
+	);
+
+	watch(
 		[
 			() => room.value,
 			() => props.simulateParticipants ?? 0,
 			() => props.connect !== false,
-			// Not the token itself: a new token for the same room and participant keeps the connection.
+			// Not the token itself: a new token for the same room and participant keeps a live
+			// connection. Such a token connects again only when it counts as a retry.
 			() => getTokenSession(props.token),
+			() => tokenRetries.value,
 			() => props.serverUrl,
 			() => JSON.stringify(props.connectOptions ?? {}),
 		] as const,
 		([currentRoom, simulateCount, connect], _previous, onCleanup) => {
+			connectsWithNewToken = false;
+
 			if (currentRoom === undefined) {
 				return;
 			}

@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@livekit/track-processors": "^0.9.0",
-    "@mrksbnc/livekit-vue": "^1.3.0",
+    "@mrksbnc/livekit-vue": "^1.7.4",
     "@vueuse/core": "^15.1.0",
     "livekit-client": "^2.26.2",
     "vue": "^3.5.46",

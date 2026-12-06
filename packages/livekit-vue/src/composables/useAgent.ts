@@ -504,6 +504,8 @@ export function setupAgent(session: AgentSessionStub): UseAgent {
 	watch(agentParticipant, (participant) => {
 		if (participant !== null) {
 			agentTimeout.clearFailureReason();
+			// An agent is in the room again: the one that left, or another one in its place.
+			disconnectedFailureReason.value = null;
 		}
 	});
 

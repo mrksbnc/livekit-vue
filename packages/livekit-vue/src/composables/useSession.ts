@@ -267,6 +267,8 @@ export function useSession(
 
 	let externalKeyProvider: ExternalE2EEKeyProvider | undefined;
 	let wasEndCalled = false;
+	/** How often the session ended: by `end`, or with its scope. A start reads it to know that it is over. */
+	let endCount = 0;
 
 	function createKeyProvider(): ExternalE2EEKeyProvider {
 		externalKeyProvider = new ExternalE2EEKeyProvider();
@@ -382,7 +384,7 @@ export function useSession(
 		return room.setE2EEEnabled(enabled);
 	}
 
-	async function fetchStartToken(signal?: AbortSignal): Promise<StartToken> {
+	async function fetchStartToken(startedAt: number, signal?: AbortSignal): Promise<StartToken> {
 		try {
 			const { serverUrl, participantToken } = await fetchToken();
 			const payload = decodeTokenPayload(participantToken);
@@ -390,6 +392,11 @@ export function useSession(
 			// The signal can abort while the token is on its way. The room does not connect yet, so
 			// the disconnect of the abort ends no connection, and the room must not connect after it.
 			throwIfStartAborted(signal);
+
+			// The same holds for a session that ended in the meantime.
+			if (startedAt !== endCount) {
+				throw new Error('useSession().start() - the session ended');
+			}
 
 			return {
 				serverUrl,
@@ -400,8 +407,9 @@ export function useSession(
 			// The start has turned its tracks on, and they wait for the room to connect. Without a
 			// token it does not. A disconnect ends their wait, and the room stops them. The start
 			// rejects after the disconnect, so it does not end the tracks of a start that follows.
-			// A room that connects for another start stays as it is.
-			if (room.state === ConnectionState.Disconnected) {
+			// A room that connects for another start stays as it is. A session that ended has
+			// disconnected the room already, and the tracks that wait now are of a start that follows.
+			if (startedAt === endCount && room.state === ConnectionState.Disconnected) {
 				await room.disconnect().catch(warnDisconnectFailed);
 			}
 
@@ -410,14 +418,52 @@ export function useSession(
 	}
 
 	async function connect(
+		startedAt: number,
 		roomConnectOptions?: RoomConnectOptions,
 		signal?: AbortSignal,
 	): Promise<boolean> {
-		const { serverUrl, participantToken, dispatchesAgent } = await fetchStartToken(signal);
+		const { serverUrl, participantToken, dispatchesAgent } = await fetchStartToken(
+			startedAt,
+			signal,
+		);
 
 		await room.connect(serverUrl, participantToken, roomConnectOptions);
 
 		return dispatchesAgent;
+	}
+
+	/**
+	 * Waits for the agent of a room that is connected. The agent of a room that disconnects does
+	 * not connect any more, so the wait ends then too, and not only when the agent fails.
+	 */
+	async function waitUntilAgentConnected(signal?: AbortSignal): Promise<void> {
+		const ended = new AbortController();
+
+		function endWaits(): void {
+			ended.abort();
+		}
+
+		const stopAbortListener =
+			signal === undefined ? undefined : useEventListener(signal, 'abort', endWaits);
+
+		if (signal?.aborted === true) {
+			endWaits();
+		}
+
+		try {
+			await Promise.race([
+				agent.waitUntilConnected(ended.signal),
+				waitUntilDisconnected(ended.signal).then(() => {
+					throw new Error(
+						'useSession().start() - the room disconnected before the agent connected',
+					);
+				}),
+			]);
+		} finally {
+			stopAbortListener?.();
+			// The wait that is still open ends here, and removes its listeners.
+			endWaits();
+		}
 	}
 
 	async function start(connectOptions: SessionConnectOptions = {}): Promise<void> {
@@ -428,6 +474,7 @@ export function useSession(
 		throwIfStartAborted(signal);
 		wasEndCalled = false;
 
+		const startedAt = endCount;
 		const stopAbortListener =
 			signal === undefined ? undefined : useEventListener(signal, 'abort', disconnect);
 
@@ -438,14 +485,14 @@ export function useSession(
 
 		try {
 			const [dispatchesAgent] = await Promise.all([
-				connect(roomConnectOptions, signal),
+				connect(startedAt, roomConnectOptions, signal),
 				...publishTracks(room.localParticipant, tracks),
 			]);
 
 			await waitUntilConnected(signal);
 
 			if (dispatchesAgent) {
-				await agent.waitUntilConnected(signal);
+				await waitUntilAgentConnected(signal);
 			}
 		} finally {
 			stopAbortListener?.();
@@ -454,6 +501,7 @@ export function useSession(
 
 	async function end(): Promise<void> {
 		wasEndCalled = true;
+		endCount += 1;
 		refreshToken();
 		await room.disconnect();
 	}
@@ -506,7 +554,10 @@ export function useSession(
 	}
 
 	if (getCurrentScope() !== undefined) {
-		onScopeDispose(disconnect);
+		onScopeDispose(() => {
+			endCount += 1;
+			disconnect();
+		});
 	}
 
 	const local: UseSessionLocalTracks = {

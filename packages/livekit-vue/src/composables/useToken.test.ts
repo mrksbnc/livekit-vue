@@ -62,6 +62,44 @@ describe('useToken', () => {
 		});
 	});
 
+	it('adds the room and the user to the query that the endpoint has', async () => {
+		fetchMock.mockResolvedValue(respondWith({ accessToken: 'token-1' }));
+
+		runInScope(() =>
+			useToken({
+				tokenEndpoint: '/api/token?env=dev',
+				roomName: 'standup',
+				options: { userInfo: { identity: 'alice' } },
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(fetchMock).toHaveBeenCalledOnce();
+		});
+
+		expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/token?env=dev&roomName=standup&identity=alice');
+	});
+
+	it('starts the query of an endpoint that has none', async () => {
+		fetchMock.mockResolvedValue(respondWith({ accessToken: 'token-1' }));
+
+		runInScope(() =>
+			useToken({
+				tokenEndpoint: 'https://example.test/token',
+				roomName: 'standup',
+				options: { userInfo: { identity: 'alice' } },
+			}),
+		);
+
+		await vi.waitFor(() => {
+			expect(fetchMock).toHaveBeenCalledOnce();
+		});
+
+		expect(fetchMock.mock.calls[0]?.[0]).toBe(
+			'https://example.test/token?roomName=standup&identity=alice',
+		);
+	});
+
 	it('does not fetch without an endpoint or an identity', async () => {
 		const { result } = runInScope(() =>
 			useToken({ tokenEndpoint: '', roomName: 'standup', options: { userInfo: {} } }),
