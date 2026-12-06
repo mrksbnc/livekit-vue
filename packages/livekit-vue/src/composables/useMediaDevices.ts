@@ -1,5 +1,4 @@
 import { createMediaDeviceObserver } from '@livekit/components-core';
-import { useEventListener } from '@vueuse/core';
 import { ref, shallowRef, watchEffect, type Ref } from 'vue';
 
 export interface UseMediaDevicesProps {
@@ -31,10 +30,6 @@ export function useMediaDevices(props: UseMediaDevicesProps): UseMediaDevices {
 		onError?.(error instanceof Error ? error : new Error(String(error)));
 	}
 
-	function refreshDevices(): void {
-		navigator.mediaDevices.enumerateDevices().catch(handleError);
-	}
-
 	async function requestPermission(permissionKind: 'audio' | 'video' | 'both'): Promise<boolean> {
 		try {
 			const constraints: MediaStreamConstraints = {
@@ -53,6 +48,8 @@ export function useMediaDevices(props: UseMediaDevicesProps): UseMediaDevices {
 		}
 	}
 
+	// The observer lists the devices again on each `devicechange` of the browser, and passes a
+	// list that fails to `onError`.
 	watchEffect((onCleanup) => {
 		const subscription = createMediaDeviceObserver(kind, onError, requestPermissions).subscribe({
 			next: (deviceList: MediaDeviceInfo[]) => {
@@ -64,8 +61,6 @@ export function useMediaDevices(props: UseMediaDevicesProps): UseMediaDevices {
 			subscription.unsubscribe();
 		});
 	});
-
-	useEventListener(navigator.mediaDevices, 'devicechange', refreshDevices);
 
 	const result: UseMediaDevices = {
 		devices,

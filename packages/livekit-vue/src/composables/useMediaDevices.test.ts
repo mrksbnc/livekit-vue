@@ -159,29 +159,10 @@ describe('useMediaDevices', () => {
 		expect(mockSubscribe.unsubscribe).toHaveBeenCalled();
 	});
 
-	it('should add and remove devicechange listener', () => {
-		let capturedListener: EventListener | undefined;
-		mockAddEventListener.mockImplementation((event: string, listener: EventListener) => {
-			if (event === 'devicechange') {
-				capturedListener = listener;
-			}
-		});
+	it('leaves the list of a device change to the observer', () => {
+		useMediaDevices({ kind: 'audioinput' });
 
-		const scope = effectScope();
-
-		scope.run(() => useMediaDevices({ kind: 'audioinput' }));
-
-		expect(mockAddEventListener.mock.calls[0]?.slice(0, 2)).toEqual([
-			'devicechange',
-			expect.any(Function),
-		]);
-		expect(capturedListener).toBeDefined();
-
-		scope.stop();
-
-		expect(mockRemoveEventListener.mock.calls[0]?.slice(0, 2)).toEqual([
-			'devicechange',
-			capturedListener,
-		]);
+		expect(mockAddEventListener).not.toHaveBeenCalled();
+		expect(mockEnumerateDevices).not.toHaveBeenCalled();
 	});
 });
