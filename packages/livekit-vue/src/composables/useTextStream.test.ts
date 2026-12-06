@@ -124,6 +124,43 @@ describe('useTextStream', () => {
 		expect(firstClose).not.toHaveBeenCalled();
 	});
 
+	it('is not sending any more after a stream failed to open', async () => {
+		streamText.mockRejectedValueOnce(new Error('not connected'));
+
+		const { result } = runInScope(() => useTextStream({ topic: 'chat' }));
+		const opening = result.streamText();
+
+		expect(result.isSending.value).toBe(true);
+		await expect(opening).rejects.toThrow('not connected');
+		expect(result.isSending.value).toBe(false);
+		expect(result.activeWriter.value).toBeNull();
+	});
+
+	it('keeps the newer stream when an older one closes', async () => {
+		const { result } = runInScope(() => useTextStream({ topic: 'chat', autoCloseStreams: false }));
+		const first = await result.streamText();
+		const second = await result.streamText();
+
+		await first.close();
+
+		expect(result.activeWriter.value).toBe(second);
+		expect(result.isSending.value).toBe(true);
+
+		await result.closeActiveStream();
+
+		expect(result.activeWriter.value).toBeNull();
+		expect(result.isSending.value).toBe(false);
+	});
+
+	it('reports an open stream also after a text was sent beside it', async () => {
+		const { result } = runInScope(() => useTextStream({ topic: 'chat' }));
+
+		await result.streamText();
+		await result.sendText('Hello');
+
+		expect(result.isSending.value).toBe(true);
+	});
+
 	it('logs when the stream cannot close', async () => {
 		const logSpy = vi.spyOn(componentsCore.log, 'error').mockImplementation(() => {});
 		const writer = createWriter();

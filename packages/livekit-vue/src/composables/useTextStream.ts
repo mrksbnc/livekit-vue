@@ -51,7 +51,8 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 	const room = useEnsureRoomContext(props.room);
 	const { connectionState } = useConnectionState({ room: room.value });
 
-	const sending = ref<boolean>(false);
+	/** The sends, and the streams that open, that are on their way. */
+	const pending = ref<number>(0);
 	const activeStreamWriter = shallowRef<TextStreamWriter | null>(null);
 
 	const topic = computed<string>(() => {
@@ -59,7 +60,7 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 	});
 
 	const isSending = computed<boolean>(() => {
-		return sending.value;
+		return pending.value > 0 || activeStreamWriter.value !== null;
 	});
 
 	const activeWriter = computed<TextStreamWriter | null>(() => {
@@ -73,13 +74,15 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 	}, []);
 
 	async function closeActiveStream(): Promise<void> {
-		if (activeStreamWriter.value === null) {
+		const writer = activeStreamWriter.value;
+
+		if (writer === null) {
 			return;
 		}
 
 		try {
-			await activeStreamWriter.value.close();
-			activeStreamWriter.value = null;
+			// The writer removes itself from the state when it closes.
+			await writer.close();
 		} catch (error) {
 			log.error('Error closing text stream writer', error);
 		}
@@ -90,34 +93,42 @@ export function useTextStream(props: UseTextStreamProps): UseTextStream {
 			throw new Error('Cannot send empty text');
 		}
 
-		sending.value = true;
+		pending.value += 1;
 
 		try {
 			return await room.value.localParticipant.sendText(text, { topic: props.topic });
 		} finally {
-			sending.value = false;
+			pending.value -= 1;
 		}
 	}
 
 	async function streamText(): Promise<TextStreamWriter> {
-		sending.value = true;
+		pending.value += 1;
 
-		if ((props.autoCloseStreams ?? true) && activeStreamWriter.value !== null) {
-			await closeActiveStream();
+		try {
+			if ((props.autoCloseStreams ?? true) && activeStreamWriter.value !== null) {
+				await closeActiveStream();
+			}
+
+			const writer = await room.value.localParticipant.streamText({ topic: props.topic });
+			const originalClose = writer.close.bind(writer);
+
+			writer.close = async (): Promise<void> => {
+				await originalClose();
+
+				// A writer that a newer one replaced is not the active one any more, and its close
+				// must not end the newer one here.
+				if (activeStreamWriter.value === writer) {
+					activeStreamWriter.value = null;
+				}
+			};
+
+			activeStreamWriter.value = writer;
+
+			return writer;
+		} finally {
+			pending.value -= 1;
 		}
-
-		const writer = await room.value.localParticipant.streamText({ topic: props.topic });
-		activeStreamWriter.value = writer;
-
-		const originalClose = writer.close.bind(writer);
-
-		writer.close = async (): Promise<void> => {
-			await originalClose();
-			sending.value = false;
-			activeStreamWriter.value = null;
-		};
-
-		return writer;
 	}
 
 	function registerHandler(handler: TextStreamHandler): void {
