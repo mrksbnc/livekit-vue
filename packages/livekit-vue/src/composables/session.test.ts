@@ -1305,6 +1305,62 @@ describe('useAgent', () => {
 		scope.stop();
 	});
 
+	it('rejects the start of a session that ends before its agent connected', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the room disconnected before the agent connected',
+		);
+		await flushPromises();
+		expect(session.connectionState.value).toBe(ConnectionState.Connected);
+
+		await session.end();
+
+		await outcome;
+	});
+
+	it('rejects the start of a session whose room disconnects before its agent connected', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the room disconnected before the agent connected',
+		);
+		await flushPromises();
+
+		setState(room, ConnectionState.Disconnected);
+
+		await outcome;
+	});
+
+	it('keeps the error of the signal when it aborts the wait for the agent', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const controller = new AbortController();
+		const outcome = expect(session.start({ signal: controller.signal })).rejects.toThrow(
+			'useAgent().waitUntilConnected - signal aborted',
+		);
+		await flushPromises();
+
+		controller.abort();
+
+		await outcome;
+	});
+
+	it('leaves no listener of a wait for the agent that ended', async () => {
+		const room = fakeRoom();
+		const { session } = createSession(room, 1);
+		const agentOff = vi.spyOn(session.internal.agent.internal.emitter, 'off');
+		const sessionOff = vi.spyOn(session.internal.emitter, 'off');
+		const outcome = expect(session.start()).rejects.toThrow();
+		await flushPromises();
+
+		await session.end();
+		await outcome;
+
+		expect(agentOff).toHaveBeenCalledWith('stateChanged', expect.any(Function));
+		expect(sessionOff).toHaveBeenCalledWith('connectionStateChanged', expect.any(Function));
+	});
+
 	it('reads the session from a SessionProvider', () => {
 		const room = fakeRoom();
 		const { session } = createSession(room);

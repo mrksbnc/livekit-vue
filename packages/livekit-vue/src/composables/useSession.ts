@@ -432,6 +432,40 @@ export function useSession(
 		return dispatchesAgent;
 	}
 
+	/**
+	 * Waits for the agent of a room that is connected. The agent of a room that disconnects does
+	 * not connect any more, so the wait ends then too, and not only when the agent fails.
+	 */
+	async function waitUntilAgentConnected(signal?: AbortSignal): Promise<void> {
+		const ended = new AbortController();
+
+		function endWaits(): void {
+			ended.abort();
+		}
+
+		const stopAbortListener =
+			signal === undefined ? undefined : useEventListener(signal, 'abort', endWaits);
+
+		if (signal?.aborted === true) {
+			endWaits();
+		}
+
+		try {
+			await Promise.race([
+				agent.waitUntilConnected(ended.signal),
+				waitUntilDisconnected(ended.signal).then(() => {
+					throw new Error(
+						'useSession().start() - the room disconnected before the agent connected',
+					);
+				}),
+			]);
+		} finally {
+			stopAbortListener?.();
+			// The wait that is still open ends here, and removes its listeners.
+			endWaits();
+		}
+	}
+
 	async function start(connectOptions: SessionConnectOptions = {}): Promise<void> {
 		const { signal, tracks = DEFAULT_TRACKS, roomConnectOptions } = connectOptions;
 
@@ -458,7 +492,7 @@ export function useSession(
 			await waitUntilConnected(signal);
 
 			if (dispatchesAgent) {
-				await agent.waitUntilConnected(signal);
+				await waitUntilAgentConnected(signal);
 			}
 		} finally {
 			stopAbortListener?.();
