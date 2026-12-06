@@ -143,6 +143,31 @@ describe('TrackToggle', () => {
 		expect(setCamera).toHaveBeenCalledWith(true, undefined, undefined);
 	});
 
+	it('does not turn the microphone on again when the capture options change', async () => {
+		const room = new Room();
+		const setMicrophone = vi
+			.spyOn(room.localParticipant, 'setMicrophoneEnabled')
+			.mockResolvedValue(undefined);
+		const deviceId = ref<string>('mic-a');
+		mount(RoomContextProvider, {
+			props: { room },
+			slots: {
+				default: () =>
+					h(TrackToggle, {
+						source: Track.Source.Microphone,
+						initialState: true,
+						captureOptions: { deviceId: deviceId.value },
+					}),
+			},
+		});
+		await flushPromises();
+
+		deviceId.value = 'mic-b';
+		await flushPromises();
+
+		expect(setMicrophone).toHaveBeenCalledExactlyOnceWith(true, { deviceId: 'mic-a' }, undefined);
+	});
+
 	it('stays on after a click outside a room when it starts off', async () => {
 		const onChange = vi.fn();
 		const wrapper = mount(TrackToggle, {

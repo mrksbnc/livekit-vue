@@ -157,20 +157,14 @@ export function useTrackToggle(props: UseTrackToggleProps): UseTrackToggle {
 		{ immediate: true, flush: 'sync' },
 	);
 
-	watch(
-		mediaToggle,
-		(current) => {
-			if (props.initialState === undefined) {
-				return;
-			}
-
-			current.toggle(props.initialState).catch((error: unknown) => {
-				log.error('Failed to set initial state:', error);
-				userInteraction = false;
-			});
-		},
-		{ immediate: true },
-	);
+	// Only at the start. A toggle that is set up again, for new options or another room, keeps the
+	// state that it has: the user can have changed it since.
+	if (props.initialState !== undefined) {
+		mediaToggle.value.toggle(props.initialState).catch((error: unknown) => {
+			log.error('Failed to set initial state:', error);
+			userInteraction = false;
+		});
+	}
 
 	const result: UseTrackToggle = {
 		toggle,
