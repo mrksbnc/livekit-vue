@@ -238,6 +238,49 @@ describe('setupAgent', () => {
 		expect(agentState.failureReasons.value).toBeNull();
 	});
 
+	it.each([
+		['the agent joins again', 'agent'],
+		['another agent joins in its place', 'second-agent'],
+	])('recovers from an agent that left when %s', async (_case, identity) => {
+		const agentState = startAgent();
+		participants.value = [agent];
+		await nextTick();
+		setAgentState('listening');
+		participants.value = [];
+		room.emit(RoomEvent.ParticipantDisconnected, agent);
+		await nextTick();
+		expect(agentState.state.value).toBe('failed');
+
+		participants.value = [agentParticipant(identity)];
+		await nextTick();
+
+		expect(agentState.failureReasons.value).toBeNull();
+		expect(agentState.isFinished.value).toBe(false);
+
+		setAgentState('listening');
+		await nextTick();
+
+		expect(agentState.state.value).toBe('listening');
+	});
+
+	it('fails again when the agent that joined in its place leaves too', async () => {
+		const agentState = startAgent();
+		const second = agentParticipant('second-agent');
+		participants.value = [agent];
+		await nextTick();
+		participants.value = [];
+		room.emit(RoomEvent.ParticipantDisconnected, agent);
+		await nextTick();
+		participants.value = [second];
+		await nextTick();
+
+		participants.value = [];
+		room.emit(RoomEvent.ParticipantDisconnected, second);
+		await nextTick();
+
+		expect(agentState.failureReasons.value).toEqual(['Agent left the room unexpectedly.']);
+	});
+
 	it('ignores another participant that leaves', async () => {
 		const agentState = startAgent();
 

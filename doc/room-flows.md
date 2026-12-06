@@ -67,6 +67,9 @@ A session that ends while `start()` waits for the token does not connect, and `s
 The session ends with `end()`, and with the scope that it was created in. `start()` also rejects
 when the room disconnects before the agent connected.
 
+The agent state is also `failed` after the agent left the room. It recovers when an agent joins
+again, and when the room disconnects.
+
 The default timeout is 20 seconds. Call `end()` to disconnect. Wrap the subtree in
 `SessionProvider` to share the session and its room with the components.
 
