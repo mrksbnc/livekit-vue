@@ -293,8 +293,8 @@ importers:
         specifier: ^0.9.0
         version: 0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))
       '@mrksbnc/livekit-vue':
-        specifier: ^1.3.0
-        version: 1.3.0(@livekit/krisp-noise-filter@0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(@livekit/track-processors@0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)(vue@3.5.46(typescript@6.0.3))
+        specifier: ^1.7.4
+        version: 1.7.4(@livekit/krisp-noise-filter@0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(@livekit/track-processors@0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)(vue@3.5.46(typescript@6.0.3))
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.46(typescript@6.0.3))
@@ -926,9 +926,9 @@ packages:
   '@mediapipe/tasks-vision@0.10.14':
     resolution: {integrity: sha512-vOifgZhkndgybdvoRITzRkIueWWSiCKuEUXXK6Q4FaJsFvRJuwgg++vqFUMlL0Uox62U5aEXFhHxlhV7Ja5e3Q==}
 
-  '@mrksbnc/livekit-vue@1.3.0':
-    resolution: {integrity: sha512-gsIac4UrhaL2sECC5P7QLtpkbB9u86tBKf25xcGXkId9dslEEVhUUNYNGFKXxm46Q3LfhEJCRYCBJ9zzrnd5FQ==}
-    engines: {node: '>=22.12'}
+  '@mrksbnc/livekit-vue@1.7.4':
+    resolution: {integrity: sha512-sjqUWDZMsjkFLNp74SDOC8MiWpG0MHcQsjbpBMsNJNZw6wzIulYPHp8tDnr7qKOVU7nf5n388daIBWmcW1vNHA==}
+    engines: {node: '>=24.14'}
     peerDependencies:
       '@livekit/krisp-noise-filter': ^0.4.6
       '@livekit/track-processors': ^0.9.0
@@ -5377,7 +5377,7 @@ snapshots:
 
   '@mediapipe/tasks-vision@0.10.14': {}
 
-  '@mrksbnc/livekit-vue@1.3.0(@livekit/krisp-noise-filter@0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(@livekit/track-processors@0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)(vue@3.5.46(typescript@6.0.3))':
+  '@mrksbnc/livekit-vue@1.7.4(@livekit/krisp-noise-filter@0.4.6(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(@livekit/track-processors@0.9.0(@types/dom-mediacapture-transform@0.1.12)(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22)))(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       '@livekit/components-core': 0.12.17(livekit-client@2.26.2(@types/dom-mediacapture-record@1.0.22))(tslib@2.9.1)
       '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
