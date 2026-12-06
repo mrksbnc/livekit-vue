@@ -62,6 +62,26 @@ describe('useTrackTranscription', () => {
 		expect(result.segments.value.map((item) => item.text)).toEqual(['Hello', 'world']);
 	});
 
+	it('gives the sync time the track reference that arrives after the setup', () => {
+		const late = shallowRef<TrackReference | undefined>(undefined);
+
+		runInScope(() =>
+			useTrackTranscription({
+				get trackRef() {
+					return late.value;
+				},
+			}),
+		);
+
+		const syncTimeProps = vi.mocked(useTrackSyncTime).mock.lastCall?.[0];
+
+		expect(syncTimeProps?.trackRef).toBeUndefined();
+
+		late.value = trackRef;
+
+		expect(syncTimeProps?.trackRef).toBe(trackRef);
+	});
+
 	it('replaces a segment that arrives again with the same id', () => {
 		const { result } = runInScope(() => useTrackTranscription({ trackRef }));
 

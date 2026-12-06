@@ -35,8 +35,11 @@ export function useTrackTranscription(props: UseTrackTranscriptionProps): UseTra
 
 	const segments = ref<ReceivedTranscriptionSegment[]>([]);
 
+	// Not the value of now: the track reference of an agent arrives after the setup.
 	const { data: syncTimestamps } = useTrackSyncTime({
-		trackRef: props.trackRef,
+		get trackRef() {
+			return props.trackRef;
+		},
 	});
 
 	// oxlint-disable-next-line typescript/no-deprecated
