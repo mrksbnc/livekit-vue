@@ -1,3 +1,9 @@
+## [1.7.6](https://github.com/mrksbnc/livekit-vue/compare/v1.7.5...v1.7.6) (2026-12-06)
+
+### Documentation
+
+* **example:** describe the update of the library ([6224f7d](https://github.com/mrksbnc/livekit-vue/commit/6224f7d69a2d68dcb4d2344ec434186f7c667c50))
+
 ## [1.7.5](https://github.com/mrksbnc/livekit-vue/compare/v1.7.4...v1.7.5) (2026-12-06)
 
 ### Bug Fixes
