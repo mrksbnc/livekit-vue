@@ -287,6 +287,39 @@ describe('useSequentialRoomConnectDisconnect', () => {
 			expect(second.connect).toHaveBeenCalledExactlyOnceWith(SERVER_URL, 'for-second');
 		});
 
+		it('runs a call that was made for the new room right after the change', async () => {
+			const second = quietRoom();
+			const current = shallowRef<Room | undefined>(quietRoom());
+			const { connect } = effectScope().run(() => useSequentialRoomConnectDisconnect(current))!;
+
+			current.value = second;
+			const onSecond = connect(SERVER_URL, 'for-second');
+
+			await expect(onSecond).resolves.toBeUndefined();
+			expect(second.connect).toHaveBeenCalledExactlyOnceWith(SERVER_URL, 'for-second');
+		});
+
+		it('rejects the call for the old room, and runs the one for the new room, when both wait', async () => {
+			const first = quietRoom();
+			const second = quietRoom();
+			const current = shallowRef<Room | undefined>(first);
+			const { connect, disconnect } = effectScope().run(() => {
+				return useSequentialRoomConnectDisconnect(current);
+			})!;
+
+			const onFirst = disconnect();
+			current.value = second;
+			const onSecond = connect(SERVER_URL, 'for-second');
+
+			await expect(onFirst).rejects.toMatchObject({
+				name: 'AbortError',
+				message: 'Called disconnect(), but the room changed before the call ran',
+			});
+			await expect(onSecond).resolves.toBeUndefined();
+			expect(first.disconnect).not.toHaveBeenCalled();
+			expect(second.connect).toHaveBeenCalledOnce();
+		});
+
 		it('rejects no call when the room changes while nothing waits', async () => {
 			const current = shallowRef<Room | undefined>(quietRoom());
 			const { connect } = effectScope().run(() => useSequentialRoomConnectDisconnect(current))!;

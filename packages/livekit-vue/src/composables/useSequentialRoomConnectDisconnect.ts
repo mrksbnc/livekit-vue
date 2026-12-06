@@ -74,8 +74,8 @@ async function runItem(item: QueueItem): Promise<void> {
 
 /**
  * Runs the connects and the disconnects of a room one after the other, in the order of the calls.
- * When the room changes, the call that runs ends on the room before, and each call that waits
- * rejects with an `AbortError`.
+ * When the room changes, the call that runs ends on the room before, and each call that waits for
+ * that room rejects with an `AbortError`.
  */
 export function useSequentialRoomConnectDisconnect(
 	room: MaybeRefOrGetter<Room | undefined>,
@@ -143,15 +143,17 @@ export function useSequentialRoomConnectDisconnect(
 
 	watch(
 		() => toValue(room),
-		() => {
-			// The calls that wait were made for the room before. They never run, so their callers
-			// get an answer here.
-			const dropped = queue;
+		(current) => {
+			// The calls that wait for a room before never run, so their callers get an answer here.
+			// A call for the new room can wait already: one that was made right after the change.
+			const waiting = queue;
 
-			queue = [];
+			queue = waiting.filter((item) => item.room === current);
 
-			for (const item of dropped) {
-				item.reject(roomChangedError(item.request));
+			for (const item of waiting) {
+				if (item.room !== current) {
+					item.reject(roomChangedError(item.request));
+				}
 			}
 
 			const now = new Date();
