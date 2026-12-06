@@ -4,7 +4,7 @@ import { computed, type ComputedRef, type Ref } from 'vue';
 
 import { useEnsureParticipant } from '#/context/participant.context.ts';
 
-import { useTrackRefBySourceOrName } from './useTrackRefBySourceOrName.ts';
+import { useTrackRefBySource } from './useTrackRefBySource.ts';
 
 export interface UseTrack {
 	readonly trackReference: Ref<TrackReferenceOrPlaceholder>;
@@ -19,12 +19,14 @@ export interface UseTrackProps {
 export function useTrack(props: UseTrackProps): UseTrack {
 	const participant = useEnsureParticipant(() => props.participant);
 
-	const { trackReference } = useTrackRefBySourceOrName({
-		get source() {
-			return props.source;
-		},
-		get participant() {
-			return participant.value;
+	const { trackReference } = useTrackRefBySource({
+		options: {
+			get source() {
+				return props.source;
+			},
+			get participant() {
+				return participant.value;
+			},
 		},
 	});
 
