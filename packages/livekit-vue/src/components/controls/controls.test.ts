@@ -7,6 +7,7 @@ import {
 	Room,
 	RoomEvent,
 	Track,
+	type LocalAudioTrack,
 	type LocalTrackPublication,
 } from 'livekit-client';
 import { BehaviorSubject } from 'rxjs';
@@ -645,6 +646,39 @@ describe('MediaDeviceSelect', () => {
 		await items[1]!.get('button').trigger('click');
 		await flushPromises();
 		expect(switchDevice).toHaveBeenCalledWith('audioinput', 'b', true);
+	});
+
+	it('marks and reports the device that a track outside a room was switched to', async () => {
+		const devices = [
+			{ deviceId: 'a', kind: 'audioinput', label: 'Mic A', groupId: '' },
+			{ deviceId: 'b', kind: 'audioinput', label: 'Mic B', groupId: '' },
+		] as MediaDeviceInfo[];
+		vi.mocked(componentsCore.createMediaDeviceObserver).mockReturnValue(
+			new BehaviorSubject(devices),
+		);
+		Object.defineProperty(navigator, 'mediaDevices', {
+			configurable: true,
+			value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+		});
+		let deviceId = 'a';
+		const track = {
+			setDeviceId: vi.fn((constraint: ConstrainDOMString) => {
+				deviceId = typeof constraint === 'object' && 'exact' in constraint ? 'b' : deviceId;
+
+				return Promise.resolve(true);
+			}),
+			getDeviceId: () => Promise.resolve(deviceId),
+			mediaStreamTrack: { label: 'Mic' },
+		} as unknown as LocalAudioTrack;
+		const wrapper = mount(MediaDeviceSelect, { props: { kind: 'audioinput', track } });
+		await flushPromises();
+
+		await wrapper.findAll('li')[1]!.get('button').trigger('click');
+		await flushPromises();
+
+		expect(track.setDeviceId).toHaveBeenCalledWith({ exact: 'b' });
+		expect(wrapper.findAll('li')[1]!.attributes('data-lk-active')).toBe('true');
+		expect(wrapper.emitted('update:activeDeviceId')?.at(-1)).toEqual(['b']);
 	});
 
 	it('names a device that has no label after its kind', async () => {
