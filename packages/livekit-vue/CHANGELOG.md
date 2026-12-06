@@ -1,3 +1,26 @@
+## [1.7.5](https://github.com/mrksbnc/livekit-vue/compare/v1.7.4...v1.7.5) (2026-12-06)
+
+### Bug Fixes
+
+* **agent:** recover from an agent that left when an agent joins again ([214cd1f](https://github.com/mrksbnc/livekit-vue/commit/214cd1fcc04cd9e36af0fe90ac00fc721b3d0a35))
+* **devices:** report the device that a track outside a room was switched to ([6a89329](https://github.com/mrksbnc/livekit-vue/commit/6a89329e0b39607c4714ba9ab4867d00e1ff02a3))
+* **prejoin:** make new preview tracks on the devices that the user selected ([765857b](https://github.com/mrksbnc/livekit-vue/commit/765857b8e419397fbb776fee12d9dd6be4da8fca))
+* **room:** connect again with a new token after a connection that failed or was lost ([2384f9b](https://github.com/mrksbnc/livekit-vue/commit/2384f9b329091f27b2e4a0b51623ed253b82b1e6))
+* **room:** keep the queued calls of the new room when the room changes ([36f5110](https://github.com/mrksbnc/livekit-vue/commit/36f5110fd4f52d910a403980bff7b7f37e7444c8))
+* **session:** do not connect after the session ended ([0b170c5](https://github.com/mrksbnc/livekit-vue/commit/0b170c58d5f8d78a3de0845a44c31f9efc623209))
+* **session:** reject a start when the room disconnects before the agent connected ([7667b0b](https://github.com/mrksbnc/livekit-vue/commit/7667b0baa054788a0ece2aaa94e8ea332d9fa399))
+* **token:** add the query to an endpoint that has one ([002fdff](https://github.com/mrksbnc/livekit-vue/commit/002fdff5077d19e0644282a08d9343629e9af64c))
+* **track-toggle:** set the initial state only once ([5ce03de](https://github.com/mrksbnc/livekit-vue/commit/5ce03de57613c515c687f3cc39380f5fc5332371))
+
+### Documentation
+
+* **readme:** add the logos and the status badges ([da3f13a](https://github.com/mrksbnc/livekit-vue/commit/da3f13ac88ecbb04ad2c1a2785ec8bb08f6153bf))
+* **readme:** state the browsers that the library needs ([336b6a7](https://github.com/mrksbnc/livekit-vue/commit/336b6a7b29e09c678112d68c415a007a31333cf4))
+
+### Build and CI
+
+* **example:** update the library to 1.7.4 ([af6d987](https://github.com/mrksbnc/livekit-vue/commit/af6d987a8a4c7f2f52dffa5639362f0d5a43c35d))
+
 ## [1.7.4](https://github.com/mrksbnc/livekit-vue/compare/v1.7.3...v1.7.4) (2026-12-06)
 
 ### Bug Fixes
