@@ -99,8 +99,12 @@
 
 	const { notices, dismiss } = useParticipantNotices({
 		room: props.room,
-		duration: props.duration,
-		max: props.max,
+		get duration() {
+			return props.duration;
+		},
+		get max() {
+			return props.max;
+		},
 		onNotice: (notice) => {
 			emits('notice', notice);
 		},

@@ -1,11 +1,7 @@
 import { connectionStateObserver, log } from '@livekit/components-core';
-import type { ConnectionState, Room } from 'livekit-client';
-import { computed, watchEffect, type ComputedRef, type Ref } from 'vue';
+import { ConnectionState, type Room } from 'livekit-client';
+import { computed, ref, watchEffect, type ComputedRef, type Ref } from 'vue';
 
-import {
-	createConnectionStateContext,
-	useMaybeConnectionStateContext,
-} from '#/context/connection-state.context.ts';
 import { useEnsureRoomContext } from '#/context/room.context.ts';
 
 export interface ConnectionStateProps {
@@ -22,18 +18,34 @@ export interface UseConnectionState {
 
 export function useConnectionState(props: ConnectionStateProps = {}): UseConnectionState {
 	const roomEnsured = useEnsureRoomContext(props.room);
-	const connectionStateContext = useMaybeConnectionStateContext() ?? createConnectionStateContext();
+	const connectionState = ref<ConnectionState>(ConnectionState.Disconnected);
 
 	const observable = computed<ReturnType<typeof connectionStateObserver>>(() => {
 		return connectionStateObserver(roomEnsured.value);
 	});
 
+	const isConnecting = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Connecting;
+	});
+
+	const isConnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Connected;
+	});
+
+	const isReconnecting = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Reconnecting;
+	});
+
+	const isDisconnected = computed<boolean>(() => {
+		return connectionState.value === ConnectionState.Disconnected;
+	});
+
 	watchEffect((onCleanup): void => {
-		connectionStateContext.setConnectionState(roomEnsured.value.state);
+		connectionState.value = roomEnsured.value.state;
 
 		const subscription = observable.value.subscribe({
 			next: (state: ConnectionState): void => {
-				connectionStateContext.setConnectionState(state);
+				connectionState.value = state;
 			},
 			error: (err: unknown): void => {
 				log.error('Connection state observer error:', err);
@@ -45,13 +57,13 @@ export function useConnectionState(props: ConnectionStateProps = {}): UseConnect
 		});
 	});
 
-	const connectionState: UseConnectionState = {
-		connectionState: connectionStateContext.state.connectionState,
-		isConnecting: connectionStateContext.isConnecting,
-		isConnected: connectionStateContext.isConnected,
-		isReconnecting: connectionStateContext.isReconnecting,
-		isDisconnected: connectionStateContext.isDisconnected,
+	const result: UseConnectionState = {
+		connectionState,
+		isConnecting,
+		isConnected,
+		isReconnecting,
+		isDisconnected,
 	};
 
-	return connectionState;
+	return result;
 }

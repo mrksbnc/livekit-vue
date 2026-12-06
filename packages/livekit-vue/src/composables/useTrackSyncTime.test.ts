@@ -1,8 +1,8 @@
 import * as componentsCore from '@livekit/components-core';
 import type { TrackReference } from '@livekit/components-core';
 import { Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick, shallowRef } from 'vue';
 
 import { useTrackSyncTime } from '#/composables/useTrackSyncTime.ts';
 
@@ -39,6 +39,37 @@ describe('useTrackSyncTime', () => {
 		subject.next(42);
 
 		expect(result.data.value).toEqual({ timestamp: 42, rtpTimestamp: 1800 });
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('follows a track that arrives later, from the time that it arrives', async () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(1000);
+
+		const late = shallowRef<TrackReference | undefined>(undefined);
+		const { result } = runInScope(() =>
+			useTrackSyncTime({
+				get trackRef() {
+					return late.value;
+				},
+			}),
+		);
+
+		expect(result.data.value).toEqual({ timestamp: 1000, rtpTimestamp: undefined });
+
+		vi.setSystemTime(5000);
+		late.value = trackRef;
+		await nextTick();
+
+		expect(componentsCore.trackSyncTimeObserver).toHaveBeenCalledWith(track);
+		expect(result.data.value).toEqual({ timestamp: 5000, rtpTimestamp: 900 });
+
+		subject.next(42);
+
+		expect(result.data.value).toEqual({ timestamp: 42, rtpTimestamp: 900 });
 	});
 
 	it('does not observe without a track', async () => {

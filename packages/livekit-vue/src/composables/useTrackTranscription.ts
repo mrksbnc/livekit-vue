@@ -31,23 +31,27 @@ const TRACK_TRANSCRIPTION_DEFAULTS = {
 } as const satisfies TrackTranscriptionOptions;
 
 export function useTrackTranscription(props: UseTrackTranscriptionProps): UseTrackTranscription {
-	const opts = { ...TRACK_TRANSCRIPTION_DEFAULTS, ...props.options };
-
 	const segments = ref<ReceivedTranscriptionSegment[]>([]);
 
+	// Not the value of now: the track reference of an agent arrives after the setup.
 	const { data: syncTimestamps } = useTrackSyncTime({
-		trackRef: props.trackRef,
+		get trackRef() {
+			return props.trackRef;
+		},
 	});
 
 	// oxlint-disable-next-line typescript/no-deprecated
 	function handleSegmentMessage(newSegments: TranscriptionSegment[]): void {
 		try {
-			opts.onTranscription?.(newSegments);
+			// The options are read for each message, so that a change of them counts.
+			const options = { ...TRACK_TRANSCRIPTION_DEFAULTS, ...props.options };
+
+			options.onTranscription?.(newSegments);
 
 			segments.value = dedupeSegments(
 				segments.value,
 				newSegments.map((segment) => addTimestampsToTranscription(segment, syncTimestamps.value)),
-				opts.bufferSize,
+				options.bufferSize,
 			);
 		} catch (error) {
 			log.error('Error handling transcription segments:', error);

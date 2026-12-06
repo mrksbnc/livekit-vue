@@ -1,3 +1,4 @@
+import * as componentsCore from '@livekit/components-core';
 import {
 	RemoteParticipant,
 	Room,
@@ -59,6 +60,28 @@ function withRemote(room: Room, publications: readonly FakePublication[]): void 
 	}
 
 	room.remoteParticipants.set('remote', participant);
+}
+
+/** A room whose camera is published and off. */
+function mutedCamera(room: Room): {
+	readonly publication: LocalTrackPublication;
+	readonly restartTrack: ReturnType<typeof vi.fn>;
+	readonly track: { isMuted: boolean };
+} {
+	const restartTrack = vi.fn().mockResolvedValue(undefined);
+	const track = {
+		isMuted: true,
+		getDeviceId: vi.fn().mockResolvedValue('cam'),
+		restartTrack,
+	};
+	const cameraPublication = {
+		source: Track.Source.Camera,
+		videoTrack: track,
+	} as unknown as LocalTrackPublication;
+
+	vi.spyOn(room.localParticipant, 'getTrackPublication').mockReturnValue(cameraPublication);
+
+	return { publication: cameraPublication, restartTrack, track };
 }
 
 const scopes: ReturnType<typeof effectScope>[] = [];
@@ -200,7 +223,7 @@ describe('useVideoQuality', () => {
 		);
 	});
 
-	it('only stores the resolution when the camera is off', async () => {
+	it('only stores the resolution when the room has no camera yet', async () => {
 		const room = new Room();
 		const quality = inScope(room);
 
@@ -208,5 +231,78 @@ describe('useVideoQuality', () => {
 
 		expect(quality.sendResolution.value).toBe(SEND_RESOLUTION.FULL_HD);
 		expect(room.options.videoCaptureDefaults?.resolution).toEqual(VideoPresets.h1080.resolution);
+	});
+
+	describe('with a camera that is off', () => {
+		it('does not turn the camera on for a new resolution', async () => {
+			const room = new Room();
+			const { restartTrack } = mutedCamera(room);
+
+			await inScope(room).setSendResolution(SEND_RESOLUTION.FULL_HD);
+
+			expect(restartTrack).not.toHaveBeenCalled();
+		});
+
+		it('gives the camera the resolution when it comes back', async () => {
+			const room = new Room();
+			const { publication: camera, restartTrack, track } = mutedCamera(room);
+
+			await inScope(room).setSendResolution(SEND_RESOLUTION.FULL_HD);
+			track.isMuted = false;
+			room.emit(RoomEvent.TrackUnmuted, camera, room.localParticipant);
+
+			await vi.waitFor(() => {
+				expect(restartTrack).toHaveBeenCalledExactlyOnceWith(
+					expect.objectContaining({ deviceId: 'cam', resolution: VideoPresets.h1080.resolution }),
+				);
+			});
+
+			// Only once: the camera has the resolution now.
+			room.emit(RoomEvent.TrackUnmuted, camera, room.localParticipant);
+			await Promise.resolve();
+
+			expect(restartTrack).toHaveBeenCalledOnce();
+		});
+
+		it('leaves a camera that comes back with the resolution that it had', async () => {
+			const room = new Room();
+			const { publication: camera, restartTrack } = mutedCamera(room);
+
+			inScope(room);
+			room.emit(RoomEvent.TrackUnmuted, camera, room.localParticipant);
+			await Promise.resolve();
+
+			expect(restartTrack).not.toHaveBeenCalled();
+		});
+
+		it('ignores the microphone and the tracks of other participants that come back', async () => {
+			const room = new Room();
+			const { publication: camera, restartTrack } = mutedCamera(room);
+			const microphone = { source: Track.Source.Microphone } as unknown as LocalTrackPublication;
+
+			await inScope(room).setSendResolution(SEND_RESOLUTION.FULL_HD);
+			room.emit(RoomEvent.TrackUnmuted, microphone, room.localParticipant);
+			room.emit(RoomEvent.TrackUnmuted, camera, remoteParticipant());
+			await Promise.resolve();
+
+			expect(restartTrack).not.toHaveBeenCalled();
+		});
+
+		it('logs when the camera does not take the resolution', async () => {
+			const warn = vi.spyOn(componentsCore.log, 'warn').mockImplementation(() => {});
+			const room = new Room();
+			const { publication: camera, restartTrack } = mutedCamera(room);
+
+			restartTrack.mockRejectedValue(new Error('overconstrained'));
+			await inScope(room).setSendResolution(SEND_RESOLUTION.FULL_HD);
+			room.emit(RoomEvent.TrackUnmuted, camera, room.localParticipant);
+
+			await vi.waitFor(() => {
+				expect(warn).toHaveBeenCalledWith(
+					'Failed to apply the send resolution:',
+					expect.any(Error),
+				);
+			});
+		});
 	});
 });

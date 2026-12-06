@@ -310,6 +310,24 @@ describe('setupAgent', () => {
 		]);
 	});
 
+	it('rejects a wait that starts after the agent failed', async () => {
+		vi.useFakeTimers();
+
+		const agentState = startAgent(500);
+
+		vi.advanceTimersByTime(500);
+		await nextTick();
+
+		expect(agentState.state.value).toBe('failed');
+		await expect(agentState.waitUntilConnected()).rejects.toThrow(
+			'useAgent().waitUntilConnected - Agent did not join the room.',
+		);
+		await expect(agentState.waitUntilCouldBeListening()).rejects.toThrow(
+			'useAgent().waitUntilCouldBeListening - Agent did not join the room.',
+		);
+		await expect(agentState.waitUntilFinished()).resolves.toBeUndefined();
+	});
+
 	it('does not fail after the timeout when the agent connected', async () => {
 		vi.useFakeTimers();
 

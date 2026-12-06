@@ -11,7 +11,7 @@ import {
 	type LocalAudioTrack,
 	type RemoteAudioTrack,
 } from 'livekit-client';
-import { computed, ref, toValue, watchEffect, type MaybeRef, type Ref } from 'vue';
+import { computed, ref, toValue, watch, watchEffect, type MaybeRef, type Ref } from 'vue';
 
 export interface MultiBandTrackVolumeOptions {
 	readonly bands?: number;
@@ -230,8 +230,15 @@ export function useTrackVolume(props: UseTrackVolumeProps): UseTrackVolume {
 export function useMultibandTrackVolume(
 	props: UseMultibandTrackVolumeProps,
 ): UseMultibandTrackVolume {
-	const opts = { ...MULTIBAND_DEFAULTS, ...props.options };
-	const frequencyBands = ref<number[]>(Array.from({ length: opts.bands }, () => 0));
+	// The options are read when they are used, so that a change of them counts.
+	const opts = computed<Required<MultiBandTrackVolumeOptions>>(() => {
+		return { ...MULTIBAND_DEFAULTS, ...props.options };
+	});
+	// Each of the two starts the analyser again, so it is read on its own: another option that
+	// changes leaves the analyser as it is.
+	const analyserOptions = computed<AnalyserOptions>(() => opts.value.analyserOptions);
+	const updateInterval = computed<number>(() => opts.value.updateInterval);
+	const frequencyBands = ref<number[]>(Array.from({ length: opts.value.bands }, () => 0));
 
 	const track = computed<AudioTrack | undefined>(() => {
 		return getAudioTrack(toValue(props.trackOrTrackReference));
@@ -245,13 +252,13 @@ export function useMultibandTrackVolume(
 		}
 
 		try {
-			const { analyser, cleanup } = createAudioAnalyser(currentTrack, opts.analyserOptions);
+			const { analyser, cleanup } = createAudioAnalyser(currentTrack, analyserOptions.value);
 			const dataArray = new Float32Array(analyser.frequencyBinCount);
 
 			const interval = setInterval(() => {
 				analyser.getFloatFrequencyData(dataArray);
-				frequencyBands.value = getFrequencyBands(dataArray, opts);
-			}, opts.updateInterval);
+				frequencyBands.value = getFrequencyBands(dataArray, opts.value);
+			}, updateInterval.value);
 
 			onCleanup(() => {
 				closeAnalyser(cleanup);
@@ -262,6 +269,16 @@ export function useMultibandTrackVolume(
 		}
 	});
 
+	// Without a track nothing measures, so the bands follow their number here.
+	watch(
+		() => opts.value.bands,
+		(bands) => {
+			frequencyBands.value = Array.from({ length: bands }, (_, index) => {
+				return frequencyBands.value[index] ?? 0;
+			});
+		},
+	);
+
 	const result: UseMultibandTrackVolume = {
 		frequencyBands,
 	};
@@ -270,7 +287,11 @@ export function useMultibandTrackVolume(
 }
 
 export function useAudioWaveform(props: UseAudioWaveformProps): UseAudioWaveform {
-	const opts = { ...WAVEFORM_DEFAULTS, ...props.options };
+	// The options are read when they are used, so that a change of them counts.
+	const opts = computed<Required<AudioWaveformOptions>>(() => {
+		return { ...WAVEFORM_DEFAULTS, ...props.options };
+	});
+	const fftSize = computed<number>(() => getFFTSizeValue(opts.value.barCount));
 
 	const aggregateWave = ref<Float32Array>(new Float32Array());
 	const timeRef = ref<number>(performance.now());
@@ -283,7 +304,9 @@ export function useAudioWaveform(props: UseAudioWaveformProps): UseAudioWaveform
 
 	function onUpdate(wave: Float32Array): void {
 		bars.value = Array.from(
-			filterData(wave, opts.barCount).map((value) => Math.sqrt(value) * opts.volMultiplier),
+			filterData(wave, opts.value.barCount).map(
+				(value) => Math.sqrt(value) * opts.value.volMultiplier,
+			),
 		);
 	}
 
@@ -311,7 +334,7 @@ export function useAudioWaveform(props: UseAudioWaveformProps): UseAudioWaveform
 
 		updates.value += 1;
 
-		if (performance.now() - timeRef.value >= opts.updateInterval) {
+		if (performance.now() - timeRef.value >= opts.value.updateInterval) {
 			flushWave(dataArray.length);
 		}
 	}
@@ -324,9 +347,9 @@ export function useAudioWaveform(props: UseAudioWaveformProps): UseAudioWaveform
 		}
 
 		try {
-			const fftSize = getFFTSizeValue(opts.barCount);
-			const { analyser, cleanup } = createAudioAnalyser(currentTrack, { fftSize });
-			const dataArray = new Float32Array(fftSize);
+			const size = fftSize.value;
+			const { analyser, cleanup } = createAudioAnalyser(currentTrack, { fftSize: size });
+			const dataArray = new Float32Array(size);
 			let animationFrame = 0;
 
 			function update(): void {

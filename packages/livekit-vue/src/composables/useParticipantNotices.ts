@@ -24,9 +24,15 @@ export interface ParticipantNotice {
 
 export interface UseParticipantNoticesProps {
 	readonly room?: Room;
-	/** How long a notice stays, in milliseconds. `0` keeps it until `dismiss`. */
+	/**
+	 * How long a notice stays, in milliseconds. `0` keeps it until `dismiss`. A change counts
+	 * for the notices that come after it.
+	 */
 	readonly duration?: number;
-	/** The most notices at a time. A new one pushes the oldest out. */
+	/**
+	 * The most notices at a time. A new one pushes the oldest out. A change counts when the next
+	 * notice comes.
+	 */
 	readonly max?: number;
 	/** Called for every new notice, for an app that shows them elsewhere. */
 	readonly onNotice?: (notice: ParticipantNotice) => void;
@@ -51,8 +57,6 @@ export function useParticipantNotices(
 	props: UseParticipantNoticesProps = {},
 ): UseParticipantNotices {
 	const room = useEnsureRoomContext(props.room);
-	const duration = props.duration ?? DEFAULT_PARTICIPANT_NOTICE_DURATION;
-	const max = Math.max(1, props.max ?? DEFAULT_PARTICIPANT_NOTICE_MAX);
 	const notices = shallowRef<readonly ParticipantNotice[]>([]);
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
 	let counter = 0;
@@ -80,6 +84,9 @@ export function useParticipantNotices(
 	function push(kind: ParticipantNoticeKind, participant: RemoteParticipant): void {
 		counter += 1;
 
+		// Read for each notice, and not once at the setup: the two can change.
+		const duration = props.duration ?? DEFAULT_PARTICIPANT_NOTICE_DURATION;
+		const max = Math.max(1, props.max ?? DEFAULT_PARTICIPANT_NOTICE_MAX);
 		const notice: ParticipantNotice = {
 			id: `${kind}-${participant.identity}-${counter}`,
 			kind,

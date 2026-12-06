@@ -83,7 +83,9 @@
 
 	const { frequencyBands } = useMultibandTrackVolume({
 		trackOrTrackReference: target,
-		options: { bands: props.barCount, loPass: 100, hiPass: 200 },
+		get options() {
+			return { bands: props.barCount, loPass: 100, hiPass: 200 };
+		},
 	});
 
 	const bars = computed<{ volume: number; attrs: BarVisualizerBarAttrs }[]>(() => {

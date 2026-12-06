@@ -1,8 +1,10 @@
+import { log } from '@livekit/components-core';
 import {
 	RoomEvent,
 	Track,
 	VideoPresets,
 	VideoQuality,
+	type LocalVideoTrack,
 	type RemoteTrack,
 	type RemoteTrackPublication,
 	type Room,
@@ -91,6 +93,9 @@ export function getVideoQuality(room: Room): UseVideoQuality {
 	const receiveQuality = ref<ReceiveQuality>(RECEIVE_QUALITY.AUTO);
 	const sendResolution = ref<SendResolution>(SEND_RESOLUTION.AUTO);
 
+	/** A resolution was chosen while the camera was off, and the camera does not have it yet. */
+	let isResolutionPending = false;
+
 	function setReceiveQuality(quality: ReceiveQuality): void {
 		receiveQuality.value = quality;
 
@@ -101,22 +106,53 @@ export function getVideoQuality(room: Room): UseVideoQuality {
 		}
 	}
 
+	function camera(): LocalVideoTrack | undefined {
+		return room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack;
+	}
+
+	async function restartCamera(track: LocalVideoTrack): Promise<void> {
+		const deviceId = await track.getDeviceId();
+		await track.restartTrack({ ...room.options.videoCaptureDefaults, deviceId });
+	}
+
 	async function setSendResolution(resolution: SendResolution): Promise<void> {
 		const size = resolution === SEND_RESOLUTION.AUTO ? autoResolution : SEND_SIZES[resolution];
 		room.options.videoCaptureDefaults = { ...room.options.videoCaptureDefaults, resolution: size };
 		sendResolution.value = resolution;
 
-		const track = room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack;
+		const track = camera();
+
+		// A camera that is off is not turned on for this. The client turns it on again with the
+		// resolution that it had, so it gets the new one right after that. A camera that the room
+		// makes later starts with the resolution of the room.
+		isResolutionPending = track?.isMuted === true;
 
 		if (track === undefined || track.isMuted) {
 			return;
 		}
 
-		const deviceId = await track.getDeviceId();
-		await track.restartTrack({ ...room.options.videoCaptureDefaults, deviceId, resolution: size });
+		await restartCamera(track);
 	}
 
-	// The room keeps the listener, so that a limit holds also while no component shows it.
+	// The room keeps the listeners, so that the quality holds also while no component shows it.
+	room.on(RoomEvent.TrackUnmuted, (publication, participant) => {
+		const track = camera();
+
+		if (
+			!isResolutionPending ||
+			!participant.isLocal ||
+			publication.source !== Track.Source.Camera ||
+			track === undefined
+		) {
+			return;
+		}
+
+		isResolutionPending = false;
+		restartCamera(track).catch((error: unknown) => {
+			log.warn('Failed to apply the send resolution:', error);
+		});
+	});
+
 	room.on(RoomEvent.TrackSubscribed, (_track: RemoteTrack, publication: RemoteTrackPublication) => {
 		apply(publication, receiveQuality.value);
 	});

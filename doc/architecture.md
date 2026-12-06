@@ -417,7 +417,7 @@ expects `Vue` and `LivekitClient` as globals.
 
 | Build      | Limit  |
 | ---------- | ------ |
-| ESM        | 47 kB  |
+| ESM        | 48 kB  |
 | CommonJS   | 44 kB  |
 | UMD        | 63 kB  |
 | Krisp      | 1 kB   |

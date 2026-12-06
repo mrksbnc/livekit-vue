@@ -267,6 +267,7 @@ export function useSession(
 
 	let externalKeyProvider: ExternalE2EEKeyProvider | undefined;
 	let wasEndCalled = false;
+	let hasScopeEnded = false;
 	/** How often the session ended: by `end`, or with its scope. A start reads it to know that it is over. */
 	let endCount = 0;
 
@@ -472,6 +473,12 @@ export function useSession(
 		await waitUntilDisconnected(signal);
 		// A room that is disconnected ends the wait also for a signal that aborted.
 		throwIfStartAborted(signal);
+
+		// The session follows its room no more, so it could not tell how the start goes.
+		if (hasScopeEnded) {
+			throw new Error('useSession().start() - the session ended');
+		}
+
 		wasEndCalled = false;
 
 		const startedAt = endCount;
@@ -556,7 +563,13 @@ export function useSession(
 	if (getCurrentScope() !== undefined) {
 		onScopeDispose(() => {
 			endCount += 1;
+			hasScopeEnded = true;
 			disconnect();
+
+			// The listeners of the room went with the scope. A start that still waits hears of the
+			// disconnect here, so it ends.
+			connectionState.value = ConnectionState.Disconnected;
+			emitter.emit(SESSION_EVENT.CONNECTION_STATE_CHANGED, ConnectionState.Disconnected);
 		});
 	}
 

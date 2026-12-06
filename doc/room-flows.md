@@ -65,7 +65,8 @@ every remote audio track plays at volume `0` and stays subscribed.
 
 A session that ends while `start()` waits for the token does not connect, and `start()` rejects.
 The session ends with `end()`, and with the scope that it was created in. `start()` also rejects
-when the room disconnects before the agent connected.
+when the room disconnects before the agent connected. A session whose scope ended follows its room
+no more: a `start()` that still waits rejects, and so does a later one.
 
 The agent state is also `failed` after the agent left the room. It recovers when an agent joins
 again, and when the room disconnects.

@@ -3,7 +3,7 @@ import {
 	trackSyncTimeObserver,
 	type TrackReferenceOrPlaceholder,
 } from '@livekit/components-core';
-import { computed, ref, watchEffect, type Ref } from 'vue';
+import { computed, ref, watch, watchEffect, type Ref } from 'vue';
 
 export interface UseTrackSyncTimeData {
 	readonly timestamp: number;
@@ -39,6 +39,15 @@ export function useTrackSyncTime(props: UseTrackSyncTimeProps): UseTrackSyncTime
 			return undefined;
 		}
 	});
+
+	// The time of a track that arrives later, or that takes the place of another, counts from
+	// now, until its first sync.
+	watch(
+		() => props.trackRef?.publication?.track,
+		(track) => {
+			data.value = { timestamp: Date.now(), rtpTimestamp: track?.rtpTimestamp };
+		},
+	);
 
 	watchEffect((onCleanup) => {
 		const currentObservable = observable.value;

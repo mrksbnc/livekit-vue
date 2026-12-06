@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
 import { useConnectionState } from '#/composables/useConnectionState.ts';
-import * as connectionStateContext from '#/context/connection-state.context.ts';
 import * as roomContext from '#/context/room.context.ts';
 
 vi.mock('@livekit/components-core', async (importOriginal) => {
@@ -18,34 +17,24 @@ vi.mock('#/context/room.context.ts', () => ({
 	useEnsureRoomContext: vi.fn(),
 }));
 
-vi.mock('#/context/connection-state.context.ts', async (importOriginal) => {
-	const actual = await importOriginal<typeof connectionStateContext>();
-
-	return { ...actual, useMaybeConnectionStateContext: vi.fn() };
-});
-
 describe('useConnectionState', () => {
 	let room: Room;
 	let states: Subject<ConnectionState>;
-	let context: connectionStateContext.ConnectionStateContext;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
 		room = new Room();
 		states = new Subject<ConnectionState>();
-		context = connectionStateContext.createConnectionStateContext();
-		vi.spyOn(context, 'setConnectionState');
 		vi.spyOn(roomContext, 'useEnsureRoomContext').mockReturnValue(shallowRef<Room>(room));
-		vi.mocked(connectionStateContext.useMaybeConnectionStateContext).mockReturnValue(context);
 		vi.mocked(componentsCore.connectionStateObserver).mockReturnValue(states);
 	});
 
 	it('should initialize with room.state value', () => {
 		room.state = ConnectionState.Connected;
 
-		useConnectionState({});
+		const { connectionState } = useConnectionState({});
 
-		expect(context.setConnectionState).toHaveBeenCalledWith(ConnectionState.Connected);
+		expect(connectionState.value).toBe(ConnectionState.Connected);
 	});
 
 	it('should create connection state observable from the room', () => {
@@ -55,14 +44,14 @@ describe('useConnectionState', () => {
 	});
 
 	it('should update connection state when observable emits', async () => {
-		useConnectionState({});
+		const { connectionState } = useConnectionState({});
 
-		expect(context.state.connectionState.value).toBe(ConnectionState.Disconnected);
+		expect(connectionState.value).toBe(ConnectionState.Disconnected);
 
 		states.next(ConnectionState.Connected);
 		await nextTick();
 
-		expect(context.state.connectionState.value).toBe(ConnectionState.Connected);
+		expect(connectionState.value).toBe(ConnectionState.Connected);
 	});
 
 	it('should handle errors from the observable', async () => {
@@ -83,13 +72,29 @@ describe('useConnectionState', () => {
 		expect(roomContext.useEnsureRoomContext).toHaveBeenCalledWith(customRoom);
 	});
 
-	it('should create a connection state context when none is provided', () => {
-		vi.mocked(connectionStateContext.useMaybeConnectionStateContext).mockReturnValue(undefined);
+	it('keeps the state of each room apart', () => {
+		const other = new Room();
+		const otherStates = new Subject<ConnectionState>();
 
-		const result = useConnectionState({});
+		vi.mocked(roomContext.useEnsureRoomContext)
+			.mockReturnValueOnce(shallowRef<Room>(room))
+			.mockReturnValueOnce(shallowRef<Room>(other));
+		vi.mocked(componentsCore.connectionStateObserver)
+			.mockReturnValueOnce(states)
+			.mockReturnValueOnce(otherStates);
 
-		expect(result.connectionState.value).toBe(ConnectionState.Disconnected);
-		expect(result.connectionState).not.toBe(context.state.connectionState);
+		const first = useConnectionState({ room });
+		const second = useConnectionState({ room: other });
+
+		states.next(ConnectionState.Connected);
+
+		expect(first.isConnected.value).toBe(true);
+		expect(second.connectionState.value).toBe(ConnectionState.Disconnected);
+
+		otherStates.next(ConnectionState.Reconnecting);
+
+		expect(first.connectionState.value).toBe(ConnectionState.Connected);
+		expect(second.isReconnecting.value).toBe(true);
 	});
 
 	it('should return connection state and derived state values', async () => {
@@ -103,6 +108,14 @@ describe('useConnectionState', () => {
 		expect(result.isConnecting.value).toBe(false);
 		expect(result.isReconnecting.value).toBe(false);
 		expect(result.isDisconnected.value).toBe(false);
+
+		states.next(ConnectionState.Connecting);
+
+		expect(result.isConnecting.value).toBe(true);
+
+		states.next(ConnectionState.Disconnected);
+
+		expect(result.isDisconnected.value).toBe(true);
 	});
 
 	it('should unsubscribe from the observable on cleanup', () => {

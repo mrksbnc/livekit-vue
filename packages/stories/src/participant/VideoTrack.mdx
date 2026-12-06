@@ -39,8 +39,12 @@ throws an error.
 `ParticipantTile` includes it, and adds the name, the avatar and the indicators.
 
 Set `manageSubscription` to save bandwidth in a long list. The component then subscribes to a remote
-track while the element is in view, and unsubscribes 3 seconds after the element leaves the view and
-on unmount.
+track while the element is in view, and unsubscribes 3 seconds after the element leaves the view or
+is removed.
+
+The videos of one track decide together. The track stays subscribed while one of them needs it, so
+a tile can move to another layout without a gap. A video that does not manage the subscription
+subscribes again to a track that another video unsubscribed, and leaves every other track as it is.
 
 The element has `data-lk-local-participant`, `data-lk-source` and `data-lk-orientation` for your CSS.
 

@@ -62,6 +62,26 @@ describe('useTrackTranscription', () => {
 		expect(result.segments.value.map((item) => item.text)).toEqual(['Hello', 'world']);
 	});
 
+	it('gives the sync time the track reference that arrives after the setup', () => {
+		const late = shallowRef<TrackReference | undefined>(undefined);
+
+		runInScope(() =>
+			useTrackTranscription({
+				get trackRef() {
+					return late.value;
+				},
+			}),
+		);
+
+		const syncTimeProps = vi.mocked(useTrackSyncTime).mock.lastCall?.[0];
+
+		expect(syncTimeProps?.trackRef).toBeUndefined();
+
+		late.value = trackRef;
+
+		expect(syncTimeProps?.trackRef).toBe(trackRef);
+	});
+
 	it('replaces a segment that arrives again with the same id', () => {
 		const { result } = runInScope(() => useTrackTranscription({ trackRef }));
 
@@ -79,6 +99,28 @@ describe('useTrackTranscription', () => {
 		subject.next([[segment('1', 'a'), segment('2', 'b'), segment('3', 'c')]]);
 
 		expect(result.segments.value.map((item) => item.text)).toEqual(['b', 'c']);
+	});
+
+	it('reads its options for each message', () => {
+		const first = vi.fn();
+		const second = vi.fn();
+		const options = shallowRef<TrackTranscriptionOptions>({ onTranscription: first });
+		const { result } = runInScope(() =>
+			useTrackTranscription({
+				trackRef,
+				get options() {
+					return options.value;
+				},
+			}),
+		);
+
+		subject.next([[segment('1', 'a'), segment('2', 'b')]]);
+		options.value = { onTranscription: second, bufferSize: 1 };
+		subject.next([[segment('3', 'c')]]);
+
+		expect(first).toHaveBeenCalledOnce();
+		expect(second).toHaveBeenCalledOnce();
+		expect(result.segments.value.map((item) => item.text)).toEqual(['c']);
 	});
 
 	it('does not observe a track without a publication', () => {

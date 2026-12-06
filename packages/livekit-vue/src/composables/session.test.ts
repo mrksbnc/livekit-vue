@@ -1041,6 +1041,35 @@ describe('useSession: a session that ends while the token of a start is on its w
 		expect(room.connect).not.toHaveBeenCalled();
 	});
 
+	it('does not connect when its scope ends while a start waits for the room to disconnect', async () => {
+		const room = fakeRoom();
+
+		setState(room, ConnectionState.Connected);
+		// The room is still on its way down when the scope ends.
+		vi.mocked(room.disconnect).mockResolvedValue(undefined);
+
+		const { session, scope } = createSession(room);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the session ended',
+		);
+		await flushPromises();
+
+		scope.stop();
+		await outcome;
+
+		expect(room.connect).not.toHaveBeenCalled();
+	});
+
+	it('does not start again after its scope ended', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room);
+
+		scope.stop();
+
+		await expect(session.start()).rejects.toThrow('useSession().start() - the session ended');
+		expect(room.connect).not.toHaveBeenCalled();
+	});
+
 	it('does not disconnect the room of a start that follows the end', async () => {
 		const room = fakeRoom();
 		const { session, fetch } = createSession(room);
@@ -1305,6 +1334,33 @@ describe('useAgent', () => {
 		scope.stop();
 	});
 
+	it('rejects the start of a session whose agent failed before its tracks were published', async () => {
+		vi.useFakeTimers();
+		const room = fakeRoom();
+		const published = Promise.withResolvers<undefined>();
+
+		vi.mocked(room.localParticipant.setMicrophoneEnabled).mockReturnValue(published.promise);
+
+		const { session, scope } = createSession(room, 1);
+		const outcome = vi.fn();
+
+		session.start().then(() => {
+			outcome('started');
+		}, outcome);
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(session.internal.agent.state.value).toBe('failed');
+		expect(outcome).not.toHaveBeenCalled();
+
+		published.resolve(undefined);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(outcome).toHaveBeenCalledWith(
+			new Error('useAgent().waitUntilConnected - Agent did not join the room.'),
+		);
+		scope.stop();
+	});
+
 	it('rejects the start of a session that ends before its agent connected', async () => {
 		const room = fakeRoom();
 		const { session } = createSession(room, 1);
@@ -1317,6 +1373,22 @@ describe('useAgent', () => {
 		await session.end();
 
 		await outcome;
+	});
+
+	it('rejects the start of a session whose scope ends before its agent connected', async () => {
+		const room = fakeRoom();
+		const { session, scope } = createSession(room, 1);
+		const outcome = expect(session.start()).rejects.toThrow(
+			'useSession().start() - the room disconnected before the agent connected',
+		);
+		await flushPromises();
+		expect(session.connectionState.value).toBe(ConnectionState.Connected);
+
+		scope.stop();
+
+		await outcome;
+		expect(room.disconnect).toHaveBeenCalled();
+		expect(session.connectionState.value).toBe(ConnectionState.Disconnected);
 	});
 
 	it('rejects the start of a session whose room disconnects before its agent connected', async () => {
