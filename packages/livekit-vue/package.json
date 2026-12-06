@@ -1,6 +1,6 @@
 {
   "name": "@mrksbnc/livekit-vue",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "Vue 3 components and composables for building LiveKit video and audio apps.",
   "license": "MIT",
   "author": "Bence Markus",

@@ -1,3 +1,9 @@
+## [1.7.7](https://github.com/mrksbnc/livekit-vue/compare/v1.7.6...v1.7.7) (2026-12-06)
+
+### Documentation
+
+* **readme:** show the livekit logo in blue with a plus between the logos ([1bfee08](https://github.com/mrksbnc/livekit-vue/commit/1bfee083265f4d9089c32afe980cd7fdc3a89349))
+
 ## [1.7.6](https://github.com/mrksbnc/livekit-vue/compare/v1.7.5...v1.7.6) (2026-12-06)
 
 ### Documentation
