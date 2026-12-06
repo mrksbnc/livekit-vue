@@ -61,6 +61,9 @@ every remote audio track plays at volume `0` and stays subscribed.
    `failureReasons` explains why. `start()` then rejects with the reasons, and so do
    `waitUntilConnected` and `waitUntilCouldBeListening` of `useAgent`. The room stays connected.
 
+A session that ends while `start()` waits for the token does not connect, and `start()` rejects.
+The session ends with `end()`, and with the scope that it was created in.
+
 The default timeout is 20 seconds. Call `end()` to disconnect. Wrap the subtree in
 `SessionProvider` to share the session and its room with the components.
 
