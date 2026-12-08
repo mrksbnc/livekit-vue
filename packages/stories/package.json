@@ -31,7 +31,7 @@
     "playwright": "^1.65.2",
     "remark-gfm": "^4.0.1",
     "sass-embedded": "^1.108.2",
-    "storybook": "^11.0.1",
+    "storybook": "^11.0.2",
     "typescript": "6.0.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
