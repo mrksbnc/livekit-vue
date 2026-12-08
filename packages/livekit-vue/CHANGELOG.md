@@ -1,3 +1,9 @@
+## [1.7.9](https://github.com/mrksbnc/livekit-vue/compare/v1.7.8...v1.7.9) (2026-12-08)
+
+### Build and CI
+
+* **deps-dev:** bump @storybook/addon-themes from 11.0.1 to 11.0.2 ([89d2ef7](https://github.com/mrksbnc/livekit-vue/commit/89d2ef77002a23c2dee36b11d0e042e3f9552247))
+
 ## [1.7.8](https://github.com/mrksbnc/livekit-vue/compare/v1.7.7...v1.7.8) (2026-12-06)
 
 ### Bug Fixes
