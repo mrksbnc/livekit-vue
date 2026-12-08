@@ -434,8 +434,8 @@ importers:
         specifier: ^11.0.1
         version: 11.0.1(@types/react@19.3.3)(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))
       '@storybook/addon-themes':
-        specifier: ^11.0.1
-        version: 11.0.1(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))
+        specifier: ^11.0.2
+        version: 11.0.2(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))
       '@storybook/addon-vitest':
         specifier: ^11.0.1
         version: 11.0.1(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(react@19.3.1)(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))(vitest@5.1.2)
@@ -1829,10 +1829,10 @@ packages:
       '@types/react':
         optional: true
 
-  '@storybook/addon-themes@11.0.1':
-    resolution: {integrity: sha512-PVcyJKCTHIHLVOTDGIGDZrx1AFnjzTWFMk3b+vNLMaox/eFlJeawDMGmXjrfFg0Wlm9zmUhtjiHrFdYal2p28g==}
+  '@storybook/addon-themes@11.0.2':
+    resolution: {integrity: sha512-gVlt3gGzIxUXLmY5u5EgV2KJFu7qY/0HRESDbFCInPf9QrT37RjzoYKFwSkJYpxBE1p95PclocYBRixtOtV7sw==}
     peerDependencies:
-      storybook: ^11.0.1
+      storybook: ^11.0.2
 
   '@storybook/addon-vitest@11.0.1':
     resolution: {integrity: sha512-y8RRWuga2STVTpSY12vd344O0yx53fPf8Mo/i8NEAAFECR4lc8XCxpFYBh8HtCT6LRU4Keptg8EMmzwImwwz1g==}
@@ -6038,7 +6038,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@storybook/addon-themes@11.0.1(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))':
+  '@storybook/addon-themes@11.0.2(storybook@11.0.1(@types/react@19.3.3)(react@19.3.1))':
     dependencies:
       storybook: 11.0.1(@types/react@19.3.3)(react@19.3.1)
       ts-dedent: 2.3.0
