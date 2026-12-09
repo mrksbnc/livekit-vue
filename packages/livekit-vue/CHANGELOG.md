@@ -1,3 +1,9 @@
+## [1.7.11](https://github.com/mrksbnc/livekit-vue/compare/v1.7.10...v1.7.11) (2026-12-09)
+
+### Build and CI
+
+* **deps-dev:** bump @storybook/vue3-vite in /packages/stories ([6567af6](https://github.com/mrksbnc/livekit-vue/commit/6567af6ce85cd5565802668507f3af1d51a772c3))
+
 ## [1.7.10](https://github.com/mrksbnc/livekit-vue/compare/v1.7.9...v1.7.10) (2026-12-08)
 
 ### Build and CI
