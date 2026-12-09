@@ -1,3 +1,11 @@
+## [1.7.10](https://github.com/mrksbnc/livekit-vue/compare/v1.7.9...v1.7.10) (2026-12-08)
+
+### Build and CI
+
+* **deps-dev:** bump @storybook/addon-docs from 11.0.1 to 11.0.2 ([21c9a9e](https://github.com/mrksbnc/livekit-vue/commit/21c9a9ef3230401c0f7172717204be83c427fe78))
+* **deps-dev:** bump @storybook/addon-docs in /packages/stories ([2197d08](https://github.com/mrksbnc/livekit-vue/commit/2197d089d3fe1c21db3eb797c34b388293b15eeb))
+* **deps-dev:** bump @storybook/vue3-vite from 11.0.1 to 11.0.2 ([7352019](https://github.com/mrksbnc/livekit-vue/commit/7352019312046223d9155d4673274d22bf2aa5b6))
+
 ## [1.7.9](https://github.com/mrksbnc/livekit-vue/compare/v1.7.8...v1.7.9) (2026-12-08)
 
 ### Build and CI
