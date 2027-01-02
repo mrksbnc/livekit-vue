@@ -19,7 +19,7 @@
     "@vercel/speed-insights": "^2.1.1",
     "@vueuse/core": "^15.1.0",
     "livekit-client": "^2.26.2",
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.1",
