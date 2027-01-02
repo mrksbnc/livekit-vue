@@ -1,3 +1,9 @@
+## [1.7.12](https://github.com/mrksbnc/livekit-vue/compare/v1.7.11...v1.7.12) (2026-12-13)
+
+### Build and CI
+
+* **deps-dev:** bump storybook from 11.0.1 to 11.0.2 ([1aea07d](https://github.com/mrksbnc/livekit-vue/commit/1aea07d99f9f6879ad4bae6994b3b690768028c0))
+
 ## [1.7.11](https://github.com/mrksbnc/livekit-vue/compare/v1.7.10...v1.7.11) (2026-12-09)
 
 ### Build and CI
